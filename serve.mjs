@@ -1,9 +1,11 @@
 // Runs QB Dimes on your own computer for testing: node qbdimes/serve.mjs  (Node 18+)
 // Loads the game's public files from qbdimes.io as needed and keeps them in memory only.
 // Ads, analytics, score uploads and the online 1v1 server are switched off.
-// Adds a throwing wind-up (see hitch.mjs). Run with HITCH=0 for the original game.
+// Adds a throwing wind-up (hitch.mjs) and pixel-art graphics (retro.mjs), and shows only the daily five-throw game.
+// Run with HITCH=0 and/or RETRO=0 to switch either one off.
 import http from "node:http";
 import { addHitch } from "./hitch.mjs";
+import { addRetro } from "./retro.mjs";
 
 const SITE = "https://qbdimes.io";
 const PORT = Number(process.env.PORT) || 5173;
@@ -20,12 +22,15 @@ async function load(path) {
       .replace(/<script[^>]*src="\/ga\.js"[^>]*><\/script>/g, "");
   } else if (type.includes("javascript")) {
     body = body.toString().replace(/wss:\/\/[\w.-]+\.workers\.dev/g, `ws://localhost:${PORT}/offline`);
-    if (process.env.HITCH !== "0" && /^\/assets\/index-/.test(path)) {
-      try {
-        body = addHitch(body);
-        console.log("Throwing wind-up added");
-      } catch (e) {
-        console.warn(`The site has changed, so the wind-up could not be added. Running the original game. (${e.message})`);
+    if (/^\/assets\/index-/.test(path)) {
+      for (const [name, on, add] of [["wind-up", process.env.HITCH, addHitch], ["pixel graphics", process.env.RETRO, addRetro]]) {
+        if (on === "0") continue;
+        try {
+          body = add(body);
+          console.log(`Added: ${name}`);
+        } catch (e) {
+          console.warn(`The site has changed, so the ${name} could not be added. The game runs without it. (${e.message})`);
+        }
       }
     }
   }

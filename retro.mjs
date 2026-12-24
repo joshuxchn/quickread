@@ -1,0 +1,251 @@
+// Pixel-art look for the daily game: draws our own animated players, ball and field (see sprites.mjs, RETRO.md).
+// Only the drawing changes. Plays, timing and scoring are untouched.
+import { sprites } from "./sprites.mjs";
+
+export const RETRO = {
+  size: 0.18,      // size of one art pixel, in yards of field (bigger = larger players)
+  field: 2,        // size of the field's pixels on screen (1 = sharp field)
+  sprint: 5,       // yards per second at which the run animation reaches full speed
+  hideOthers: true // hide Primetime, 1v1 and Keys from the menus
+};
+
+const N = "[\\w$]+";
+const esc = (s) => s.replace(/\$/g, "\\$");
+
+export function addRetro(js, cfg = RETRO) {
+  const find = (what, src) => {
+    const hits = [...js.matchAll(new RegExp(src, "g"))];
+    if (hits.length !== 1) throw new Error(`retro: expected one match for "${what}", found ${hits.length}`);
+    return hits[0];
+  };
+  const edit = (what, src, fn) => {
+    const m = find(what, src);
+    js = js.slice(0, m.index) + fn(m) + js.slice(m.index + m[0].length);
+  };
+
+  // Names used by today's version of the site.
+  const [, ground, proj, ctx, dpr] = find("ground transform",
+    `function (${N})\\(e,t\\)\\{const n=(${N})\\(e,t\\),s=\\2\\(e\\+1,t\\),r=\\2\\(e,t\\+1\\);return (${N})\\.setTransform\\((${N})\\*`);
+  const [, G, STY, TINT, NAVY] = find("player colours",
+    `w=(${N})\\.sty\\|\\|(${N})\\[0\\],M=(${N})\\(e,t\\),S=M\\|\\|\\(d\\?w\\.jer:(${N})\\)`);
+  const g = esc(G);
+  const [, duel] = find("ball", `if\\((${N})&&${g}\\.phase==="flight"&&\\(s\\|\\|t\\[0\\]<8`);
+
+  // Players. Every name used by the code that follows is read from the site, never assumed.
+  edit("player", `${esc(ground)}\\((${N})\\+\\.22,(${N})-\\.14\\)&&\\([\\s\\S]{200,3600}?if\\((${N})\\.hats&&${N}\\((${N}),(${N}),(${N})\\),(?=(?:e\\.k!=="ol"&&e\\.lab!=="DL"&&)?${N}\\.push\\(\\{id:e\\.k==="rb"\\?"R":e\\.id,b:\\[\\4-(${N})/2,\\5-\\6,\\4\\+\\7/2,(${N})\\[1\\]\\]\\}\\),(${N})&&)`,
+    ([, x, y, hats, mid, top, size, wide, foot, tint]) =>
+      `const ${foot}=${proj}(${x},${y},.1),${tint}=${TINT}(e,t),[${mid},${wide},${top},${size}]=__rbPlayer(e,t,${foot},${tint},!!${hats}.hats,${x},${y});if(`);
+  // Ball.
+  edit("ball", `function ${N}\\(\\)\\{const e=${g}\\.bp;if\\(!e\\|\\|!e\\[3\\]\\)return;const t=${esc(proj)}\\(e\\[0\\],e\\[1\\],e\\[2\\]\\),`,
+    (m) => m[0].replace("const t=", `if(!${duel})return __rbBall(e);const t=`));
+  // The players stand taller than before, so the ball and its trail fly at hand height.
+  const dots = new RegExp(`=${esc(proj)}\\((${N})\\[0\\],\\1\\[1\\],\\1\\[2\\]\\)(?=;if\\(${N}\\[3\\]<\\(${N}\\?3:1\\)\\)return)`, "g");
+  if ([...js.matchAll(dots)].length !== 2) throw new Error("retro: ball trail not found");
+  js = js.replace(dots, (_, a) => `=${proj}(${a}[0],${a}[1],${a}[2]+(${duel}?0:__rbLift))`);
+  // Field.
+  edit("field", `,${N}\\(\\);const n=performance\\.now\\(\\);(${N}\\(n\\)),(${N}\\(e,n\\));const s=${g}\\.phase==="replay"`,
+    (m) => m[0].replace(`${m[1]},${m[2]}`, () => `${m[1]},${duel}||__rbField(),${m[2]}`));
+  // After the whistle the ball carrier is drawn on top of the pile.
+  edit("draw order", `c=f=>a&&${esc(TINT)}\\(f,e\\)\\?1:0`, (m) => m[0].replace(/0$/, `__rbTop(f)`));
+  // The figures are taller than before, so messages sit higher.
+  edit("message height", `(\\.txt==="Touchdown!"\\?)4\\.2(:${N}\\?2\\.82:)3\\)`, (m) => `${m[1]}(${duel}?4.2:5.2)${m[2]}5)`);
+  edit("turf", `"#2b6d47":"#2f744c"`, () => `"#3a8a3c":"#439646"`);
+  js = js.replaceAll(`"#245d3b"`, `"#2f7534"`).replace(`="#1b4c32"`, `="#24602c"`);
+
+  const code = `
+const __rb=(${sprites.toString()})(),__rbCfg=${JSON.stringify(cfg)},__rbPics=new Map(),__rbSeen=new WeakMap();
+${helpers.toString().replace(/^function helpers\(\) \{\n|\n\}$/g, "")
+    .replaceAll("$game", () => G).replaceAll("$ctx", () => ctx).replaceAll("$dpr", () => dpr)
+    .replaceAll("$proj", () => proj).replaceAll("$sty", () => STY).replaceAll("$navy", () => NAVY)}
+`;
+  const end = js.lastIndexOf("export{");
+  if (end < 0) throw new Error("retro: end of script not found");
+  return js.slice(0, end) + code + js.slice(end);
+}
+
+// Pasted into the game. $names are swapped for the game's own names.
+/* eslint-disable */
+function helpers() {
+if (__rbCfg.hideOthers) {
+  const s = document.createElement("style");
+  s.textContent = '.gm.mesh,.gm.dz-home,.tg-pt,.pt-tease,.ptcard,.nx-t.pt,.nx-t.mesh,.nv-off,.mn-off,a[href="/?rt"],a[href="/?play=keys"],a[href="/?play=primetime"],.tg-more button:nth-of-type(3){display:none!important}';
+  document.head.append(s);
+}
+function __rbShade(c, k) {
+  const m = /^#(\w\w)(\w\w)(\w\w)$/.exec(c);
+  return m ? "#" + m.slice(1).map((x) => Math.round(parseInt(x, 16) * k).toString(16).padStart(2, "0")).join("") : c;
+}
+function __rbPic(key, w, h, make, pal) {
+  let c = __rbPics.get(key);
+  if (!c) {
+    if (__rbPics.size > 6000) __rbPics.clear();
+    c = document.createElement("canvas"); c.width = w; c.height = h;
+    const x = c.getContext("2d");
+    make().forEach((p, i) => { if (p) { x.fillStyle = pal[p] || "#f0f"; x.fillRect(i % w, i / w | 0, 1, 1); } });
+    __rbPics.set(key, c);
+  }
+  return c;
+}
+// Art pixels always cover a whole number of screen pixels, so they stay square and crisp.
+function __rbPx(scale, was) {
+  const want = scale * __rbCfg.size * $dpr, r = Math.max(1, Math.round(want));
+  return (was && Math.abs(want - was) < .65 ? was : r);
+}
+function __rbBlit(pic, x, y, px, ax, ay, flip) {
+  $ctx.save();
+  $ctx.setTransform(flip ? -px : px, 0, 0, px, Math.round(x * $dpr) + (flip ? ax + 1 : -ax) * px, Math.round(y * $dpr) - ay * px);
+  $ctx.imageSmoothingEnabled = false;
+  $ctx.drawImage(pic, 0, 0);
+  $ctx.restore();
+}
+function __rbShadow(x, y, px, w) {
+  $ctx.save(); $ctx.setTransform(px, 0, 0, px, Math.round(x * $dpr), Math.round(y * $dpr));
+  $ctx.fillStyle = "rgba(10,40,14,.45)";
+  $ctx.fillRect(-w + 1, -1, 2 * w - 2, 1); $ctx.fillRect(-w, 0, 2 * w, 1); $ctx.fillRect(-w + 1, 1, 2 * w - 2, 1);
+  $ctx.restore();
+}
+const __rbLift = 1.7;
+function __rbTop(e) { return $game.car === e && ["dead", "done"].includes($game.phase) ? 1 : 0; }
+function __rbNow() { return $game.phase === "replay" ? $game.rt : $game.t; }
+
+// Which animation is this player in, and which frame?
+function __rbPose(e, P, s, T, wall) {
+  const G = $game, ev = G.ev, live = G.phase === "live", pre = ["pre", "intro", "motion"].includes(G.phase) || (G.phase === "replay" && T < .03);
+  const thrown = !!ev && ev.kind !== "sack", over = !pre && !live && G.phase !== "flight" && (G.phase !== "replay" || T >= (G.tA ?? 1e9));
+  const line = e.k === "ol" || e.lab === "DL";
+  const at = (p, t, hold = 1) => { const n = Math.floor(Math.max(0, t) * __rb.FPS[p]); return hold ? Math.min(__rb.FRAMES[p] - 1, n) : n % __rb.FRAMES[p]; };
+  const run = (p = "run") => [p, Math.floor(s.ph) % 6];
+  const loop = (p) => [p, (Math.floor(wall * __rb.FPS[p]) + s.id) % __rb.FRAMES[p]];
+  const rest = over && G.phase !== "replay" && T >= (G.whistle ?? 1e9) - .02;
+  if (rest && !s.rest) s.rest = wall; if (!rest) s.rest = 0;
+  const since = s.rest ? wall - s.rest : 0, go = s.v > .7 && !s.rest;
+  if (pre) return line ? ["three", 0] : go ? run() : e.k === "qb" ? ["ready", 0] : e.side === "def" ? loop("ready") : ["stand", 0];
+
+  if (e.k === "qb") {
+    if (G.qbDown) return ["fall", at("fall", T - (G.tA ?? T))];
+    if (ev && ev.kind === "sack" && over) return ["fall", 1];
+    const rel = thrown ? ev.tRel ?? G.thr?.t0 ?? G.tA : 1e9;
+    if (T >= rel) return T < rel + .45 ? ["throw", T < rel + .12 ? 0 : 1] : ["stand", 0];
+    if (T < .22) return ["ready", 0];
+    const x = P.hitch;
+    if (x) return ["cock", Math.min(2, Math.floor(3 * (T - x.t0) / x.w))];
+    return T < .5 ? run() : loop("aim");
+  }
+
+  const car = over && thrown ? G.car : null, catchAt = thrown ? (over ? G.tA : G.ball?.t1 ?? 1e9) : 1e9;
+  const td = !!ev?.td, target = thrown && (ev.kind === "check" ? e.k === "rb" : P.recs[ev.ri] === e);
+  const end = car?.run ? car.run.t1 : 1e9;
+  if (e === car) {
+    if (T >= end) {
+      if (e.side === "def") return ["stand", 0];
+      if (td) return ["td", Math.floor(wall * __rb.FPS.td) % 2];
+      if (since > .9 && ev.yds >= (P.need ?? 1e9)) { const n = Math.floor((since - .9) * __rb.FPS.point); return ["point", n < 6 ? n : 2 + n % 2]; }
+      if (since > .9) return ["stand", 0];
+      return ["fall", at("fall", T - end + (s.rest ? since : 0))];
+    }
+    return T < catchAt + .12 && s.jump ? ["jump", 4] : run();
+  }
+  if (target && T > catchAt - .32 && T < catchAt + .1) {
+    s.jump = s.v < 4 || ev.tc === "lob" || ev.kind === "pbu";
+    return s.jump ? ["jump", at("jump", T - catchAt + .32)] : run("reach");
+  }
+  if (ev?.pm === e && T > catchAt - .3 && T < catchAt + .3) return ["jump", at("jump", T - catchAt + .3)];
+
+  // Tackles: the diver leaves his feet just before contact.
+  const hit = (t) => T >= t - .22 && T < t + .9 ? ["dive", at("dive", T - t + .22)] : null;
+  if (e.whiff && T >= e.whiff.t1 - .22 && T < e.whiff.up) return ["dive", at("dive", T - e.whiff.t1 + .22)];
+  if (e.pl && !td && over) { const d = hit(e.pl.t1); if (d) return since > .8 ? ["stand", 0] : d; }
+
+  if (line && !over) return e.k !== "ol" && s.v > 3 ? run() : loop("block");
+  if (go) return run();
+  return e.side === "def" && !over ? loop("ready") : ["stand", 0];
+}
+
+function __rbPlayer(e, P, foot, tint, hat, x, y) {
+  const G = $game, wall = performance.now() / 1e3, T = G.phase === "motion" ? wall : __rbNow(), off = e.side === "off";
+  let s = __rbSeen.get(e);
+  if (!s) {
+    const id = P.ents.indexOf(e);
+    __rbSeen.set(e, s = { id, x, y, T, ph: id * 1.7 % 6, v: 0, vx: 0, vy: 0, view: off ? "b" : "f", flip: false });
+  }
+  // Speed and direction, from how far he moved since the last frame.
+  const dt = T - s.T;
+  if (dt < -.01 || dt > .3 || G.phase !== s.phase && (G.phase === "motion" || s.phase === "motion")) { s.x = x; s.y = y; s.T = T; s.v = 0; s.jump = false; }
+  else if (dt > .004) {
+    const k = 1 - Math.exp(-dt / .07);
+    s.vx += ((x - s.x) / dt - s.vx) * k; s.vy += ((y - s.y) / dt - s.vy) * k;
+    s.v = Math.hypot(s.vx, s.vy); s.x = x; s.y = y; s.T = T;
+  }
+  s.phase = G.phase;
+  // Facing: the way he runs. Defenders keep their eyes on the quarterback until they have to turn and run.
+  let fx = 0, fy = off ? 1 : -1;
+  const free = !["pre", "intro"].includes(G.phase) && e.k !== "ol" && e.lab !== "DL" && e.k !== "qb";
+  if (free && s.v > .9 && (off || s.v > 4.6 || s.vy < 0 || G.ev)) { fx = s.vx; fy = s.vy; }
+  if (e.k === "qb" && s.v > 3 && Math.abs(s.vx) > Math.abs(s.vy)) { fx = s.vx; fy = s.vy; }
+  const bias = s.view === "s" ? .85 : 1.25, sideOn = Math.abs(fx) > Math.abs(fy) * bias;
+  const view = sideOn ? "s" : fy > 0 ? "b" : "f";
+  if (view !== s.view && (!s.turn || wall - s.turn > .1)) { s.view = view; s.turn = wall; }
+  if (sideOn) s.flip = fx < 0;
+  const back = (s.view === "b" && s.vy < -.5) || (s.view === "f" && s.vy > .5) ? -1 : 1;
+  if (dt > 0 && dt < .3 && G.phase !== "done") s.ph = (s.ph + back * dt * __rb.FPS.run * Math.min(1, .35 + .65 * s.v / __rbCfg.sprint) + 6) % 6;
+
+  let [pose, n] = __rbPose(e, P, s, T, wall);
+  let v = s.view, flip = s.flip;
+  if (pose === "dive" || pose === "fall") { if (!s.fell) { s.fell = 1; s.fallFlip = Math.abs(s.vx) > .4 ? s.vx < 0 : s.id % 2 === 1; } flip = s.fallFlip; } else s.fell = 0;
+  if (["td", "point"].includes(pose)) v = "f";
+  if (v !== "s" && pose !== "dive" && !(pose === "fall" && n)) flip = false;
+  const after = G.ev && G.ev.kind !== "sack" && !["live", "flight"].includes(G.phase) && T >= (G.tA ?? 1e9);
+  const ball = (after && G.car === e && G.ev.kind !== "pbu" && !["td", "point"].includes(pose)) || (e.k === "qb" && !!G.qbDown);
+
+  const w = G.sty || $sty[0], skin = [["#c98a5b", "#a06a40"], ["#8d5a3a", "#6c4229"], ["#6b4128", "#4d2d1b"], ["#e0ad82", "#b98457"]][(s.id * 7 + (P.sn?.seed || 0)) % 4];
+  const jer = off ? tint || w.jer : $navy, hel = off ? w.hel : "#24345a", num = off ? (tint ? "#ffffff" : w.ink || "#4b5550") : "#ffffff";
+  const pants = off ? "#f1f2ec" : "#c9a54e", trim = off ? tint || (w.ink ? w.jer : "#9aa49d") : "#e5c062", sock = off ? tint || w.jer : "#16203a";
+  const lab = e.k === "rec" ? P.jer[e.id] : e.k === "rb" ? "RB" : e.k === "qb" ? "QB" : !off && e.lab !== "DL" ? e.lab : "";
+  const pal = {
+    H: hel, h: __rbShade(hel, .8), S: trim, J: jer, j: __rbShade(jer, .78), N: num, P: pants, p: __rbShade(pants, .8), K: skin[0], k: skin[1],
+    C: sock, c: __rbShade(sock, .78), B: "#17191d", M: "#a4abb4", E: "#121212", F: "#8a4a22", f: "#5f2f12", L: "#ffffff", o: "rgba(12,28,16,.8)", R: "#d42a2f", w: "#ffffff",
+  };
+  const key = [pose, n, v, +ball, +hat, lab, jer, hel, num, trim, sock, skin[0]].join();
+  const pic = __rbPic(key, __rb.W, __rb.HT, () => __rb.raster(pose, v, n, { num: lab, ball, hat }), pal);
+  const px = s.px = __rbPx($proj(x, y, 0)[2], s.px), u = px / $dpr, low = pose === "dive" || (pose === "fall" && n);
+  __rbShadow(foot[0], foot[1], px, low ? 10 : 6);
+  __rbBlit(pic, foot[0], foot[1], px, __rb.CX, __rb.FOOT, flip);
+  // Middle, width, helmet height and size: the game places its name tags with these.
+  return [foot[0], 12 * u, foot[1] - (low ? 5 : 16) * u, 4 * u];
+}
+
+function __rbBall(b) {
+  const G = $game, T = __rbNow(), after = G.phase !== "flight" && T >= (G.tA ?? 1e9);
+  if (G.qbDown || G.phase === "live" && T > .22 || (G.car && (G.phase !== "replay" || after))) return;
+  if (G.phase === "replay" && !(G.ev && G.ev.kind !== "sack" && T >= (G.ev.tRel ?? 0))) return;
+  // A dropped ball falls the rest of the way to the grass.
+  const drop = G.ev && G.ev.kind === "pbu" && after ? Math.min(1, (T - G.tA) / .7) : 0;
+  const p = $proj(b[0], b[1], b[2] + __rbLift * (1 - drop)), g = $proj(b[0], b[1], 0);
+  if (p[3] < 1) return;
+  const px = __rbPx(p[2]), was = __rbBall.p, dx = was ? p[0] - was[0] : 0, dy = was ? p[1] - was[1] : 0;
+  if (Math.hypot(dx, dy) > .5 && Math.hypot(dx, dy) < 60) __rbBall.a = Math.atan2(dy, dx);
+  if (!was || Math.hypot(dx, dy) > .5) __rbBall.p = p;
+  const dir = ((Math.round((__rbBall.a ?? -Math.PI / 2) / (Math.PI / 8)) % 8) + 8) % 8, spin = Math.floor(T * 14) % 4;
+  const pic = __rbPic("ball" + dir + spin, __rb.BALL, __rb.BALL, () => __rb.rasterBall(dir, spin), { F: "#9a5428", f: "#6b3514", L: "#ffffff", o: "rgba(12,28,16,.85)" });
+  __rbShadow(g[0], g[1], px, 3);
+  __rbBlit(pic, p[0], p[1], px, 5, 5);
+}
+
+// Redraw the finished field in big square pixels.
+let __rbLow = null;
+function __rbField() {
+  const c = $ctx.canvas, small = c && c.width / $dpr < 600 ? .67 : 1; // finer on phones, so yard numbers stay readable
+  const k = Math.round(__rbCfg.field * $dpr * small);
+  if (k < 2 || !c || !c.width) return;
+  const w = Math.ceil(c.width / k), h = Math.ceil(c.height / k);
+  __rbLow = __rbLow || document.createElement("canvas");
+  if (__rbLow.width !== w || __rbLow.height !== h) { __rbLow.width = w; __rbLow.height = h; }
+  const x = __rbLow.getContext("2d");
+  x.globalCompositeOperation = "copy";
+  x.imageSmoothingEnabled = true;
+  x.drawImage(c, 0, 0, w * k, h * k, 0, 0, w, h);
+  $ctx.save(); $ctx.setTransform(1, 0, 0, 1, 0, 0); $ctx.imageSmoothingEnabled = false;
+  $ctx.drawImage(__rbLow, 0, 0, w * k, h * k);
+  $ctx.restore();
+}
+}
