@@ -1,11 +1,13 @@
 // Runs QB Dimes on your own computer for testing: node qbdimes/serve.mjs  (Node 18+)
 // Loads the game's public files from qbdimes.io as needed and keeps them in memory only.
 // Ads, analytics, score uploads and the online 1v1 server are switched off.
-// Adds a throwing wind-up (hitch.mjs) and pixel-art graphics (retro.mjs), and shows only the daily five-throw game.
-// Run with HITCH=0 and/or RETRO=0 to switch either one off.
+// Adds a throwing wind-up (hitch.mjs), pixel-art graphics (retro.mjs) and Player vs Computer with a weather switch (versus.mjs).
+// Shows only those and the daily five-throw game.
+// Run with HITCH=0, RETRO=0 and/or VERSUS=0 to switch one off. Player vs Computer needs the wind-up.
 import http from "node:http";
 import { addHitch } from "./hitch.mjs";
 import { addRetro } from "./retro.mjs";
+import { addVersus } from "./versus.mjs";
 
 const SITE = "https://qbdimes.io";
 const PORT = Number(process.env.PORT) || 5173;
@@ -23,7 +25,7 @@ async function load(path) {
   } else if (type.includes("javascript")) {
     body = body.toString().replace(/wss:\/\/[\w.-]+\.workers\.dev/g, `ws://localhost:${PORT}/offline`);
     if (/^\/assets\/index-/.test(path)) {
-      for (const [name, on, add] of [["wind-up", process.env.HITCH, addHitch], ["pixel graphics", process.env.RETRO, addRetro]]) {
+      for (const [name, on, add] of [["wind-up", process.env.HITCH, addHitch], ["pixel graphics", process.env.RETRO, addRetro], ["player vs computer", process.env.VERSUS, addVersus]]) {
         if (on === "0") continue;
         try {
           body = add(body);
