@@ -11,7 +11,7 @@ Measured from the official web version (Poki, December 2026). It is a GameMaker 
 |---|---|---|---|
 | Run | 6 | 8, slower when the player moves slower | moving |
 | Stand / crouch | 1 each | still | before the snap |
-| Aim | 7 (only the ball changes) | 6 | quarterback ready to throw |
+| Aim | 1 (7 ball designs) | still | arm back, only on a long pull |
 | Throw | 1 | held about 1 s | ball leaves the hand |
 | Jump catch | 5 | 8 | ball arrives |
 | Dive | 3 | 8 | diving tackle |

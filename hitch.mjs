@@ -119,18 +119,18 @@ function __hitchStart(i,type,auto){
 function __hitchTick(t){
   const P=${H}.P,x=P&&P.hitch;
   if(${H}.aim!=null&&${H}.phase==="live"&&P){const l=Math.round(20*__hitchTime(P,${H}.aim,"bullet"))+(t+__hitchTime(P,${H}.aim,"bullet")>=${moFn}(P)?99:0);if(l!==P.hwShown){P.hwShown=l;${draw}()}}
-  if(!x||${H}.phase!=="live"||t<x.t1)return;
+  if(!x||x.sl||${H}.phase!=="live"||t<x.t1)return;
   __hitchStep(P);P.hw0=x.t0;P.hitch=null;P.hitchGo=1;
   try{${throwFn}(x.i,x.type,x.auto)}finally{P.hitchGo=0}
 }
 function __hitchStep(P){
   const x=P.hitch,c=__hitchCfg;
-  if(x){const u=Math.min(1,Math.max(0,(${H}.t-x.t0)/x.w));P.hitchY=c.step*(x.w/c.bullet)*u*u*(3-2*u)}
+  if(x&&!x.sl){const u=Math.min(1,Math.max(0,(${H}.t-x.t0)/x.w));P.hitchY=c.step*(x.w/c.bullet)*u*u*(3-2*u)}
   if(P.hitchY)P.qb.p=[P.qb.p[0],-5-1.6*(1-(1-Math.min(1,${H}.t/.45))**3)+P.hitchY];
 }
 function __hitchDraw(P){
   const x=P.hitch;
-  if(!x||${H}.phase!=="live")return;
+  if(!x||x.sl||${H}.phase!=="live")return;
   const u=Math.min(1,(${H}.t-x.t0)/x.w),r=P.recs[x.i];
   ${line}([[P.qb.p[0],P.qb.p[1]+.6],r.p],2.4,"rgba(255,216,77,.75)",[7,7]);
   ${ring}(P.qb.p[0],P.qb.p[1],2.1-1.1*u,"#ffd84d",.24,10);

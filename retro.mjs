@@ -124,6 +124,8 @@ function __rbPose(e, P, s, T, wall) {
   if (e.k === "qb") {
     if (G.qbDown) return ["fall", at("fall", T - (G.tA ?? T))];
     if (ev && ev.kind === "sack" && over) return ["fall", 1];
+    const own = typeof __slPose === "function" && !G.qbDown ? __slPose(P, T) : null; // Retro Bowl style throwing has its own poses
+    if (own) return own;
     const rel = thrown ? ev.tRel ?? G.thr?.t0 ?? G.tA : 1e9;
     if (T >= rel) return T < rel + .45 ? ["throw", T < rel + .12 ? 0 : 1] : ["stand", 0];
     if (T < .22) return ["ready", 0];
@@ -189,13 +191,13 @@ function __rbPlayer(e, P, foot, tint, hat, x, y) {
   const back = (s.view === "b" && s.vy < -.5) || (s.view === "f" && s.vy > .5) ? -1 : 1;
   if (dt > 0 && dt < .3 && G.phase !== "done") s.ph = (s.ph + back * dt * __rb.FPS.run * Math.min(1, .35 + .65 * s.v / __rbCfg.sprint) + 6) % 6;
 
-  let [pose, n] = __rbPose(e, P, s, T, wall);
+  let [pose, n, hold] = __rbPose(e, P, s, T, wall);
   let v = s.view, flip = s.flip;
   if (pose === "dive" || pose === "fall") { if (!s.fell) { s.fell = 1; s.fallFlip = Math.abs(s.vx) > .4 ? s.vx < 0 : s.id % 2 === 1; } flip = s.fallFlip; } else s.fell = 0;
   if (["td", "point"].includes(pose)) v = "f";
   if (v !== "s" && pose !== "dive" && !(pose === "fall" && n)) flip = false;
   const after = G.ev && G.ev.kind !== "sack" && !["live", "flight"].includes(G.phase) && T >= (G.tA ?? 1e9);
-  const ball = (after && G.car === e && G.ev.kind !== "pbu" && !["td", "point"].includes(pose)) || (e.k === "qb" && !!G.qbDown);
+  const ball = (after && G.car === e && G.ev.kind !== "pbu" && !["td", "point"].includes(pose)) || (e.k === "qb" && (!!G.qbDown || !!hold));
 
   const w = G.sty || $sty[0], skin = [["#c98a5b", "#a06a40"], ["#8d5a3a", "#6c4229"], ["#6b4128", "#4d2d1b"], ["#e0ad82", "#b98457"]][(s.id * 7 + (P.sn?.seed || 0)) % 4];
   const jer = off ? tint || w.jer : $navy, hel = off ? w.hel : "#24345a", num = off ? (tint ? "#ffffff" : w.ink || "#4b5550") : "#ffffff";
@@ -217,15 +219,16 @@ function __rbPlayer(e, P, foot, tint, hat, x, y) {
 function __rbBall(b) {
   const G = $game, T = __rbNow(), after = G.phase !== "flight" && T >= (G.tA ?? 1e9);
   if (G.qbDown || G.phase === "live" && T > .22 || (G.car && (G.phase !== "replay" || after))) return;
-  if (G.phase === "replay" && !(G.ev && G.ev.kind !== "sack" && T >= (G.ev.tRel ?? 0))) return;
+  if (G.phase === "replay" && !(G.ev && G.ev.kind !== "sack" && T >= (G.ev.at ?? G.ev.tRel ?? 0))) return;
   // A dropped ball falls the rest of the way to the grass.
   const drop = G.ev && G.ev.kind === "pbu" && after ? Math.min(1, (T - G.tA) / .7) : 0;
   const p = $proj(b[0], b[1], b[2] + __rbLift * (1 - drop)), g = $proj(b[0], b[1], 0);
   if (p[3] < 1) return;
+  if (typeof __slHand === "function" && G.P?.sl) { const o = __slHand(T); p[0] += o[0]; p[1] += o[1]; }
   const px = __rbPx(p[2]), was = __rbBall.p, dx = was ? p[0] - was[0] : 0, dy = was ? p[1] - was[1] : 0;
   if (Math.hypot(dx, dy) > .5 && Math.hypot(dx, dy) < 60) __rbBall.a = Math.atan2(dy, dx);
   if (!was || Math.hypot(dx, dy) > .5) __rbBall.p = p;
-  const dir = ((Math.round((__rbBall.a ?? -Math.PI / 2) / (Math.PI / 8)) % 8) + 8) % 8, spin = Math.floor(T * 14) % 4;
+  const dir = ((Math.round((__rbBall.a ?? -Math.PI / 2) / (Math.PI / 8)) % 8) + 8) % 8, spin = Math.floor(T * (G.P?.sl ? 10 : 14)) % 4;
   const pic = __rbPic("ball" + dir + spin, __rb.BALL, __rb.BALL, () => __rb.rasterBall(dir, spin), { F: "#9a5428", f: "#6b3514", L: "#ffffff", o: "rgba(12,28,16,.85)" });
   __rbShadow(g[0], g[1], px, 3);
   __rbBlit(pic, p[0], p[1], px, 5, 5);

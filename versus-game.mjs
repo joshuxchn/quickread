@@ -393,6 +393,8 @@ export function versus(G) {
       seg(J, "Defense", Object.entries(levels).map(([k, l]) => [k, l.n]), set.level, (k) => (set.level = k)),
       J.jsx("p", { className: "vs-note", children: levels[set.level].t }),
       seg(J, "Length", [[120, "Short"], [240, "Normal"]], set.len, (k) => (set.len = k)),
+      typeof __slSet === "function" && seg(J, "Throwing", [[0, "Tap a receiver"], [1, "Retro Bowl style"]], +!!__slOn, __slSet),
+      typeof __slSet === "function" && !!__slOn && __slHelp(J),
       J.jsxs("div", { className: "vs-go", children: [
         J.jsx("button", { type: "button", className: "btn hot", id: "vs-new", onClick: open, children: live ? "New game" : "Play" }),
         live && J.jsx("button", { type: "button", className: "btn ghost", id: "vs-resume", onClick: resume, children: `Continue: ${v.you}–${v.cpu}, ${v.q > 4 ? "overtime" : `Q${v.q}`}` }),

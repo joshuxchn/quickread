@@ -1,0 +1,60 @@
+# Retro Bowl style throwing
+
+Pick **Retro Bowl style** in the "Throw" row before the snap, or on the Player vs Computer card.
+
+| Do this | What happens |
+|---|---|
+| Press anywhere on the field and pull back | Snaps the ball and starts aiming |
+| Let go | Throws, opposite the way you pulled. A longer pull goes farther |
+| Right click while pulling | Bullet on or off (also **B**, or tap a second finger on a phone) |
+| Let go with a very short pull, or aimed backwards | No throw |
+
+The play never pauses. White dots show the start of the ball's path. A yellow mark shows where it lands, but only after you let go.
+
+## How Retro Bowl does it
+
+Read from the official web version's code (Poki, December 2026). It is drawn 480 wide, moves in 60 steps a second, and 20 pixels are one yard.
+
+| | Normal | Bullet |
+|---|---|---|
+| Forward speed at the start (pixels per step) | pull x power | pull x power x **1.2** |
+| Upward speed at the start | 0.35 x forward | **0.175** x forward |
+| Longest throw, best arm | 32.6 yards in 1.75 s | 29.8 yards in 1.05 s |
+| Highest point | 122 pixels | 52 pixels |
+
+- **Power** is 0.08 + 0.004 x arm strength (1 to 10).
+- **Pull** counts from 20 to 100. Under 20 is not a throw. Past 100 adds nothing.
+- **Every step**: forward speed x 0.986, upward speed − 0.08.
+- **Bullet** switches when the right button is *let go* while the left is held. It goes back to normal every play.
+- **Aim line**: a white dot every 3 steps along the ball's path with a small shadow on the grass. 10 dots plus one per point of accuracy, ending once the ball falls faster than 0.15 x accuracy. A top quarterback sees about three quarters of the longest throw and all of a short one.
+- **Landing mark**: yellow, after the throw. Longer throws make it fainter: 1 + 0.05 x accuracy − pull / 75. (One difficulty always shows it in full; the hardest never does.)
+- **Quarterback**: holds the ball. The arm goes back only when the pull passes 85. The throw is one pose, held about a second. It is the same for both throws.
+- **Ball**: spins through 4 frames, 10 a second. Its last 20 positions are drawn as a faint streak, so the faster bullet leaves a longer one.
+- **Receivers** within 5 yards of the landing spot run to it, and may jump or dive.
+- **Low balls** are dropped, and a bullet a little sooner (about 17% higher cut-off).
+
+These numbers are for a shotgun snap, the only kind QB Dimes uses. After a dropback the ball leaves a little higher (20 pixels, not 14).
+
+So a bullet is the same motion with a different ball: a little faster, half as high, and there in about 60% of the time.
+
+## What is the same here
+
+Speeds, times, curve shape, pull limits, aim dots, landing mark, poses, spin and streak. The quarterback has a top arm and top accuracy (10 and 10).
+
+## What is different, and why
+
+- **Distance x 1.65.** Retro Bowl's field is squashed and its longest throw is 33 yards. QB Dimes has deeper routes. Now it is 54 yards (bullet 49).
+- **Camera.** We look from behind the quarterback, so the ball flies away from you and the art has our own angles.
+- **Wind-up.** Retro Bowl has none. Here it runs while you pull, so the ball normally leaves at once. A quick flick deep waits for the rest of it.
+- **Long throws.** The view scrolls to follow the ball, so it drifts from where the dots were on screen. On the field the dots are exact.
+- **No running.** In Retro Bowl a cancelled throw makes the quarterback run. QB Dimes has no quarterback runs, so you just keep the ball.
+- **Catches.** How far a receiver can go for the ball depends on its time in the air: up to 6 yards on a slow ball, less on a bullet. If he has to stretch, you lose the ball points. Then QB Dimes decides as usual if he was open. If nobody can get there it is incomplete, or picked off if a defender can.
+- **What the bullet is good for.** It can fit into a tight window (caught a bit over 1 in 3 times instead of 1 in 5), saves a late throw, and gives defenders less time. But you must aim it better. We have no extra drop for low bullets.
+- **Either ball can be right.** There is no "wrong ball" penalty, like in Retro Bowl. The ball arrives sooner than a usual QB Dimes pass, so it is on time if either the throw or the catch is.
+- **A miss scores half the read points** and nothing else.
+
+## Files
+
+- `dragthrow.mjs`: all of it. The numbers are at the top.
+
+No Retro Bowl code or art is used. The rules were studied and written again from scratch.
