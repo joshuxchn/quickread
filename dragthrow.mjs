@@ -91,9 +91,11 @@ export function addDragThrow(js) {
   edit("card ball", `(?<==)(${N}\\|\\|\\()(t\\.tc\\?t\\.right\\?)`, (m) => `${m[1]}t.off?"off target":t.wide?"he had to reach":${m[2]}`);
   edit("row ball", `(?<=t\\.kind!=="int"&&\\()t\\.right\\?(?=\\([^;]{0,60}&&(${N})\\("\\+","Ball")`, (m) => `t.off?${m[1]}("−","Ball",__slWhy(e,t)):t.wide?${m[1]}("−","Ball","He had to go and get it. Land it on him for the full marks."):${m[0]}`);
   edit("title", `t\\.kind==="pbu"&&(${N})===${N}\\?\\{stare:"Right read, stared"`, (m) => `t.off?"Off target":${m[0]}`);
-  edit("title open", `return (${N})===(${N})\\?t\\.kind!=="comp"\\?`, (m) => `return t.off?${m[1]}===${m[2]}?"Right read, off target":"Off target":${m[0].slice(7)}`);
-  edit("trap tape", `\\$\\{(${N})\\?(?=\` He looked open, but the \\$\\{(${N})\\((${N})\\)\\})`, (m) => '${' + `${m[1]}&&t.kind==="comp"?\` The \${${m[2]}(${m[3]})} was sitting in his lane, but the ball got past him.\`:${m[1]}?`);
-  edit("compare text", `(?<=\\?)"picked":"broken up"`, () => `"picked":"incomplete"`);
+  edit("title open", `return (${N})===(${N})\\?t\\.kind!=="comp"\\?`, (m) => `return t.off?${m[1]}===${m[2]}?"Right read, off target":"Off target":t.wide&&${m[1]}===${m[2]}?"Right read, he had to reach":${m[0].slice(7)}`);
+  edit("deep grade", `(?<=\\[80,40,20,20\\]\\),)(${N})=(?=${N}&&!)`, (m) => `t.wide&&(c=0),${m[1]}=t.wide?"G":`);
+  edit("ball seen", `(?<=function ${N}\\(\\)\\{)const e=${h}\\.bp;(?=if\\(!e\\|\\|!e\\[3\\]\\)return;)`, () => `const e=__slSeen();`);
+  edit("trap tape", `\\$\\{(${N})\\?(?=\` He looked open, but the \\$\\{(${N})\\((${N})\\)\\})`, (m) => '${' + `${m[1]}&&t.drag&&t.kind==="comp"?\` The \${${m[2]}(${m[3]})} was sitting in his lane, but the ball got past him.\`:${m[1]}?`);
+  edit("compare text", `(?<=\\?)"picked":"broken up"`, () => `"picked":__slOn?"incomplete":"broken up"`);
   edit("tape text", `(${N})===(${N})\\?\`Right man, \\$\\{\\{early:`, (m) => `t.off?__slWhy(e,t):${m[0]}`);
   const tape = /t:([\w$]+)\(t\.tRel\),title:"Your throw"/g;
   if ([...js.matchAll(tape)].length !== 2) throw new Error("drag throw: tape not found");
@@ -143,6 +145,12 @@ function __slAt(fly, n) {
 function __slBall(b, t) {
   const [s, z] = __slAt(b.sl, Math.min(b.sl.n, Math.max(0, (t - b.t0) * 60)));
   return [b.from[0] + (b.to[0] - b.from[0]) * s, b.from[1] + (b.to[1] - b.from[1]) * s, z, 1, 0];
+}
+
+// The teach tape stops right at the release, where its recording has no ball yet.
+function __slSeen() {
+  const G = $game, b = G.P?.sl;
+  return G.phase === "replay" && b && !G.bp?.[3] && G.rt >= b.t0 && G.rt <= b.t1 ? __slBall(b, G.rt) : G.bp;
 }
 
 // ---- aiming
@@ -225,7 +233,7 @@ function __slGo(P, dir, fly) {
     P.hitchGo = 1; __slShot = { at: [to, fly.f, off, r], lag: r - judged, bullet: fly.bullet };
     try { $pass(best.i, type, true); } finally { P.hitchGo = 0; __slShot = null; }
     if (G.phase !== "flight") return;
-    Object.assign(G.ev, { tRel: judged, at: r });
+    Object.assign(G.ev, { tRel: judged, at: r, drag: 1 });
     if (G.ev.kind === "comp" && best.d > reach * .6) { G.ev.wide = 1; G.ev.right = false; }   // caught, but he had to stretch: no ball points
     return done(G.ev.to);
   }
