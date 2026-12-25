@@ -350,7 +350,7 @@ function __slHelp(J) {
 // ---- mouse and touch
 {
   const css = document.createElement("style");
-  css.textContent = ".sl-on .screen canvas{touch-action:none;cursor:crosshair}.sl-live,.sl-live *{touch-action:none}.sl-live{user-select:none;-webkit-user-select:none}.sl-help{margin:6px 0;text-align:center;font-size:13px;line-height:1.35;color:inherit;opacity:.85}.sl-on .screen .sit{pointer-events:none}@media (max-width:600px){.ctrl:has(.btn.hot) .sl-help{display:none}.ctlrow[aria-label=\"How you throw\"] button{flex:1 1 auto;min-width:0;padding:4px;font-size:11.5px;line-height:1.1;white-space:normal}.ctlrow[aria-label=\"How you throw\"] span{display:none}}";
+  css.textContent = ".sl-on .screen canvas{touch-action:none;cursor:crosshair}.sl-live,.sl-live *{touch-action:none}.sl-on .ctrl .pre button:disabled{pointer-events:none}.sl-live{user-select:none;-webkit-user-select:none}.sl-help{margin:6px 0;text-align:center;font-size:13px;line-height:1.35;color:inherit;opacity:.85}.sl-on .screen .sit{pointer-events:none}@media (max-width:600px){.ctrl:has(.btn.hot) .sl-help{display:none}.ctlrow[aria-label=\"How you throw\"] button{flex:1 1 auto;min-width:0;padding:4px;font-size:11.5px;line-height:1.1;white-space:normal}.ctlrow[aria-label=\"How you throw\"] span{display:none}}";
   document.head.append(css);
   const over = (e) => __slActive() && e.target instanceof Element && !!e.target.closest(".screen");
   // A pull may also start beside or below the field, anywhere that is not a button or a link. On touch only once the ball is live, so the page still scrolls before that.
@@ -364,12 +364,15 @@ function __slHelp(J) {
     __slAim = { id, x0: e.clientX, y0: e.clientY, x: e.clientX, y: e.clientY, s: Math.max(.6, Math.min(2, Math.max(1.4, wide), room)) };
     document.activeElement?.blur?.();
   };
-  let second = null, menu = 0;
+  // A pull may even start on Snap, Motion or the other buttons under the field: a press that moves is a pull, one that stays is a click.
+  let second = null, menu = 0, press = null, still = 0;
   const on = (type, fn) => window.addEventListener(type, fn, { capture: true, passive: false });
   // Mouse: left button pulls, right button let go while pulling switches the bullet on or off.
-  on("mousedown", (e) => { if (__slAim?.id === "mouse" || field(e)) { eat(e); if (e.button === 0 && !__slAim) start(e, "mouse"); if (e.button === 2) menu = performance.now(); } });
-  on("mousemove", (e) => { if (__slAim?.id === "mouse") { if (!(e.buttons & 1)) __slRelease(); /* let go outside the window */ else __slMove(e.clientX, e.clientY); } });
+  on("mousedown", (e) => { if (__slAim?.id === "mouse" || field(e)) { eat(e); if (e.button === 0 && !__slAim) start(e, "mouse"); if (e.button === 2) menu = performance.now(); return; } press = e.button === 0 && __slActive() && ["intro", "pre"].includes($game.phase) && e.target instanceof Element && e.target.closest(".game .ctrl button") ? { clientX: e.clientX, clientY: e.clientY } : null; });
+  on("mousemove", (e) => { if (press && !(e.buttons & 1)) press = null; if (press && !__slAim && Math.hypot(e.clientX - press.clientX, e.clientY - press.clientY) > 10) { start(press, "mouse"); press = null; still = 1; } if (__slAim?.id === "mouse") { if (!(e.buttons & 1)) __slRelease(); /* let go outside the window */ else __slMove(e.clientX, e.clientY); } });
+  on("click", (e) => { if (still) { still = 0; if (e.detail) eat(e); } });
   on("mouseup", (e) => {
+    press = null; if (still) setTimeout(() => { still = 0; });
     if (__slAim?.id !== "mouse") return;
     eat(e);
     if (e.button === 2) { menu = performance.now(); if (__slAim.on) __slFlip(); }

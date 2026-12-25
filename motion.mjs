@@ -42,7 +42,7 @@ const RUNTIME = String.raw`
 // What the defense is really in. Man: somebody (or a hole left by a blitz) for each receiver. Zone: spots.
 function __moRead(P) {
   const nb = P.defs.find((d) => d.id === "NB") ?? null, on = P.defs.find((d) => d.role.m === "H") ?? null;
-  return { man: P.defs.some((d) => /^[XHYZ]$/.test(d.role.m ?? "")), on, nb: on ?? nb, blitz: !on && !!nb?.role.r, slot: !P.lab?.H || /slot/i.test(P.lab.H) ? "slot" : P.lab.H };
+  return { man: P.defs.some((d) => /^[XHYZ]$/.test(d.role.m ?? "")), on, nb: on ?? nb, blitz: !on && !!nb?.role.r, slot: !P.lab?.H || /slot/i.test(P.lab.H) ? "slot" : P.lab.H === "TE2" ? "second tight end" : P.lab.H };
 }
 // The answer, once this snap's motion has been run.
 function __moKnown(P) { const G = $game; return P && G.mo && G.mo === G.snaps?.[G.i] && G.motionUsed && G.phase !== "motion" ? __moRead(P) : null; }
@@ -102,7 +102,7 @@ function __moTags() {
     const u = __rbPx(p[2]) / $dpr, y = p[1] - 27 * u - 9;
     C.save(); C.setLineDash([]); C.font = '800 12px "Rethink Sans",sans-serif'; C.textAlign = "center"; C.textBaseline = "middle";
     const w = C.measureText(text).width + 12, W = C.canvas.width / $dpr, x = Math.min(W - w / 2 - 3, Math.max(w / 2 + 3, p[0]));
-    C.fillStyle = "rgba(10,20,15,.88)"; C.fillRect(x - w / 2, y - 9, w, 18); C.fillStyle = col; C.fillRect(x - w / 2, y + 7, w, 2); C.fillText(text, x, y - .5); C.restore();
+    C.fillStyle = "rgba(10,20,15,.88)"; C.fillRect(x - w / 2, y - 9, w, 18); C.fillStyle = col; C.fillRect(x - w / 2, y + 7, w, 2); C.fillStyle = "#fff"; C.fillText(text, x, y - .5); C.restore();
   };
   if (k.on) tag(k.on, "Follows him", __moCol.man);
   else if (k.blitz) tag(k.nb, "Blitzing", __moCol.hot);

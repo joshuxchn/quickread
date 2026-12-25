@@ -58,3 +58,11 @@ Speeds, times, curve shape, pull limits, aim dots, landing mark, poses, spin and
 - `dragthrow.mjs`: all of it. The numbers are at the top.
 
 No Retro Bowl code or art is used. The rules were studied and written again from scratch.
+
+## Full screen
+
+Press the button in the corner of the field, or F. Press F or Esc to leave. If the browser refuses real full screen (iPhone), the game fills the page instead.
+
+## Pulls outside the field
+
+A pull can start beside or below the field, even on the Snap button, and can end anywhere, even outside the window. Near the bottom of the window a pull counts for more, so there is always room for a full one.
