@@ -31,6 +31,7 @@ export function addVersus(js) {
     setup: name("set up snap", `function (${N})\\(\\)\\{${h}\\.prev=null,${h}\\.prevB=null,${h}\\.prot="base"`),
     home: name("home", `function (${N})\\(\\)\\{${h}\\.mode="daily",${h}\\.tut=null`),
     hike: name("hike", `function (${N})\\(\\)\\{if\\(${h}\\.phase==="pre"\\)\\{if\\(${h}\\.mode==="tutorial"`),
+    prot: name("protection", `function (${N})\\(e\\)\\{if\\(${h}\\.phase!=="pre"\\|\\|${h}\\.prot===e\\|\\|`),
     pass: name("throw", `function (${N})\\(e,t,n=!1\\)\\{if\\(${h}\\.phase!=="live"\\)return;`),
     dump: name("checkdown", `(?:${N})==="5"\\|\\|(?:${N})==="c"\\?(${N})\\(\\)`),
     build: name("build play", `function (${N})\\(e,t="base"\\)\\{const n=e\\.fm\\?\\?"eleven"`),

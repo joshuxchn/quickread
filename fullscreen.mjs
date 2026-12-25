@@ -17,7 +17,7 @@ export function addFullScreen(js) {
   edit("render", `(function ${N}\\(\\)\\{${N}\\+\\+,${N}\\.forEach\\(e=>e\\(\\)\\))\\}`, (m) => `${m[1]};__fsSync()}`);
   edit("button", `(${N})\\.chip&&!\\((${N})&&!${N}\\.on\\)&&(${N})\\.jsx\\("div",\\{className:"chip"`, (m) => `!${m[2]}&&__fsButton(${m[3]}),${m[0]}`);
   // "See the grade" sits below the field, so it leaves full screen first.
-  edit("grade link", `className:"lnk",onClick:(${N}),children:"See the grade"`, (m) => `className:"lnk",onClick:()=>{if(!__fsOn)return ${m[1]}();__fsSet(false);setTimeout(${m[1]},120)},children:"See the grade"`);
+  edit("grade link", `className:"lnk",onClick:(${N}),children:"See the grade"`, (m) => `className:"lnk",onClick:()=>{if(!__fsOn)return ${m[1]}();__fsSet(false);setTimeout(${m[1]},120)},children:__sg.game.ev?.run?"See the play":"See the grade"`);
   // On a wide, low field the end of the play could scroll the view far past the spot. Never let it pass the spot.
   edit("view after the play", `camT=(${N})\\?(${N})\\(\\1\\[1\\],3,80,Math\\.max\\(0,(${N})\\.P\\.g-12\\)\\)`, (m) => `camT=${m[1]}?${m[2]}(${m[1]}[1],3,80,Math.max(0,Math.min(${m[3]}.P.g-12,${m[1]}[1]-3)))`);
   // The daily had no way out until all five throws were done.

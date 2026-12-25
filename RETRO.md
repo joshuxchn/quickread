@@ -26,6 +26,7 @@ Measured from the official web version (Poki, December 2026). It is a GameMaker 
 
 - Three views instead of one: back, front and side, because our camera sits behind the quarterback.
 - Farther players are smaller, but art pixels always cover whole screen pixels, so they stay crisp.
+- Dives and break-ups in different styles: see [PLAYS.md](PLAYS.md).
 - Added poses: a three-frame wind-up (tied to `hitch.mjs`), a lineman's stance, a running catch and a touchdown celebration.
 - The field, crowd and ball are pixelated to match.
 

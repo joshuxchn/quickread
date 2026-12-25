@@ -24,8 +24,9 @@ export function sprites() {
     [[1, 3], [0, 6], [2, 3], [-2, 4]], [[-1, 3], [-4, 6], [3, 2], [3, 5]], [[-2, 3], [-5, 4], [2, 3], [5, 6]],
     [[2, 3], [-2, 4], [1, 3], [0, 6]], [[3, 2], [3, 5], [-1, 3], [-4, 6]], [[2, 3], [5, 6], [-2, 3], [-5, 4]],
   ];
-  const FRAMES = { run: 6, reach: 6, stand: 1, ready: 2, three: 1, block: 2, aim: 2, cock: 3, hitch: 4, throw: 2, jump: 5, dive: 3, fall: 2, point: 6, td: 2 };
-  const FPS = { run: 8, reach: 8, ready: 2, block: 4, aim: 6, jump: 8, dive: 8, fall: 3, point: 4, td: 4 };
+  const FRAMES = { run: 6, reach: 6, stand: 1, ready: 2, three: 1, block: 2, aim: 2, cock: 3, hitch: 4, throw: 2, jump: 5, dive: 3, fall: 2, point: 6, td: 2,
+    layout: 4, tip: 4, scoop: 4, toe: 4, onehand: 5, swat: 4, rip: 3, hit: 3, wave: 2, give: 2, take: 1 };
+  const FPS = { run: 8, reach: 8, ready: 2, block: 4, aim: 6, jump: 8, dive: 8, fall: 3, point: 4, td: 4, onehand: 8, wave: 5 };
 
   function raster(pose, view, n, o) {
     const g = new Array(W * HT).fill("");
@@ -110,7 +111,7 @@ export function sprites() {
     const STAND = [[0, 3], [-2, 6], [2, 3], [2, 6]], BENT = [[2, 3], [-1, 6], [4, 3], [3, 6]];
 
     // ---- lying and falling figures ----
-    const flat = (y, slope, face) => {
+    const flat = (y, slope, face, one) => {
       const x = CX - 9;
       const at = (i) => y - Math.round(slope * i / 16);
       line(x, at(0) - 1, x + 4, at(4), "c"); line(x - 1, at(0), x + 4, at(4) + 1, "C");
@@ -118,7 +119,8 @@ export function sprites() {
       for (let i = 4; i < 8; i++) box(x + i, at(i) - 1, 1, 3, i < 6 ? "P" : "p");
       for (let i = 8; i < 14; i++) { box(x + i, at(i) - 2, 1, 4, "J"); px(x + i, at(i) + 1, "j"); }
       if (o.ball) ball(x + 17, at(18), 1);
-      line(x + 13, at(13), x + 17, at(17) + 1, "J"); line(x + 17, at(17) + 1, x + 20, at(20) + 1, "K");
+      if (one) { line(x + 13, at(13), x + 18, at(18) - 1, "J"); line(x + 18, at(18) - 1, x + 23, at(23) - 2, "K"); line(x + 10, at(10) + 1, x + 7, at(7) + 2, "k"); }
+      else { line(x + 13, at(13), x + 17, at(17) + 1, "J"); line(x + 17, at(17) + 1, x + 20, at(20) + 1, "K"); }
       head(face, x + 12, at(14) - 6);
     };
 
@@ -204,6 +206,54 @@ export function sprites() {
       // First down: up off the grass, arm up, then chop it forward.
       if (n < 1) upright(both(view) ? view : "f", { crouch: 3, wide: 1, la: "in", ra: "in" });
       else upright(both(view) ? view : "f", { la: "down", ra: n === 1 ? "down" : n === 2 || n === 4 ? "up" : "point" });
+    } else if (pose === "layout" || pose === "tip") {
+      // Flat out for the ball, always drawn from the side: leaves his feet, full stretch, lands, slides. "tip" is a defender doing it with one arm.
+      const one = pose === "tip" ? 1 : 0;
+      flat(FOOT - [9, 8, 2, 1][n], [8, 2, -1, 0][n], "s", one && n < 3);
+    } else if (pose === "scoop") {
+      // Down on his knees for a low ball: gets his hands under it, then cradles it.
+      const c = [2, 4, 4, 3][n];
+      if (both(view)) { const s = upright(view, { crouch: c, wide: 1, la: "in", ra: "in" }); if (b && n > 0) ball(s.x + 3, n > 2 ? s.top + 4 : FOOT - 3, 1); }
+      else { const s = side({ legs: n ? [[3, 4], [-2, 6], [1, 4], [-4, 6]] : BENT, crouch: c, lean: n > 2 ? 1 : 4, near: n > 2 ? [2, 3, 4, 3] : [3, 4, 6, 6], far: n > 2 ? [3, 2, 5, 3] : [4, 3, 8, 6] }); if (b && n > 0) ball(s.hx + (n > 2 ? 4 : 9), n > 2 ? s.top + 3 : FOOT - 2, 1); }
+    } else if (pose === "toe") {
+      // Sideline catch: up on his toes, reaching out over the line, feet dragging.
+      const L = [[[1, 3], [0, 6], [-2, 3], [-4, 6]], [[-2, 3], [-4, 6], [-3, 3], [-6, 6]], [[-3, 3], [-6, 6], [-4, 3], [-8, 6]], [[-2, 3], [-3, 6], [-4, 3], [-7, 6]]][n];
+      const s = side({ legs: L, up: n === 1 ? 1 : 0, lean: [2, 4, 5, 4][n], near: n < 2 ? [3, -3, 6, -6] : [-1, 3, 3, 4], far: n < 2 ? [4, -2, 8, -4] : [1, 3, 4, 3], tuck: b && n > 1 });
+      if (b && n === 1) ball(s.hx + 10, s.top - 6);
+    } else if (pose === "onehand") {
+      const lift = [0, 4, 7, 4, 0][n], air = lift > 0;
+      if (both(view)) {
+        const s = upright(view, { up: lift, l: lift, r: lift + (air ? 3 : 0), crouch: air ? 0 : 1, la: "back", ra: air ? "up" : "in", dx: air ? 1 : 0, tuck: b && n > 3 });
+        if (b && (n === 2 || n === 3)) ball(view === "f" ? s.x + 8 : s.x + 8, s.top - 9 + (n > 2 ? 4 : 0));
+      } else {
+        const s = side({ legs: air ? [[-1, 3], [-4, 4], [2, 3], [1, 6]] : BENT, up: lift, crouch: air ? 0 : 1, lean: 1, near: air ? [3, -4, 5, -8] : [1, 3, 4, 3], far: [-3, 2, -5, 4], tuck: b && n > 3 });
+        if (b && (n === 2 || n === 3)) ball(s.hx + 7, s.top - 11 + (n > 2 ? 4 : 0));
+      }
+    } else if (pose === "swat") {
+      // Goes up and hammers the ball down.
+      const lift = [0, 5, 4, 0][n];
+      if (both(view)) {
+        const s = upright(view, { up: lift, l: lift, r: lift + (lift ? 2 : 0), crouch: n % 3 ? 0 : 2, la: n === 1 ? "out" : "in", ra: ["back", "up", "", "in"][n] });
+        if (n === 2) { const f = view === "f" ? -1 : 1, sx = view === "f" ? s.x : s.x + 7; line(sx, s.top + 1, sx + 3 * f, s.top - 1, "J"); line(sx + 3 * f, s.top, sx + 7 * f, s.top + 4, "K"); }
+      } else side({ legs: lift ? [[-2, 3], [-4, 5], [2, 3], [0, 6]] : BENT, up: lift, crouch: lift ? 0 : 2, lean: [1, 1, 3, 2][n], near: [[-3, 1, -5, -2], [1, -4, 0, -9], [4, -1, 8, 3], [3, 3, 5, 5]][n], far: [[2, 3, 4, 4], [-2, 2, -4, 3], [-2, 2, -4, 3], [2, 3, 4, 5]][n] });
+    } else if (pose === "rip") {
+      // Hooks an arm through his hands from behind, then yanks it back.
+      if (both(view)) upright(view, { wide: 1, l: n === 1 ? 2 : 0, r: 0, crouch: n > 1 ? 2 : 1, la: n > 1 ? "out" : "in", ra: ["out", "point", "back"][n], dx: [0, 2, -1][n] });
+      else side({ legs: n > 1 ? BENT : LEG[n ? 2 : 1], crouch: n > 1 ? 2 : 0, lean: [3, 5, 0][n], near: [[4, -2, 7, -3], [5, 0, 10, 1], [2, 3, -2, 5]][n], far: [[3, 2, 5, 3], [3, 3, 6, 4], [-2, 3, -4, 4]][n] });
+    } else if (pose === "hit") {
+      // Shoulder first into the catch.
+      if (both(view)) upright(view, { crouch: [3, 2, 1][n], wide: 2, l: n ? 0 : 2, r: 0, la: "in", ra: n === 1 ? "out" : "in", dx: [0, 2, 1][n] });
+      else side({ legs: [BENT, LEG[1], LEG[2]][n], crouch: [3, 2, 1][n], lean: [5, 6, 4][n], near: [[-1, 3, 3, 4], [1, 2, 5, 2], [3, 3, 7, 3]][n], far: [2, 3, 5, 5] });
+    } else if (pose === "wave") {
+      // "No catch": arms crossing low and wide.
+      upright(both(view) ? view : "f", { wide: 1, la: n ? "in" : "out", ra: n ? "in" : "out" });
+    } else if (pose === "give") {
+      // Quarterback holding the ball out for the runner, then the empty hand.
+      if (both(view)) { const s = upright(view, { wide: 1, crouch: 1, la: "in", ra: "point" }); if (!n) ball(view === "f" ? s.x - 9 : s.x + 14, s.top + 1, 1); }
+      else { const s = side({ legs: BENT, crouch: 1, lean: 2, near: [4, 3, 8, 4], far: [3, 3, 6, 5] }); if (!n) ball(s.hx + 11, s.top + 4, 1); }
+    } else if (pose === "take") {
+      if (both(view)) upright(view, { crouch: 1, l: 2, la: "in", ra: "in" });
+      else side({ legs: LEG[1], lean: 2, near: [3, 1, 5, 2], far: [2, 4, 5, 5] });
     } else if (pose === "td") upright(both(view) ? view : "f", { up: n * 2, l: n * 2, r: n * 2, la: "up", ra: "up" });
 
     if (o.hat && hatAt) {

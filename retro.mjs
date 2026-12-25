@@ -104,8 +104,8 @@ function __rbShadow(x, y, px, w) {
   $ctx.fillRect(-w + 1, -1, 2 * w - 2, 1); $ctx.fillRect(-w, 0, 2 * w, 1); $ctx.fillRect(-w + 1, 1, 2 * w - 2, 1);
   $ctx.restore();
 }
-const __rbLift = 1.7;
-function __rbTop(e) { return $game.car === e && ["dead", "done"].includes($game.phase) ? 1 : 0; }
+const __rbLift = 1.7, __rbFlat = new Set(["dive", "layout", "tip"]);
+function __rbTop(e) { if (typeof __dvTop === "function" && __dvTop(e)) return 2; return $game.car === e && ["dead", "done"].includes($game.phase) ? 1 : 0; }
 function __rbNow() { return $game.phase === "replay" ? $game.rt : $game.t; }
 
 // Which animation is this player in, and which frame?
@@ -120,6 +120,9 @@ function __rbPose(e, P, s, T, wall) {
   if (rest && !s.rest) s.rest = wall; if (!rest) s.rest = 0;
   const since = s.rest ? wall - s.rest : 0, go = s.v > .7 && !s.rest;
   if (pre) return line ? ["three", 0] : go ? run() : e.k === "qb" ? ["ready", 0] : e.side === "def" ? loop("ready") : ["stand", 0];
+
+  if (P.ru && typeof __ruPose === "function") { const p = __ruPose(e, P, s, T, wall, since, at, loop, run); if (p) return p; }   // a handoff (runs.mjs)
+  else if (typeof __dvPose === "function") { const p = __dvPose(e, P, s, T, wall, since); if (p) return p; }            // dives and break-ups (dives.mjs)
 
   if (e.k === "qb") {
     if (G.qbDown) return ["fall", at("fall", T - (G.tA ?? T))];
@@ -137,7 +140,7 @@ function __rbPose(e, P, s, T, wall) {
     return T < .5 ? run() : loop("aim");
   }
 
-  const car = over && thrown ? G.car : null, catchAt = thrown ? (over ? G.tA : G.ball?.t1 ?? 1e9) : 1e9;
+  const car = over && thrown ? G.car : null, catchAt = thrown ? (over ? G.tA : G.thr?.t1 ?? G.ball?.t1 ?? 1e9) : 1e9;
   const td = !!ev?.td, target = thrown && (ev.kind === "check" ? e.k === "rb" : P.recs[ev.ri] === e);
   const end = car?.run ? car.run.t1 : 1e9;
   if (e === car) {
@@ -196,11 +199,13 @@ function __rbPlayer(e, P, foot, tint, hat, x, y) {
 
   let [pose, n, hold] = __rbPose(e, P, s, T, wall);
   let v = s.view, flip = s.flip;
-  if (pose === "dive" || pose === "fall") { if (!s.fell) { s.fell = 1; s.fallFlip = Math.abs(s.vx) > .4 ? s.vx < 0 : s.id % 2 === 1; } flip = s.fallFlip; } else s.fell = 0;
+  const flat = __rbFlat.has(pose);
+  if (flat || pose === "fall") { if (!s.fell) { s.fell = 1; s.fallFlip = Math.abs(s.vx) > .4 ? s.vx < 0 : s.id % 2 === 1; } flip = s.fallFlip; } else s.fell = 0;
   if (["td", "point"].includes(pose)) v = "f";
-  if (v !== "s" && pose !== "dive" && !(pose === "fall" && n)) flip = false;
+  if (pose === "toe") { v = "s"; flip = x < 26.65; }
+  if (v !== "s" && !flat && pose !== "toe" && !(pose === "fall" && n)) flip = false;
   const after = G.ev && G.ev.kind !== "sack" && !["live", "flight"].includes(G.phase) && T >= (G.tA ?? 1e9);
-  const ball = (after && G.car === e && G.ev.kind !== "pbu" && !["td", "point"].includes(pose)) || (e.k === "qb" && (!!G.qbDown || !!hold));
+  const ball = (after && G.car === e && G.ev.kind !== "pbu" && !["td", "point"].includes(pose)) || !!hold || (e.k === "qb" && !!G.qbDown && !P.ru);
 
   const w = G.sty || $sty[0], skin = [["#c98a5b", "#a06a40"], ["#8d5a3a", "#6c4229"], ["#6b4128", "#4d2d1b"], ["#e0ad82", "#b98457"]][(s.id * 7 + (P.sn?.seed || 0)) % 4];
   const jer = off ? tint || w.jer : $navy, hel = off ? w.hel : "#24345a", num = off ? (tint ? "#ffffff" : w.ink || "#4b5550") : "#ffffff";
@@ -212,7 +217,7 @@ function __rbPlayer(e, P, foot, tint, hat, x, y) {
   };
   const key = [pose, n, v, +ball, +hat, lab, jer, hel, num, trim, sock, skin[0]].join();
   const pic = __rbPic(key, __rb.W, __rb.HT, () => __rb.raster(pose, v, n, { num: lab, ball, hat }), pal);
-  const px = s.px = __rbPx($proj(x, y, 0)[2], s.px), u = px / $dpr, low = pose === "dive" || (pose === "fall" && n);
+  const px = s.px = __rbPx($proj(x, y, 0)[2], s.px), u = px / $dpr, low = flat || (pose === "fall" && n);
   __rbShadow(foot[0], foot[1], px, low ? 10 : 6);
   __rbBlit(pic, foot[0], foot[1], px, __rb.CX, __rb.FOOT, flip);
   // Middle, width, helmet height and size: the game places its name tags with these.

@@ -52,6 +52,7 @@ function __moShare(t) {
   return e(t / __mo.out) - e((t - __mo.out - __mo.hold) / __mo.back);
 }
 function __moStep(P) {
+  if (typeof __ruSettle === "function") __ruSettle();   // players still walking to their spots after an audible
   const G = $game, t = G.mt, r = P.rec.H, x0 = r.path[0][0], y0 = r.path[0][1], dir = __moIn(x0), far = Math.min(__mo.max, Math.max(__mo.min, Math.abs(x0 - 26.65) + 3.5));
   const o = __moShare(t), late = __moShare(t - __mo.lag), k = __moRead(P);
   r.p = [x0 + dir * far * o, y0 - 1.6 * Math.min(1, o * 3)];

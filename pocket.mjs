@@ -124,7 +124,7 @@ function __pkTap(P, i, type) {
   const off = () => __pkKeys.clear();
   window.addEventListener("keydown", (e) => {
     const k = __pkMap[e.code]; if (!k || e.ctrlKey || e.metaKey || e.altKey || e.target?.closest?.("input,textarea,select") || document.querySelector("[role=dialog],.modal")) return;
-    __pkKeys.add(k); if (__pkCan() && $game.phase === "live") e.preventDefault();
+    __pkKeys.add(k); if (__pkCan() && ($game.phase === "live" || ($game.phase === "after" && $game.P?.ru))) e.preventDefault();
   }, true);
   window.addEventListener("keyup", (e) => { const k = __pkMap[e.code]; if (k) __pkKeys.delete(k); }, true);
   window.addEventListener("blur", off); document.addEventListener("visibilitychange", off);

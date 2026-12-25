@@ -102,6 +102,32 @@ export function versus(G) {
     } while (best.q > 1 && performance.now() < end);
     return best;
   }
+  // ---- changing the play at the line. The defense keeps its call; only your play changes.
+  let aud = null;
+  const fits = (k) => { const w = G.works[k] ?? {}, n = { c0: "Cover 0", c1: "Cover 1", c2: "Cover 2", c2m: "2-Man", c3: "Cover 3", c4: "Quarters" }; return Object.keys(n).filter((c) => w[c] >= .2).sort((a, b) => w[b] - w[a]).slice(0, 2).map((c) => n[c]); };
+  function audibles() {
+    const sn = h.snaps[h.i];
+    if (!aud || !aud.list.some((x) => x.sn === sn)) {
+      const fm = sn.fm ?? "eleven", g = sn.sit.g, form = G.book[sn.ck].f, list = [{ ck: sn.ck, sn }], names = new Set([G.book[sn.ck].n]), end = performance.now() + 260;
+      const all = (g <= 20 ? G.redPlays.filter((k) => fm === "eleven" || "DS".includes(G.book[k].f)) : fm === "eleven" ? G.plays : G.fits[fm]).filter((k) => k !== sn.ck && !(g < 14 && G.book[k].deep)).map((k) => [k, rnd() + (G.book[k].f === form ? .35 : 0)]).sort((a, b) => b[1] - a[1]).map((x) => x[0]);
+      const spare = [];
+      for (const k of all) {
+        if (list.length >= 5 || performance.now() > end) break;
+        if (names.has(G.book[k].n)) continue;
+        try { const c = G.flags([{ ...sn, ck: k }], 1e3)[0], q = grade(c); if (q == null) { spare.push([k, c]); continue; } names.add(G.book[k].n); list.push({ ck: k, sn: c }); } catch {}
+      }
+      // Plays with nobody well open are still real choices; use them only to fill the list.
+      for (const [k, c] of spare) { if (list.length >= 4) break; if (names.has(G.book[k].n)) continue; try { if (!G.build(c).ok) continue; } catch { continue; } names.add(G.book[k].n); list.push({ ck: k, sn: c }); }
+      aud = { list };
+    }
+    return aud.list.map((x) => ({ ck: x.ck, n: G.book[x.ck].n, on: x.sn === sn, t: fits(x.ck).length ? `Best against ${fits(x.ck).join(", ")}` : "No clear favorite" }));
+  }
+  function audible(i) {
+    const x = aud?.list[i], old = h.snaps[h.i]; if (!x || x.sn === old || h.phase !== "pre") return false;
+    const prot = h.prot, chip = h.chip, seen = h.mo === old;
+    h.snaps[h.i] = x.sn; h.prot = ""; G.prot(prot || "base"); if (!h.prot) { h.prot = " "; G.prot("base"); }
+    if (seen) h.mo = x.sn; h.chip = chip; G.render(); return true;
+  }
   function yourPlan() {
     const sit = situation(), want = band(sit, levels[v.level].mix);
     if (v.level !== "mac") return { sit, want };
@@ -227,6 +253,8 @@ export function versus(G) {
   // ---- after the whistle
   function record(e, P, yds) {
     const s = v.st[v.poss], a = P.recs[e.ri];
+    if (v.poss === "you") { v.runs = [...(v.runs ?? []), e.run ? 1 : 0].slice(-6); }
+    if (e.run) { s.r = (s.r || 0) + 1; s.ry = (s.ry || 0) + yds; if (e.td) s.rtd = (s.rtd || 0) + 1; h.reveal = 0; return; }
     if (e.kind === "sack") s.s++;
     else { s.a++; if (e.kind === "comp" || e.kind === "check") { s.c++; s.y += yds; if (e.td) s.td++; } if (e.kind === "int") s.i++; }
     if (v.poss === "you") {
@@ -269,7 +297,7 @@ export function versus(G) {
     record(e, P, yds);
     v.drv.n++; v.drv.y += yds;
     const name = `${P.con.n} against ${P.pk.name || coverName(P)}`;
-    v.lastPlay = `${p === "you" ? "You ran" : "They ran"} ${name}.`;
+    v.lastPlay = e.run ? `You handed off against ${P.pk.name || coverName(P)}.` : `${p === "you" ? "You ran" : "They ran"} ${name}.`;
     let used = 6, over = false; v.msg = "";
     const hurry = (v.q === 2 || v.q === 4) && v.clk <= 120, sent = `${v.drv.n} play${v.drv.n === 1 ? "" : "s"}, ${v.drv.y} yards`;
     if (e.td || (!sack && !inc && e.kind !== "int" && yds >= d.g)) { score(p, 7, `Touchdown, ${sent}`); turnover(70, p === "you" ? "Touchdown!" : "Touchdown, computer."); over = true; }
@@ -417,7 +445,7 @@ export function versus(G) {
     const box = (...c) => J.jsx("div", { className: "vs-panel", "aria-live": "polite", children: J.jsx("div", { children: c.map((x, i) => J.jsx(J.Fragment, { children: x }, i)) }) }, "vspanel");
     const nextBtn = J.jsxs("button", { type: "button", className: "btn hot", onClick: (e) => { e.currentTarget.blur(); early() || next(); }, children: [nextLabel(), " ", J.jsx("kbd", { children: "Space" })] });
     if (v.stage === "over") {
-      const s = (k) => { const x = v.st[k]; return `${x.c}/${x.a}, ${x.y} yards, ${x.td} TD, ${x.i} INT, sacked ${x.s}`; };
+      const s = (k) => { const x = v.st[k]; return `${x.c}/${x.a}, ${x.y} yards, ${x.td} TD, ${x.i} INT, sacked ${x.s}${x.r ? `. ${x.r} run${x.r === 1 ? "" : "s"}, ${x.ry} yards${x.rtd ? `, ${x.rtd} TD` : ""}` : ""}`; };
       return box(J.jsx("h3", { children: v.you > v.cpu ? `You win, ${v.you}–${v.cpu}` : `The computer wins, ${v.cpu}–${v.you}` }),
         J.jsxs("div", { className: "vs-go", children: [J.jsx("button", { type: "button", className: "btn hot", onClick: () => { set.level = v.level; set.len = v.len; open(); }, children: "Play again" }), J.jsx("button", { type: "button", className: "btn ghost", onClick: leave, children: "Home" })] }),
         J.jsxs("dl", { children: [J.jsx("dt", { children: "You" }), J.jsx("dd", { children: s("you") }), J.jsx("dt", { children: "Computer" }), J.jsx("dd", { children: s("cpu") })] }),
@@ -441,7 +469,7 @@ export function versus(G) {
 
   weather(set.weather, 1);
   try { if (new URLSearchParams(location.search).get("play") === "vs") setTimeout(() => (v && v.stage !== "over" ? resume() : open()), 300); } catch {}
-  return { card, bar, panel, next, nextLabel, dead, open, call, fourth, skip, leave, weather, draw, get v() { return v; }, set v(x) { v = x; }, get ai() { return ai; }, levels, situation };
+  return { audibles, audible, card, bar, panel, next, nextLabel, dead, open, call, fourth, skip, leave, weather, draw, get v() { return v; }, set v(x) { v = x; }, get ai() { return ai; }, levels, situation };
 }
 
 export const versusCss = `
