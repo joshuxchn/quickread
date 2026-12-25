@@ -264,7 +264,7 @@ export function versus(G) {
     if (!v || (v.stage !== "play" && v.stage !== "cpu") || h.phase !== "dead" || !h.ev) return;
     ai = null; v.gone = "";
     const e = h.ev, P = h.P, d = v.d, p = v.poss, sack = e.kind === "sack", inc = e.kind === "pbu";
-    let yds = sack ? -7 : e.kind === "comp" || e.kind === "check" ? Math.round(e.yds ?? 0) : 0;
+    let yds = sack ? -(e.loss ?? 7) : e.kind === "comp" || e.kind === "check" ? Math.round(e.yds ?? 0) : 0;
     if (e.td) yds = d.g;
     record(e, P, yds);
     v.drv.n++; v.drv.y += yds;
@@ -405,8 +405,8 @@ export function versus(G) {
     if (!v) return null;
     const d = v.d;
     return J.jsxs("div", { className: "vs-bar", children: [
-      J.jsxs("div", { className: v.poss === "you" ? "tm on" : "tm", children: [J.jsx("span", { children: "You" }), J.jsx("b", { children: v.you })] }),
-      J.jsxs("div", { className: v.poss === "cpu" ? "tm on" : "tm", children: [J.jsx("span", { children: "CPU" }), J.jsx("b", { children: v.cpu })] }),
+      J.jsxs("div", { className: v.stage !== "over" && v.poss === "you" ? "tm on" : "tm", children: [J.jsx("span", { children: "You" }), J.jsx("b", { children: v.you })] }),
+      J.jsxs("div", { className: v.stage !== "over" && v.poss === "cpu" ? "tm on" : "tm", children: [J.jsx("span", { children: "CPU" }), J.jsx("b", { children: v.cpu })] }),
       J.jsxs("div", { className: "st", children: [J.jsx("b", { children: v.stage === "over" ? "Final" : v.q > 4 ? "Overtime" : `Q${v.q} ${mmss(Math.max(0, v.clk))}` }),
         v.stage !== "over" && J.jsx("span", { children: `${nth(d.down)} & ${d.togo >= d.g ? "goal" : d.togo}, ${spotOf(d.g)}` })] }),
       J.jsxs("div", { className: "ac", children: [J.jsx("span", { className: v.level === "mac" ? "lv mac" : "lv", children: levels[v.level].n }), wxButton(J), J.jsx("button", { type: "button", onClick: leave, children: "Leave" })] }),
@@ -419,9 +419,9 @@ export function versus(G) {
     if (v.stage === "over") {
       const s = (k) => { const x = v.st[k]; return `${x.c}/${x.a}, ${x.y} yards, ${x.td} TD, ${x.i} INT, sacked ${x.s}`; };
       return box(J.jsx("h3", { children: v.you > v.cpu ? `You win, ${v.you}–${v.cpu}` : `The computer wins, ${v.cpu}–${v.you}` }),
+        J.jsxs("div", { className: "vs-go", children: [J.jsx("button", { type: "button", className: "btn hot", onClick: () => { set.level = v.level; set.len = v.len; open(); }, children: "Play again" }), J.jsx("button", { type: "button", className: "btn ghost", onClick: leave, children: "Home" })] }),
         J.jsxs("dl", { children: [J.jsx("dt", { children: "You" }), J.jsx("dd", { children: s("you") }), J.jsx("dt", { children: "Computer" }), J.jsx("dd", { children: s("cpu") })] }),
-        J.jsx("ol", { children: v.log.map((l, i) => J.jsx("li", { children: `${l.q > 4 ? "OT" : `Q${l.q}`} ${who(l.p)}: ${l.what} (${l.s[0]}–${l.s[1]})` }, i)) }),
-        J.jsxs("div", { className: "vs-go", children: [J.jsx("button", { type: "button", className: "btn hot", onClick: () => { set.level = v.level; set.len = v.len; open(); }, children: "Play again" }), J.jsx("button", { type: "button", className: "btn ghost", onClick: leave, children: "Home" })] }));
+        J.jsx("ol", { children: v.log.map((l, i) => J.jsx("li", { children: `${l.q > 4 ? "OT" : `Q${l.q}`} ${who(l.p)}: ${l.what} (${l.s[0]}–${l.s[1]})` }, i)) }));
     }
     if (v.wait) return box(J.jsx("p", { className: "vs-msg", children: v.msg }), nextBtn);
     if (v.stage === "fourth") {

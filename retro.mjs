@@ -124,6 +124,9 @@ function __rbPose(e, P, s, T, wall) {
   if (e.k === "qb") {
     if (G.qbDown) return ["fall", at("fall", T - (G.tA ?? T))];
     if (ev && ev.kind === "sack" && over) return ["fall", 1];
+    const gone = P.sl?.t0 ?? (thrown ? ev.at ?? ev.tRel ?? G.thr?.t0 ?? G.tA : 1e9), hop = P.hop;
+    if (hop && T >= hop[0] && T < Math.min(hop[1], gone)) return ["hitch", Math.min(3, Math.floor(4 * (T - hop[0]) / (hop[1] - hop[0])))];
+    if (P.pkMove && T >= .3 && T < gone && s.v > 1.4) return [...run(), 1];   // moving in the pocket, ball in both hands
     const own = typeof __slPose === "function" && !G.qbDown ? __slPose(P, T) : null; // Retro Bowl style throwing has its own poses
     if (own) return own;
     const rel = thrown ? ev.tRel ?? G.thr?.t0 ?? G.tA : 1e9;
@@ -183,7 +186,7 @@ function __rbPlayer(e, P, foot, tint, hat, x, y) {
   let fx = 0, fy = off ? 1 : -1;
   const free = !["pre", "intro"].includes(G.phase) && e.k !== "ol" && e.lab !== "DL" && e.k !== "qb";
   if (free && s.v > .9 && (off || s.v > 4.6 || s.vy < 0 || G.ev)) { fx = s.vx; fy = s.vy; }
-  if (e.k === "qb" && s.v > 3 && Math.abs(s.vx) > Math.abs(s.vy)) { fx = s.vx; fy = s.vy; }
+  if (e.k === "qb" && s.v > (P.pkMove ? 1.4 : 3) && T < (P.sl?.t0 ?? 1e9) && Math.abs(s.vx) > Math.abs(s.vy)) { fx = s.vx; fy = s.vy; }
   const bias = s.view === "s" ? .85 : 1.25, sideOn = Math.abs(fx) > Math.abs(fy) * bias;
   const view = sideOn ? "s" : fy > 0 ? "b" : "f";
   if (view !== s.view && (!s.turn || wall - s.turn > .1)) { s.view = view; s.turn = wall; }

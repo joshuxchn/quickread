@@ -3,7 +3,7 @@
 // Font: Departure Mono by Helena Zhang (SIL Open Font License, fonts/departure-mono-LICENSE.txt).
 import fs from "node:fs";
 
-export const palette = { page: "#c8cac3", block: "#b7bab1", rule: "#a5a99f", ink: "#24292b", quiet: "#565d5b", moss: "#5d705a", brick: "#8f4e3f", slate: "#4f6272", chart: "saturate(.42) contrast(.95)" };
+export const palette = { page: "#c8cac3", block: "#b7bab1", rule: "#a5a99f", ink: "#24292b", quiet: "#434a48", moss: "#5d705a", brick: "#7d3d30", slate: "#4f6272", chart: "saturate(.42) contrast(.95)" };
 
 export function addLook(js) {
   const at = js.lastIndexOf("export{");
@@ -14,7 +14,9 @@ export function addLook(js) {
   const swap = (s) => s.replaceAll('"Rethink Sans"', '"Departure Mono"');
   // Labels drawn on the field get square corners too.
   const code = `if(typeof document!=="undefined"&&document.head){const s=document.createElement("style");s.textContent=${JSON.stringify(css)};(document.body||document.head).append(s);document.fonts?.load('14px "Departure Mono"');`
-    + `if(typeof CanvasRenderingContext2D!=="undefined")CanvasRenderingContext2D.prototype.roundRect=function(x,y,w,h){this.rect(x,y,w,h)}}`;
+    + `if(typeof CanvasRenderingContext2D!=="undefined")CanvasRenderingContext2D.prototype.roundRect=function(x,y,w,h){this.rect(x,y,w,h)};`
+    // The motion message sits right under the odds, however tall they are.
+    + `let q=0;new MutationObserver(()=>{q||(q=requestAnimationFrame(()=>{q=0;const m=document.querySelector(".mo-card"),c=m&&document.querySelector(".game .side .card"),g=c&&c.closest(".game");if(g)g.style.setProperty("--mo-top",Math.round(c.getBoundingClientRect().bottom-g.getBoundingClientRect().top+18)+"px")}))}).observe(document.documentElement,{childList:true,subtree:true,characterData:true})}`;
   return `${swap(js.slice(0, at))}\n${code}\n${js.slice(at)}`;
 }
 
@@ -41,7 +43,7 @@ body{background:$page!important;color:$ink;font-family:var(--sans)}
 #root .top .help,#root .top .exit{background:none!important;border:0!important;min-height:36px;color:$ink!important}
 #root .pip{width:12px;height:12px;background:none!important;border:2px solid $rule!important;color:transparent!important}
 #root .pip.now{border-color:$ink!important}#root .pip.P,#root .pip.G{background:$moss!important;border-color:$moss!important}#root .pip.M,#root .pip.S{background:$quiet!important;border-color:$quiet!important}#root .pip.X{background:$brick!important;border-color:$brick!important}
-#root .foot{color:$quiet;font-size:12px;opacity:.8}#root .foot .lnk{color:inherit}
+#root .foot{color:$quiet;font-size:12px;opacity:1}#root .foot .lnk{color:inherit}
 
 /* home */
 #root .today{max-width:460px;margin-inline:auto}
@@ -59,7 +61,8 @@ body{background:$page!important;color:$ink;font-family:var(--sans)}
 /* game */
 #root .game{gap:32px;padding-top:4px;max-width:1360px}#root div:has(>.game)>.top{max-width:1360px}#root div:has(>.game)>.foot,#root .game~.foot{display:none}
 @media (min-width:961px){#root .game{grid-template-columns:minmax(0,1fr) 290px}}
-@media (min-width:641px){#root .game .screen{width:100%;max-height:calc(100vh - 236px);min-height:280px}html.qfs #root .game .screen{max-height:none;min-height:0}}
+@media (min-width:641px){#root .game .screen{width:100%;max-height:calc(100vh - 236px);min-height:280px}#root .game .stage:has(.vs-opts,.ctrl .coach,.vs-panel .vs-go) .screen{max-height:calc(100vh - 330px);min-height:240px}html.qfs #root .game .stage .screen{max-height:none;min-height:0}}
+
 #root .screen .banner>div{background:$page!important;color:$ink!important;border:0!important}#root .screen .banner *{color:$ink!important}#root .screen .clock i{background:$quiet!important}#root .screen .clock{background:$rule}
 html.vs #root .ctlrow{display:none!important}
 #root .screen .sit,#root .screen .chip,#root .screen .wxchip,#root .screen .frz{background:$page!important;color:$ink!important;border:0;font-size:13px;backdrop-filter:none}#root .screen .sit *,#root .screen .frz *{color:$ink!important;border-color:$rule}
@@ -83,7 +86,7 @@ html:not(.qfs) #root .coach,#root .side .coach{padding:0!important}
 
 /* score line and messages against the computer */
 #root .vs-bar{background:none;color:$ink;padding:4px 0 10px;margin:0;gap:8px 22px}
-#root .vs-bar .tm{padding-left:0;opacity:.5}#root .vs-bar .tm.on{opacity:1}#root .vs-bar .tm.on:before{display:none}#root .vs-bar .tm b{font-size:22px}#root .vs-bar .st,#root .vs-bar .st b{font-size:14px}
+#root .vs-bar .tm{padding-left:14px;opacity:1}#root .vs-bar .tm.on:before{background:$ink;width:8px;height:8px;margin-top:-4px}#root .vs-bar .tm b{font-size:22px}#root .vs-bar .st,#root .vs-bar .st b{font-size:14px}
 #root .vs-bar .ac button{background:none!important;color:$quiet!important;border:0!important;padding:0 6px;min-height:32px}#root .vs-bar .lv,#root .vs-bar .lv.mac{color:$quiet;opacity:1;font-size:13px}
 html.vs #root .top .exit,html.vs #root .top .tally{display:none!important}
 #root .vs-panel>div{background:none;color:$ink;padding:10px 0;margin:0}#root .vs-panel h3{color:$ink}#root .vs-panel ol{color:$quiet}#root .vs-panel p b{color:inherit}
@@ -99,11 +102,11 @@ html.vs #root .top .exit,html.vs #root .top .tally{display:none!important}
 #root .res .tag{background:none!important;color:$quiet!important;padding:0;font-size:14px;border:0}
 #root .res .big{font-size:44px!important;line-height:1.1;color:$ink}#root .res .big small{font-size:14px;color:$quiet}
 #root .res .meters li{font-size:14px}#root .res .meters .mb{height:10px;background:$block}#root .res .meters .mb b{background:$ink!important}#root .res .meters .full .mb b{background:$moss!important}#root .res .meters .mc{font-size:13px;color:$quiet}#root .res .meters *{font-size:14px}
-#root .p200{background:none!important;border:0!important;padding:14px 0!important}#root .p200 *{color:$ink;font-size:14px}#root .p200 span,#root .p200 small{color:$quiet}
-#root .fold{border-color:$rule;background:none}#root .fold summary{font-size:15px}#root .fold summary span{display:none}
+#root .p200{background:none!important;border:0!important;padding:14px 0!important}#root .p200 *{color:$ink;font-size:14px}#root .p200 *{opacity:1}#root .p200 span,#root .p200 small{color:$quiet}
+#root .fold svg,#root .fold canvas{filter:$chart}#root .opt{border:0!important;background:none!important;padding:10px 0}#root .opt em,#root .opt .rt u{border:0!important;padding:0!important;background:none!important;color:$quiet!important}#root .opt .bd{gap:4px 14px}#root .opt i{filter:saturate(.45)}#root .opt>b.long{font-size:14px!important}#root .fold{border-color:$rule;background:none}#root .fold summary{font-size:15px}#root .fold summary span{display:none}
 #root .side .res>.row{display:none}
 #root .whistle .wtag{background:none!important;color:$quiet!important;padding:0}#root .whistle .wsum b{font-size:22px}
-@media (min-width:961px){html:not(.qfs) #root .game{position:relative}html:not(.qfs) #root .ctrl .mo-card{position:absolute;right:max(3vw,18px);top:424px;width:290px;margin:0}}
+@media (min-width:961px){html:not(.qfs) #root .game{position:relative}html:not(.qfs) #root .ctrl .mo-card{position:absolute;right:max(3vw,18px);top:var(--mo-top,424px);width:290px;margin:0}}
 @media (min-width:961px){#root .whistle .wsum,#root .whistle .wcoach{display:none}}
 #root .tbeat{background:none;border:0;padding:4px 0;min-height:84px}#root .tbeat .tk,#root .tbeat .tk *{color:$quiet!important}#root .tape button:not(.tbeat){border:0!important}#root .tproof{background:none;border:0;padding:8px 0}#root .tproof *{font-size:13px!important}
 
@@ -116,14 +119,15 @@ html.vs #root .top .exit,html.vs #root .top .tally{display:none!important}
 /* end of the day */
 #root .fin-w:has(>.nx),#root .fin-w:has(>.tnudge),#root .fin-all:empty{display:none!important}#root .fin{gap:0}#root .fin svg{filter:$chart}#root .fin-hero,#root .fin-in{height:auto!important;min-height:0!important}#root .fin-w{margin-top:26px!important;margin-bottom:0!important}#root .sc *{border-color:$rule}#root .sc svg{clip-path:inset(4px)}#root .sc [class*=tag],#root .sc em{background:none!important;color:$quiet!important;padding:0!important}
 #root .fin-hero{background:none!important;color:$ink!important;min-height:0;padding:20px 0 10px}#root .fin-hero:before,#root .fin-hero:after,#root .fin-coin,#root .fin-w .nx,#root .tnudge,#root .played-like,#root .fin-hero .fin-verdict{display:none!important}
-#root .fin-hero *{color:$ink!important}#root .fin-in{display:block}#root .fin-rank{font-size:33px!important}#root .fin-rating b{font-size:44px!important}#root .fin-hero .pip{color:transparent!important}
+#root .fin-hero *{color:$ink!important}#root .fin-in{display:block;padding-block:0!important}#root .fin-rank{font-size:33px!important}#root .fin-rating b{font-size:44px!important}#root .fin-hero .pip{color:transparent!important}
 #root .fin-card,#root .sc{background:none!important;border:0!important;border-top:2px solid $rule!important;padding:14px 0!important}
 #root .share{background:$block!important;border:0!important}
 
 @media (max-width:640px){
+#root .throws b{font-size:17px!important}#root .throws b sup{margin-left:1px}
 #root .screen .frz{right:54px!important;top:8px!important}#root .top{padding:10px 14px 6px}#root .top .brand h1{font-size:20px}
 #root .today{padding-inline:14px}#root .vs-seg div{flex-wrap:nowrap}#root .vs-seg button{font-size:12px;padding:0 3px}#root .vs-seg button.mac{white-space:normal;line-height:1.1}
-#root .vs-bar{padding:4px 0 8px;gap:6px 12px}#root .vs-bar .ac button{font-size:13px;padding:0 4px}#root .vs-bar .vs-wx{display:none}#root .vs-bar .tm{padding-left:0}#root .vs-bar .st span{font-size:12px}
+#root .vs-bar{padding:4px 0 8px;gap:6px 12px}#root .vs-bar .ac button{font-size:13px;padding:0 4px}#root .vs-bar .vs-wx{display:none}#root .vs-bar .tm{padding-left:12px}#root .vs-bar .st span{font-size:12px}
 #root .ctlrow button{font-size:12px!important;padding:0 4px!important;flex:1 1 auto!important}#root .prot button{flex:1 1 0}#root .ctrl{gap:8px}
 #root .side{margin-top:12px}}
 `;

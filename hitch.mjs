@@ -104,14 +104,16 @@ function __hitchTime(P,i,type){
   return w;
 }
 function __hitchStart(i,type,auto){
+  const c0=(k)=>__hitchCfg[k==="lob"?"lob":"bullet"];
   const P=${H}.P;
   if(P.hitchGo)return false;
   if(P.hitch)return true;
   if(__hitchOff())return false;
   type=type||P.recs[i].tch;
+  if(typeof __pkTap==="function"&&__pkTap(P,i,type))return true;   // on the run: no wind-up, weaker throw (pocket.mjs)
   const w=__hitchTime(P,i,type);
   if(w<.02)return false;
-  P.hitch={i,type,auto,t0:${H}.t,t1:${H}.t+w,w};
+  P.hitch={i,type,auto,t0:${H}.t,t1:${H}.t+w,w,k:w/c0(type)};P.hop=[${H}.t,${H}.t+w];
   ${H}.aim=null;
   ${say}(type==="lob"?"Loading up the lob":"Loading up the bullet");
   return true;
@@ -125,7 +127,8 @@ function __hitchTick(t){
 }
 function __hitchStep(P){
   const x=P.hitch,c=__hitchCfg;
-  if(x&&!x.sl){const u=Math.min(1,Math.max(0,(${H}.t-x.t0)/x.w));P.hitchY=c.step*(x.w/c.bullet)*u*u*(3-2*u)}
+  // The hitch: a small hop back to gather himself, then a step into the throw.
+  if(x&&x.k){const u=Math.min(1,Math.max(0,(${H}.t-x.t0)/x.w)),f=Math.max(0,(u-.35)/.65);P.hitchY=c.step*x.k*(u<.35?-.35*Math.sin(Math.PI*u/.35):f*f*(3-2*f))}
   if(P.hitchY)P.qb.p=[P.qb.p[0],-5-1.6*(1-(1-Math.min(1,${H}.t/.45))**3)+P.hitchY];
 }
 function __hitchDraw(P){

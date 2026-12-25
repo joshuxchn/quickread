@@ -24,7 +24,7 @@ export function sprites() {
     [[1, 3], [0, 6], [2, 3], [-2, 4]], [[-1, 3], [-4, 6], [3, 2], [3, 5]], [[-2, 3], [-5, 4], [2, 3], [5, 6]],
     [[2, 3], [-2, 4], [1, 3], [0, 6]], [[3, 2], [3, 5], [-1, 3], [-4, 6]], [[2, 3], [5, 6], [-2, 3], [-5, 4]],
   ];
-  const FRAMES = { run: 6, reach: 6, stand: 1, ready: 2, three: 1, block: 2, aim: 2, cock: 3, throw: 2, jump: 5, dive: 3, fall: 2, point: 6, td: 2 };
+  const FRAMES = { run: 6, reach: 6, stand: 1, ready: 2, three: 1, block: 2, aim: 2, cock: 3, hitch: 4, throw: 2, jump: 5, dive: 3, fall: 2, point: 6, td: 2 };
   const FPS = { run: 8, reach: 8, ready: 2, block: 4, aim: 6, jump: 8, dive: 8, fall: 3, point: 4, td: 4 };
 
   function raster(pose, view, n, o) {
@@ -160,17 +160,18 @@ export function sprites() {
     } else if (pose === "block") {
       if (both(view)) upright(view, { crouch: 1, wide: 1, l: n, r: 1 - n, la: view === "b" ? "swing" : "in", ra: view === "b" ? "swing" : "in", dx: n });
       else side({ legs: n ? BENT : LEG[1], crouch: 1, lean: 3, near: [2, 2, 6, 1 + n], far: [3, 1, 7, n] });
-    } else if (pose === "aim" || pose === "cock") {
+    } else if (pose === "aim" || pose === "cock" || pose === "hitch") {
       // Ball held by the ear. "cock" is the wind-up: the ball drops back and the front foot steps.
-      const c = pose === "cock" ? n : -1;
+      // "hitch" is a hop to gather his feet, a landing, then a long step into the throw.
+      const c = pose === "cock" ? n : pose === "hitch" ? [0, 0, 1, 2][n] : -1, hop = pose === "hitch" ? [{ up: 2, l: 2, r: 3, wide: 0 }, { crouch: 2, wide: 1 }, { l: 4, wide: 1 }, { crouch: 1, wide: 2 }][n] : {};
       if (both(view)) {
-        const f = view === "f", s = upright(view, { wide: 1, l: c > 0 ? c : pose === "aim" ? n : 0, r: 0, crouch: c > 1 ? 1 : 0, la: f ? "" : "out", ra: f ? "out" : "", dx: c > 0 ? 1 : 0 });
+        const f = view === "f", s = upright(view, { wide: 1, l: c > 0 ? c : pose === "aim" ? n : 0, r: 0, crouch: c > 1 ? 1 : 0, la: f ? "" : "out", ra: f ? "out" : "", dx: c > 0 ? 1 : 0, ...hop });
         const y = s.top + 1, m = f ? -1 : 1, sx = f ? s.x - 2 : s.x + 8;
         const drop = Math.max(0, c) * 2;
         line(sx, y, sx + 3 * m, y + (c > 0 ? 1 : 0), "J"); line(sx + 3 * m, y, sx + (3 + (c > 0 ? 1 : 0)) * m, y - 3 + drop, "K");
         ball(sx + (3 + (c > 0 ? 1 : 0)) * m, y - 7 + drop);
       } else {
-        const s = side({ legs: [[-2, 3], [-3, 6], [3, 3 - (c > 0 ? 1 : 0)], [4, 6 - (c > 0 ? 1 : 0)]], lean: c > 0 ? -1 : 0, far: [3, 1, 6, 0] });
+        const s = side({ legs: [[-2, 3], [-3, 6], [3, 3 - (c > 0 ? 1 : 0)], [4, 6 - (c > 0 ? 1 : 0)]], lean: c > 0 ? -1 : 0, far: [3, 1, 6, 0], up: hop.up || 0, crouch: hop.crouch || 0 });
         const d = Math.max(0, c);
         line(s.hx, s.top + 1, s.hx - 4, s.top + d, "J"); line(s.hx - 4, s.top + d, s.hx - 4 - d, s.top - 3 + d, "K"); ball(s.hx - 5 - d, s.top - 7 + d);
       }
