@@ -2,14 +2,16 @@
 // Loads the game's public files from qbdimes.io as needed and keeps them in memory only.
 // Ads, analytics, score uploads and the online 1v1 server are switched off.
 // Adds a throwing wind-up (hitch.mjs), pixel-art graphics (retro.mjs) and Player vs Computer with a weather switch (versus.mjs)
-// and "Retro Bowl style" throwing (dragthrow.mjs).
+// "Retro Bowl style" throwing (dragthrow.mjs) and clearer motion before the snap (motion.mjs), and full screen (fullscreen.mjs).
 // Shows only those and the daily five-throw game.
-// Run with HITCH=0, RETRO=0, VERSUS=0 and/or DRAG=0 to switch one off. Player vs Computer needs the wind-up; Retro Bowl style throwing needs all three.
+// Run with HITCH=0, RETRO=0, VERSUS=0, DRAG=0, MOTION=0 and/or FULL=0 to switch one off. Player vs Computer needs the wind-up; Retro Bowl style throwing needs all three; motion needs the graphics.
 import http from "node:http";
 import { addHitch } from "./hitch.mjs";
 import { addRetro } from "./retro.mjs";
 import { addVersus } from "./versus.mjs";
 import { addDragThrow } from "./dragthrow.mjs";
+import { addMotion } from "./motion.mjs";
+import { addFullScreen } from "./fullscreen.mjs";
 
 const SITE = "https://qbdimes.io";
 const PORT = Number(process.env.PORT) || 5173;
@@ -27,7 +29,7 @@ async function load(path) {
   } else if (type.includes("javascript")) {
     body = body.toString().replace(/wss:\/\/[\w.-]+\.workers\.dev/g, `ws://localhost:${PORT}/offline`);
     if (/^\/assets\/index-/.test(path)) {
-      for (const [name, on, add] of [["wind-up", process.env.HITCH, addHitch], ["pixel graphics", process.env.RETRO, addRetro], ["player vs computer", process.env.VERSUS, addVersus], ["Retro Bowl style throwing", process.env.DRAG, addDragThrow]]) {
+      for (const [name, on, add] of [["wind-up", process.env.HITCH, addHitch], ["pixel graphics", process.env.RETRO, addRetro], ["player vs computer", process.env.VERSUS, addVersus], ["Retro Bowl style throwing", process.env.DRAG, addDragThrow], ["clearer motion", process.env.MOTION, addMotion], ["full screen", process.env.FULL, addFullScreen]]) {
         if (on === "0") continue;
         try {
           body = add(body);

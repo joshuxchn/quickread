@@ -1,0 +1,136 @@
+// Makes motion worth using: a longer run across, defenders who react the way they really would, and an answer that stays up.
+// Goes on after retro.mjs (it draws at that size). It only ever shows what the defense is really doing. Written up in MOTION.md.
+export const timing = { out: 1.4, hold: .7, back: 1, lag: .13, min: 8, max: 12 };   // seconds; the defender's delay; yards the slot runs
+
+const N = "[\\w$]+";
+const esc = (s) => s.replace(/\$/g, "\\$");
+
+export function addMotion(js) {
+  if (!js.includes("function __rbPose(")) throw new Error("motion: add the pixel graphics first");
+  const find = (what, src) => {
+    const hits = [...js.matchAll(new RegExp(src, "g"))];
+    if (hits.length !== 1) throw new Error(`motion: expected one match for "${what}", found ${hits.length}`);
+    return hits[0];
+  };
+  const edit = (what, src, fn) => {
+    const m = find(what, src);
+    js = js.slice(0, m.index) + fn(m) + js.slice(m.index + m[0].length);
+  };
+  const H = find("state", `const (${N})=\\{screen:"home",mode:"daily"`)[1], h = esc(H);
+  const [, proj, , , ctx, dpr] = find("ground transform", `function ${N}\\(e,t\\)\\{const n=(${N})\\(e,t\\),s=\\1\\(e\\+1,t\\),(${N})=\\1\\(e,t\\+1\\);(return )(${N})\\.setTransform\\((${N})\\*`);
+  const render = find("render", `function (${N})\\(\\)\\{${N}\\+\\+,${N}\\.forEach\\(e=>e\\(\\)\\)\\}`)[1];
+
+  edit("motion", `(if\\(${h}\\.phase==="motion"\\)\\{${h}\\.mt\\+=${N};)const s=${N}\\(${h}\\.mt/1\\.5,0,1\\),r=e\\.rec\\.H,.{0,420}?${h}\\.phase="pre",${esc(render)}\\(\\)\\);return\\}`,
+    (m) => `${m[1]}__moStep(e);return}`);
+  edit("behind the players", `(${h}\\.hint&&\\["pre","motion","live","flight","after"\\]\\.includes\\(${h}\\.phase\\)&&)`, (m) => `__moGround(e),${m[1]}`);
+  edit("in front of the players", `(function ${N}\\(e\\)\\{)((?:__slAir\\(\\);)?if\\(${h}\\.phase==="live"&&${h}\\.P\\)\\{if\\()`, (m) => `${m[1]}__moTags();${m[2]}`);
+  edit("card", `e\\.mode!=="tutorial"&&!${N}&&!${N}&&(${N})\\.jsx\\("p",\\{id:"hint-what"`, (m) => `__moCard(${m[1]}),${m[0]}`);
+  edit("line under the buttons", `Motion shows man or zone\\. Hint names their coverage`, () => "Motion shows man or zone, and a blitz from the slot. Hint names their coverage");
+  edit("odds", `(${N}=)t\\.pr\\.map\\(\\(o,a\\)=>\\[${N}\\[(${N})\\[a\\]\\],o\\]\\)`, (m) => m[0].replace("t.pr.map", `__moOdds(e,${m[2]}).map`));
+  edit("odds label", `"Their coverage here"`, (m) => `__moLabel(e)||${m[0]}`);
+  edit("how to play", `" shows man or zone: if a defender follows your slot across, it’s man\\. Reading it is up to you\\."`,
+    () => `" sends your slot across and back. If a defender follows him, it’s man. If they slide over and hold their spots, it’s zone. If the man over him creeps up instead, that defender is blitzing. It’s free, once a snap, and the answer stays up until you snap."`);
+
+  const at = js.lastIndexOf("export{");
+  if (at < 0) throw new Error("motion: no end of file found");
+  const alias = `const __mg={get game(){return ${H}},get ctx(){return ${ctx}},get dpr(){return ${dpr}},proj:(...a)=>${proj}(...a),draw:()=>${render}()};`;
+  const code = RUNTIME.replace(/\$(game|ctx|dpr|proj|draw)\b/g, "__mg.$1");
+  return `${js.slice(0, at)}\n${alias}\nconst __mo=${JSON.stringify(timing)};\n${code}\n${js.slice(at)}`;
+}
+
+const RUNTIME = String.raw`
+// What the defense is really in. Man: somebody (or a hole left by a blitz) for each receiver. Zone: spots.
+function __moRead(P) {
+  const nb = P.defs.find((d) => d.id === "NB") ?? null, on = P.defs.find((d) => d.role.m === "H") ?? null;
+  return { man: P.defs.some((d) => /^[XHYZ]$/.test(d.role.m ?? "")), on, nb: on ?? nb, blitz: !on && !!nb?.role.r, slot: !P.lab?.H || /slot/i.test(P.lab.H) ? "slot" : P.lab.H };
+}
+// The answer, once this snap's motion has been run.
+function __moKnown(P) { const G = $game; return P && G.mo && G.mo === G.snaps?.[G.i] && G.motionUsed && G.phase !== "motion" ? __moRead(P) : null; }
+function __moIn(x) { return Math.sign(26.65 - x) || 1; }
+function __moShare(t) {
+  const e = (k) => (k = Math.min(1, Math.max(0, k)), k * k * (3 - 2 * k));
+  return e(t / __mo.out) - e((t - __mo.out - __mo.hold) / __mo.back);
+}
+function __moStep(P) {
+  const G = $game, t = G.mt, r = P.rec.H, x0 = r.path[0][0], y0 = r.path[0][1], dir = __moIn(x0), far = Math.min(__mo.max, Math.max(__mo.min, Math.abs(x0 - 26.65) + 3.5));
+  const o = __moShare(t), late = __moShare(t - __mo.lag), k = __moRead(P);
+  r.p = [x0 + dir * far * o, y0 - 1.6 * Math.min(1, o * 3)];
+  for (const d of P.defs) {
+    if (d.lab === "DL") continue;
+    const [x, y] = d.pre;
+    if (d === k.on) d.p = [x + (x0 + dir * far - x) * late, y];                       // his man: goes with him
+    else if (d === k.nb && k.blitz) d.p = [x + dir * .6 * late, y - Math.min(1.8, Math.max(0, y - 1.6)) * late];   // blitzing: creeps up
+    else if (!k.man && !d.role.r) d.p = [x + dir * (d.lab === "LB" ? 1.8 : d.lab === "CB" ? 0 : 1.2) * late, y];   // zone: slides over, holds his spot
+  }
+  if (t >= __mo.out + __mo.hold + __mo.back + __mo.lag) {
+    P.defs.forEach((d) => (d.p = [d.pre[0], d.pre[1]])); r.p = [x0, y0];
+    G.mo = G.snaps[G.i]; G.phase = "pre";
+    G.chip = (k.man ? "Man" : "Zone") + (k.blitz ? ", nickel blitz" : "") + (G.chip ? ". " + G.chip : "");
+    $draw();
+  }
+}
+
+// ---- on the field
+const __moCol = { man: "#ffd400", zone: "#7fe3ff", hot: "#ff5a4e" };
+function __moShow(P) {
+  const G = $game;
+  if (!P || !["motion", "pre"].includes(G.phase)) return null;
+  if (G.phase === "motion") return G.mt > .45 ? __moRead(P) : null;   // give your eyes a moment first
+  return __moKnown(P);
+}
+function __moSpots(P) { return P.defs.filter((d) => d.lab !== "DL" && !d.role.r && d.lab !== "CB" && d.pre[1] < 9.5); }
+function __moGround(P) {
+  const k = __moShow(P), C = $ctx; if (!k) return;
+  const line = (a, b, col, w, dash) => { const p = $proj(a[0], a[1]), q = $proj(b[0], b[1]); if (p[3] < 1 || q[3] < 1) return; C.setLineDash(dash || []); C.strokeStyle = col; C.lineWidth = w; C.beginPath(); C.moveTo(p[0], p[1]); C.lineTo(q[0], q[1]); C.stroke(); };
+  const ring = (d, yd, col, fill) => { const p = $proj(d[0], d[1]), e = $proj(d[0] + yd, d[1]), f = $proj(d[0], d[1] + yd); if (p[3] < 1) return; C.setLineDash([]); C.beginPath(); C.ellipse(p[0], p[1], Math.abs(e[0] - p[0]), Math.abs(f[1] - p[1]), 0, 0, 7); if (fill) { C.fillStyle = fill; C.fill(); } C.strokeStyle = col; C.lineWidth = 2; C.stroke(); };
+  C.save();
+  const r = P.rec.H;
+  if ($game.phase === "motion") line(r.path[0], r.p, "rgba(255,255,255,.75)", 2, [3, 6]);
+  if (k.on) {
+    if ($game.phase === "motion") line(k.on.pre, k.on.p, "rgba(255,212,0,.6)", 2, [3, 6]);
+    line(k.on.p, r.p, __moCol.man, 3); ring(k.on.p, 1.1, __moCol.man); ring(r.p, 1.1, __moCol.man);
+  } else {
+    if (!k.man) __moSpots(P).forEach((d) => ring(d.p, 2.1, "rgba(127,227,255,.85)", "rgba(127,227,255,.2)"));
+    if (k.blitz) { ring(k.nb.p, 1.1, __moCol.hot); line(k.nb.p, [k.nb.p[0] + (P.qb.p[0] - k.nb.p[0]) * .3, k.nb.p[1] + (P.qb.p[1] - k.nb.p[1]) * .3], __moCol.hot, 3); ring(r.p, 1.1, __moCol.man); }
+  }
+  C.restore();
+}
+function __moTags() {
+  const P = $game.P, k = __moShow(P), C = $ctx; if (!k) return;
+  const tag = (d, text, col) => {
+    const p = $proj(d.p[0], d.p[1]); if (p[3] < 1) return;
+    const u = __rbPx(p[2]) / $dpr, y = p[1] - 27 * u - 9;
+    C.save(); C.setLineDash([]); C.font = '800 12px "Rethink Sans",sans-serif'; C.textAlign = "center"; C.textBaseline = "middle";
+    const w = C.measureText(text).width + 12, W = C.canvas.width / $dpr, x = Math.min(W - w / 2 - 3, Math.max(w / 2 + 3, p[0]));
+    C.fillStyle = "rgba(10,20,15,.88)"; C.fillRect(x - w / 2, y - 9, w, 18); C.fillStyle = col; C.fillRect(x - w / 2, y + 7, w, 2); C.fillText(text, x, y - .5); C.restore();
+  };
+  if (k.on) tag(k.on, "Follows him", __moCol.man);
+  else if (k.blitz) tag(k.nb, "Blitzing", __moCol.hot);
+  else if (k.nb) tag(k.nb, "Stays put", __moCol.zone);
+}
+
+// ---- beside the field
+function __moWords(k) {
+  if (k.man && k.blitz) return ["hot", "Man coverage, and a blitz", "Nobody went with your " + k.slot + ". The man over him is rushing you instead.", "Your " + k.slot + " has nobody on him. Look there first and throw it early."];
+  if (k.man) return ["man", "Man coverage", "Their nickel back ran the whole way with your " + k.slot + ".", "Each receiver has his own defender. Find the one who shakes his man: sharp cuts and crossing routes do it best."];
+  if (k.blitz) return ["hot", "Zone coverage, and a blitz", "Nobody went with your " + k.slot + ", and the man over him is rushing you.", "You have less time. Look for whoever comes open early."];
+  return ["zone", "Zone coverage", "Nobody went with your " + k.slot + ". They slid over and held their spots.", "Defenders guard areas, not men. Throw into the gaps between them."];
+}
+function __moCard(J) {
+  const k = $game.phase === "pre" ? __moKnown($game.P) : null; if (!k) return null;
+  const [c, a, b, d] = __moWords(k);
+  return J.jsxs("div", { className: "mo-card mo-" + c, role: "status", children: [J.jsx("b", { children: a }), J.jsx("p", { children: b }), J.jsx("p", { className: "do", children: d })] });
+}
+// Their tendencies, minus everything motion has ruled out.
+function __moOdds(P, order) {
+  const k = P === $game.P ? __moKnown(P) : null, pr = P.sn.pr; if (!k) return pr;
+  const left = pr.map((o, i) => (/^c(0|1|2m)$/.test(order[i]) === k.man ? o : 0)), sum = left.reduce((a, b) => a + b, 0);
+  return sum > 0 ? left.map((o) => o / sum) : pr;
+}
+function __moLabel(P) { const k = P === $game.P ? __moKnown(P) : null; return k ? "Their coverage here, now you know it’s " + (k.man ? "man" : "zone") : ""; }
+if (typeof document !== "undefined" && document.head) {
+  const css = document.createElement("style");
+  css.textContent = ".mo-card{margin:10px 0 0;padding:10px 12px;border-radius:10px;background:var(--card);border:1.5px solid var(--line);border-left:5px solid #1aa3c9}.mo-card.mo-man{border-left-color:#d9ae00}.mo-card.mo-hot{border-left-color:#d8392c}.mo-card b{font:800 16px var(--sans)}.mo-card p{margin:3px 0 0;font:500 14px/1.35 var(--sans)}.mo-card .do{font-weight:700}";
+  document.head.append(css);
+}
+`;

@@ -297,6 +297,7 @@ function __slDots(P, each) {
 function __slGround(P) {
   const G = $game, C = $ctx;
   document.body.classList.toggle("sl-on", __slActive() && ["intro", "motion", "pre", "live"].includes(G.phase));
+  document.body.classList.toggle("sl-live", __slActive() && G.phase === "live");
   if (G.phase === "pre" && __slAim) __slMove(__slAim.x, __slAim.y);   // pulled while the motion man was still moving
   __slDots(P, (x, y) => {
     const p = $proj(x, y, 0); if (p[3] < 1) return;
@@ -343,27 +344,31 @@ function __slHand(T) {
 }
 function __slHelp(J) {
   const touch = matchMedia("(pointer:coarse)").matches;
-  return J.jsx("p", { className: "sl-help", children: `Pull back anywhere on the field, let go to throw. ${touch ? "Tap a second finger" : "Right click"} while pulling for a bullet.` }, "slhelp");
+  return J.jsx("p", { className: "sl-help", children: `Pull back anywhere, let go to throw. ${touch ? "Tap a second finger" : "Right click"} while pulling for a bullet.` }, "slhelp");
 }
 
 // ---- mouse and touch
 {
   const css = document.createElement("style");
-  css.textContent = ".sl-on .screen canvas{touch-action:none;cursor:crosshair}.sl-help{margin:6px 0;text-align:center;font-size:13px;line-height:1.35;color:inherit;opacity:.85}.sl-on .screen .sit{pointer-events:none}@media (max-width:600px){.ctrl:has(.btn.hot) .sl-help{display:none}.ctlrow[aria-label=\"How you throw\"] button{flex:1 1 auto;min-width:0;padding:4px;font-size:11.5px;line-height:1.1;white-space:normal}.ctlrow[aria-label=\"How you throw\"] span{display:none}}";
+  css.textContent = ".sl-on .screen canvas{touch-action:none;cursor:crosshair}.sl-live,.sl-live *{touch-action:none}.sl-live{user-select:none;-webkit-user-select:none}.sl-help{margin:6px 0;text-align:center;font-size:13px;line-height:1.35;color:inherit;opacity:.85}.sl-on .screen .sit{pointer-events:none}@media (max-width:600px){.ctrl:has(.btn.hot) .sl-help{display:none}.ctlrow[aria-label=\"How you throw\"] button{flex:1 1 auto;min-width:0;padding:4px;font-size:11.5px;line-height:1.1;white-space:normal}.ctlrow[aria-label=\"How you throw\"] span{display:none}}";
   document.head.append(css);
   const over = (e) => __slActive() && e.target instanceof Element && !!e.target.closest(".screen");
-  const field = (e) => __slActive() && ["intro", "motion", "pre", "live"].includes($game.phase) && e.target instanceof Element && e.target.matches(".screen canvas");
+  // A pull may also start beside or below the field, anywhere that is not a button or a link. On touch only once the ball is live, so the page still scrolls before that.
+  const around = (e) => (e.pointerType ?? "mouse") !== "touch" || $game.phase === "live" || document.documentElement.classList.contains("qfs") ? !!document.querySelector(".game .screen") && !document.querySelector("[role=dialog]") && !e.target.closest("button,a,input,select,textarea,label,summary,details,.vs-panel,.side") && $game.screen === "game" : false;
+  const field = (e) => __slActive() && ["intro", "motion", "pre", "live"].includes($game.phase) && e.target instanceof Element && (e.target.matches(".screen canvas") || around(e));
   const eat = (e) => { e.preventDefault(); e.stopImmediatePropagation(); };
   const start = (e, id) => {
     if ($game.P?.hitch) return;
-    __slAim = { id, x0: e.clientX, y0: e.clientY, x: e.clientX, y: e.clientY, s: Math.min(2, Math.max(1.4, e.target.getBoundingClientRect().width / 480)) };
+    // Near the bottom of the window there is less room to pull, so the pull counts for more there.
+    const wide = document.querySelector(".screen canvas").getBoundingClientRect().width / 480, room = (innerHeight - e.clientY - 6) / __sl.max;
+    __slAim = { id, x0: e.clientX, y0: e.clientY, x: e.clientX, y: e.clientY, s: Math.max(.6, Math.min(2, Math.max(1.4, wide), room)) };
     document.activeElement?.blur?.();
   };
   let second = null, menu = 0;
   const on = (type, fn) => window.addEventListener(type, fn, { capture: true, passive: false });
   // Mouse: left button pulls, right button let go while pulling switches the bullet on or off.
   on("mousedown", (e) => { if (__slAim?.id === "mouse" || field(e)) { eat(e); if (e.button === 0 && !__slAim) start(e, "mouse"); if (e.button === 2) menu = performance.now(); } });
-  on("mousemove", (e) => { if (__slAim?.id === "mouse") { if (!(e.buttons & 1)) { __slAim = null; $draw(); } else __slMove(e.clientX, e.clientY); } });
+  on("mousemove", (e) => { if (__slAim?.id === "mouse") { if (!(e.buttons & 1)) __slRelease(); /* let go outside the window */ else __slMove(e.clientX, e.clientY); } });
   on("mouseup", (e) => {
     if (__slAim?.id !== "mouse") return;
     eat(e);
@@ -373,7 +378,7 @@ function __slHelp(J) {
   on("contextmenu", (e) => { if (__slAim || over(e) || performance.now() - menu < 600) e.preventDefault(); });
   // Touch: one finger pulls, tapping a second finger does the same as a right click.
   on("pointerdown", (e) => {
-    if (e.pointerType === "mouse") { if (field(e)) e.stopImmediatePropagation(); return; }
+    if (e.pointerType === "mouse") { if (field(e)) { e.stopImmediatePropagation(); if (e.button === 0) try { e.target.setPointerCapture(e.pointerId); } catch {} } return; }   // keeps the mouse even past the window's edge
     if (__slAim && e.pointerId !== __slAim.id) { eat(e); second = e.pointerId; } else if (field(e)) { eat(e); start(e, e.pointerId); }
   });
   on("pointermove", (e) => { if (e.pointerType !== "mouse" && __slAim?.id === e.pointerId) __slMove(e.clientX, e.clientY); });
@@ -382,6 +387,6 @@ function __slHelp(J) {
     if (e.pointerId === second) { second = null; if (__slAim) { eat(e); if (__slAim.on) __slFlip(); } } else if (__slAim?.id === e.pointerId) { eat(e); __slMove(e.clientX, e.clientY); __slRelease(); }
   });
   on("pointercancel", (e) => { if (__slAim?.id === e.pointerId) { __slAim = null; $draw(); } if (e.pointerId === second) second = null; });
-  window.addEventListener("blur", () => { if (__slAim) { __slAim = null; $draw(); } });
+  window.addEventListener("blur", () => { if (__slAim && __slAim.id !== "mouse") { __slAim = null; $draw(); } });
 }
 }
