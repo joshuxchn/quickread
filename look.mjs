@@ -3,7 +3,7 @@
 // Font: Departure Mono by Helena Zhang (SIL Open Font License, fonts/departure-mono-LICENSE.txt).
 import fs from "node:fs";
 
-export const palette = { page: "#c8cac3", block: "#b7bab1", rule: "#a5a99f", ink: "#24292b", quiet: "#565d5b", moss: "#5d705a", brick: "#8f4e3f", slate: "#4f6272", field: "saturate(.42) contrast(.95)" };
+export const palette = { page: "#c8cac3", block: "#b7bab1", rule: "#a5a99f", ink: "#24292b", quiet: "#565d5b", moss: "#5d705a", brick: "#8f4e3f", slate: "#4f6272", chart: "saturate(.42) contrast(.95)" };
 
 export function addLook(js) {
   const at = js.lastIndexOf("export{");
@@ -62,7 +62,6 @@ body{background:$page!important;color:$ink;font-family:var(--sans)}
 @media (min-width:641px){#root .game .screen{width:100%;max-height:calc(100vh - 236px);min-height:280px}html.qfs #root .game .screen{max-height:none;min-height:0}}
 #root .screen .banner>div{background:$page!important;color:$ink!important;border:0!important}#root .screen .banner *{color:$ink!important}#root .screen .clock i{background:$quiet!important}#root .screen .clock{background:$rule}
 html.vs #root .ctlrow{display:none!important}
-#root .screen canvas{filter:$field}
 #root .screen .sit,#root .screen .chip,#root .screen .wxchip,#root .screen .frz{background:$page!important;color:$ink!important;border:0;font-size:13px;backdrop-filter:none}#root .screen .sit *,#root .screen .frz *{color:$ink!important;border-color:$rule}
 #root .qfs-b{background:$page!important;color:$ink!important}
 #root .keys,#root .stage>.hint,#root .throws.preview,#root .howthrow{display:none!important}
@@ -115,7 +114,7 @@ html.vs #root .top .exit,html.vs #root .top .tally{display:none!important}
 #root .modal svg,#root .modal [style*=background]{filter:saturate(.4)}
 
 /* end of the day */
-#root .fin-w:has(>.nx),#root .fin-w:has(>.tnudge),#root .fin-all:empty{display:none!important}#root .fin{gap:0}#root .fin svg{filter:$field}#root .fin-hero,#root .fin-in{height:auto!important;min-height:0!important}#root .fin-w{margin-top:26px!important;margin-bottom:0!important}#root .sc *{border-color:$rule}#root .sc svg{clip-path:inset(4px)}#root .sc [class*=tag],#root .sc em{background:none!important;color:$quiet!important;padding:0!important}
+#root .fin-w:has(>.nx),#root .fin-w:has(>.tnudge),#root .fin-all:empty{display:none!important}#root .fin{gap:0}#root .fin svg{filter:$chart}#root .fin-hero,#root .fin-in{height:auto!important;min-height:0!important}#root .fin-w{margin-top:26px!important;margin-bottom:0!important}#root .sc *{border-color:$rule}#root .sc svg{clip-path:inset(4px)}#root .sc [class*=tag],#root .sc em{background:none!important;color:$quiet!important;padding:0!important}
 #root .fin-hero{background:none!important;color:$ink!important;min-height:0;padding:20px 0 10px}#root .fin-hero:before,#root .fin-hero:after,#root .fin-coin,#root .fin-w .nx,#root .tnudge,#root .played-like,#root .fin-hero .fin-verdict{display:none!important}
 #root .fin-hero *{color:$ink!important}#root .fin-in{display:block}#root .fin-rank{font-size:33px!important}#root .fin-rating b{font-size:44px!important}#root .fin-hero .pip{color:transparent!important}
 #root .fin-card,#root .sc{background:none!important;border:0!important;border-top:2px solid $rule!important;padding:14px 0!important}
