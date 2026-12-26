@@ -1,6 +1,6 @@
 // Makes motion worth using: a longer run across, defenders who react the way they really would, and an answer that stays up.
 // Goes on after retro.mjs (it draws at that size). It only ever shows what the defense is really doing. Written up in MOTION.md.
-export const timing = { out: 1.4, hold: .7, back: 1, lag: .13, min: 8, max: 12 };   // seconds; the defender's delay; yards the slot runs
+export const timing = { out: 1.7, hold: .5, back: 1.7, lag: .13, min: 8, max: 12, across: .5, speed: 7.6 };   // seconds; the defender's delay; yards the slot runs; how often he goes all the way across and stays there, and how fast (yards a second)
 
 const N = "[\\w$]+";
 const esc = (s) => s.replace(/\$/g, "\\$");
@@ -22,6 +22,10 @@ export function addMotion(js) {
 
   edit("motion", `(if\\(${h}\\.phase==="motion"\\)\\{${h}\\.mt\\+=${N};)const s=${N}\\(${h}\\.mt/1\\.5,0,1\\),r=e\\.rec\\.H,.{0,420}?${h}\\.phase="pre",${esc(render)}\\(\\)\\);return\\}`,
     (m) => `${m[1]}__moStep(e);return}`);
+  // The same play with the slot starting on the other side. A man defender goes with him; zones and a blitzer stay where they were.
+  edit("slot spot", `(c=n==="eleven"\\?a\\.f:${N}\\[n\\],d=)(${N}\\[c\\])`, (m) => `${m[1]}__moForm(e,${m[2]})`);
+  js = js.replace(new RegExp(`(Object\\.fromEntries\\(${N}\\.map\\((${N})=>\\[\\2,\\{x:)(d\\[\\2\\]\\[0\\])`, "g"), (_, a, b, c) => `${a}__moDef(e,d,${b},g)`);
+  if (js.split("__moDef(e,d,").length !== 3) throw new Error("motion: could not place the defenders");
   edit("behind the players", `(${h}\\.hint&&\\["pre","motion","live","flight","after"\\]\\.includes\\(${h}\\.phase\\)&&)`, (m) => `__moGround(e),${m[1]}`);
   edit("in front of the players", `(function ${N}\\(e\\)\\{)((?:__slAir\\(\\);)?if\\(${h}\\.phase==="live"&&${h}\\.P\\)\\{if\\()`, (m) => `${m[1]}__moTags();${m[2]}`);
   edit("card", `e\\.mode!=="tutorial"&&!${N}&&!${N}&&(${N})\\.jsx\\("p",\\{id:"hint-what"`, (m) => `__moCard(${m[1]}),${m[0]}`);
@@ -29,7 +33,7 @@ export function addMotion(js) {
   edit("odds", `(${N}=)t\\.pr\\.map\\(\\(o,a\\)=>\\[${N}\\[(${N})\\[a\\]\\],o\\]\\)`, (m) => m[0].replace("t.pr.map", `__moOdds(e,${m[2]}).map`));
   edit("odds label", `"Their coverage here"`, (m) => `__moLabel(e)||${m[0]}`);
   edit("how to play", `" shows man or zone: if a defender follows your slot across, it’s man\\. Reading it is up to you\\."`,
-    () => `" sends your slot across and back. If a defender follows him, it’s man. If they slide over and hold their spots, it’s zone. If the man over him creeps up instead, that defender is blitzing. It’s free, once a snap, and the answer stays up until you snap."`);
+    () => `" sends your slot across. Sometimes he comes back, sometimes he stays on the other side and runs his route from there. If a defender follows him, it’s man. If they slide over and hold their spots, it’s zone. If the man over him creeps up instead, that defender is blitzing. It’s free, once a snap, and the answer stays up until you snap."`);
 
   const at = js.lastIndexOf("export{");
   if (at < 0) throw new Error("motion: no end of file found");
@@ -51,8 +55,50 @@ function __moShare(t) {
   const e = (k) => (k = Math.min(1, Math.max(0, k)), k * k * (3 - 2 * k));
   return e(t / __mo.out) - e((t - __mo.out - __mo.hold) / __mo.back);
 }
+// Where the slot ends up: opposite his old spot, or the nearest free place there. Null if that side is full.
+function __moSpot(d) {
+  const mid = 26.65, s = Math.sign(mid - d.H[0]) || 1, want = Math.abs(d.H[0] - mid), busy = [d.X[0], d.Y[0], d.Z[0], ...(d.rbAt ? [d.rbAt[0]] : [])];
+  let best = null; for (let w = 7.5; w <= 22; w += .25) { const x = mid + s * w; if (busy.every((b) => Math.abs(b - x) >= 3) && (best == null || Math.abs(w - want) < Math.abs(Math.abs(best - mid) - want))) best = x; }
+  return best;
+}
+function __moForm(e, d) { const x = e.mo ? __moSpot(d) : null; return x == null ? d : { ...d, H: [x, -1, -d.H[2]], h0: d.H[0] }; }
+function __moDef(e, d, id, g) { return id !== "H" || d.h0 == null || (["c0", "c1", "c2m"].includes(e.cov) && !g.rush.includes("NB")) ? d[id][0] : d.h0; }
+// Some snaps he keeps going. Decided when you press Motion, and only if the play still works from the other side.
+function __moAcross() {
+  const G = $game, sn = G.snaps?.[G.i]; G.moA = null;
+  if (G.mode !== "vs" || sn.mo || typeof __vs === "undefined" || !__vs.across || (Math.abs(Math.sin((sn.seed || 1) * 12.9898) * 43758.5453) % 1) >= __mo.across) return;
+  const from = new Map(G.P.ents.map((e, i) => [i, [e.p[0], e.p[1]]]));
+  G.phase = "pre"; const ok = __vs.across(); G.phase = "motion"; if (!ok) return;
+  const P = G.P, at = new Map(P.ents.map((e, i) => [e, from.get(i)])), r = P.rec.H, len = Math.abs(r.path[0][0] - at.get(r)[0]);
+  if (len < 3) return;   // no room on that side
+  G.moA = { sn: G.snaps[G.i], at, T: Math.max(1.4, len / __mo.speed) };
+  for (const [e, p] of at) e.p = [p[0], p[1]];
+}
+function __moAll(P) { const A = $game.moA; return A && P === $game.P && A.sn === $game.snaps?.[$game.i] && P.sn.mo ? A : null; }
+function __moDone(P, k) {
+  const G = $game; G.mo = G.snaps[G.i]; G.phase = "pre";
+  G.chip = (k.man ? "Man" : "Zone") + (k.blitz ? ", nickel blitz" : "") + (G.chip ? ". " + G.chip : ""); $draw();
+}
+// All the way across: he runs to his new spot at an even speed and sets there.
+function __moRun(P, A, t) {
+  const ease = (u) => { u = Math.min(1, Math.max(0, u)); const a = .18, v = 1 / (1 - a); return u < a ? v * u * u / (2 * a) : u > 1 - a ? 1 - v * (1 - u) ** 2 / (2 * a) : v * (u - a / 2); };
+  const r = P.rec.H, u = ease(t / A.T), late = ease((t - __mo.lag) / A.T), k = __moRead(P), a = A.at.get(r), b = r.path[0], dir = Math.sign(b[0] - a[0]) || 1, bump = Math.min(1, late * 2.2) * Math.min(1, (1 - late) * 5);
+  r.p = [a[0] + (b[0] - a[0]) * u, a[1] + (b[1] - a[1]) * u - 1.6 * Math.min(1, u * 5, (1 - u) * 5)];
+  for (const d of P.defs) {
+    if (d.lab === "DL") continue;
+    const s = A.at.get(d), n = d.pre, w = [s[0] + (n[0] - s[0]) * late, s[1] + (n[1] - s[1]) * late];
+    if (d === k.nb && k.blitz) d.p = [w[0], w[1] - Math.min(1.8, Math.max(0, w[1] - 1.6)) * bump];
+    else if (!k.man && !d.role.r) d.p = [w[0] + dir * (d.lab === "LB" ? 1.8 : d.lab === "CB" ? 0 : 1.2) * bump, w[1]];
+    else d.p = w;
+  }
+  if (t < A.T + .3) return;
+  for (const e of [r, ...P.defs]) { const p = e.path ? e.path[0] : e.pre; e.p = [p[0], p[1]]; }
+  __moDone(P, k);
+}
 function __moStep(P) {
   if (typeof __ruSettle === "function") __ruSettle();   // players still walking to their spots after an audible
+  if ($game.mt < .0125) { __moAcross(); P = $game.P; }   // the first step
+  const all = __moAll(P); if (all) return __moRun(P, all, $game.mt);
   const G = $game, t = G.mt, r = P.rec.H, x0 = r.path[0][0], y0 = r.path[0][1], dir = __moIn(x0), far = Math.min(__mo.max, Math.max(__mo.min, Math.abs(x0 - 26.65) + 3.5));
   const o = __moShare(t), late = __moShare(t - __mo.lag), k = __moRead(P);
   r.p = [x0 + dir * far * o, y0 - 1.6 * Math.min(1, o * 3)];
@@ -65,9 +111,7 @@ function __moStep(P) {
   }
   if (t >= __mo.out + __mo.hold + __mo.back + __mo.lag) {
     P.defs.forEach((d) => (d.p = [d.pre[0], d.pre[1]])); r.p = [x0, y0];
-    G.mo = G.snaps[G.i]; G.phase = "pre";
-    G.chip = (k.man ? "Man" : "Zone") + (k.blitz ? ", nickel blitz" : "") + (G.chip ? ". " + G.chip : "");
-    $draw();
+    __moDone(P, k);
   }
 }
 
@@ -85,10 +129,10 @@ function __moGround(P) {
   const line = (a, b, col, w, dash) => { const p = $proj(a[0], a[1]), q = $proj(b[0], b[1]); if (p[3] < 1 || q[3] < 1) return; C.setLineDash(dash || []); C.strokeStyle = col; C.lineWidth = w; C.beginPath(); C.moveTo(p[0], p[1]); C.lineTo(q[0], q[1]); C.stroke(); };
   const ring = (d, yd, col, fill) => { const p = $proj(d[0], d[1]), e = $proj(d[0] + yd, d[1]), f = $proj(d[0], d[1] + yd); if (p[3] < 1) return; C.setLineDash([]); C.beginPath(); C.ellipse(p[0], p[1], Math.abs(e[0] - p[0]), Math.abs(f[1] - p[1]), 0, 0, 7); if (fill) { C.fillStyle = fill; C.fill(); } C.strokeStyle = col; C.lineWidth = 2; C.stroke(); };
   C.save();
-  const r = P.rec.H;
-  if ($game.phase === "motion") line(r.path[0], r.p, "rgba(255,255,255,.75)", 2, [3, 6]);
+  const r = P.rec.H, A = __moAll(P);
+  if ($game.phase === "motion") line(A ? A.at.get(r) : r.path[0], r.p, "rgba(255,255,255,.75)", 2, [3, 6]);
   if (k.on) {
-    if ($game.phase === "motion") line(k.on.pre, k.on.p, "rgba(255,212,0,.6)", 2, [3, 6]);
+    if ($game.phase === "motion") line(A ? A.at.get(k.on) : k.on.pre, k.on.p, "rgba(255,212,0,.6)", 2, [3, 6]);
     line(k.on.p, r.p, __moCol.man, 3); ring(k.on.p, 1.1, __moCol.man); ring(r.p, 1.1, __moCol.man);
   } else {
     if (!k.man) __moSpots(P).forEach((d) => ring(d.p, 2.1, "rgba(127,227,255,.85)", "rgba(127,227,255,.2)"));
@@ -119,8 +163,8 @@ function __moWords(k) {
 }
 function __moCard(J) {
   const k = $game.phase === "pre" ? __moKnown($game.P) : null; if (!k) return null;
-  const [c, a, b, d] = __moWords(k);
-  return J.jsxs("div", { className: "mo-card mo-" + c, role: "status", children: [J.jsx("b", { children: a }), J.jsx("p", { children: b }), J.jsx("p", { className: "do", children: d })] });
+  const [c, a, b, d] = __moWords(k), P = $game.P, all = P.sn.mo && $game.moA;
+  return J.jsxs("div", { className: "mo-card mo-" + c, role: "status", children: [J.jsx("b", { children: a }), J.jsx("p", { children: all ? b + " Your " + k.slot + " stays on that side now and runs his route from there." : b }), J.jsx("p", { className: "do", children: d })] });
 }
 // Their tendencies, minus everything motion has ruled out.
 function __moOdds(P, order) {

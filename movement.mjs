@@ -38,6 +38,7 @@ export function addMovement(js) {
   edit("clock", `__slTick\\(t\\);`, (m) => `${m[0]}__mvLook(t);`);
   edit("throw", `(function ${N}\\(e,t,n=!1\\)\\{if\\(${h}\\.phase!=="live"\\)return;if\\([^)]*__hitchStart\\(e,t,n\\)\\)return;)`, (m) => `${m[1]}if(__mvPass(e,t,n))return;`);
   edit("new play", `(${N}\\.oy=)0(,${N}\\.far=Math\\.min\\(30,${N}\\.g\\+11\\),${N}\\(\\),)(?=${h}\\.mode==="tutorial")`, (m) => `${m[1]}${H}.camT=__slView()${m[2]}__mvWide(),`);
+  edit("rebuilt play", `(${h}\\.phase!=="pre"\\|\\|${h}\\.prot===e.{0,160}?${h}\\.P\\.sep=${N}\\(t,e\\),)`, (m) => `${m[0]}__mvWide(),`);
   edit("camera speed", `(${N}\\.oy\\+=\\(${h}\\.camT-${N}\\.oy\\)\\*Math\\.min\\(1,${N}\\*)3\\.2(?=\\))`, (m) => `${m[1]}__mvEase()`);
   const code = `\nconst __mg2={get follow(){return ${follow}}};\nconst __mv=${JSON.stringify(movement)};\n${helpers.toString().replace(/^function helpers\(\) \{\n|\n\}$/g, "").replace(/\$follow\b/g, "__mg2.follow").replace(/\$cheer\b/g, "__rr.cheer").replace(/\$(game|safety|duel|proj|ctx|draw|say|route|engine|who)\b/g, "__sg.$1")}\n`;
   const end = js.lastIndexOf("export{");

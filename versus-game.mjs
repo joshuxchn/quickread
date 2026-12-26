@@ -128,6 +128,13 @@ export function versus(G) {
     h.snaps[h.i] = x.sn; h.prot = ""; G.prot(prot || "base"); if (!h.prot) { h.prot = " "; G.prot("base"); }
     if (seen) h.mo = x.sn; h.chip = chip; G.render(); return true;
   }
+  // Motion all the way across: the same play with the slot on the other side, if it still works from there.
+  function across() {
+    const old = h.snaps[h.i]; let sn;
+    try { sn = G.flags([{ ...old, mo: 1 }], 1e3)[0]; const q = grade(sn); if (q == null || q > 1) return false; } catch { return false; }
+    const prot = h.prot, chip = h.chip; h.snaps[h.i] = sn; h.prot = ""; G.prot(prot || "base"); if (!h.prot) { h.prot = " "; G.prot("base"); }
+    h.chip = chip; return true;
+  }
   function yourPlan() {
     const sit = situation(), want = band(sit, levels[v.level].mix);
     if (v.level !== "mac") return { sit, want };
@@ -469,7 +476,7 @@ export function versus(G) {
 
   weather(set.weather, 1);
   try { if (new URLSearchParams(location.search).get("play") === "vs") setTimeout(() => (v && v.stage !== "over" ? resume() : open()), 300); } catch {}
-  return { audibles, audible, card, bar, panel, next, nextLabel, dead, open, call, fourth, skip, leave, weather, draw, get v() { return v; }, set v(x) { v = x; }, get ai() { return ai; }, levels, situation };
+  return { audibles, audible, across, card, bar, panel, next, nextLabel, dead, open, call, fourth, skip, leave, weather, draw, get v() { return v; }, set v(x) { v = x; }, get ai() { return ai; }, levels, situation };
 }
 
 export const versusCss = `

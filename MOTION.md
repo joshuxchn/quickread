@@ -1,6 +1,9 @@
 # Motion
 
-Press Motion before the snap. The slot runs across, waits a moment, and comes back. Watch the man over him.
+Press Motion before the snap. The slot runs across. Watch the man over him.
+
+- **Across and back:** he waits a moment and returns to his spot.
+- **All the way across** (Player vs Computer, on about 4 in 10 snaps): he lines up on the other side and runs his route from there, mirrored. In man his defender goes with him. In zone the defenders keep their spots. The defense keeps its call, and the best receiver is worked out again. If the play would not work from there, or that side is full, he comes back instead. Audibles keep him on the new side.
 
 | What you see | What it means |
 | --- | --- |
