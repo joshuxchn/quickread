@@ -27,7 +27,8 @@ Read from the official web version's code (Poki, December 2026). It is drawn 480
 - **Every step**: forward speed x 0.986, upward speed − 0.08.
 - **Bullet** switches when the right button is *let go* while the left is held. It goes back to normal every play.
 - **Aim line**: a white dot every 3 steps along the ball's path with a small shadow on the grass. 10 dots plus one per point of accuracy, ending once the ball falls faster than 0.15 x accuracy. A top quarterback sees about three quarters of the longest throw and all of a short one.
-- **Landing mark**: yellow, after the throw. Longer throws make it fainter: 1 + 0.05 x accuracy − pull / 75. (One difficulty always shows it in full; the hardest never does.)
+- **Landing mark**: yellow, after the throw, inside a ring that closes as the ball comes down. (Ours: the original fades it on longer throws and has no ring.)
+- **While aiming**: a white ring where the throw would land, with the yards. Also ours.
 - **Quarterback**: holds the ball. The arm goes back only when the pull passes 85. The throw is one pose, held about a second. It is the same for both throws.
 - **Ball**: spins through 4 frames, 10 a second. Its last 20 positions are drawn as a faint streak, so the faster bullet leaves a longer one.
 - **Receivers** within 5 yards of the landing spot run to it, and may jump or dive.
@@ -65,4 +66,6 @@ Press the button in the corner of the field, or F. Press F or Esc to leave. If t
 
 ## Pulls outside the field
 
-A pull can start beside or below the field, even on the Snap button, and can end anywhere, even outside the window. Near the bottom of the window a pull counts for more, so there is always room for a full one.
+A pull can start beside or below the field, even on the Snap button, and can end anywhere, even outside the window. A full throw takes about two thirds of the original pull (`sense`). Near the bottom of the window a pull counts for more, so there is always room for a full one.
+
+Who catches the ball, and how everybody runs to it, is in MOVEMENT.md.

@@ -13,6 +13,7 @@ export const rules = {
   drag: .986, gravity: .08,
   height: 14,        // height the ball leaves the hand
   land: 12,          // height at which it counts as arriving
+  sense: .68,        // ours: how far you have to pull for a full throw, 1 is the old distance
   gap: 3,            // steps between dots
   hopFrom: 22, hopFull: 48, hop: [.16, .34],   // ours: throws this long (yards) end with a hitch step of this many seconds
   dots: 10,          // dots, plus one for each point of skill
@@ -86,13 +87,13 @@ export function addDragThrow(js) {
   // ---- what the game says about a miss
   edit("miss text", `(${N}=)(${N}\\(e,s\\)\\?\`Incomplete\\.)`, (m) => `${m[1]}t.off?__slWhy(e,t):${m[2]}`);
   edit("pick text", `(${N}=)(${N}\\(t,s\\)==="trap"\\?\`Picked\\.)`, (m) => `${m[1]}t.off?__slWhy(e,t):${m[2]}`);
-  edit("miss points", `(${N}=${N}\\(e,s\\)\\|\\|!!t\\.one,${N}=)(s\\.g==="B"\\|\\|${N}\\(t,s\\)\\|\\|${N})`, (m) => `${m[1]}!t.off&&(${m[2]})`);
+  edit("miss points", `(${N}=${N}\\(e,s\\)\\|\\|!!t\\.one,${N}=)(s\\.g==="B"\\|\\|${N}\\(t,s\\)\\|\\|${N})`, (m) => `${m[1]}!(t.off&&t.off!=="Covered"&&t.off!=="Dropped")&&(${m[2]})`);
   edit("coach text", `if\\((${N})\\.hosp\\)return (?=${N}&&\\1\\.tRel>)`, (m) => `if(${m[1]}.off)return __slWhy(t,${m[1]});${m[0]}`);
   edit("card text", `(?<=;)if\\((${N})===(${N})&&${N}\\(e,t\\)\\)(${N})=\`Right read, but`, (m) => `if(t.off)${m[3]}=__slWhy(e,t)+(${m[1]}===${m[2]}?" Right man, though.":"");else ${m[0]}`);
-  edit("card ball", `(?<==)(${N}\\|\\|\\()(t\\.tc\\?t\\.right\\?)`, (m) => `${m[1]}t.off?"off target":t.wide?"he had to reach":${m[2]}`);
+  edit("card ball", `(?<==)(${N}\\|\\|\\()(t\\.tc\\?t\\.right\\?)`, (m) => `${m[1]}t.off?__slName(t).toLowerCase():t.wide?"he had to reach":${m[2]}`);
   edit("row ball", `(?<=t\\.kind!=="int"&&\\()t\\.right\\?(?=\\([^;]{0,60}&&(${N})\\("\\+","Ball")`, (m) => `t.off?${m[1]}("−","Ball",__slWhy(e,t)):t.wide?${m[1]}("−","Ball","He had to go and get it. Land it on him for the full marks."):${m[0]}`);
-  edit("title", `t\\.kind==="pbu"&&(${N})===${N}\\?\\{stare:"Right read, stared"`, (m) => `t.off?"Off target":${m[0]}`);
-  edit("title open", `return (${N})===(${N})\\?t\\.kind!=="comp"\\?`, (m) => `return t.off?${m[1]}===${m[2]}?"Right read, off target":"Off target":t.wide&&${m[1]}===${m[2]}?"Right read, he had to reach":${m[0].slice(7)}`);
+  edit("title", `t\\.kind==="pbu"&&(${N})===${N}\\?\\{stare:"Right read, stared"`, (m) => `t.off?__slName(t):${m[0]}`);
+  edit("title open", `return (${N})===(${N})\\?t\\.kind!=="comp"\\?`, (m) => `return t.off?${m[1]}===${m[2]}?"Right read, "+__slName(t).toLowerCase():__slName(t):t.wide&&${m[1]}===${m[2]}?"Right read, he had to reach":${m[0].slice(7)}`);
   edit("deep grade", `(?<=\\[80,40,20,20\\]\\),)(${N})=(?=${N}&&!)`, (m) => `t.wide&&(c=0),${m[1]}=t.wide?"G":`);
   edit("ball seen", `(?<=function ${N}\\(\\)\\{)const e=${h}\\.bp;(?=if\\(!e\\|\\|!e\\[3\\]\\)return;)`, () => `const e=__slSeen();`);
   edit("trap tape", `\\$\\{(${N})\\?(?=\` He looked open, but the \\$\\{(${N})\\((${N})\\)\\})`, (m) => '${' + `${m[1]}&&t.drag&&t.kind==="comp"?\` The \${${m[2]}(${m[3]})} was sitting in his lane, but the ball got past him.\`:${m[1]}?`);
@@ -222,6 +223,7 @@ function __slGo(P, dir, fly, spot) {
   // Close to the sideline, a receiver can still keep his feet in.
   if (to[0] < .5 && to[0] > -.8) to[0] = .5; if (to[0] > 52.8 && to[0] < 54.1) to[0] = 52.8;
   const out = to[0] < .3 || to[0] > 53 || to[1] > P.g + 9.7;
+  if (typeof __mvThrow === "function") return __mvThrow(P, { to, f: fly.f, fly, type, drag: 1, ran, out });   // decided by who gets there (movement.mjs)
   const list = P.recs.map((o, i) => ({ o, i, p: $route(o, T) })).filter((x) => !x.o.blk).map((x) => ({ ...x, d: gap(x.p, to) })).sort((a, b) => a.d - b.d);
   const best = list[0], reach = Math.min(c.most, c.catch + c.run * Math.max(0, fly.f - .15));
   const back = P.ck ? $route(P.ck, T - P.ck.t0) : null, bd = back ? gap(back, to) : 99;
@@ -277,9 +279,12 @@ function __slBounce(t) {
   const l = Math.hypot(b.to[0] - b.from[0], b.to[1] - b.from[1]) || 1, k = b.sl.bullet ? 4 : 2.5;
   G.ball = { from: b.to, to: [b.to[0] + (b.to[0] - b.from[0]) / l * k, b.to[1] + (b.to[1] - b.from[1]) / l * k], z0: 1.4, z1: 0, h: .5, t0: t, t1: t + .5 };
 }
+function __slName(e) { return e.off === "Covered" ? (e.kind === "int" ? "Picked" : "Broken up") : e.off === "Dropped" ? "Dropped" : "Off target"; }
 function __slWhy(P, e) {
   const who = $who(P.recs[e.ri].id, P.lab), by = `${e.by} yard${e.by === 1 ? "" : "s"}`;
   const on = e.ran ? " on the run" : "";
+  if (e.off === "Covered") { const d = $game.ev?.pm?.lab, by = { CB: "corner", S: "safety", LB: "linebacker", NB: "nickel back" }[d] ?? "defender"; return e.kind === "int" ? `Picked. The ${by} got to the ball before ${who}.` : `Broken up. The ${by} was there with ${who} when the ball came down.`; }
+  if (e.off === "Dropped") return `Incomplete. It was there, and ${who} dropped it.`;
   const miss = e.off === "Out of bounds" ? "You threw it out of bounds" : e.off === "Overthrown" ? `You overthrew ${who} by ${by}${on}` : e.off === "Underthrown" ? `You came up ${by} short of ${who}${on}` : `You missed ${who} by ${by}${on}`;
   return e.kind === "int" ? `Picked. ${miss}, right to a defender.` : `Incomplete. ${miss}.`;
 }
@@ -314,20 +319,45 @@ function __slGround(P) {
     const s = Math.max(2, __rbPx(p[2]) / $dpr);
     C.fillStyle = "rgba(0,0,0,.5)"; C.fillRect(p[0] - s / 2, p[1] - s / 2, s, s);
   });
-  const b = P.sl, T = __rbNow();
-  if (!b || T < b.t0 || T >= b.t1) return;
+  if (G.phase === "pre" || G.phase === "intro") G.camT = __slView();
+  // Where this pull would land.
+  const dir = G.phase === "live" && !P.hitch && __slActive() ? __slGood(P) : null;
+  if (dir) { const far = __slFly(__slPull(__slAim) * __slFeet(P), !!P.slB).far, q = P.qb.p; __slRing(q[0] + dir[0] * far, q[1] + dir[1] * far, 1.1, "#ffffff", .8); }
+  const T = __rbNow(), any = G.phase === "flight" ? G.ball : P.sl;
+  // The ring closes on the landing spot as the ball comes down, and shuts when it arrives.
+  if (any?.to && !$duel && T >= any.t0 && T < any.t1) { const left = 1 - (T - any.t0) / (any.t1 - any.t0); __slRing(any.to[0], any.to[1], .9 + 2.6 * left, "#ffff00", .95); }
+  const b = P.sl; if (!b || T < b.t0 || T >= b.t1) return;
   const p = $proj(b.to[0], b.to[1], 0); if (p[3] < 1) return;
   const mark = __rbPic("slmark", 7, 5, () => [..."..#.#..###.###.......###.###..#.#.."].map((k) => k === "#" ? "Y" : ""), { Y: "#ffff00" });
-  C.save(); C.globalAlpha = Math.min(1, Math.max(0, 1 + __sl.skill * .05 - b.sl.pull / 75));
+  C.save(); C.globalAlpha = 1;
   __rbBlit(mark, p[0], p[1], __rbPx(p[2]), 3, 2); C.restore();
+}
+// How far the camera stands back, so there is room under the quarterback to pull.
+function __slView() { if (!__slActive() || typeof __mv === "undefined") return 0; if (!$ctx) return __mv.view.normal; const c = $ctx.canvas, a = c.height / c.width; return a > 1 ? __mv.view.tall : a > .45 ? __mv.view.normal : __mv.view.wide; }
+// How far downfield it would land, next to the ring. Stays on the screen when the spot is off the top.
+function __slYards(x, y) {
+  const C = $ctx, p = $proj(x, y, 0); if (p[3] < 1) return;
+  const w = C.canvas.width / $dpr, s = w < 500 ? 12 : 14, t = `${Math.max(0, Math.round(y))} yd`; C.save(); C.font = `600 ${s}px ui-monospace,Menlo,Consolas,monospace`; C.textBaseline = "middle"; C.textAlign = "left";
+  const m = C.measureText(t).width, up = p[1] + 1.1 * p[2] < 0, left = Math.max(6, Math.min(w - m - 6, p[0] - m / 2 + (up ? m : 0))), top = Math.max(s + 4, p[1] + 1.1 * p[2] + s * .9);
+  C.fillStyle = "rgba(20,24,24,.72)"; C.fillRect(left - 4, top - s * .75, m + 8, s * 1.5); C.fillStyle = "#fff"; C.fillText(t, left, top + 1); C.restore();
+}
+// A blocky ring lying on the grass.
+function __slRing(x, y, r, color, alpha) {
+  const C = $ctx, m = $proj(x, y, 0); if (m[3] < 1) return;
+  const s = Math.max(2, __rbPx(m[2]) / $dpr), n = Math.max(40, Math.round(r * 60)), seen = new Set(); C.save(); C.globalAlpha = alpha;
+  const at = []; for (let i = 0; i < n; i++) { const a = i / n * Math.PI * 2, p = $proj(x + Math.cos(a) * r, y + Math.sin(a) * r, 0); if (p[3] < 1) continue; const u = Math.round(p[0] / s), v = Math.round(p[1] / s), k = u + "," + v; if (!seen.has(k)) { seen.add(k); at.push([u * s, v * s]); } }
+  C.fillStyle = "rgba(0,0,0,.45)"; for (const [u, v] of at) C.fillRect(u - s / 2, v + s / 2, s, s);
+  C.fillStyle = color; for (const [u, v] of at) C.fillRect(u - s / 2, v - s / 2, s, s); C.restore();
 }
 // In front of the players: the aim line itself, white dots along the ball's path.
 function __slAir() {
   const P = $game.P; if (!P) return;
+  const dir = $game.phase === "live" && !P.hitch && __slActive() ? __slGood(P) : null;
   __slDots(P, (x, y, z) => {
     const p = $proj(x, y, z + __rbLift); if (p[3] < 1) return;
     __rbBlit(__rbPic("sldot", 4, 4, () => [...".oo.oWWooWWo.oo."].map((k) => k === "." ? "" : k), { o: "#000000", W: "#ffffff" }), p[0], p[1], __rbPx(p[2]), 2, 2);
   });
+  if (dir) { const far = __slFly(__slPull(__slAim) * __slFeet(P), !!P.slB).far; __slYards(P.qb.p[0] + dir[0] * far, P.qb.p[1] + dir[1] * far); }
 }
 // The streak: the ball's last 20 positions, fading. A bullet covers more ground each step, so its streak is longer.
 function __slStreak() {
@@ -371,7 +401,7 @@ function __slHelp(J) {
     if ($game.P?.hitch) return;
     // Near the bottom of the window there is less room to pull, so the pull counts for more there.
     const wide = document.querySelector(".screen canvas").getBoundingClientRect().width / 480, room = (innerHeight - e.clientY - 6) / __sl.max;
-    __slAim = { id, x0: e.clientX, y0: e.clientY, x: e.clientX, y: e.clientY, s: Math.max(.6, Math.min(2, Math.max(1.4, wide), room)) };
+    __slAim = { id, x0: e.clientX, y0: e.clientY, x: e.clientX, y: e.clientY, s: Math.max(.25, Math.min(__sl.sense * Math.max(1.4, wide), room * .92)) };
     document.activeElement?.blur?.();
   };
   // A pull may even start on Snap, Motion or the other buttons under the field: a press that moves is a pull, one that stays is a click.

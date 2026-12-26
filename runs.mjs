@@ -1,11 +1,11 @@
 // Handing the ball off and changing the play at the line, in Player vs Computer. Goes on after dives.mjs. Written up in PLAYS.md.
 export const run = {
   mesh: .42,                                  // seconds until the running back has the ball
-  speed: 6.7, start: 5, turn: 17,             // running back: top speed and speed behind the line, yards a second; how sharply he changes direction
+  speed: 8.2, start: 7, turn: 22,             // running back: top speed and speed behind the line, yards a second; how sharply he changes direction
   steer: 2.6,                                 // how much your steering counts against his own choice of lane
-  def: { DL: 4.5, LB: 6.1, S: 6.5, CB: 6.7 }, // defenders' speed
+  def: { DL: 4.5, LB: 6.8, S: 8.25, CB: 8.4 }, // defenders' speed
   wait: { DL: .1, LB: .42, S: .7, CB: .9 }, man: .4,   // seconds before each sees it is a run; longer for a man chasing a receiver
-  hold: [.85, 1.3], holdDown: [.5, 1],        // how long a lineman holds his block, and a block farther downfield: at least, plus up to
+  hold: [1.3, 1.6], holdDown: [.55, .95],       // how long a lineman holds his block, and a block farther downfield: at least, plus up to
   tackle: { DL: .8, LB: .82, S: .7, CB: .66 }, second: .1, juke: .28,   // chance the tackle sticks, more for each man after the first, less right after a sharp cut
   reach: .95,
   levels: { rookie: [.95, 1.12], pro: [1, 1], allpro: [1.02, .93], mac: [1.03, .9] },   // defenders' speed, length of the blocks
@@ -82,7 +82,7 @@ function __ruPlan(P, level, share) {
 }
 function __ruStep(t) {
   const G = $game, P = G.P, k = P?.ru; if (!k || !["live", "after"].includes(G.phase)) return false;
-  const c = __ru, dt = 1 / 60, b = P.rb, mid = 26.65, S = P.rbS < 0 ? -1 : 1, near = (a, z) => Math.hypot(a[0] - z[0], a[1] - z[1]), lim = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
+  const c = __ru, dt = 1 / 120, b = P.rb, mid = 26.65, S = P.rbS < 0 ? -1 : 1, near = (a, z) => Math.hypot(a[0] - z[0], a[1] - z[1]), lim = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
   if (!k.on) {
     k.on = 1; k.from = [b.p[0], b.p[1]]; k.v = [0, 0]; G.aim = null; G.call = null; G.ball = null; G.bp = null; G.thr = null; G.slo = null; G.brk = null; G.hint = null;
     G.ev = { kind: "check", run: 1, tRel: 0, at: 0, to: [k.aim, 0], yds: 0, td: false, box: k.box, have: k.have }; G.phase = "after"; G.tA = c.mesh; G.whistle = 1e9; G.car = null; G.chip = "Handoff"; $draw();
@@ -105,7 +105,7 @@ function __ruStep(t) {
 }
 // Defenders he has to mind: everybody not on the ground. Blocked ones only count up close.
 function __ruCarry(P, k, t, dt) {
-  const c = __ru, b = P.rb, G = $game, keys = typeof __pkKeys !== "undefined" ? __pkKeys : new Set();
+  const c = __ru, b = k.who || P.rb, G = $game, keys = typeof __pkKeys !== "undefined" ? __pkKeys : new Set();
   const want = Math.max(-1, Math.min(1, (keys.has("r") ? 1 : 0) - (keys.has("l") ? 1 : 0) + k.steer));
   if (Math.abs(want) > .3 && Math.sign(want) !== k.last) { if (k.last) k.cut = t; k.last = Math.sign(want); }
   if (t >= (k.think ?? 0)) {
@@ -129,7 +129,7 @@ function __ruCarry(P, k, t, dt) {
     }
     k.dir = k.next;
   }
-  const top = (b.p[1] < 0 ? c.start : Math.min(c.speed, c.start + b.p[1] * .55)) * (t < (k.slow ?? 0) ? .55 : 1), dx = k.dir[0] * top - k.v[0], dy = k.dir[1] * top - k.v[1], l = Math.hypot(dx, dy), a = Math.min(1, c.turn * dt / (l || 1));
+  const top = (k.top ? Math.min(k.top, Math.max(5.5, Math.hypot(k.v[0], k.v[1]) + 1)) : b.p[1] < 0 ? c.start : Math.min(c.speed, c.start + b.p[1] * .55)) * (t < (k.slow ?? 0) ? .55 : 1), dx = k.dir[0] * top - k.v[0], dy = k.dir[1] * top - k.v[1], l = Math.hypot(dx, dy), a = Math.min(1, c.turn * dt / (l || 1));
   k.v[0] += dx * a; k.v[1] += dy * a; b.p = [b.p[0] + k.v[0] * dt, b.p[1] + k.v[1] * dt];
   if (b.p[1] >= P.g) return __ruStop(P, k, t, null, "td");
   if (b.p[0] < .4 || b.p[0] > 52.9) return __ruStop(P, k, t, null, "out");
@@ -145,17 +145,17 @@ function __ruCarry(P, k, t, dt) {
   if (t > 14) __ruStop(P, k, t, null);
 }
 function __ruStop(P, k, t, by, how) {
-  const G = $game, b = P.rb, e = G.ev, td = how === "td", l = Math.hypot(k.v[0], k.v[1]) || 1, on = td ? 2.2 : how === "out" ? .8 : .35 + k.rnd() * .8, fwd = by && k.v[1] < 0 ? -.4 : on;
+  const G = $game, b = k.who || P.rb, e = G.ev, td = how === "td", l = Math.hypot(k.v[0], k.v[1]) || 1, on = td ? 2.2 : how === "out" ? .8 : how === "down" ? l * .11 : .35 + k.rnd() * .8, fwd = by && k.v[1] < 0 ? -.4 : on;
   k.done = { t, a: [b.p[0], b.p[1]], b: [b.p[0] + k.v[0] / l * on * (td || how ? 1 : .5), Math.max(P.g - 109, b.p[1] + (td || how ? Math.abs(k.v[1]) / l * on : fwd))] };
   if (!td && k.done.b[1] >= P.g) k.done.b[1] = P.g - .4;
   // Yards are rounded, so a first down also has to look like one.
   if (!td && how !== "out" && k.done.b[1] >= P.need - .5 && k.done.b[1] < P.need + .3) k.done.b[1] = Math.min(P.g - .4, P.need + .3);
   const y = how === "out" ? b.p[1] : k.done.b[1];
-  e.td = td; e.yds = td ? P.g : Math.min(P.g - 1, Math.round(y)); e.out = how === "out" ? 1 : 0; e.to = [k.done.b[0], k.done.b[1]];
-  b.run = { a: [b.p[0], b.p[1]], b: k.done.b, t0: __ru.mesh, t1: t + .16 };
+  e.td = td; e.yds = td ? P.g : Math.min(P.g - 1, Math.round(y)); e.out = how === "out" ? 1 : 0; if (!k.pass) e.to = [k.done.b[0], k.done.b[1]];   // on a pass this stays the spot of the catch
+  b.run = { a: [b.p[0], b.p[1]], b: k.done.b, t0: k.t0 ?? __ru.mesh, t1: t + .16 };
   if (by) { by.pl = { a: [by.p[0], by.p[1]], b: [k.done.b[0], k.done.b[1] - .3], t0: t, t1: t + .16, lin: 1 }; e.by = by.lab; }
   const first = td || e.yds >= P.need;
-  G.call = { e: b, txt: td ? "Touchdown!" : how === "out" ? "Out of bounds" : e.yds <= 0 ? "Stuffed" : first ? "First down" : `${e.yds} yard${e.yds === 1 ? "" : "s"}`, c: td ? "#b8892e" : e.yds <= 0 ? "#c8322e" : "#2f7d5b", t0: t + .12 };
+  if (!(how === "down" && e.dv?.say)) G.call = { e: b, txt: td ? "Touchdown!" : how === "out" ? "Out of bounds" : e.yds <= 0 ? (k.pass ? "No gain" : "Stuffed") : first ? "First down" : `${e.yds} yard${e.yds === 1 ? "" : "s"}`, c: td ? "#b8892e" : e.yds <= 0 ? "#c8322e" : "#2f7d5b", t0: t + .12 };
   $cheer(e.yds <= 0 ? "them" : "us", td ? 1 : first ? .6 : .25); G.whistle = t + (td ? 1.3 : .8);
 }
 function __ruTo(p, to, sp, dt) { const x = to[0] - p[0], y = to[1] - p[1], l = Math.hypot(x, y), g = Math.min(l, sp * dt); return l < 1e-6 ? p : [p[0] + x / l * g, p[1] + y / l * g]; }
@@ -181,17 +181,17 @@ function __ruBlocks(P, k, t, dt) {
 }
 function __ruSpan(k, x, t) { for (const e of [x.d, x.e]) { const l = k.spans.get(e)?.at(-1); if (l && l[1] > 1e8) l[1] = t; } }
 function __ruChase(P, k, t, dt) {
-  const b = P.rb.p;
+  const b = (k.who || P.rb).p;
   for (const [d, m] of k.st) {
     if (m.held || t < m.miss) continue;
     if (d.pl && k.done) { d.p = __ruTo(d.p, d.pl.b, 6, dt); continue; }
-    if (k.done) { const l = Math.hypot(b[0] - d.p[0], b[1] - d.p[1]); if (l > 2.2) d.p = __ruTo(d.p, b, 2.6, dt); continue; }
+    if (k.done) { const l = Math.hypot(b[0] - d.p[0], b[1] - d.p[1]), v = Math.hypot(m.v[0], m.v[1]); if (v > 2.6) { const s = Math.max(0, v - 15 * dt) / v; m.v = [m.v[0] * s, m.v[1] * s]; d.p = [Math.min(52.8, Math.max(.5, d.p[0] + m.v[0] * dt)), d.p[1] + m.v[1] * dt]; } else if (l > 2.2) d.p = __ruTo(d.p, b, 2.6, dt); continue; }
     if (t < m.wait) {   // still playing the pass
       if (m.man && m.man.p[1] > d.p[1] - 4) d.p = __ruTo(d.p, [m.man.p[0], Math.max(d.p[1], m.man.p[1] + 2)], 2.5, dt);
       else if (m.lab !== "DL") d.p = [d.p[0], d.p[1] + .7 * dt];
       continue;
     }
-    const gap = Math.hypot(b[0] - d.p[0], b[1] - d.p[1]), lead = Math.min(.9, gap / (m.sp + 3)), v = t < __ru.mesh ? [0, 1.5] : k.v;
+    const gap = Math.hypot(b[0] - d.p[0], b[1] - d.p[1]), lead = Math.min(k.pass ? 1.5 : .9, gap / (m.sp + 3)), v = !k.pass && t < __ru.mesh ? [0, 1.5] : k.v;
     // The front men hold their ground until he picks a lane; the deep men keep him in front of them.
     const to = [b[0] + v[0] * lead, Math.max(b[1] + v[1] * lead, m.lab === "DL" && b[1] < -1 ? -1.6 : -9)], l = Math.hypot(to[0] - d.p[0], to[1] - d.p[1]) || 1;
     const ax = (to[0] - d.p[0]) / l * m.sp - m.v[0], ay = (to[1] - d.p[1]) / l * m.sp - m.v[1], al = Math.hypot(ax, ay), g = Math.min(1, 21 * dt / (al || 1));

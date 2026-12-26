@@ -53,7 +53,8 @@ function __dvPlan(P) {
 }
 function __dvDown(e) { const d = $game.P && __dvPlan($game.P); return !!d?.down && $game.ev === e; }
 const __dvCut = { layout: [-.3, -.19, .03, .24], tip: [-.3, -.19, .03, .24], scoop: [-.26, -.1, .04, .34], toe: [-.26, -.1, .06, .3], swat: [-.32, -.17, -.02, .15], rip: [-.22, -.05, .1], hit: [-.26, -.04, .12], onehand: [-.32, -.2, -.07, .08, .2] };
-function __dvFrame(k, x) { const c = __dvCut[k]; if (x < c[0]) return -1; let n = 0; while (n < c.length - 1 && x >= c[n + 1]) n++; return n; }
+const __dvQuick = { layout: [-.18, -.11, .03, .2], tip: [-.18, -.11, .03, .2], scoop: [-.18, -.08, .04, .3] };   // where players keep their real speed they leave their feet later, so a dive stays short
+function __dvFrame(k, x) { const c = $game.P?.mv && __dvQuick[k] || __dvCut[k]; if (x < c[0]) return -1; let n = 0; while (n < c.length - 1 && x >= c[n + 1]) n++; return n; }
 function __dvPose(e, P, s, T, wall, since) {
   const G = $game, ev = G.ev; if (!ev || !G.thr || e.k !== "rec" && e.side !== "def") return null;
   const d = __dvPlan(P); if (!d) return null;
@@ -76,7 +77,7 @@ function __dvPose(e, P, s, T, wall, since) {
 // The man making the play is drawn over the others, so you can see it. So is a runner.
 function __dvTop(e) {
   const G = $game, P = G.P, d = G.ev?.dv, T = __rbNow(); if (P?.ru && typeof __ru !== "undefined") return e.k === "rb" && T >= __ru.mesh;
-  return !!d && Math.abs(T - d.t) < .6 && (d.def ? G.ev.pm === e : !!d.rec && P.recs[G.ev.ri] === e);
+  return !!d && Math.abs(T - d.t) < .6 && (G.ev.kind !== "comp" && (d.def || G.ev.kind === "int") ? G.ev.pm === e : (!!d.rec || G.ev.kind === "comp") && P.recs[G.ev.ri] === e);
 }
 // Where the ball goes after a break-up.
 function __dvBall(t) {

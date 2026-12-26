@@ -238,7 +238,13 @@ function __rbBall(b) {
   if (!was || Math.hypot(dx, dy) > .5) __rbBall.p = p;
   const dir = ((Math.round((__rbBall.a ?? -Math.PI / 2) / (Math.PI / 8)) % 8) + 8) % 8, spin = Math.floor(T * (G.P?.sl ? 10 : 14)) % 4;
   const pic = __rbPic("ball" + dir + spin, __rb.BALL, __rb.BALL, () => __rb.rasterBall(dir, spin), { F: "#9a5428", f: "#6b3514", L: "#ffffff", o: "rgba(12,28,16,.85)" });
-  __rbShadow(g[0], g[1], px, 3);
+  // In the air: a dark spot right below the ball and a thin dotted line up to it show where it is and how high.
+  if (G.phase === "flight" || G.phase === "replay" && !after) {
+    const gx = __rbPx(g[2]); __rbShadow(g[0], g[1], gx, 4); __rbShadow(g[0], g[1], gx, 3);
+    const u = Math.max(1.5, gx / $dpr * .6); $ctx.save(); $ctx.fillStyle = "rgba(255,255,255,.55)";
+    for (let y = g[1] - u * 3; y > p[1] + 5 * px / $dpr; y -= u * 4) $ctx.fillRect(g[0] - u / 2, y - u, u, u * 2);
+    $ctx.restore();
+  } else __rbShadow(g[0], g[1], px, 3);
   __rbBlit(pic, p[0], p[1], px, 5, 5);
 }
 

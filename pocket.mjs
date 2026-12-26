@@ -1,12 +1,12 @@
 // Moving in the pocket with W, A, S and D (or the arrow keys). Goes on after dragthrow.mjs. Written up in POCKET.md.
 // Stand still and the play is exactly as it was. Once you move, the rush has to chase you: they must touch you for a sack.
 export const pocket = {
-  speed: 5.2, start: 26, stop: 30,   // quarterback: yards a second, and how fast he gets there and stops
+  speed: 6.4, start: 34, stop: 38,   // quarterback: yards a second, and how fast he gets there and stops
   settle: .35,                       // seconds after stopping until his feet are set again
   weak: .18,                         // share of the pull lost at a full run (about a quarter of the distance)
   miss: .8, missFar: .1, across: .6, // how far a throw on the run can land off, in yards: always, per yard thrown, and extra when throwing back across his body
   back: -10.2, front: -4, edge: 4.6, // how deep he can drop, how close to his line he can step, and how wide the line is
-  line: 4.6, rush: 5.6, mad: 1.6,    // rushers: linemen, everyone else, and how much faster they get each second after the pocket is gone
+  line: 5.4, rush: 6.6, mad: 2,    // rushers: linemen, everyone else, and how much faster they get each second after the pocket is gone
   touch: 1.05,                       // yards between them for a sack
 };
 
@@ -52,9 +52,9 @@ function __pkBase(P, t) { return [26.65, -5 - 1.6 * (1 - (1 - Math.min(1, t / .4
 function __pkPlace(P) { if (P.pkMove) P.qb.p = [P.qb.p[0] + P.pkMove.x, P.qb.p[1] + P.pkMove.y]; }
 function __pkPace(d, late) { return (d.lab === "DL" ? __pk.line : __pk.rush) + Math.max(0, late) * __pk.mad; }
 
-// One step (a 60th of a second): move him, then the men rushing him.
+// One step (a 120th of a second): move him, then the men rushing him.
 function __pkStep(P, t) {
-  const G = $game, c = __pk, dt = 1 / 60, live = G.phase === "live", has = (k) => __pkKeys.has(k) ? 1 : 0;
+  const G = $game, c = __pk, dt = 1 / 120, live = G.phase === "live", has = (k) => __pkKeys.has(k) ? 1 : 0;
   let wx = 0, wy = 0, k = P.pkMove;
   if (live && !P.hitch && t > .1 && __pkCan()) { wx = has("r") - has("l"); wy = has("u") - has("d"); const l = Math.hypot(wx, wy) || 1; wx *= c.speed / l; wy *= c.speed / l; }
   if (!k) { if (!live || !wx && !wy) return; k = P.pkMove = { x: 0, y: 0, vx: 0, vy: 0, u: 0, at: new Map() }; }
@@ -66,13 +66,13 @@ function __pkStep(P, t) {
   const y = clamp(was[1] + k.vy * dt, low, Math.max(low, top));
   if (x !== was[0] + k.vx * dt) k.vx = 0; if (y !== was[1] + k.vy * dt) k.vy = 0;
   k.x = x - base[0]; k.y = y - base[1]; P.qb.p = [x, y];
-  G.camT = live ? Math.min(0, y + 8.2) : Math.max(0, G.camT || 0);   // the view backs up with him
+  G.camT = live ? Math.min(typeof __slView === "function" ? __slView() : 0, y + 8.2) : Math.max(0, G.camT || 0);   // the view backs up with him
   k.u = Math.max(Math.min(1, Math.hypot(k.vx, k.vy) / c.speed), k.u - dt / c.settle);
   // Rushers start on their usual path and bend toward him. When their time is up they go straight at him.
   const clock = $clock(P), w = clamp((t / clock - .3) / .5, 0, 1), bend = w * w * (3 - 2 * w);
   k.near = 99; k.rem = 99;
   for (const r of P.defs) {
-    if (!r.role.r) continue;
+    if (!r.role.r || (r === P.rbc && typeof __mvOn === "function" && __mvOn() && (P.rbw || t > .3))) continue;   // the man who picked up the running back has let the rush go
     let p = k.at.get(r);
     if (!p) k.at.set(r, p = [r.p[0], r.p[1]]);
     else {
