@@ -62,6 +62,7 @@ function helpers() {
 // The list belongs to one snap, so it never opens by itself on the next.
 let __ruOpen = null;
 function __ruShown() { return !!__ruOpen && $game.phase === "pre" && __ruOpen === $game.snaps?.[$game.i]; }
+function __ruTheirs() { return $game.mode === "vs" && __vs.v?.poss === "cpu"; }   // the computer has the ball: nobody steers him
 function __ruMine() { const G = $game; return G.mode === "vs" && G.screen === "game" && G.phase === "pre" && __vs.v?.poss === "you" && ["play", "go4"].includes(__vs.v.stage) && !!G.P; }
 function __ruCan() { return __ruMine() && $game.P.look !== "empty" && !$game.P.ru && !$game.P.ruCall; }
 function __ruGo() {
@@ -71,7 +72,7 @@ function __ruGo() {
 }
 // Defenders he has to mind: everybody not on the ground. Blocked ones only count up close.
 function __ruCarry(P, k, t, dt) {
-  const c = __ru, b = k.who || P.rb, G = $game, keys = typeof __pkKeys !== "undefined" ? __pkKeys : new Set();
+  const c = __ru, b = k.who || P.rb, G = $game, keys = typeof __pkKeys !== "undefined" && !__ruTheirs() ? __pkKeys : new Set(); if (__ruTheirs()) k.steer = 0;
   const want = Math.max(-1, Math.min(1, (keys.has("r") ? 1 : 0) - (keys.has("l") ? 1 : 0) + k.steer));
   if (Math.abs(want) > .3 && Math.sign(want) !== k.last) { if (k.last) k.cut = t; k.last = Math.sign(want); }
   let pace = 0; const own = k.qbr && __ruKeep(P, k, t); if (own === true) return;
@@ -167,7 +168,7 @@ function __ruGrade(P, e) {
   return { tag: first ? "G" : e.yds >= 4 ? "G" : "M", dime: false, read: 0, timing: 0, touch: 0, eyes: 0, conv: 0, mot: 0, hit: 0, prot: 0, pts: e.yds, head: `${e.play ?? "Handoff"}. ${__ruYards(e)}.`, ban: e.td ? "Touchdown" : first ? "First down" : __ruYards(e), sub: "" };
 }
 function __ruSay(P, e) {
-  if (e.scr) return `${__ruYards(e)}. You ran it yourself. Good when they run with your receivers and nobody watches you. Slide with S before somebody hits you.`;
+  if (e.scr) return `${__ruYards(e)}. You ran it yourself. Good when they run with your receivers and nobody watches you.${matchMedia("(pointer:coarse)").matches ? "" : " Slide with S before somebody hits you."}`;
   const n = e.box ?? 6, b = e.have ?? 5, many = `They had ${n} men up close and you had ${b} to block them: ` + (n <= b ? "enough, so a run made sense." : "more than you could block."), k = e.id && __rk[e.id];
   return `${k ? `${e.play}. ${k.t}. ` : ""}${e.td ? "He took it all the way." : e.yds >= P.need ? `${__ruYards(e)}, and a first down.` : `${__ruYards(e)}.`} ${many}`;
 }
@@ -250,7 +251,7 @@ function __ruButtons(J) {
   ] });
 }
 // The list sits between the field and the buttons and the field makes room, so it never covers a player. On a phone held upright it opens under the buttons.
-const __ruCss = "#root .ctrl .pre{flex-wrap:wrap}.ru-now{flex:1 1 100%;order:-1;margin:0;text-align:center;font-size:13px;line-height:1.2;opacity:.85}.ru-go{display:none}@media (pointer:coarse){.ru-go{display:block;margin:4px auto 0;touch-action:none}}@media (max-height:480px){.ru-now{flex:0 1 auto;order:0;align-self:center;font-size:12px}}.ru-menu{flex:1 1 100%;order:-1;box-sizing:border-box;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:0 6px}.ru-menu button{display:grid;grid-row:span 3;grid-template-rows:auto auto 1fr;grid-template-rows:subgrid;gap:4px;align-items:start;text-align:left;font:inherit;border:0;border-radius:0;padding:8px 10px;cursor:pointer;background:var(--soft);color:var(--ink)}.ru-menu b{display:flex;justify-content:space-between;gap:4px;font-size:13px;line-height:1.25}.ru-menu kbd{flex:none;align-self:start;margin:0!important}.ru-menu small{font-size:12px;line-height:1.2}.ru-art{width:100%;height:auto;max-height:92px;display:block}.ru-menu button.on{background:var(--ink);color:var(--bg)}"
+const __ruCss = "#root .ctrl .pre{flex-wrap:wrap}.ru-now{flex:1 1 100%;order:-1;margin:0;text-align:center;font-size:13px;line-height:1.2;opacity:.85}.ru-go{display:none}@media (pointer:coarse){.ru-go{display:block;margin:4px auto 0;min-width:120px;align-self:center;touch-action:none}}@media (max-height:480px){.ru-now{flex:0 1 auto;order:0;align-self:center;font-size:12px}}.ru-menu{flex:1 1 100%;order:-1;box-sizing:border-box;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:0 6px}.ru-menu button{display:grid;grid-row:span 3;grid-template-rows:auto auto 1fr;grid-template-rows:subgrid;gap:4px;align-items:start;text-align:left;font:inherit;border:0;border-radius:0;padding:8px 10px;cursor:pointer;background:var(--soft);color:var(--ink)}.ru-menu b{display:flex;justify-content:space-between;gap:4px;font-size:13px;line-height:1.25}.ru-menu kbd{flex:none;align-self:start;margin:0!important}.ru-menu small{font-size:12px;line-height:1.2}.ru-art{width:100%;height:auto;max-height:92px;display:block}.ru-menu button.on{background:var(--ink);color:var(--bg)}"
   + "@media (hover:hover){.ru-menu button:not(.on):hover{outline:2px solid var(--ink);outline-offset:-2px}}"
   + "@media (min-width:641px) and (min-height:521px){html:not(.qfs) #root .game .stage:has(.ru-menu) .screen{max-height:calc(100vh - 432px);min-height:160px}}"
   + "@media (min-width:761px) and (min-height:481px){html.qfs #root .stage:has(.ru-menu){--strip:268px}html.qfs #root .stage>.ctrl .pre:has(.ru-menu){flex:1 1 100%;max-width:900px}html.qfs #root .stage>.ctrl:has(.ru-menu){align-items:flex-end}}"

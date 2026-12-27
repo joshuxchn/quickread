@@ -44,7 +44,7 @@ function __bfRoll(sit, fm, form, roll) {
   for (let i = 0; i < 4; i++) if ((r -= q[i]) < 0) return [null, "p", "u", "i"][i]; return null;
 }
 function __bfAt(sn, x, y) { const b = __bf[__bfS(sn)].back; return b ? [26.65, b] : [x, y]; }
-function __bfRoute(sn, s, path) { const b = __bf[__bfS(sn)].back; return b ? [[26.65, b], [26.65 + s * 2.6, b + .7], [26.65 + s * 7.6, -1.4], [26.65 + s * 10.4, .8]] : path; }
+function __bfRoute(sn, s, path) { const b = __bf[__bfS(sn)].back; return b ? [[26.65, b], [26.65 + s * 3.2, b + .3], [26.65 + s * 7.8, -1.6], [26.65 + s * 10.4, .8]] : path; }
 function __bfFor(sn, at) { const d = __bf[__bfS(sn)].drop; return d ? [...d].reverse().find((x) => x[2] <= at - .06) ?? d[0] : null; }
 function __bfCurve(sn, d, t) { const q = __bfQ(sn); return d ? q - (d[1] + q) * (1 - (1 - Math.min(1, Math.max(0, (t - .05) / (d[2] - .05)))) ** 1.7) : -5 - 1.6 * (1 - (1 - Math.min(1, t / .45)) ** 3); }
 // The drop fits the play: as many steps as he has time for before the best throw.

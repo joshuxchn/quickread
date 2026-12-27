@@ -379,6 +379,7 @@ function __slStreak() {
 // The ball leaves from his hand and joins its path over the first few steps. Drawing only.
 function __slHand(T) { return $game.P?.sl ? __bdHand(T) : [0, 0]; }
 function __slHelp(J) {
+  if (typeof __ruTheirs === "function" && __ruTheirs()) return null;
   const touch = matchMedia("(pointer:coarse)").matches;
   return J.jsx("p", { className: "sl-help", children: $game.P?.ru ? (touch ? "Drag left or right to steer him." : $game.P.ru.qbr ? "Steer with WASD. S slides." : "Steer him with A and D.") : `Pull back anywhere, let go to throw. ${touch ? "Tap a second finger" : "Right click"} while pulling for a bullet.${!touch && typeof __pkRun === "function" ? ` Move with WASD.${$game.mode === "vs" && typeof __ruTake === "function" ? " W runs past the line." : ""}` : ""}` }, "slhelp");
 }
