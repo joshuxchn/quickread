@@ -220,7 +220,7 @@ function __mvFlight(P, to, t0, T, goal) {
   for (const d of P.defs) {
     if (paths.has(d)) continue;
     const v = d.lp ? [(d.p[0] - d.lp[0]) / __mvK, (d.p[1] - d.lp[1]) / __mvK] : [0, 0], l = Math.hypot(...v), s = { p: [d.p[0], d.p[1]], v: l > 6.5 ? v.map((x) => x * 6.5 / l) : v }, a = [];
-    for (let i = 1; i <= n; i++) { const x = q[0] - s.p[0], y = q[1] - s.p[1], m = Math.hypot(x, y) || 1, w = m > 1.4 ? 2.4 : 0; __mvGo(s, x / m * w, y / m * w, 6.5, 16); a.push(s.p); }
+    for (let i = 1; i <= n; i++) { const x = q[0] - s.p[0], y = q[1] - s.p[1], m = Math.hypot(x, y) || 1, w = m > 1.4 ? 2.4 : 0; __mvGo(s, x / m * w, y / m * w, 6.5, 16); for (const o of P.ol) { const e = P.calm?.m.get(o)?.p ?? o.p, u = s.p[0] - e[0], z = s.p[1] - e[1], h = Math.hypot(u, z); if (h < .9) { const f = Math.min(.9 - h, 3 * __mvK) / (h || 1); s.p = [s.p[0] + u * f * 1.2 + (Math.abs(u) < .2 ? (Math.sign(u) || 1) * f * .5 : 0), s.p[1] + z * f * .6]; } } a.push(s.p); }   // around the linemen, not through them
     paths.set(d, a); end.set(d, { p: s.p, v: s.v });
   }
   return { from: P.defs.map((d) => [d, [d.p[0], d.p[1]]]), t0, T, n, paths, end, defs: list.sort((a, b) => a.gap - b.gap), fwd, far: l };
@@ -352,7 +352,7 @@ function __mvPick() {
 function __mvReturn(t) {
   const G = $game, P = G.P, d = G.ev?.pm, m = P?.mv, c = __mv.ret, dt = __mvK; if (G.mode !== "vs" || G.ev?.kind !== "int" || !d || !m?.st || G.ev.to[1] >= P.g - .5) return;
   let r = (P.sn.seed || 1) % 2147483646 + Math.round(t * 120) + 7; const rnd = () => (r = (r * 16807) % 2147483647) / 2147483647; for (let i = 0; i < 5; i++) rnd();
-  const goal = P.g - 100, S = new Map(); for (const e of P.ents) { const s = m.st.get(e) ?? { p: P.pkL?.ol.get(e) ?? e.p, v: [0, 0] }; S.set(e, { e, p: [s.p[0], s.p[1]], v: [s.v[0], s.v[1]] }); }
+  const goal = P.g - 100, S = new Map(); for (const e of P.ents) { const s = m.st.get(e) ?? P.calm?.m.get(e) ?? { p: e.p, v: [0, 0] }; S.set(e, { e, p: [s.p[0], s.p[1]], v: [s.v[0], s.v[1]] }); }
   const me = S.get(d), hunt = P.ents.filter((e) => e.side === "off").map((e) => Object.assign(S.get(e), { sp: c.chase[e.k] ?? 6, wait: (P.recs[G.ev.ri] === e && !G.ev.dv?.down ? .15 : 1) * (c.react[0] + c.react[1] * rnd()) + (e === m.who && G.ev.dv?.rec ? .8 : 0), out: 0 }));
   const mates = P.defs.filter((x) => x !== d).map((x) => Object.assign(S.get(x), { wait: .35 + .4 * rnd(), on: null })), paths = new Map([...S].map(([e]) => [e, []]));
   let dir = null, think = 0, slow = .18, end = null, x = 0, after = 0, how = "";
