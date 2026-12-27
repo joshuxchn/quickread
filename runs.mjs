@@ -106,7 +106,7 @@ function __ruCarry(P, k, t, dt) {
   if (b.p[0] < .4 || b.p[0] > 52.9) return __ruStop(P, k, t, null, "out");
   // Anybody close enough gets one try.
   for (const [d, m] of k.st) {
-    if (t < m.miss || t < m.tried || Math.hypot(d.p[0] - b.p[0], d.p[1] - b.p[1]) > (m.held ? .72 : c.reach)) continue;
+    if (t < m.miss || t < m.tried || Math.hypot(d.p[0] - b.p[0], d.p[1] - b.p[1]) > (m.held ? .95 : c.reach)) continue;
     const p = (c.tackle[m.lab] + c.second * k.tries - (t - k.cut < .35 ? c.juke : 0)) * (m.held ? .25 : 1); k.tries += m.held ? 0 : 1; m.tried = t + .5;
     if (k.rnd() < p) return __ruStop(P, k, t, d);
     if (m.held) continue;
@@ -141,7 +141,7 @@ function __ruChase(P, k, t, dt) {
     if (t < m.wait && k.play && !k.qbr) { __ruKey(P, k, d, m, t, dt); continue; }
     if (t < m.wait) {   // still playing the pass
       if (m.eye) __eyStay(P, k, d, m, t, dt);
-      else if (m.lab !== "DL") d.p = [d.p[0], d.p[1] + .7 * dt];
+      else { const f = Math.exp(-dt / .22); m.v = [m.v[0] * f, m.v[1] * f]; d.p = [d.p[0] + m.v[0] * dt, d.p[1] + (m.v[1] + (m.lab === "DL" ? 0 : .7)) * dt]; }   // he pulls up, he does not stop dead
       continue;
     }
     const gap = Math.hypot(b[0] - d.p[0], b[1] - d.p[1]), lead = Math.min(k.pass ? 1.5 : .9, gap / (m.sp + 3)), v = !k.pass && t < k.mesh ? [0, 1.5] : k.v;

@@ -366,7 +366,8 @@ export function addPassbook(js) {
   edit("one other man", `(\\.slice\\(1\\)\\)&&)(${N})\\[1\\]\\.V<=\\.7\\*`, (m) => `${m[1]}(${m[2]}[1]?.V??0)<=.7*`);
   edit("labels", `(look:n,fk:c,\\.\\.\\.${N}\\(n\\),)`, (m) => `${m[1]}...(c==="P"?__pbLab(${m[1].match(/\.\.\.([\w$]+)/)[1]}(n)):{}),`);
   edit("block tags", `(${N})\\.k==="rec"\\?(${N}\\.push\\(\\{id:\\1\\.id,t:\\1\\.blk)`, (m) => `${m[1]}.k==="rec"?__pbQuiet(${m[1]})||${m[2]}`);
-  edit("step", `(e\\.claim=\\{\\},(?:e\\.pa&&__paSwap\\(e,1\\),)?e\\.defs\\.forEach\\(${N}=>${N}\\(${N},t,e\\)\\))`, (m) => `${m[1]},e.con?.scr&&__pbStep(e,t)`);
+  edit("step", `(e\\.claim=\\{\\},(?:e\\.pa&&__paSwap\\(e,1\\),)?e\\.defs\\.forEach\\(${N}=>${N}\\(${N},t,e\\)\\))`, (m) => `${m[1]},e.con?.scr&&!(e===__sg.game.P&&__sg.game.phase==="flight")&&__pbStep(e,t)`);
+  edit("end of a route", `(ck:(${N}),hold:[\\s\\S]{0,400}?recs:(${N}),)`, (m) => `${m[1]}...(e.hz?__pbEase([...${m[3]},${m[2]}],r.g):{}),`);
   edit("second formation", `c=n==="eleven"\\?a\\.f:`, () => `c=n==="eleven"||a.f==="W"?a.f:`);
   edit("no hot seam", `(M==="Y"&&g\\.rush\\.includes\\("SS"\\))\\?"hotseam"`, (m) => `${m[1]}&&!(a.fresh&&n==="heavy")?"hotseam"`);
   edit("back's side", `\\(e\\.mir\\?-1:1\\)\\*d\\.rb`, () => `(e.mir?-1:1)*(d.rbAt?d.rb:a.bs??d.rb)`);
@@ -477,6 +478,16 @@ function __pbRun(r, o) {
   const [n, sec] = o.hold, at = Math.round(r.tv[n] / __pbK), add = Math.round(sec / __pbK), s = r.s, raw = [...s.slice(0, 2 * at), ...Array.from({ length: add }, () => [s[2 * at], s[2 * at + 1]]).flat(), ...s.slice(2 * at)], out = raw.slice(), W = 9;
   for (let i = Math.max(W, at - W); i < at + add + W; i++) for (const a of [0, 1]) { let v = 0; for (let k = -W; k <= W; k++) v += raw[2 * (i + k) + a]; out[2 * i + a] = v / (2 * W + 1); }
   return { s: out, tv: r.tv.map((t, i) => i > n || i === n && !o.stop ? t + sec : t) };
+}
+// Nobody stops dead at the end of his route: he runs it out over another step or two (Player vs Computer).
+function __pbEase(list, g) {
+  for (const r of list) {
+    if (!r?.s || r.blk || r.eased) continue; r.eased = 1; const s = r.s, N = s.length / 2; let n = N - 1; for (; n > 0 && Math.abs(s[2 * n - 2] - s[2 * N - 2]) + Math.abs(s[2 * n - 1] - s[2 * N - 1]) < 1e-6;) n--;
+    if (n < 12 || n > N - 3) continue; const v = [0, 1].map((a) => (s[2 * n + a - 2] - s[2 * n + a - 14]) / (6 * __pbK)), l = Math.hypot(...v); if (l < 2) continue;
+    let far = l * .17; const room = (p, d, lo, hi) => (d > .01 ? (hi - p) / d : d < -.01 ? (lo - p) / d : 99); far = Math.max(0, Math.min(far, room(s[2 * n], v[0] / l, 1.2, 52.1), room(s[2 * n + 1], v[1] / l, -9, g + 8.6))); if (far < .1) continue;
+    for (let i = n + 1; i < N; i++) { const u = far * (1 - Math.exp(-(i - n) * __pbK * l / far)); s[2 * i] += v[0] / l * u; s[2 * i + 1] += v[1] / l * u; }
+  }
+  return {};
 }
 function __pbWho(e) { return $game.mode !== "vs" ? null : e.fk === "P" ? "2 backs, 1 tight end" : { eleven: "1 tight end", heavy: "2 tight ends", empty: "Nobody in the backfield" }[e.look]; }
 function __pbLab(l) { return { lab: { ...l.lab, H: "HB" }, jer: { ...l.jer, H: "HB" } }; }

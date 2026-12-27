@@ -48,6 +48,14 @@ Hold **W** and find a gap. Once he is over the line he is a runner: no more thro
 
 Real quarterbacks also gain more against man than against zone (8.8 and 6.9 yards a run since 2015, PFF).
 
+## Nobody jumps, nobody walks through anybody (Player vs Computer)
+
+- Linemen, rushers, the back in protection and the passer have a top speed and need time to get going and to stop (`calm`, at the top of `pocket.mjs`). When the play ends they slow down over a few steps, they do not freeze or jump back.
+- Two linemen never want the same spot. A blocked rusher stays on his side of the blocker, also when the line fires out for a run fake. Rushers go around a receiver or a back in their way.
+- On a sack the last step is taken at running speed, and nobody else walks over the passer.
+- Receivers run out their routes instead of stopping dead at the end.
+- On a run the ball carrier squeezes past a blocked man, who gives a little ground. A blocked man reaches slightly farther than before to make up for it, so runs gain about the same.
+
 ## The hitch
 
 With his feet set, any throw past 14 yards ends with a hitch: a dip, a hop with both feet, then a long step into the throw. It takes 0.2 to 0.36 seconds, longer for deeper throws, so let go a touch earlier. On the run there is no hitch. His feet settle first, up to 0.16 seconds at full speed, and then the ball goes, weaker: with a small hop when he runs right, across his body when he runs left.

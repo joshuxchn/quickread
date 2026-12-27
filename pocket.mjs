@@ -8,7 +8,7 @@ export const pocket = {
   miss: 1, missFar: .13, across: 1.2, // how far a throw on the run can land off, in yards: always, per yard thrown, and extra across his body
   left: .5,                          // he is right-handed: running left, every throw is at least this much across his body
   back: -10.2, front: -4, edge: 4.6, // how deep he can drop, how close to his line he can step, and how wide the line is
-  line: 5.4, rush: 6.6, mad: 1.4,  // rushers: linemen, everyone else, and how much faster they get each second after the pocket is gone
+  line: 5.4, rush: 6.6, mad: 1.4, most: [7.4, 8.8],  // most: but never faster than this; rushers: linemen, everyone else, and how much faster they get each second after the pocket is gone
   touch: 1.05,                       // yards between them for a sack
   // Player vs Computer: his line keeps blocking. Usually one lineman wins his block, sometimes two; when somebody blitzes, often none. The others get loose later, one by one.
   // Scramble drill (Player vs Computer): this far from the middle, or this long after the pocket is gone, his receivers leave their routes and come open on his side. wait: until each man sees it.
@@ -16,6 +16,8 @@ export const pocket = {
   won: [.62, .3, .08], wonBlitz: [.55, .4, .05],   // chance that 1, 2 or 3 of them win; and 0, 1 or 2 when there is a blitzer
   // The two ends go around the outside. arc: how wide and how deep the corner is they turn (yards from the middle, behind the line). ride: where a blocked end is pushed to, wide of him and behind him, so there is room to step up.
   arc: [6.6, 3.6], ride: [3.9, 5.6], turn: 11,   // turn: how fast a loose end can change direction, so he runs past when you step up
+  // Nobody jumps: top speed and how fast it can change, whatever the rules above ask for (__pkCalm). stop: seconds in which the line comes to rest once the ball is gone.
+  calm: { ol: [5.6, 20], dl: [7.4, 24], blitz: [9.6, 30], qb: [6.8, 42], rb: [6.6, 24], out: [6.6, 20], stop: .22 },
   more: [.9, 1.9], push: 1.5, slide: 4.6,          // seconds after the first one until the next gets loose (from, plus up to); how fast a blocked man pushes toward him; how fast his blocker keeps up
 };
 
@@ -42,6 +44,7 @@ export function addPocket(js) {
   edit("sack coach", `if\\(n\\.kind==="sack"&&n\\.hitch\\)return`, (m) => `if(n.kind==="sack"&&n.ran&&!n.hitch)return"Moving buys you a moment, not the whole play. Throw it sooner.";if(n.kind==="sack"&&n.how&&!n.hitch)return n.how==="edge"?"He came around the edge. When that happens, step up into the pocket.":"He came through the middle. When that happens, get out to the side.";${m[0]}`);
   edit("sacked tape", `t:(${N})\\(${m0}\\((${N})\\)-\\.02\\),title:"Sacked"`, (m) => `t:${m[1]}((${m[2]}.pkT??${mo}(${m[2]}))-.02),title:"Sacked"`);
   edit("help", `( and a blitz gets there quicker\\.)`, (m) => `${m[1]} Move with W, A, S and D to buy time. On the run your throws are weaker and less accurate, worst of all going left or back across your body. Stop and set your feet first.`);
+  edit("written down", `function ${N}\\(\\)\\{(?=const e=${h}\\.P,t=new Float32Array)`, (m) => `${m[0]}__pkCalm(${H}.P,${H}.t);`);
   // The wind-up labels and the white tick use the time you really have.
   const cut = js.indexOf("const __hitchCfg=");
   js = js.slice(0, cut) + js.slice(cut).replaceAll(`${mo}(P)`, `__pkClock(P,${H}.t,${mo}(P))`);
@@ -60,7 +63,7 @@ function __pkCan() {
 }
 function __pkBase(P, t) { return [26.65, (typeof __bfY === "function" ? __bfY(P, t) : -5 - 1.6 * (1 - (1 - Math.min(1, t / .45)) ** 3)) + (P.hitchY || 0)]; }
 function __pkPlace(P) { if (P.pkMove) P.qb.p = [P.qb.p[0] + P.pkMove.x, P.qb.p[1] + P.pkMove.y]; }
-function __pkPace(d, late) { return (d.lab === "DL" ? __pk.line : __pk.rush) + Math.max(0, late) * __pk.mad; }
+function __pkPace(d, late) { const l = d.lab === "DL"; return Math.min(__pk.most[l ? 0 : 1], (l ? __pk.line : __pk.rush) + Math.max(0, late) * __pk.mad); }
 
 // The scramble drill. One man goes deep down his side, one comes back at about 14 yards, one works short near the sideline, one trails over the middle.
 // Routes are lists of spots, one every 120th of a second, so the rest of the list is written anew. Before that nothing changes, also in the replay.
@@ -112,6 +115,75 @@ function __pkLine(P) {
 // Is this lineman still blocked?
 function __pkStuck(P, r, t) { const L = __pkLine(P); return !!L && t < (L.free.get(r) ?? 0); }
 function __pkAfter(P) { const L = P.pkL; if (L && !P.ru && $game.mode === "vs") for (const [o, p] of L.ol) o.p = p; }   // after the play his line stays where it was
+// The last word on every step of a pass play: the line, the rushers and the passer cannot start, stop or turn faster than a big man can, wherever the rules above want them.
+function __pkFollow(s, to, top, a) {
+  const dt = 1 / 120, x = to[0] - s.p[0], y = to[1] - s.p[1], l = Math.hypot(x, y), c = Math.min(9 * l, Math.sqrt(1.1 * a * l)), f = l > 1e-6 ? c / l : 0;
+  let vx = (s.to ? (to[0] - s.to[0]) / dt : 0), vy = (s.to ? (to[1] - s.to[1]) / dt : 0), m = Math.hypot(vx, vy); if (m > top) { vx *= top / m; vy *= top / m; } s.to = [to[0], to[1]];
+  vx += x * f; vy += y * f; m = Math.hypot(vx, vy); if (m > top) { vx *= top / m; vy *= top / m; }
+  const dx = vx - s.v[0], dy = vy - s.v[1], d = Math.hypot(dx, dy), g = d > a * dt ? a * dt / d : 1; s.v = [s.v[0] + dx * g, s.v[1] + dy * g]; s.p = [s.p[0] + s.v[0] * dt, s.p[1] + s.v[1] * dt];
+}
+function __pkCalm(P, t) {
+  const G = $game; if (G.mode !== "vs" || !P) return;
+  if (P.mv?.ret && P.calm) for (const o of P.ol) { const s = P.calm.m.get(o); if (s) o.p = [s.p[0], s.p[1]]; }
+  if (P.ru || P.mv?.ret || !["live", "flight", "after"].includes(G.phase)) { P.calm = null; return; }
+  const c = __pk.calm, dt = 1 / 120, live = G.phase === "live", L = P.pkL, S = P.calm && t > P.calm.t ? P.calm : (P.calm = { m: new Map() }); S.t = t;
+  const of = (e) => { let s = S.m.get(e); if (!s) S.m.set(e, s = { p: [e.p[0], e.p[1]], v: [0, 0] }); return s; };
+  const rush = P.defs.filter((d) => d.role.r || d.lab === "DL");
+  // Two linemen never want the same spot.
+  if (live) for (let n = 0; n < 2; n++) for (let i = 0; i < P.ol.length; i++) for (let j = i + 1; j < P.ol.length; j++) {
+    const a = P.ol[i], b = P.ol[j], y = b.p[1] - a.p[1]; if (Math.abs(y) >= .8 || P.pbC?.men.some((m) => (m.e === a || m.e === b) && t >= m.rel)) continue;
+    const S = Math.sign(of(b).p[0] - of(a).p[0]) || 1, g = (Math.sqrt(.64 - y * y) - S * (b.p[0] - a.p[0])) / 2; if (g > 0 && Math.abs(b.p[0] - a.p[0]) < 1.2) { a.p = [a.p[0] - S * g, a.p[1]]; b.p = [b.p[0] + S * g, b.p[1]]; }
+  }
+  for (const o of P.ol) {
+    const s = of(o), out = P.pbC?.men.some((m) => m.e === o && t >= m.rel); if (live || out) __pkFollow(s, o.p, ...(out ? c.out : c.ol));
+    else {   // the ball is gone: he finishes his step and stands, and makes room for a man who jogs by
+      const k = Math.exp(-dt / c.stop); s.v = [s.v[0] * k, s.v[1] * k]; s.p = [s.p[0] + s.v[0] * dt, s.p[1] + s.v[1] * dt]; s.to = null;
+    }
+    o.p = [s.p[0], s.p[1]];
+  }
+  // A blocked man never gets behind the man who blocks him, also when the line fires out for a run fake.
+  if (live && L) for (const [d, o] of L.man) { const q = S.m.get(o)?.p, s = S.m.get(d)?.p ?? d.p; if (!q || t >= L.free.get(d) || L.edge.has(d) || L.loose.has(d) || Math.abs(s[0] - q[0]) > 1.1 || d.p[1] >= q[1] + .75) continue; d.p = [d.p[0], Math.min(q[1] + .75, s[1] + .02)]; if (L.spot.has(d)) L.spot.set(d, [L.spot.get(d)[0], d.p[1]]); }
+  if (live) for (const d of rush) { const s = of(d); d.lp = [s.p[0], s.p[1]]; __pkFollow(s, __pkRound(P, s, d), ...(d.lab === "DL" ? c.dl : c.blitz)); s.p[0] = Math.min(52.8, Math.max(.5, s.p[0])); d.p = [s.p[0], s.p[1]]; }
+  if (live && P.rb && !P.ck) { const s = of(P.rb); __pkFollow(s, P.rb.p, ...c.rb); P.rb.p = [s.p[0], s.p[1]]; }
+  // Sacked: nobody freezes in full stride. The passer goes down over half a step, the men in coverage pull up.
+  if (G.phase === "after" && G.ev?.kind === "sack") {
+    for (const e of [...P.defs, P.rb, P.qb]) {
+      const s = S.m.get(e), w = S.was?.get(e); if (e.pl) { if (s && !e.pl.set) { e.pl.set = 1; const q = P.qb.p, x = s.p[0] - q[0], y = s.p[1] - q[1], l = Math.hypot(x, y) || 1; e.pl.a = [s.p[0], s.p[1]]; e.pl.b = [q[0] + x / l * .55, q[1] + y / l * .55]; e.pl.t1 = e.pl.t0 + Math.max(.22, l / 7.5); e.p = [s.p[0], s.p[1]]; } continue; }   // the man who gets him runs the last step, from his own side
+      const q = S.go ??= new Map(); let g = q.get(e); if (!g) q.set(e, g = { p: s ? [s.p[0], s.p[1]] : w ? [w[0][0], w[0][1]] : [e.p[0], e.p[1]], v: w ? w[1] : [0, 0] });
+      const k = Math.exp(-dt / (e === P.qb ? .07 : .28)); g.v = [g.v[0] * k, g.v[1] * k]; g.p = [Math.min(52.8, Math.max(.5, g.p[0] + g.v[0] * dt)), g.p[1] + g.v[1] * dt]; e.p = [g.p[0], g.p[1]]; if (s) s.p = [g.p[0], g.p[1]];
+    }
+  } else if (P.qb && !G.qbDown) { const s = of(P.qb); __pkFollow(s, P.qb.p, ...c.qb); P.qb.p = [s.p[0], s.p[1]]; }
+  __pkApart(P, S, rush, live);
+  if (live) { const o = S.was, n = S.was = new Map(); for (const e of P.ents) { const w = o?.get(e); n.set(e, [[e.p[0], e.p[1]], w ? [w[1][0] + ((e.p[0] - w[0][0]) / dt - w[1][0]) * .3, w[1][1] + ((e.p[1] - w[0][1]) / dt - w[1][1]) * .3] : [0, 0]]); } }   // how fast everybody is going
+}
+// A receiver or the back crosses his way: he goes around him, on the side he is headed for anyway.
+function __pkRound(P, s, d) {
+  let to = d.p; for (const o of [...P.recs, P.rb]) {
+    if (!o || P.pkL?.pick === d && o === P.rb) continue; const y = Math.abs(o.p[1] - s.p[1]), x = s.p[0] - o.p[0]; if (y > 1.5 || Math.abs(x) > 1.4 || Math.abs(to[0] - o.p[0]) > .9 && (to[0] - o.p[0]) * x > 0) continue;
+    const w = (S) => o.p[0] + S * .9, k = P.calm.side ??= new Map(), q = k.get(d) ?? k.set(d, new Map()).get(d); let S = q.get(o); if (!S) q.set(o, S = Math.abs(x) > .45 ? Math.sign(x) : Math.sign(to[0] - o.p[0]) || Math.sign(x) || 1);
+    to = [w(S), to[1]];
+  }
+  return to;
+}
+// Nobody stands inside anybody: men who are too close slide apart, at walking pace. A receiver on his route is never moved, the man next to him is.
+function __pkApart(P, S, rush, live) {
+  const M = P.mv, put = (e, x, y) => { e.p = [e.p[0] + x, e.p[1] + y]; const s = S.m.get(e), q = M?.st?.get(e); if (s) s.p = [e.p[0], e.p[1]]; if (q) q.p = [e.p[0], e.p[1]]; const g = S.go?.get(e); if (g) g.p = [e.p[0], e.p[1]]; if (live && e.lp) e.lp = [e.lp[0] + x, e.lp[1] + y]; };
+  const pair = (a, b, room, wa, wb, v = 3) => {   // wa, wb: how much of it each of them gives
+    let x = b.p[0] - a.p[0], y = b.p[1] - a.p[1]; const l = Math.hypot(x, y); if (l >= room || a.pl || b.pl || a.whiff || b.whiff) return; if (l < .05) { x = 1; y = 0; } else { x /= l; y /= l; }
+    if (Math.abs(x) < .5) { x = .5 * (Math.sign(x) || 1); y = Math.sign(y) * .87; }   // past each other, not head on
+    const g = Math.min(room - l, v / 120 * Math.min(1, (room - l) / room * 2.5)); if (wa) put(a, -x * g * wa, -y * g * wa); if (wb) put(b, x * g * wb, y * g * wb);
+  };
+  const ol = P.ol, fly = $game.phase === "flight", car = $game.car;
+  for (let i = 0; i < ol.length; i++) { for (let j = i + 1; j < ol.length; j++) pair(ol[i], ol[j], .8, .5, .5); if (P.rb && P.rb !== car) pair(P.rb, ol[i], .7, 0, .6); if (P.pkMove && !$game.qbDown) pair(P.qb, ol[i], .75, 0, 1, 4); }
+  if ($game.phase === "after" && $game.ev?.kind === "sack") for (const d of rush) pair(P.qb, d, .9, 0, 1, 4);   // he is down: nobody walks over him
+  for (let i = 0; i < rush.length; i++) {
+    for (const o of ol) pair(o, rush[i], .82, fly ? 1 : .5, fly ? 0 : .5);
+    if (fly) continue;   // where they go while the ball is in the air is laid out beforehand (movement.mjs)
+    for (let j = i + 1; j < rush.length; j++) pair(rush[i], rush[j], .75, .5, .5);
+    for (const o of [...P.recs, P.rb]) if (o !== car) pair(o, rush[i], .8, 0, 1, o === P.rb ? 3.5 : 1.5);
+  }
+  if (live) for (const d of P.defs) if (!d.role.r) for (const o of [...P.recs, P.rb]) pair(o, d, .7, 0, 1, 4);
+}
 // How much deeper than from the shotgun he sets up: the ends turn the corner that much deeper.
 function __pkDeep(P) { const d = typeof __bfDrop === "function" ? __bfDrop(P)?.[1] : 0; return d ? Math.min(1.5, Math.max(-1.2, d - 6.6)) : 0; }
 // Keeps the blocked men blocked, and their blockers between them and him.
@@ -120,22 +192,23 @@ function __pkBlock(P, t, live) {
   if (t < L.t) { L.ol.clear(); L.spot.clear(); L.from.clear(); L.off.clear(); } L.t = t;
   const step = (p, to, v) => { const x = to[0] - p[0], y = to[1] - p[1], l = Math.hypot(x, y), g = v * dt; return l <= g ? [to[0], to[1]] : [p[0] + x / l * g, p[1] + y / l * g]; };
   const clock = $clock(P), deep = __pkDeep(P), now = (r) => P.pkMove?.at.get(r) ?? r.p;
+  const left = (o) => !!P.pbC?.men.some((m) => m.e === o && t >= m.rel);   // on his way out in front of a screen: passbook.mjs moves him
   for (const [r, o] of L.man) {
     if (t < L.lock.get(r)) continue;
     const edge = L.edge.get(r);
     if (edge && !L.free.get(r)) {   // he wins around the corner: out, past the tackle, then flat to the quarterback, there when the pocket is gone
       const u = Math.min(1, Math.max(0, (t - .3) / (clock - .3))) ** 1.15, a = L.from.get(r) ?? [r.p[0], r.p[1]], m = [26.65 + edge * c.arc[0], -c.arc[1]], z = [26.65 + edge * .8, -6.7 - deep], w = 1 - u; L.from.set(r, a);
-      r.p = [w * w * a[0] + 2 * w * u * m[0] + u * u * z[0], w * w * a[1] + 2 * w * u * m[1] + u * u * z[1]];
-      const at = L.ol.get(o) ?? [o.p[0], o.p[1]], v = Math.min(1, Math.max(0, (u - .4) / .3)), e = now(r), to = u < .85 ? [e[0] - edge * .95 * (1 - v), e[1] - .25 + 1.35 * v] : at; L.ol.set(o, live ? step(at, to, u < .55 ? 4 : 2.2) : at); o.p = L.ol.get(o); continue;   // the tackle chases him and comes up short
+      r.p = [w * w * a[0] + 2 * w * u * m[0] + u * u * z[0], w * w * a[1] + 2 * w * u * m[1] + u * u * z[1]]; if (left(o)) continue;
+      const at = L.ol.get(o) ?? [o.p[0], o.p[1]], v = Math.min(1, Math.max(0, (u - .4) / .3)), e = now(r), to = u < .85 ? [e[0] - edge * .95 * (1 - v), e[1] - .25 + 1.35 * v] : at; to[1] = Math.min(to[1], at[1] + .02); L.ol.set(o, live ? step(at, to, u < .55 ? 4 : 2.2) : at); o.p = L.ol.get(o); continue;   // the tackle chases him and comes up short
     }
-    const gone = L.loose.has(r) && P.pbC?.men.some((m) => m.e === o && t >= m.rel), at = gone ? null : L.ol.get(o) ?? [o.p[0], o.p[1]], side = Math.sign(r.pre[0] - o.x0) || 1;
+    const gone = left(o), at = gone ? null : L.ol.get(o) ?? [o.p[0], o.p[1]], side = Math.sign(r.pre[0] - o.x0) || 1;
     if (t < L.free.get(r)) {
       // He leans on his blocker and gives a little ground toward the quarterback, more when the quarterback moves.
       let s = L.spot.get(r) ?? [r.p[0], r.p[1]];
       if (live && edge) { const z = [q[0] + edge * c.ride[0], -c.ride[1] - deep], w = s[1] < -3 ? z : [26.65 + edge * 5.4, -3.6]; s = step(s, w, 2.7); }
-      else if (live) { const x = q[0] - s[0], y = q[1] - s[1], l = Math.hypot(x, y) || 1, v = P.pkMove ? c.push : .75; if (l > 2.6) s = [s[0] + x / l * v * dt, s[1] + y / l * v * .7 * dt]; }
+      else if (live) { const x = q[0] - s[0], y = q[1] - s[1], l = Math.hypot(x, y) || 1, v = at && Math.hypot(s[0] - at[0], s[1] - at[1]) > 1.15 ? 3 : P.pkMove ? c.push : .75; if (l > 2.6) s = [s[0] + x / l * v * dt, s[1] + y / l * v * .7 * dt]; }
       L.spot.set(r, s); r.p = [s[0] + .06 * Math.sin((t - L.lock.get(r)) * 7), s[1]];
-      const x = q[0] - s[0], y = q[1] - s[1], l = Math.hypot(x, y) || 1; if (at) L.ol.set(o, live ? step(at, [s[0] + x / l * .95 - side * .25, s[1] + y / l * .95 + (edge ? .2 : 0)], c.slide) : at);
+      const x = q[0] - s[0], y = q[1] - s[1], l = Math.hypot(x, y) || 1; if (at) L.ol.set(o, live ? step(at, [s[0] + x / l * .95 - side * .25, Math.min(at[1] + .02, s[1] + y / l * .95 + (edge ? .2 : 0))], c.slide) : at);   // he waits for him, never walks out to meet him
     } else {
       if (L.loose.has(r)) {   // nobody left in front of him: straight at the quarterback, there when the time is up
         let s = L.loose.get(r) ?? L.spot.get(r) ?? [r.p[0], r.p[1]]; const l = Math.hypot(q[0] - s[0], q[1] - s[1]), v = Math.min(5.4, Math.max(2.4, l / Math.max(.2, clock - t)), (t - L.free.get(r)) * 14 + .8); if (live && l > 1.1) s = step(s, q, Math.min(v, (l - 1.1) / dt)); L.loose.set(r, s); r.p = [s[0], s[1]];
@@ -146,7 +219,7 @@ function __pkBlock(P, t, live) {
   }
   // A man on his way past a blocker brushes him aside instead of running through him.
   if (t > .35) for (const o of P.ol) {
-    const m = P.pbC?.men.find((x) => x.e === o); if (m && t >= m.rel) continue;   // out in front of a screen: passbook.mjs moves him
+    const m = P.pbC?.men.find((x) => x.e === o); if (left(o)) continue;
     let f = L.off.get(o) ?? 0; if (!L.ol.has(o)) o.p = [o.p[0] + f, o.p[1]];
     if (live) for (const r of P.defs) if (r.role.r && L.man.get(r) !== o || L.free.get(r) === 0) { const e = now(r), x = o.p[0] - e[0], y = o.p[1] - e[1], l = Math.hypot(x, y); if (l < .95) { const g = Math.min(4.5 * dt, .95 - l) * (Math.sign(x) || 1); f += g; o.p = [o.p[0] + g, o.p[1]]; if (L.ol.has(o)) L.ol.set(o, o.p); } }
     L.off.set(o, f); if (m) m.p = [o.p[0], o.p[1]];
