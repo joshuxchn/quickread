@@ -94,6 +94,7 @@ function __mvBack(P) {
   const peel = P.defs.filter((d) => d.lab !== "DL" && d.role.r && (d.pre[0] - 26.65) * (end[0] - 26.65) > -4).sort((a, b) => Math.abs(a.pre[0] - end[0]) - Math.abs(b.pre[0] - end[0]));
   if (free[0] && gap(free[0]) < 17) return (P.rbc = free[0]);
   if (P.defs.filter((d) => d.role.r).length >= 5) {
+    if (P.sn.bv && P.defs.filter((d) => d.lab !== "DL" && d.role.r).length === 1) return (P.rbc = null);   // the only blitzer keeps going: the back is the open man
     if (peel[0]) return (P.rbc = peel[0]);
     // Only a blitzer from the far side is left: he goes to the back right away.
     const far = P.defs.filter((d) => d.lab !== "DL" && d.role.r).sort((a, b) => Math.abs(a.pre[0] - end[0]) - Math.abs(b.pre[0] - end[0]))[0];

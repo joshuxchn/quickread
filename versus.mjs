@@ -72,6 +72,7 @@ export function addVersus(js) {
 
   // ---- blitz times, stunts and looks (fronts.mjs)
   edit("rush time", `,w=(\\(e\\.v&&e\\.v>=4&&!s\\?(${N})\\.fam==="blitz"[^;]{10,60}?\\+\\(e\\.xt\\?\\?0\\)),M=`, (m) => `,w=__blClock(e,${m[2]},${m[1]},s),M=`);
+  const posAt = name("a man on his route", `e\\.rb\\.p=e\\.ck\\?(${N})\\(e\\.ck,t-e\\.ck\\.t0\\)`);
   const pk = name("pressure pack", `hold:[^;]{3,80}?,pk:(${N}),sn:`);
   edit("front", `rec:(${N}),defs:(${N}),`, (m) => `${m[0]}fr:__blPlan(e,${pk},${m[2]},${m[1]},s),`);
   edit("rush path", `if\\(s\\.r&&n\\.sn\\.sh\\)\\{`, (m) => `${m[0]}const q=__blAt(e,t,n);if(q){e.p=q;return}`);
@@ -96,7 +97,7 @@ export function addVersus(js) {
   const code = `
 var __wxOff;
 const __fr=(${fronts.toString()})(),__dc=(${macdonald.toString()})(__fr.calls);__dc.fronts=__fr;
-${frontsCode(H, G.sackAt)}
+${frontsCode(H, G.sackAt, posAt)}
 for(const [k,c] of Object.entries(__dc.calls)){if(c.press)${T.press}[k]=c.press;if(c.rot)${T.rot}[k]={sk:c.shell,press:c.tight??0,...c.rot}}
 ${T.level}[6]={n:"Mike Macdonald",band:[.06,.24],dis:.75,trap:.8,wm:.75,ck:-.35};
 ${T.vari}.c4m={fam:"c4",n:"Quarters Match",t:"Quarters that turns into man on anyone who runs deep."};

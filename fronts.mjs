@@ -133,7 +133,13 @@ function __blPlan(e, g, defs, rec, max) {
     if (w.k === "LONG") { set(S[1], 3.3); set(S[2], -3.3); set(S[0], -1.1); L.a = S[1]; L.b = S[0]; L.c = S[2]; }
     if (w.k === "SLANT") for (const d of D) d.gap = Math.round((d.pre[0] - __blM + s * 2.1) * 10) / 10;
   }
-  return { ...(w ?? {}), ...L, at: new Map() };
+  // A man off the edge: the end on that side goes inside him, his tackle one gap further in, so nobody runs into anybody.
+  const extra = defs.filter((d) => d.role.r && d.lab !== "DL"), edge = extra.find((d) => Math.abs(d.pre[0] - __blM) > 4.2 && !D.includes(d)); let inn = null;
+  if (edge && !w) {
+    const s = Math.sign(edge.pre[0] - __blM), E = s < 0 ? D[0] : D[3], I = s < 0 ? D[1] : D[2];
+    if (E.role.r && !extra.some((d) => d !== edge && Math.sign(d.pre[0] - __blM) === s && Math.abs(d.pre[0] - __blM) > .8)) { E.gap = s * 3.3; inn = { in: E, is: s }; if (I.role.r) { I.gap = s * 1.3; inn.in2 = I; } }
+  }
+  return { ...(w ?? {}), ...L, ...inn, at: new Map() };
 }
 // ---- how they move
 function __blEase(u) { u = Math.min(1, Math.max(0, u)); return u * u * (3 - 2 * u); }
@@ -148,7 +154,11 @@ function __blWay(p, t) {
 // Where a rusher is at this moment, or null for the site's own way.
 function __blAt(d, t, P) {
   const F = P.fr; if (!F) return null; let q = F.at.get(d);
-  if (q === undefined) F.at.set(d, q = __blMake(d, P, F));
+  if (q === undefined) {
+    q = __blMake(d, P, F);
+    if (Array.isArray(q) && d.lab === "DL") for (let i = 1; i < q.length - 1; i++) q[i][0] = Math.min(q[i + 1][0] - .08, Math.max(q[i][0], q[i - 1][0] + Math.hypot(q[i][1] - q[i - 1][1], q[i][2] - q[i - 1][2]) / 5.6));   // big men: no faster than they can run
+    F.at.set(d, q);
+  }
   return q ? (q.run ? q.run(t) : __blWay(q, t)) : null;
 }
 function __blMake(d, P, F) {
@@ -171,31 +181,56 @@ function __blMake(d, P, F) {
     if (d === F.c) return [[0, x0, y0], [.3, x(-2.7), -.6], ...hold(-3.3, .7), stay(-3.1)];
     // Everybody else: into his blocker, and stuck there. One man gets loose at the end, unless a blitz or a stunt gets there first.
     const o = P.ol.reduce((a, b) => (Math.abs(b.x0 - x0) < Math.abs(a.x0 - x0) ? b : a)), g = o.x0 + (Math.sign(x0 - o.x0) || Math.sign(x0 - m) || 1) * (Math.abs(x0 - o.x0) < .3 ? .15 : .55);
+    if (d === F.in || d === F.in2) { const v = m + d.gap, a = Math.max(.42, Math.abs(v - x0) / 5); return [[0, x0, y0], [a * .5, x0 + (v - x0) * .45, y0 - .5], [a, v, oy(a, .8)], [T * .6, v, oy(T * .6, .7)], [T, v, oy(T, .55)]]; }
     const line = P.defs.filter((q) => q.lab === "DL" && q.role.r), wins = P.pk.fam !== "blitz" && P.cov !== "c0" && !F.b && line.indexOf(d) === Math.floor(__blRnd(P.sn, 9) * line.length), sd = Math.sign(g - m) || 1, wide = Math.abs(g - m) > 4;
     const a = Math.max(.42, Math.abs(g - x0) / 4); return [[0, x0, y0], [a, g, oy(a, .85)], [T * .6, g, oy(T * .6, .7)], ...(wins ? [[T * .8, m + sd * (wide ? 5.5 : 1.1), wide ? -3.5 : -3.2], [T, m + sd * (wide ? 1.1 : .4), -5.5]] : [[T, g - sd * .15, oy(T, .55)]])];
   }
   // Blitzers. The first one there is loose; the others, and anyone in a four-man rush, meet a blocker on the way.
   const all = P.defs.filter((q) => q.role.r && q.lab !== "DL"), rank = (q) => (/^(CB|NB|S)$/.test(q.lab) ? 0 : 2) + (q === P.rbc ? 5 : 0) + Math.abs(q.pre[0] - m) * .01, order = all.sort((a, b) => rank(a) - rank(b)), n = order.indexOf(d);
-  const loose = P.pk.fam === "blitz" && n < Math.max(1, all.length - 1), side = Math.sign(x0 - m) || 1, out = Math.abs(x0 - m) > 4.6 || y0 > 7, late = n * .07, A = T * (1 + late);
-  if (out) {   // off the edge: straight at the tackle's outside shoulder, then a tight turn
-    const ex = m + side * 5.7, ey = -1.6, leg = Math.hypot(ex - x0, ey - y0);
-    if (loose) {
-      const go = Math.min(.45, A * .2), mid = [[x0, y0], y0 > 7 ? [ex + side * 1.2, 4.5] : [x0 + (ex - x0) * .4, Math.min(y0, .6)], [ex, ey], [m + side * 4.2, -3.6], [m + side * .6, -5.5]], cum = [0]; for (let i = 1; i < 5; i++) cum.push(cum[i - 1] + Math.hypot(mid[i][0] - mid[i - 1][0], mid[i][1] - mid[i - 1][1]));
-      // Even speed along the curve after the first steps.
-      const line = mid.map((q, i) => [cum[i], q[0], q[1]]), way = [[0, x0, y0]]; for (let i = 1; i <= 40; i++) { const q = __blWay(line, cum[4] * i / 40), w = way[i - 1]; way.push([w[0] + Math.hypot(q[0] - w[1], q[1] - w[2]), q[0], q[1]]); }
-      const far = way[40][0], sp = far / (A - go / 2);
-      return { run: (t) => { const z = Math.min(far - 1e-6, t < go ? sp * t * t / (2 * go) : sp * (t - go / 2)); let i = 0; while (way[i + 1][0] < z) i++; const a = way[i], b = way[i + 1], u = (z - a[0]) / (b[0] - a[0] || 1); return [a[1] + (b[1] - a[1]) * u, a[2] + (b[2] - a[2]) * u]; } };
+  const loose = y0 > 7 || P.pk.fam === "blitz" && n < Math.max(1, all.length - 1), side = Math.sign(x0 - m) || 1, out = Math.abs(x0 - m) > 4.2 || y0 > 7, late = n * .07, A = T * (1 + late);
+  if (out) {   // off the edge: around the tackle's outside shoulder, then a tight turn. He picks the tightest way that runs into nobody.
+    const TT = Math.ceil(A / .055), at = [];   // where everybody will be
+    for (let i = 1; i <= TT; i++) {
+      const t = A * i / TT, l = [];
+      for (const e of P.recs) if (!e.blk) l.push([$pos(e, t), 1.15]);
+      if (P.rb) l.push([P.ck ? $pos(P.ck, t - P.ck.t0) : P.rb.p0, 1.2]);
+      for (const o of P.ol) l.push([[o.x0 + __blOl(o, t, P), oy(t, 0)], .95]);
+      for (const q of P.defs) if (q.lab === "DL" && q.role.r) { const z = __blAt(q, t, P); if (z) l.push([z, .95]); }
+      at.push(l);
     }
-    const b = Math.min(A * .62, Math.max(.7, leg / 6.2)); return [[0, x0, y0], [b * .5, x0 + (ex - x0) * .42, y0 + (ey - y0) * .4], [b, ex, ey - .3], [Math.max(b + .3, T * .72), ex - side * .3, oy(T * .72, .4)], [A, m + side * 1.4, -5.4]];
+    const ways = []; for (const w of [0, .6, 1.2, 1.9, 2.7]) for (const k of [0, 1, 2]) for (const wait of loose ? [0, .16, .32] : [0, .3, .6, .9]) ways.push([w, k, wait]);
+    let best = null, cost = 1e9;
+    for (const [w, k, wait] of ways) {
+      const f = __blEdge(x0, y0, side, m, A, T, oy, loose, w, k, wait); let c = w * .12 + k * .04 + wait * .5;
+      for (let i = 0; i < TT && c < cost; i++) { const q = f(A * (i + 1) / TT); for (const [z, r] of at[i]) { const g = Math.hypot(q[0] - z[0], q[1] - z[1]); if (g < r) c += ((r - g) / r) ** 2; } }
+      if (c < cost) cost = c, best = f;
+    }
+    return { run: best };
   }
   // Through the middle: a burst to the gap, a moment in traffic, then clear.
-  const gaps = [-5.5, -3.3, -1.1, 1.1, 3.3, 5.5], taken = all.slice(0, 9).filter((q) => q !== d).map((q) => q.gapx), gx = gaps.filter((q) => !taken.includes(q)).sort((a, b) => Math.abs(m + a - x0) - Math.abs(m + b - x0))[0]; d.gapx = gx;
+  const gaps = [-5.5, -3.3, -1.1, 1.1, 3.3, 5.5], taken = all.slice(0, 9).filter((q) => q !== d).map((q) => q.gapx), big = P.defs.filter((q) => q.lab === "DL" && q.role.r).map((q) => (__blAt(q, T * .45, P) ?? q.pre)[0] - m), far = (g) => Math.abs(m + g - x0) + (big.some((q) => Math.abs(q - g) < .9) ? 2.5 : 0), gx = gaps.filter((q) => !taken.includes(q)).sort((a, b) => far(a) - far(b))[0]; d.gapx = gx;
   const b = Math.max(.4, Math.hypot(m + gx - x0, y0 + .7) / 6.2);
   return loose ? [[0, x0, y0], [b, m + gx, -.9], [A * .64, m + gx * 1.05, -2.4], [A, m + gx * .35, -5.5]] : [[0, x0, y0], [b, m + gx, -.8], [Math.max(b + .4, T * .6), m + gx, oy(T * .6, .7)], [A, m + gx * .4, -5.4]];
 }
+// One way around the edge. w: how much wider, k: how he starts (at the line, flat across, or deep behind it), wait: a beat before he goes.
+function __blEdge(x0, y0, side, m, A, T, oy, loose, w, k, wait) {
+  const ex = m + side * (5.7 + w), ey = -1.6, y1 = [Math.min(y0, .6), Math.min(y0, 2.2), -.9][k];
+  if (!loose) {
+    const b = Math.min(A * .62, Math.max(.95, Math.hypot(ex - x0, ey - y0) / 5)), h = m + side * (5.2 + w * .5), p = [[wait, x0, y0], [wait + b * .5, x0 + (ex - x0) * .42, y0 + (y1 - y0) * .7], [wait + b, h, ey], [Math.max(wait + b + .3, T * .72), h, oy(T * .72, .4)], [Math.max(wait + b + .5, T * .88), m + side * (3.6 + w * .4), -4.4], [A, m + side * 1.4, -5.5]];
+    return (t) => __blWay(p, t);
+  }
+  const go = Math.min(.45, A * .2), mid = [[x0, y0], y0 > 7 ? [ex + side * 1.2, 4.5 - k] : [x0 + (ex - x0) * .4, y1], [ex, ey], [m + side * (4.4 + w * .7), -4], [m + side * .6, -5.5]], cum = [0]; for (let i = 1; i < 5; i++) cum.push(cum[i - 1] + Math.hypot(mid[i][0] - mid[i - 1][0], mid[i][1] - mid[i - 1][1]));
+  // Even speed along the curve after the first steps.
+  const line = mid.map((q, i) => [cum[i], q[0], q[1]]), way = [[0, x0, y0]]; let pt = Array.from({ length: 41 }, (_, i) => __blWay(line, cum[4] * i / 40));
+  for (let n = 0; n < 10; n++) pt = pt.map((q, i) => (i && i < 40 ? [0, 1].map((j) => (pt[i - 1][j] + 2 * q[j] + pt[i + 1][j]) / 4) : q));   // round the corners
+  for (let i = 1; i <= 40; i++) { const q = pt[i], v = way[i - 1]; way.push([v[0] + Math.hypot(q[0] - v[1], q[1] - v[2]), q[0], q[1]]); }
+  const far = way[40][0], sp = far / (A - wait - go / 2);
+  return (u) => { const t = Math.max(0, u - wait), z = Math.min(far - 1e-6, t < go ? sp * t * t / (2 * go) : sp * (t - go / 2)); let i = 0; while (way[i + 1][0] < z) i++; const a = way[i], b = way[i + 1], f = (z - a[0]) / (b[0] - a[0] || 1); return [a[1] + (b[1] - a[1]) * f, a[2] + (b[2] - a[2]) * f]; };
+}
 // The line answers a stunt: they pass the two men off, or the guard chases the first one and leaves a hole.
 function __blOl(o, t, P) {
-  const F = P.fr; if (!F || !F.k) return 0;
+  const F = P.fr; if (F?.in && Math.abs(o.x0 - __blM - F.is * 4.4) < .1) return -.4 * F.is * __blEase((t - .2) / .6);   // the tackle follows the end inside
+  if (!F || !F.k) return 0;
   const i = Math.round((o.x0 - __blM) / 2.2) * F.s, e = (a, b) => __blEase((t - a) / (b - a)); let x = 0;   // i: 2 is the tackle on the stunt's side, 1 the guard, 0 the center
   if (F.k === "SLANT") x = .7 * e(.1, .8);
   else if (F.k === "TE") x = i === 2 ? -.5 * e(.3, .9) : i === 1 ? (F.free ? 1 * e(.15, .7) : .45 * e(.15, .6) - 1 * e(.8, 1.5)) : 0;
@@ -240,13 +275,13 @@ function __blLine(P, e) {
 }
 // Handoffs: a slanting line is already on its way to the next gap when the ball is handed off.
 function __blSlant(P, k, t, dt) {
-  const F = P.fr; if (!F?.k || t > .5 || k.done) return;
-  for (const d of P.defs) if (d.lab === "DL" && d.gap != null) { const x = __blM + d.gap - d.p[0], y = -.35 - d.p[1]; d.p = [d.p[0] + Math.sign(x) * Math.min(Math.abs(x), 5.4 * dt), d.p[1] + Math.sign(y) * Math.min(Math.abs(y), 2.4 * dt)]; }
+  const F = P.fr; if (!(F?.k || F?.in) || t > .5 || k.done) return;
+  for (const d of P.defs) if (d.lab === "DL" && d.gap != null && (F.k || d === F.in || d === F.in2)) { const x = __blM + d.gap - d.p[0], y = -.35 - d.p[1]; d.p = [d.p[0] + Math.sign(x) * Math.min(Math.abs(x), 5.4 * dt), d.p[1] + Math.sign(y) * Math.min(Math.abs(y), 2.4 * dt)]; }
 }
-function __blHeld(P, d, t) { const F = P.fr; return !!F?.k && d.lab === "DL" && t < .34 && Math.abs((d.gap ?? 0) - (d.pre[0] - __blM)) > 1; }
+function __blHeld(P, d, t) { const F = P.fr; return !!(F?.k || (F?.in && (d === F.in || d === F.in2))) && d.lab === "DL" && t < .34 && Math.abs((d.gap ?? 0) - (d.pre[0] - __blM)) > 1; }
 function __blRunSay(P) {
   const F = P.fr, k = P.ru; if (F?.k !== "SLANT" || !k?.aim || Math.abs(k.aim - __blM) < 1) return "";
   return Math.sign(k.aim - __blM) === F.s ? " Their line slanted right into it." : " Their line slanted the other way.";
 }
 }
-export const frontsCode = (H, sack) => helpers.toString().replace(/^function helpers\(\) \{\n|\n\}$/g, "").replace(/\$game\b/g, H).replace(/\$sack\b/g, sack);
+export const frontsCode = (H, sack, pos) => helpers.toString().replace(/^function helpers\(\) \{\n|\n\}$/g, "").replace(/\$game\b/g, H).replace(/\$sack\b/g, sack).replace(/\$pos\b/g, pos);
