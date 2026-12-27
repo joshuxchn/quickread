@@ -363,6 +363,7 @@ function __bdEyes(e, P, s, T, wall, pre, over) {
     return __bdAim(P, T, s).at;
   }
   if (pre) return e.side === "def" ? q : e.k === "rec" ? [26.65, -1] : null;
+  const mine = typeof __eyOn === "function" && P.ru && !P.ru.done && T > .2 ? __eyOn(e, P, T) : null; if (mine) return mine.p;
   if (over) return e === car ? null : car ? car.p : G.bp ?? null;
   if (e.k === "ol") return null;
   if (e.lab === "DL") return air ? (T > b.t0 + .25 ? air : q) : q;
@@ -433,7 +434,7 @@ function __bdPlay(e, P, s, T, wall, pose, n, hold, ball, pre, over) {
     }
   };
   // Defenders face the quarterback until they have to run with somebody; receivers face him while they wait for the ball.
-  const watch = def && !dl && !over && (!G.ev || P.ru && side < .3 || s.v < 3) ? P.ru && side > .15 && G.car ? at(G.car.p) : toQb : !def && !qb && !over && look === q && s.v < (s.bm === "still" ? 1.6 : 2.4) ? toQb : null;
+  let watch = def && !dl && !over && (!G.ev || P.ru && side < .3 || s.v < 3) ? P.ru && side > .15 && G.car ? at(G.car.p) : toQb : !def && !qb && !over && look === q && s.v < (s.bm === "still" ? 1.6 : 2.4) ? toQb : null;
   const idle = () => {
     p = "stand"; f = Math.floor(wall * 1.1 + s.id) % 2;
     if (over && (!def || s.rest || ball)) { face = s.yaw ?? go; const x = s.rest ? wall - s.rest : 0; if (ball) return; if (P.recs[G.ev?.ri] === e && G.ev?.kind === "pbu" && x > .4 && x < 2.6) { m = { hips: 1 }; f = 0; } else if (x > 1.3 && s.id % 4 === 1) p = "tired"; }
@@ -443,7 +444,9 @@ function __bdPlay(e, P, s, T, wall, pose, n, hold, ball, pre, over) {
     else if (watch != null) { m = { wait: 1 }; face = toQb; }
     else face = ol ? 0 : s.yaw ?? go;
   };
-  const move = () => feet(watch, idle);
+  // In man he turns his chest to his receiver, not to the ball, until he knows somebody is running with it (eyes.mjs).
+  const mine = watch != null && !pre && T > .35 && typeof __eyOn === "function" ? __eyOn(e, P, T, 1) : null; if (mine) { const d = __bdNear(mine.p, e.p); watch = d > (s.near ? 1.1 : .8) ? at(mine.p) : null; s.near = watch == null; }
+  const move = () => { feet(watch, idle); if (def && P.ru && typeof __eyTurn === "function" && __eyTurn(e, P, T)) quick = 330; };
   const lying = (way) => { p = "down"; f = s.id % 2; face = __bdLie(s, way ?? s.yaw ?? go); quick = 420; if (ball) m = { carry: 1 }; };
 
   // ---- which pose
