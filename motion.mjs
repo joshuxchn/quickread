@@ -24,7 +24,7 @@ export function addMotion(js) {
   edit("motion", `(if\\(${h}\\.phase==="motion"\\)\\{${h}\\.mt\\+=${N};)const s=${N}\\(${h}\\.mt/1\\.5,0,1\\),r=e\\.rec\\.H,.{0,420}?${h}\\.phase="pre",${esc(render)}\\(\\)\\);return\\}`,
     (m) => `${m[1]}__moStep(e);return}`);
   // The same play with the slot starting on the other side. A man defender goes with him; zones and a blitzer stay where they were.
-  edit("slot spot", `(c=n==="eleven"\\?a\\.f:${N}\\[n\\],d=)(${N}\\[c\\])`, (m) => `${m[1]}__moForm(e,${m[2]})`);
+  edit("slot spot", `(c=n==="eleven"(?:\\|\\|a\\.f==="W")?\\?a\\.f:${N}\\[n\\],d=)(${N}\\[c\\])`, (m) => `${m[1]}__moForm(e,${m[2]})`);
   // The defense is drawn up against the first line-up, so its call never changes. After that, men with a man go with him (__moMan).
   const flipped = find("mirrored defenders", `(${N})(\\.forEach\\((${N})=>\\{\\3\\.pre\\[0\\]=)(${N})\\(\\3\\.pre\\[0\\]\\),\\3\\.role\\.z&&`), clock = find("time to throw", `\\*\\(${N}\\.fm\\.ttt\\[n\\]\\/${N}\\.fm\\.ttt\\.eleven\\)`);
   edit("defenders", esc(flipped[0]).replace(/[.*+?^{}()|[\]]/g, "\\$&"), (m) => `__moMan(e,d,${flipped[1]}),${m[0]}`);
@@ -70,8 +70,8 @@ function __moCopy(d) { return { X: [...d.X], H: [...d.H], Y: [...d.Y], Z: [...d.
 // The rule: seven men on the line and only the end man on each side may go out for a pass. So each side has one man on the line and the rest a step back.
 function __moLegal(L, was) {
   for (const s of [-1, 1]) {
-    const men = __moIds.filter((k) => __moSide(L[k][0]) === s).sort((a, b) => Math.abs(L[a][0] - __moMid) - Math.abs(L[b][0] - __moMid)); if (!men.length) return false;
-    if (was && L.bunch === (was.bunch ?? 0) && __moIds.every((k) => (__moSide(was[k][0]) === s) === men.includes(k) && (!men.includes(k) || was[k][0] === L[k][0]))) continue;
+    const men = __moIds.filter((k) => __moSide(L[k][0]) === s && L[k][1] > -3.5).sort((a, b) => Math.abs(L[a][0] - __moMid) - Math.abs(L[b][0] - __moMid)); if (!men.length) return false;
+    if (was && L.bunch === (was.bunch ?? 0) && __moIds.every((k) => (__moSide(was[k][0]) === s && was[k][1] > -3.5) === men.includes(k) && (!men.includes(k) || was[k][0] === L[k][0]))) continue;
     if (L.bunch === s && men.length === 3) { men.forEach((k, i) => (L[k] = [L[k][0], i === 1 ? -.4 : -1.6, s])); continue; }
     const tight = men.filter((k) => Math.abs(L[k][0] - __moMid) < 7.4), end = tight.length ? tight[tight.length - 1] : men[men.length - 1];
     for (const k of men) L[k] = [L[k][0], k === end ? (tight.length ? -.4 : 0) : -1, s];
@@ -147,7 +147,7 @@ function __moList(P) {
     if (wide && slot) add("trade places", .8 + .2 * quick, (L) => { const x = L[a][0]; L[a] = [L[b][0] + s * .8, -1, s]; L[b] = [x, -1, s]; });
     if (men.length === 3 && !D.bunch && W(men[2]) > 5) add("bunch", .7 + .35 * quick, (L) => { L.bunch = s; [15.8, 13.8, 11.9].forEach((w, i) => (L[men[i]] = [__moMid + s * w, -1, s])); });
     if (S("H") === s && men.length > 1 && wide && a !== "H" && W("H") > 7.4 && men.length === 2) add("over and tight", .7, (L) => go(L, a, s, 9.4, [a, "H"]) !== false && go(L, "H", -s, W("H")));
-    if (!L0.rb && !max && P.ck) {
+    if (!L0.rb && !max && P.ck && D.H[1] > -3.5) {
       const out2 = (L, want) => { const x = __moSpot(L, s, want, []); if (x == null) return false; L.rb = [x, -1]; };
       add("back out", (.6 + .2 * quick) * ((D.rb || 1) * s > 0 ? 1.3 : .5), (L) => out2(L, wide ? 14 : 20));
       if (S("H") === s && men.length > 1 && W("H") > 7.4) add("back out, slot over", .5, (L) => { const x = L.H[0]; if (go(L, "H", -s, W("H")) === false) return false; L.rb = [x, -1]; });

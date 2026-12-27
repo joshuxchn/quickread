@@ -43,6 +43,8 @@ function __bfRoll(sit, fm, form, roll) {
   const q = w.map((x, i) => x * (hurry && i ? .25 : 1) * (form === "S" && i > 1 ? .5 : 1) * (fm === "heavy" && i > 1 ? 1.5 : 1)); let r = roll * q.reduce((a, b) => a + b, 0);
   for (let i = 0; i < 4; i++) if ((r -= q[i]) < 0) return [null, "p", "u", "i"][i]; return null;
 }
+// A play made for one of the two ways under center uses that one.
+function __bfFit(b, bf) { return (bf === "u" || bf === "i") && b.uc ? b.uc : bf; }
 function __bfAt(sn, x, y) { const b = __bf[__bfS(sn)].back; return b ? [26.65, b] : [x, y]; }
 function __bfRoute(sn, s, path) { const b = __bf[__bfS(sn)].back; return b ? [[26.65, b], [26.65 + s * 3.2, b + .3], [26.65 + s * 7.8, -1.6], [26.65 + s * 10.4, .8]] : path; }
 function __bfFor(sn, at) { const d = __bf[__bfS(sn)].drop; return d ? [...d].reverse().find((x) => x[2] <= at - .06) ?? d[0] : null; }

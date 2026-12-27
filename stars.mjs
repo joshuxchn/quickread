@@ -41,13 +41,14 @@ export function addStars(js) {
   const put = (what, from, to) => { const n = js.split(from).length - 1; if (n !== 1) throw new Error(`stars: expected one "${what}", found ${n}`); js = js.replace(from, () => to); };
 
   // ---- drawing up the play: his pace, how open everybody is, and what a throw to each man is worth. The best read, the trap and the odds all come from this.
-  edit("pace", `(Object\\.assign\\((${N}),${N}\\(${N},8\\.4)(\\)\\),${N}\\.od\\))`, (m) => `${m[1]}*__stPace(e,${m[2]})${m[3]}`);
+  edit("pace", `(Object\\.assign\\((${N}),(?:__pbRun\\()?${N}\\(${N},(?:\\(?${N}\\.v\\?\\?)?8\\.4\\)?)(\\)(?:,${N}\\))?\\),${N}\\.od\\)?)`, (m) => `${m[1]}*__stPace(e,${m[2]})${m[3]}`);
   edit("back's pace", `(\\.\\.\\.${N}\\(a,7\\.6)(\\),yac)`, (m) => `${m[1]}*__stPace(e,null)${m[2]}`);
-  const g = find("defense call", `return\\{ok:[^{}]*?,pk:(${N}),sn:e,`)[1];
+  if (js.includes("function __pbBack(")) put("back's pace, own play book", "...__pbT.walk(path, 7.6)", "...__pbT.walk(path, 7.6 * __stPace(e, null))");
+  const g = find("defense call", `return\\{ok:[\\s\\S]{0,700}?,pk:(${N}),sn:e,`)[1];
   edit("openness", `((${N})\\.g="C",)(${N}\\(\\2\\),e\\.hz)`, (m) => `${m[1]}__stOpen(e,${m[2]},${g}),${m[3]}`);
   edit("value", `(e\\.pick=${N}\\(n\\.ip\\*\\(1\\+5\\*\\(1-${N}\\(e\\.a\\)\\)\\),\\.004,\\.2\\)\\)),(e\\.conv=)`, (m) => `${m[1]},__stCat(e,t),${m[2]}`);
   edit("covered", `(${N})\\.a=Math\\.min\\(\\1\\.a,\\.45\\)`, (m) => `${m[1]}.a=Math.min(${m[1]}.a,.45+__stEdge(${m[1]}))`);
-  edit("play", `(return)(\\{ok:${N},prot:${N}\\?"max":"base",look:[\\s\\S]{0,420}?ents:\\[[^\\]]*\\]\\})(\\}function)`, (m) => `${m[1]} __stDone(${m[2]})${m[3]}`);
+  edit("play", `(return)(\\{ok:${N},prot:${N}\\?"max":"base",look:[\\s\\S]{0,700}?ents:\\[[^\\]]*\\]\\})(\\}function)`, (m) => `${m[1]} __stDone(${m[2]})${m[3]}`);
   edit("his name", `(=\\(e,t=${N}\\)=>)(e==="X"\\|\\|e==="Z"\\?e:)`, (m) => `${m[1]}t._?.[e]?t._[e]:${m[2]}`);
   edit("back's tag", `t:(P\\?t\\.ck\\?t\\.look==="empty"\\?"RB  Quick out":"RB  Checkdown":"RB  Block":"RB"),short:"RB"`, (m) => `t:(${m[1]}).replace("RB",t.lab.R),short:t.lab.R`);
   edit("stars on tags", `(\\.fillText\\(${N}\\.t,${N}\\.x,${N}\\.y\\+\\.5\\)\\}\\)),(${N}=e\\.filter\\(${N}=>${N}\\.id\\))`, (m) => `${m[1]},__stBadges(e,n),${m[2]}`);
@@ -61,7 +62,7 @@ export function addStars(js) {
   put("man coverage speed", "/ c.pull, c.top, c.a);", "/ c.pull, c.top * __stTop(e), c.a * (e.star === \"corner\" ? 1.25 : 1));");
   put("on the back", "/ .35, 7.8, __mv.def.a", "/ .35, 7.8 * __stTop(e), __mv.def.a");
   put("reaction", "return { d, lab, mine, wait,", "return { d, lab, mine, wait: wait * __stQuick(d) * (d === P.two && P.rec[P.st.id] === goal.o ? .45 : 1),");
-  put("defender's speed", "top = c.top[k.lab], a = c.a[k.lab]", "top = c.top[k.lab] * __stTop(k.d), a = c.a[k.lab]");
+  put("defender's speed", "top = c.top[k.lab] * __pbSlow(P, k.d), a = c.a[k.lab]", "top = c.top[k.lab] * __pbSlow(P, k.d) * __stTop(k.d), a = c.a[k.lab]");
   put("eyes", "Math.max(-most, Math.min(most, (k.x - z[0]) * c.share))", "Math.max(-most * __stEyes(e), Math.min(most * __stEyes(e), (k.x - z[0]) * c.share * __stEyes(e)))");
   put("reach", "lim = sp >= 4.5 ? c.dive : c.diveSlow,", "lim = (sp >= 4.5 ? c.dive : c.diveSlow) + __stReach(rec.o),");
   put("pick, nobody home", "luck(1) < .42 + hard", "luck(1) < .42 + hard + __stPick(d.d)");
@@ -119,7 +120,7 @@ function __stSnap(v, sn, routes) {
   if (!__stGood(v.stars)) return undefined;
   const them = v.poss === "you" ? "cpu" : "you", o = v.stars[v.poss].o, d = v.stars[them].d, fit = __stT.spots[o.k], lv = v.poss === "you" ? v.level : "yours";
   let id = o.k === "te" ? "Y" : o.k === "rb" ? "R" : null, best = -1;
-  if (fit) ["X", "H", "Y", "Z"].forEach((k, i) => { if (k === "Y" || (k === "H" && sn.fm === "heavy")) return; const s = (fit[routes[i]] ?? .2) + .25 * __stLuck(sn, i + 1); if (s > best) { best = s; id = k; } });
+  if (fit) ["X", "H", "Y", "Z"].forEach((k, i) => { if (k === "Y" || k === "H" && (sn.fm === "heavy" || sn.two)) return; const s = (fit[routes[i]] ?? .2) + .25 * __stLuck(sn, i + 1); if (s > best) { best = s; id = k; } });
   const last = (v.poss === "you" ? v.hist : []).slice(-6), often = last.length ? last.filter((x) => x.st).length / Math.max(4, last.length) : 0;
   return { o, d, id, trav: __stLuck(sn, 6) < (__stT.follow[lv] ?? .6) ? 1 : 0, dbl: o.k !== "qb" && __stLuck(sn, 7) < (__stT.double[lv] ?? .2) + __stT.doubleMore * Math.max(0, often - .25) ? 1 : 0 };
 }

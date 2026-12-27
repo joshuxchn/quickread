@@ -11,7 +11,7 @@ export const fake = {
   },
   match: .07,                                 // for each of your last five runs that looked like this fake, up to three: they step up this much more
   boot: { speed: 5.6, wide: 7.6, end: .6, miss: .55, line: .3, chance: .45 },   // rolling out the other way after the fake: yards a second, how far from the middle, seconds the end on that side is held after the ball is out, how much of the usual loss there is for throwing on the run (he planned it), extra time, how often on plays that suit it but are not marked for it
-  auto: { marked: .95, u: .7, i: .75, p: .5 },   // your fake is on from the start this often: on plays made for it, and on others that suit it, by backfield
+  auto: { marked: .95, u: .62, i: .66, p: .5, g: .1 },   // your fake is on from the start this often: on plays made for it, and on others that suit it, by backfield
   line: [.2, .9], blitz: { rookie: .2, other: .12 },                 // more time in the pocket when their front four buy the run, less when they do not; and this share less against a blitz: the line went forward and the back is not there to block him
   bite: 4, side: .45, back: .7,                 // yards a middle linebacker steps up on a normal first down; how much of it he also goes sideways, with the back; and his speed running back while he looks for the ball
   job: { back: 1.1, hook: 1, edge: .8, corner: .4, manLB: .6, manS: .5, slot: .15, tampa: .8, box: .5, deep: .4 },   // share of that, by what a man has to do
@@ -72,13 +72,13 @@ export function addFake(js) {
   swap("button", `children: ["Run ", kbd("H")] }),`, `children: ["Run ", kbd("H")] }), __paButton(J, kbd),`);
   swap("handoff", "P.ru = __ruPlan(P,", "G.snaps[G.i].pa = undefined, P.pa = null, P.drop = undefined, P.ru = __ruPlan(P,");
   edit("key list", `\\[\\["H"\\],"Run the ball"\\],`, (m) => `${m[0]}[["G"],"Play fake on or off"],`);
-  swap("other plays", "G.flags([{ ...sn, ck: k }], 1e3)", "G.flags([{ ...sn, pa: undefined, ck: k }], 1e3)");
+  swap("other plays", "G.flags([{ ...sn, ck: k, ...(n ?", "G.flags([{ ...sn, pa: undefined, ck: k, ...(n ?");
   swap("audible", "h.snaps[h.i] = x.sn; h.prot", "__paKeep(old, x.sn, G.book); h.snaps[h.i] = x.sn; h.prot");
   swap("across", "sn = G.flags([{ ...old, mo }], 1e3)[0];", "sn = G.flags([{ ...old, pa: undefined, mo }], 1e3)[0];");
   swap("across play", "h.chip; h.snaps[h.i] = sn; h.prot", "h.chip; __paKeep(old, sn); h.snaps[h.i] = sn; h.prot");
   // On from the start: decided with the play, before the defense is known, and only plays where the fake has time are kept.
   swap("on from the start", "}], 1e3)[0];\n  }\n  // How far downfield", "}], 1e3).map((sn) => __paAuto(sn, G.book, v.poss === \"you\", rnd, o.roll?.[1]))[0];\n  }\n  // How far downfield");
-  swap("plays that suit it", "const ck = list[Math.floor(rnd() * list.length)]", "if (!o.ck && v.poss === \"you\") list = __paPlays(list, sit, fm, G.book, o.roll); const ck = list[Math.floor(rnd() * list.length)]");
+  swap("plays that suit it", "const ck = pickOf(list, __pbOdds(", "if (!o.ck && v.poss === \"you\") list = __paPlays(list, sit, fm, G.book, o.roll); const ck = pickOf(list, __pbOdds(");
   swap("does it fit", "function grade(sn, want) {", "function grade(sn, want) { if (sn.pa) return __paGrade(sn, want, grade, G);");
   swap("computer", "const sn = b.sn ?? b.any;\n", "const sn = b.sn ?? b.any; __paCpu(sn, G.book);\n");
   edit("line above the buttons", `children: \`Run: \\$\\{__rkName\\(now\\)\\}\``, () => "children: `${__paNote()}Run: ${__rkName(now)}`");
@@ -119,19 +119,20 @@ function __paSuits(ck, book) {
   const b = book[ck]; if (!b || b.scr) return 0; if (b.pa) return 2; if (b.pa === 0 || (__paMarks ??= Object.values(book).some((x) => x?.pa) ? 1 : 0)) return 0;
   return b.r.filter((x) => /^(post|corner|dig|deepover|xcross|sail|comeback|seam|go|cornerpost)$/.test(x)).length >= 2 && b.r.some((x) => /^(post|dig|deepover|xcross|sail|comeback|corner)$/.test(x)) && !b.r.some((x) => /^(slant|hitch|sluggo|outup|hitchgo)$/.test(x)) ? 1 : 0;
 }
-// A play switched at the line keeps the fake if it goes with it, or if you turned it on yourself.
-function __paKeep(was, sn, book) { const on = was.pa && (!book || was.pa.me || __paSuits(sn.ck, book)); sn.pa = on ? { ...__paNew(sn, 0, book ? book[sn.ck]?.boot : was.pa.boot), me: was.pa.me } : undefined; }
+// A play switched at the line keeps the fake if it goes with it, or if you turned it on yourself. One made for the fake brings it along, unless you turned it off.
+function __paKeep(was, sn, book) { const on = was.pa ? !book || was.pa.me || __paSuits(sn.ck, book) : !!book && !was.paNo && sn.fm !== "empty" && __bfS(sn) !== "g" && __paTry(sn) === "early" && __paSuits(sn.ck, book) > 1; if (was.paNo) sn.paNo = 1; sn.pa = on ? { ...__paNew(sn, 0, book ? book[sn.ck]?.boot : was.pa?.boot), me: was.pa?.me } : undefined; }
 function __paTry(sn) { const s = sn.sit; return s.q >= 4 && s.sd < 0 && s.hs <= 120 ? "" : s.down <= 2 ? (s.togo <= 10 ? "early" : "long") : s.togo <= 2 ? "short" : ""; }
 function __paBoot(sn, book, rnd) { const b = book[sn.ck]; return b.boot || b.pa === undefined && "ui".includes(__bfS(sn)) && b.r.some((x) => /^(xcross|deepover|sail|shallow)$/.test(x)) && rnd() < __pa.boot.chance ? 1 : 0; }
 // The fake is settled before the play: when it is on, only plays that go with it are looked at.
 function __paPlays(list, sit, fm, book, roll) {
-  const bf = roll && fm !== "empty" && __paTry({ sit }) === "early" ? __bfRoll(sit, fm, "D", roll[0]) : null; if (!bf || roll[1] >= __pa.auto[bf]) return list;
-  const good = list.filter((k) => __paSuits(k, book) && (bf === "p" || book[k].f !== "S")); return good.length ? good : list;
+  const early = roll && fm !== "empty" && __paTry({ sit }) === "early", bf = early && (__bfRoll(sit, fm, "D", roll[0]) ?? "g"), on = early && !__paMuch() && roll[1] < __pa.auto[bf];
+  const good = list.filter((k) => on ? __paSuits(k, book) && (/[pg]/.test(bf) || book[k].f !== "S") : !book[k].pa); return good.length > (on ? 0 : 3) ? good : list;   // a play made for the fake is not called without it
 }
+function __paMuch() { return (__vs.v?.fakes ?? []).slice(-6).reduce((a, b) => a + b, 0) >= 5; }
 function __paAuto(sn, book, mine, rnd, roll = rnd()) {
   __paBk = book;
-  const c = __pa.auto, bf = __bfS(sn), fit = mine && sn.fm !== "empty" && __paTry(sn) === "early" ? __paSuits(sn.ck, book) : 0, much = (__vs.v?.fakes ?? []).slice(-6).reduce((a, b) => a + b, 0) >= 5;
-  if (fit && !much && roll < (fit > 1 ? c.marked : c[bf] ?? 0)) sn.pa = __paNew(sn, 0, __paBoot(sn, book, rnd));
+  const c = __pa.auto, bf = __bfS(sn), fit = mine && sn.fm !== "empty" && __paTry(sn) === "early" ? __paSuits(sn.ck, book) : 0;
+  if (fit && !__paMuch() && roll < (fit > 1 && bf !== "g" ? c.marked : c[bf] ?? 0)) sn.pa = __paNew(sn, 0, __paBoot(sn, book, rnd));
   return sn;
 }
 function __paCpu(sn, book) {
@@ -280,7 +281,7 @@ function __paTick(t) {
 function __paCan() { return __ruMine() && !$game.P.ru && __paReady($game.snaps[$game.i]) && !!$game.P.rb && Math.abs($game.P.rb.p0[0] - 26.65) <= 6; }
 function __paFlip() {
   const G = $game; if (!__paCan()) return;
-  __ruSettle(); const sn = G.snaps[G.i], prot = G.prot, chip = G.chip; sn.pa = sn.pa ? undefined : { ...__paNew(sn, 0, __paBk?.[sn.ck]?.boot), me: 1 };
+  __ruSettle(); const sn = G.snaps[G.i], prot = G.prot, chip = G.chip; sn.paNo = sn.pa ? 1 : undefined; sn.pa = sn.pa ? undefined : { ...__paNew(sn, 0, __paBk?.[sn.ck]?.boot), me: 1 };
   G.prot = " "; $prot(prot || "base"); G.chip = chip; $draw();
 }
 function __paNote() { const p = $game.P?.pa; return p ? `Pass: fake first${p.boot ? `, then roll ${p.s > 0 ? "left" : "right"}` : ""}. ` : ""; }

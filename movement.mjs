@@ -1,11 +1,12 @@
 // How players move: speed they have to build up, reaction times, and a catch that is decided by who really gets to the ball.
 // Goes on after runs.mjs. Written up in MOVEMENT.md. Used in Player vs Computer and with Retro Bowl style throws;
 // tapping a receiver in the daily keeps the site's own rules, so its scores stay comparable.
+import { addPassbook } from "./passbook.mjs";
 export const movement = {
   rec: { top: 9.5, te: 8.9, rb: 8.6, a: 15, react: .12 },                    // yards a second, yards a second squared, seconds
   def: { top: { DL: 6, LB: 8.4, S: 9.4, CB: 9.4 }, a: { DL: 11, LB: 13.5, S: 15, CB: 15.5 }, react: { DL: .4, LB: .27, S: .3, CB: .24 } },
-  level: { rookie: 1.4, pro: 1, allpro: .92, mac: .86 },                     // reaction times are multiplied by this
-  hard: { rookie: -.08, pro: -.03, allpro: 0, mac: .02 },                    // added to a defender's part in a contested catch
+  level: { rookie: 1.4, pro: 1, allpro: .92, mac: .92 },                     // reaction times are multiplied by this
+  hard: { rookie: -.08, pro: -.03, allpro: 0, mac: 0 },                    // added to a defender's part in a contested catch
   // The secondary on the harder levels. close: how much tighter he plays his man (share of the gap); zone: the same for a man in zone with a receiver near him; a, pull, top: how fast he gets back to him after a cut;
   // lay: how often he dives and swats a ball he can only just reach; from how far (yards); two: how often it is knocked away when two of them get to a long ball.
   skill: { allpro: { close: .4, zone: .28, a: 26, pull: .16, top: 9.7, lay: .34, reach: 2, two: .42 }, mac: { close: .6, zone: .42, a: 31, pull: .13, top: 9.9, lay: .5, reach: 2.3, two: .58 } },
@@ -54,7 +55,7 @@ export function addMovement(js) {
   edit("right ball", `((${N})\\.tch=)(${N}\\(\\2\\.route\\)\\?"bullet":${N}\\(\\2\\.key,(${N})\\.cov,!!\\4\\.fc\\))`, (m) => `${m[1]}__mvKind(${m[2]},${m[4]})??(${m[3]})`);
   const code = `\nconst __mg2={get follow(){return ${follow}}};\nconst __mv=${JSON.stringify(movement)};\n${helpers.toString().replace(/^function helpers\(\) \{\n|\n\}$/g, "").replace(/\$follow\b/g, "__mg2.follow").replace(/\$cheer\b/g, "__rr.cheer").replace(/\$(game|safety|duel|proj|ctx|draw|say|route|engine|who)\b/g, "__sg.$1")}\n`;
   const end = js.lastIndexOf("export{");
-  return js.slice(0, end) + code + js.slice(end);
+  return addPassbook(js.slice(0, end) + code + js.slice(end));
 }
 
 /* eslint-disable */
@@ -203,7 +204,7 @@ function __mvFlight(P, to, t0, T, goal) {
   list.sort((a, b) => a.gap - b.gap); let rank = 0; const taken = [], room = __mv.body;
   for (const k of list) {
     let spot;
-    if (k.man && !k.mine && k.far > 8 && k.gap > 1.3) spot = "stay";       // his own man still needs covering
+    if (k.man && paths.has(k.man) && !k.mine && k.far > 8 && k.gap > 1.3) spot = "stay";       // his own man still needs covering
     else if (rank < 2 || k.mine) {
       // Cannot get there in time: stay between the catch and the end zone, ready to tackle.
       spot = k.gap > 1.6 && k.d.p[1] > to[1] + 1 ? [to[0], to[1] + Math.min(1.6, k.d.p[1] - to[1])] : null; rank++;

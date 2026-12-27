@@ -9,7 +9,7 @@ export function versus(G) {
     rookie: { n: "Rookie", t: "Simple looks and lots of time.", diff: 2, xt: .9, hk: 1, hr: .25, disg: .1, read: .34, mix: [.45, .33, .22] },
     pro: { n: "Pro", t: "The daily game’s difficulty.", diff: 4, xt: .5, hk: 1, hr: .15, disg: .5, read: .41, mix: [.5, .32, .18] },
     allpro: { n: "All-Pro", t: "Tighter windows, more disguise.", diff: 5, xt: .4, hk: .8, hr: .12, disg: .7, read: .47, mix: [.53, .32, .15] },
-    mac: { n: "Mike Macdonald", t: "Every play looks the same until the snap, then it changes.", diff: 6, xt: .15, hk: .5, hr: .08, disg: 1, read: .53, mix: [.68, .25, .07] },
+    mac: { n: "Mike Macdonald", t: "Every play looks the same until the snap, then it changes.", diff: 6, xt: .25, hk: .8, hr: .1, disg: 1, read: .53, mix: [.57, .33, .1] },
   };
   // What you can call when the computer has the ball.
   const myCalls = {
@@ -64,24 +64,36 @@ export function versus(G) {
     for (const [k, x] of Object.entries(w)) { const c = D.calls[k]; all += x; pr[COV.indexOf(c.cov)] += x; pm[c.fam === "blitz" ? 1 : c.fam === "sim" ? 3 : 0] += x; }
     return [pr.map((x) => x / all), pm.map((x) => x / all)];
   }
+  // Plays from passbook.mjs. Kept out of the site's own lists, so the daily five never sees them.
+  const extra = { plays: [], red: [], heavy: [], empty: [], fix: {} };
+  // Which plays go with the men on the field. Two tight ends use only our own list.
+  const swap = (list) => list.map((k) => (k in extra.fix ? extra.fix[k] : k)).filter(Boolean), slow = (k) => !G.book[k].r.some((r) => /^(hitch|slant|stick|hook|flat|out|in5|shallow6?|drag|whip|snagsit)$/.test(r));
+  const pool = (sit, fm, set) => {
+    const red = sit.g <= 20, mine = extra.red, ok = (k) => !(G.book[k].only < sit.g);
+    let l = fm === "heavy" ? extra.heavy.filter((k) => !red || mine.includes(k)) : fm === "empty" ? [...swap(red ? G.redPlays.filter((k) => "DS".includes(G.book[k].f)) : G.fits.empty), ...extra.empty.filter((k) => !red || mine.includes(k))].filter((k) => !slow(k) && !G.book[k].pa && G.book[k].r[2] !== "flat") : [...swap(red ? G.redPlays : G.plays), ...extra.plays.filter((k) => !red || mine.includes(k))];
+    if (set === "back") l = l.filter((k) => G.book[k].f === "P"); else if (set === "eleven") l = l.filter((k) => G.book[k].f !== "P");
+    const seen = new Set(); return l.filter((k) => { const s = G.book[k].r.join() + (fm === "eleven" ? G.book[k].f : ""); return ok(k) && !seen.has(s) && seen.add(s); });
+  };
+  extra.pool = pool; extra.plan = __pbPlan;
+  const again = (k) => (v?.poss === "you" ? (v.pl ?? []).filter((x) => x === k).length : 0);
   // One attempt at a snap. o: { sit, call (a Macdonald call), pr, pm, ck, fm, mir }
   function sketch(o) {
-    const { sit } = o, L = levels[v.level], fm = o.fm ?? (o.call ? pickOf(G.fms, G.fmOdds(sit).map((x, i) => (i === 2 ? x * .5 : x))) : pickOf(G.fms, G.fmOdds(sit)));
+    const { sit } = o, L = levels[v.level], set = o.ck || o.fm ? null : o.plan?.set ?? __pbSet(sit, !!o.call), fm = o.fm ?? (set === "back" ? "eleven" : set);
     const npr = v.stars && hasStars() ? __stCalls(G.covOdds(sit, fm), { o: v.stars[v.poss]?.o }) : G.covOdds(sit, fm), c = o.call && D.calls[o.call], held = !c && fm !== "empty" && o.roll?.d, cov = c ? c.cov : held ? held[0] : COV[+pick(npr)];
     const pz = c ? (c.fam === "sim" ? "sim" : c.fam === "blitz" ? "show" : "none") : held ? held[1] : PZ[+pick(G.pzOdds(sit, cov, fm))];
     if (o.roll && !c && fm !== "empty") o.roll.d ??= [cov, pz];   // so is what they play. Otherwise quick plays would draw the blitzes, and a fake would tell you nobody is coming.
-    let list = o.ck ? [o.ck] : sit.g <= 20 ? G.redPlays.filter((k) => fm === "eleven" || "DS".includes(G.book[k].f)) : fm === "eleven" ? G.plays : G.fits[fm];
+    let list = o.ck ? [o.ck] : pool(sit, fm, set);
     if (!o.ck) {
-      const recent = v.used.slice(-8);
-      list = list.filter((k) => !recent.includes(G.baseOf(k)) && !(sit.g < 14 && G.book[k].deep) && !(k === "verts" && (cov !== "c2" || sit.down === 4)));
-      if (sit.g > 20) { const ok = list.filter((k) => (G.works[k]?.[cov] ?? .3) >= .05); if (ok.length) list = ok; }
+      if (o.plan) { const l = list.filter((k) => !!G.book[k].scr === o.plan.scr); if (l.length) list = l; }
+      list = __pbNew(list, v).filter((k) => !(sit.g < 14 && G.book[k].deep) && !(k === "verts" && (cov !== "c2" || sit.down === 4)));
+      if (sit.g > 20) { const ok = list.filter((k) => __pbFam(k) === "quick" || (G.works[k]?.[cov] ?? .3) >= .05); if (ok.length) list = ok; }
     }
-    const ck = list[Math.floor(rnd() * list.length)], pr = o.pr ?? npr, seed = Math.floor(rnd() * 1e9), st = o.st ?? (v.stars && hasStars() ? __stSnap(v, { seed, fm, cov }, G.book[ck].r) : undefined);
-    const bf = o.bf !== undefined ? o.bf : typeof __bfRoll === "function" ? __bfRoll(sit, fm, G.book[ck].f, o.roll?.[0] ?? rnd()) : null;   // where the passer and the back line up (runbook.mjs)
+    const ck = pickOf(list, __pbOdds(list, sit, v, set)), pr = o.pr ?? npr, seed = Math.floor(rnd() * 1e9), st = o.st ?? (v.stars && hasStars() ? __stSnap(v, { seed, fm, cov, two: G.book[ck].f === "P" }, G.book[ck].r) : undefined);
+    const bf = o.bf !== undefined ? o.bf : typeof __bfRoll === "function" ? __bfFit(G.book[ck], __bfRoll(sit, fm, G.book[ck].f, o.roll?.[0] ?? rnd())) : null;   // where the passer and the back line up (runbook.mjs)
     return G.flags([{
       i: 0, fm, ...(bf ? { bf } : {}), sit: { ...sit }, cov, pr, pz: cov === "c0" && pz === "sim" && !c ? "show" : pz, force: pz !== "none" ? 1 : 0, pm: o.pm ?? G.pmOdds(sit, npr, fm), ck,
       diff: L.diff, disg: c ? !!c.rot : rnd() < L.disg, mir: o.mir ?? rnd() < .5, seed, ...(st ? { st } : {}), v: 8, xt: L.xt, fc: 1, sq: 1, sh: 1, vy: 1, cr: 1, rz: 1, bt: 1,
-      hz: 1, hk: L.hk, hr: L.hr,
+      hz: 1, hk: L.hk, hr: L.hr, ...(G.book[ck].scr ? { relax: 1 } : {}), sk: again(ck),
       ...(c ? { dc: o.call, ...(c.cv ? { cv: c.cv } : {}), ...(c.press ? { bz: o.call } : {}), ...(c.rot ? { rt: o.call, lr: .45 + rnd() * .2 } : {}) } : {}),
       ...(["c0", "c1", "c2m"].includes(cov) && rnd() < (c ? .7 : .4) ? { cb: 1 } : {}),
     }], 1e3)[0];
@@ -94,9 +106,10 @@ export function versus(G) {
     const P = G.build(sn);
     if (!P.ok) return null;
     const b = P.recs.find((r) => r.g === "B");
-    if (want && (b.depth < want[0] || b.depth > want[1])) return null;
+    if (want && !G.book[sn.ck].scr && (b.depth < want[0] || b.depth > want[1])) return null;
     if (G.sackAt(P) - b.ideal - b.hw < .19 || b.ideal - b.hw < .45) return null;   // the wind-up has to fit
     if (sn.bf && __bfDrop(P)?.[2] > b.ideal - b.hw + .02) return null;   // so does the drop
+    if (G.book[sn.ck].scr) return 1;   // a screen is short on purpose
     const bad = G.check(sn);
     // A star can be the right throw with a man on him, so for him the site's "he must be wide open" checks do not count.
     if (b.star && b.a < .6 && P.st) { const x = bad.filter((q) => !/^(best|crowded|gap)/.test(q)); return !x.length ? 0 : x.some((q) => /^(lands|waits|gain|trap)/.test(q)) ? 2 : 1; }
@@ -118,32 +131,42 @@ export function versus(G) {
   // ---- changing the play at the line. The defense keeps its call; only your play changes.
   let aud = null;
   const fits = (k) => { const w = G.works[k] ?? {}, n = { c0: "Cover 0", c1: "Cover 1", c2: "Cover 2", c2m: "2-Man", c3: "Cover 3", c4: "Quarters" }; return Object.keys(n).filter((c) => w[c] >= .2).sort((a, b) => w[b] - w[a]).slice(0, 2).map((c) => n[c]); };
-  function audibles() {
+  const kind = (k) => (typeof __pbKind === "function" ? __pbKind(k) : "quick"), GROUPS = { quick: "Quick", deep: "Deep", screen: "Screen", run: "Run" };
+  // The Run tab shows what runs.mjs offers: __vs.runList() gives { id, s, n, t, art }, best first, and __vs.runPick(id, s) chooses the one you hand off on.
+  const runBook = () => { try { return __vs.runList && h.P && h.P.look !== "empty" ? __vs.runList().slice(0, 5) : []; } catch { return []; } };
+  const groups = () => Object.entries(GROUPS).filter(([k]) => k !== "run" || runBook().length).map(([k, n]) => ({ k, n }));
+  // One group of the menu, up to five plays that suit the down. The play you have comes first in its own group.
+  function audibles(group) {
     const sn = h.snaps[h.i];
-    if (!aud || !aud.list.some((x) => x.sn === sn)) {
-      const fm = sn.fm ?? "eleven", g = sn.sit.g, form = G.book[sn.ck].f, list = [{ ck: sn.ck, sn }], names = new Set([G.book[sn.ck].n]), end = performance.now() + 260;
-      const all = (g <= 20 ? G.redPlays.filter((k) => fm === "eleven" || "DS".includes(G.book[k].f)) : fm === "eleven" ? G.plays : G.fits[fm]).filter((k) => k !== sn.ck && !(g < 14 && G.book[k].deep)).map((k) => [k, rnd() + (G.book[k].f === form ? .35 : 0)]).sort((a, b) => b[1] - a[1]).map((x) => x[0]);
+    if (!aud || !Object.values(aud.by).flat().includes(sn) && aud.sn !== sn) aud = { sn, by: {}, all: [], g: null };
+    if (aud.sn !== sn) aud.runs = null; aud.sn = sn; const g = (aud.g = group ?? aud.g ?? kind(sn.ck)); if (g === "run") { const now = __vs.runNow?.(); return (aud.runs ??= runBook()).map((x) => ({ ck: "run" + x.id + x.s, n: x.n, t: x.t, art: x.art, on: now?.id === x.id && now.s === x.s })); }
+    if (!aud.by[g]) {
+      const fm = sn.fm ?? "eleven", at = sn.sit.g, form = G.book[sn.ck].f, list = kind(sn.ck) === g ? [sn] : [], names = new Set([G.book[sn.ck].n]), end = performance.now() + 200, recent = v.used.slice(-8);
+      const all = pool(sn.sit, fm, form === "P" ? "back" : fm).filter((k) => k !== sn.ck && kind(k) === g && !(at < 14 && G.book[k].deep)).map((k) => [k, rnd() ** (1 / (typeof __pbFit === "function" ? __pbFit(k, sn.sit) : 1)) + (G.book[k].f === form ? .2 : 0) - (recent.includes(k) ? .8 : 0)]).sort((a, b) => b[1] - a[1]).map((x) => x[0]);
       const spare = [];
-      for (const k of all) {
-        if (list.length >= 5 || performance.now() > end) break;
+      // Usually once through; a group must never open empty, so then again with other luck.
+      for (let n = 0; n < 15 && (!n || !list.length && !spare.length); n++) for (const k of all) {
+        if (list.length >= 5 || (list.length || spare.length) && performance.now() > end) break;
         if (names.has(G.book[k].n)) continue;
-        try { const c = G.flags([{ ...sn, ck: k }], 1e3)[0], q = grade(c); if (q == null) { spare.push([k, c]); continue; } names.add(G.book[k].n); list.push({ ck: k, sn: c }); } catch {}
+        try { const c = G.flags([{ ...sn, ck: k, ...(n ? { seed: Math.floor(rnd() * 1e9) } : {}) }], 1e3)[0]; c.relax = G.book[k].scr ? 1 : undefined; c.sk = again(k); const q = grade(c); if (q == null) { if (G.book[k].scr || G.build(c).ok) spare.push([k, c]); continue; } names.add(G.book[k].n); list.push(c); } catch {}
       }
       // Plays with nobody well open are still real choices; use them only to fill the list.
-      for (const [k, c] of spare) { if (list.length >= 4) break; if (names.has(G.book[k].n)) continue; try { if (!G.build(c).ok) continue; } catch { continue; } names.add(G.book[k].n); list.push({ ck: k, sn: c }); }
-      aud = { list };
+      for (const [k, c] of spare) { if (list.length >= 4) break; if (names.has(G.book[k].n)) continue; names.add(G.book[k].n); list.push(c); }
+      aud.by[g] = list;
     }
-    return aud.list.map((x) => ({ ck: x.ck, n: G.book[x.ck].n, on: x.sn === sn, art: x.art ??= routes(x.sn), t: fits(x.ck).length ? `Best against ${fits(x.ck).join(", ")}` : "No clear favorite" }));
+    return aud.by[g].map((x) => ({ ck: x.ck, n: G.book[x.ck].n, on: x === sn, art: (aud.art ??= new Map()).get(x) ?? aud.art.set(x, routes(x)).get(x), t: G.book[x.ck].t ?? (fits(x.ck).length ? `Best against ${fits(x.ck).join(", ")}` : "No clear favorite") }));
   }
   // The routes, for a small drawing: every man's path as he will run it, in yards from the left sideline and the ball.
   function routes(sn) {
     try {
       const P = G.build(sn), cut = (p) => { const o = []; for (const q of p) { if (q[1] > 24) { const a = o[o.length - 1]; if (a && a[1] < 24) { const u = (24 - a[1]) / (q[1] - a[1]); o.push([a[0] + (q[0] - a[0]) * u, 24]); } break; } o.push([q[0], q[1]]); } return o; };
-      return { recs: P.recs.map((r) => ({ at: [r.path[0][0], r.path[0][1]], path: r.blk ? null : cut(r.path) })), rb: P.rb ? { at: [P.rb.p[0], P.rb.p[1]], path: P.ck?.path ? cut(P.ck.path) : null } : null };
+      const scr = P.con.scr, wide = scr && ((r) => { const e = r.path.at(-1), d = Math.sign(e[0] - r.path[0][0]) || 1; return [r.path[0], [(r.path[0][0] + e[0]) / 2, -4], [e[0], -3.4], [e[0] + d * 1.4, 8]]; });   // a screen is drawn a little bigger than it is
+      return { bl: P.recs.filter((r) => r.blk).map((r) => [r.path[0], [r.path[0][0], r.path[0][1] + 5]]), recs: P.recs.map((r) => ({ at: [r.path[0][0], r.path[0][1]], path: r.blk ? null : r.id === scr ? wide(r) : cut(r.path) })), rb: P.rb ? { at: [P.rb.p[0], P.rb.p[1]], path: P.ck?.path ? cut(P.ck.path) : null } : null };
     } catch { return null; }
   }
   function audible(i) {
-    const x = aud?.list[i], old = h.snaps[h.i]; if (!x || x.sn === old || h.phase !== "pre") return false;
+    if (aud?.g === "run") { const r = aud.runs?.[i]; if (!r || h.phase !== "pre") return false; __vs.runPick(r.id, r.s); return true; }
+    const x = { sn: aud?.by[aud.g]?.[i] }, old = h.snaps[h.i]; if (!x.sn || x.sn === old || h.phase !== "pre") return false;
     const prot = h.prot, chip = h.chip, seen = h.mo === old;
     h.snaps[h.i] = x.sn; h.prot = ""; G.prot(prot || "base"); if (!h.prot) { h.prot = " "; G.prot("base"); }
     if (seen) h.mo = x.sn; h.chip = chip; G.render(); return true;
@@ -157,9 +180,9 @@ export function versus(G) {
   }
   function yourPlan() {
     const sit = situation(), want = band(sit, levels[v.level].mix);
-    if (v.level !== "mac") return { sit, want };
+    if (v.level !== "mac") return { sit, want, plan: __pbPlan(sit, false) };
     const w = D.weights(sit, { hist: v.hist, calls: v.calls, mood: v.mood }), [pr, pm] = macOdds(w);
-    return { sit, want, call: pick(w), pr, pm };
+    return { sit, want, call: pick(w), pr, pm, plan: __pbPlan(sit, true) };
   }
   // The next play is drawn in small pieces while you read the result, so there is no wait.
   function prepare() {
@@ -171,7 +194,7 @@ export function versus(G) {
   }
   function show(sn, side) {
     v.shown = side;
-    v.used.push(G.baseOf(sn.ck)); if (v.used.length > 12) v.used.shift();
+    v.used.push(sn.ck); if (v.used.length > 16) v.used.shift(); if (G.book[sn.ck].max) (v.pbN ??= {})[sn.ck] = (v.pbN[sn.ck] || 0) + 1;
     Object.assign(h, { mode: "vs", tut: null, coach: null, summary: null, i: 0, res: [], picks: [], snaps: [sn], diff: sn.diff, screen: "game" });
     G.setup(); G.render();
   }
@@ -220,7 +243,7 @@ export function versus(G) {
         best = draw({ ...o, call: same[Math.floor(rnd() * same.length)] ?? o.call }, 250, best);
       }
       if (best.q > 1) best = draw({ ...o, want: null }, 250, best);
-      if (!best.sn) best = draw({ ...o, want: null }, 600, best);
+      if (!best.sn) best = draw({ ...o, want: null, plan: null }, 600, best);
       made = null; clearTimeout(timer);
       const sn = best.sn ?? best.any;
       if (sn.dc) { v.calls.push(sn.dc); if (v.calls.length > 8) v.calls.shift(); }
@@ -235,7 +258,7 @@ export function versus(G) {
       v.stage = "call"; return skip();
     }
     v.stage = "call"; at = performance.now(); const sit = situation();
-    const sn = draw({ sit }, 120); v.cpuSn = sn.sn ?? sn.any;
+    const sn = draw({ sit, plan: __pbPlan(sit, false) }, 120); v.cpuSn = sn.sn ?? sn.any;
     show(v.cpuSn, "cpu"); mark(); G.render();
   }
 
@@ -260,7 +283,7 @@ export function versus(G) {
     if (run) { const r = (v.crn ?? []).slice(-6); h.P.ruCall = { ...run, share: r.reduce((a, b) => a + b, 0) / Math.max(4, r.length), past: v.crl ?? [] }; ai = { to: null, press: 1e9, hike: performance.now() + (moves ? 1500 : 1100), moves }; return waitSnap(ai); }
     const P = h.P, L = levels[v.level], cov = sn.cov, fit = G.works[sn.ck]?.[cov] ?? .3;
     // The better your call suits the play, the harder his read. A blitz hurries him.
-    const heat = P.pk.fam === "blitz", star = v.stars?.cpu.o.k, read = clamp(L.read + (star === "qb" ? .04 : 0) + .25 * (fit - .4) - (heat ? .06 : 0) + (v.last === id ? .06 : 0), .25, .8);
+    const heat = P.pk.fam === "blitz", star = v.stars?.cpu.o.k, read = clamp(L.read + (star === "qb" ? .04 : 0) + .25 * (fit - .2) - (heat ? .06 : 0) + (v.last === id ? .06 : 0), .25, .8);
     v.last = id;
     const list = P.recs.map((r, i) => ({ r, i })).filter((x) => !x.r.blk), best = list.find((x) => x.r.g === "B"), rest = list.filter((x) => x !== best);
     const cover = () => pickOf(rest, rest.map((x) => (({ A: 3, C: 1.6, T: .5 })[x.r.g] ?? 1) * (x.r.star && !x.r.dbl ? 1.2 : 1))), roll = rnd();
@@ -293,7 +316,7 @@ export function versus(G) {
   // ---- after the whistle
   function record(e, P, yds) {
     const s = v.st[v.poss], a = P.recs[e.ri];
-    if (v.poss === "you") { v.runs = [...(v.runs ?? []), e.run && !e.scr ? 1 : 0].slice(-6); v.qr = [...(v.qr ?? []), e.scr ? 1 : 0].slice(-6); if (e.id) v.rl = [...(v.rl ?? []), e.id].slice(-8); }
+    if (v.poss === "you") { v.runs = [...(v.runs ?? []), e.run && !e.scr ? 1 : 0].slice(-6); v.qr = [...(v.qr ?? []), e.scr ? 1 : 0].slice(-6); v.pl = [...(v.pl ?? []), e.run ? "run" : P.sn.ck].slice(-5); if (e.id) v.rl = [...(v.rl ?? []), e.id].slice(-8); }
     else { v.crn = [...(v.crn ?? []), e.run && !e.scr ? 1 : 0].slice(-6); if (e.id) v.crl = [...(v.crl ?? []), e.id].slice(-8); }
     if (v.stars && hasStars()) __stCount(v, e, P, yds);
     if (e.run) { s.r = (s.r || 0) + 1; s.ry = (s.ry || 0) + yds; if (e.td) s.rtd = (s.rtd || 0) + 1; h.reveal = 0; return; }
@@ -532,7 +555,7 @@ export function versus(G) {
 
   weather(set.weather, 1);
   try { if (new URLSearchParams(location.search).get("play") === "vs") setTimeout(() => (v && v.stage !== "over" ? resume() : open()), 300); } catch {}
-  return { audibles, audible, across, card, bar, panel, next, nextLabel, dead, open, call, fourth, skip, leave, weather, draw, get v() { return v; }, set v(x) { v = x; }, get ai() { return ai; }, levels, situation };
+  return { audibles, audible, groups, extra, get group() { return aud?.g; }, probe: { sketch, grade, routes, kind, build: G.build, check: G.check }, across, card, bar, panel, next, nextLabel, dead, open, call, fourth, skip, leave, weather, draw, get v() { return v; }, set v(x) { v = x; }, get ai() { return ai; }, levels, situation };
 }
 
 export const versusCss = `

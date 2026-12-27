@@ -193,16 +193,15 @@ function __ruTape(P, e, end) {
 }
 
 // ---- buttons, and changing the play
-function __ruAudible() { if (!__ruMine() || $game.P.ru) return; __ruOpen = __ruShown() ? null : $game.snaps[$game.i]; if (__ruOpen) { __vs.audibles(); __ruRuns = __vs.runList().slice(0, 2); } $draw(); }
-// The list: three passes, then two runs. A run you pick is the one H gives you.
-let __ruRuns = [];
-function __ruList() { const c = __rkNow(); return [...__vs.audibles().slice(0, 3), ...__ruRuns.map((x) => ({ ...x, ck: x.id + x.s, run: 1, on: !!$game.P.sn.rk && c?.id === x.id && c.s === x.s }))]; }
+function __ruAudible() { if (!__ruMine() || $game.P.ru) return; __ruOpen = __ruShown() ? null : $game.snaps[$game.i]; if (__ruOpen) __vs.audibles(); $draw(); }
+// The open group of the list. A run you pick is the one H gives you.
+function __ruList() { return __vs.audibles(); }
 let __ruSlide = 0, __ruSet = null;
 // A snap, a handoff or motion does not wait for them: everybody is on his spot at once.
 function __ruSettle() { if (!__ruSet) return; ++__ruSlide; if ($game.P === __ruSet.P) for (const [e, , b] of __ruSet.set) e.p = [b[0], b[1]]; __ruSet = null; }
 function __ruPick(i) {
   const G = $game, was = G.P; if (!__ruMine()) return;
-  const it = __ruList()[i]; if (it?.run) { __ruOpen = null; return __vs.runPick(it.id, it.s); }
+  const it = __ruList()[i]; if (__vs.group === "run") { if (it) { __ruOpen = null; __vs.audible(i); $draw(); } return; }
   if (it?.on) { __ruOpen = null; $draw(); return; }   // the play you already have: just close the list
   if (!__vs.audible(i)) return;
   // Everybody walks to his new spot.
@@ -216,6 +215,8 @@ function __ruPick(i) {
   __ruOpen = null;   // the list covers the players
   go(); $draw();
 }
+// Groups in the menu: Quick, Deep, Screen and Run.
+function __ruTab(x) { const l = __vs.groups(), i = l.findIndex((g) => g.k === __vs.group); __vs.audibles(typeof x === "string" ? x : l[(i + x + l.length) % l.length].k); $draw(); }
 function __ruArt(J, art) {
   if (!art) return null;
   const pt = (q) => `${q[0].toFixed(1)},${(25 - q[1]).toFixed(1)}`, men = [...art.recs, ...(art.rb ? [art.rb] : []), ...(art.qb ? [{ at: art.qb[0], path: art.qb }] : [])], out = [];
@@ -228,6 +229,7 @@ function __ruArt(J, art) {
     if (dy < .4 || k === 0 || Math.hypot(dx, dy) > 7) return p;
     return [...p.slice(0, k + 1), [t[0] + (Math.sign(dx) || Math.sign(26.65 - t[0])) * Math.max(3.6, Math.abs(dx)), t[1] - Math.max(3.2, dy)]];
   };
+  (art.bl ?? []).forEach(([a, b], i) => { const x = b[0] - a[0], y = b[1] - a[1], l = Math.hypot(x, y) || 1, n = [-y / l * 1.5, x / l * 1.5]; out.push(J.jsx("polyline", { points: [a, b, [b[0] + n[0], b[1] + n[1]], [b[0] - n[0], b[1] - n[1]]].map(pt).join(" ") }, "k" + i)); });   // a block: a line with a bar across the end
   men.forEach((m, i) => {
     if (m.path?.length > 1) {
       const p = art.blocks ? m.path : hook(m.path), z = p[p.length - 1], y = p.slice(0, -1).reverse().find((q) => Math.hypot(q[0] - z[0], q[1] - z[1]) > 1) ?? p[0], a = Math.atan2(z[1] - y[1], z[0] - y[0]), n = art.blocks ? 1.5 : 2.2, w = (d) => pt([z[0] - n * Math.cos(a + d), z[1] - n * Math.sin(a + d)]);
@@ -249,19 +251,19 @@ function __ruButtons(J) {
     J.jsxs("button", { type: "button", className: "btn ghost ru-hand", "data-run": now ? __rkName(now) : void 0, disabled: off, title: $game.P?.look === "empty" ? "No running back on this play" : now ? __rk[now.id].t : void 0, "aria-keyshortcuts": "H", onClick: (e) => { e.currentTarget.blur(); wait && __moWait(__ruGo, "Run") || __ruGo(); }, children: ["Run ", kbd("H")] }),
     J.jsxs("button", { type: "button", className: "btn ghost ru-aud", disabled: $game.phase !== "pre" && !wait, "aria-expanded": __ruShown(), "aria-keyshortcuts": "Q", onClick: (e) => { e.currentTarget.blur(); wait && __moWait(__ruAudible, "Audible") || __ruAudible(); }, children: ["Audible ", kbd("Q")] }),
     now && !list && J.jsx("p", { className: "ru-now", children: `Run: ${__rkName(now)}` }),
-    list && J.jsx("div", { className: "ru-menu", role: "group", "aria-label": "Change the play", children: list.map((x, i) => J.jsxs("button", { type: "button", "aria-pressed": x.on, className: x.on ? "on" : "", onClick: (e) => { if (e.detail) e.currentTarget.blur(); __ruPick(i); }, children: [__ruArt(J, x.art), J.jsxs("b", { children: [J.jsx("span", { children: x.n }), kbd(i + 1)] }), J.jsx("small", { children: x.t })] }, x.ck)) }),
+    list && J.jsx("div", { className: "ru-menu", role: "group", "aria-label": "Change the play", children: [J.jsxs("div", { className: "ru-tabs", role: "tablist", "aria-label": "Kind of play", children: [...__vs.groups().map((g) => J.jsx("button", { type: "button", role: "tab", "aria-selected": g.k === __vs.group, onClick: (e) => { if (e.detail) e.currentTarget.blur(); __ruTab(g.k); }, children: g.n }, g.k)), kbd("E")] }, "tabs"), ...list.map((x, i) => J.jsxs("button", { type: "button", "aria-pressed": x.on, className: x.on ? "on" : "", onClick: (e) => { if (e.detail) e.currentTarget.blur(); __ruPick(i); }, children: [__ruArt(J, x.art), J.jsxs("b", { children: [J.jsx("span", { children: x.n }), kbd(i + 1)] }), J.jsx("small", { children: x.t })] }, x.ck))] }),
   ] });
 }
 // The list sits between the field and the buttons and the field makes room, so it never covers a player. On a phone held upright it opens under the buttons.
-const __ruCss = "#root .ctrl .pre{flex-wrap:wrap}html.qfs #root .ctrl .pre>.btn{white-space:nowrap;padding-left:8px;padding-right:8px}.ru-now{flex:1 1 100%;order:-1;margin:0;text-align:center;font-size:13px;line-height:1.2;opacity:.85}.ru-go{display:none}@media (pointer:coarse){.ru-go{display:block;margin:4px auto 0;min-width:120px;align-self:center;touch-action:none}}@media (max-height:480px){#root .ctrl .pre .ru-now{display:none}.ru-hand::after{content:attr(data-run);display:block;font-size:10px;line-height:1.1;opacity:.85}}.ru-menu{flex:1 1 100%;order:-1;box-sizing:border-box;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:0 6px}.ru-menu button{display:grid;grid-row:span 3;grid-template-rows:auto auto 1fr;grid-template-rows:subgrid;gap:4px;align-items:start;text-align:left;font:inherit;border:0;border-radius:0;padding:8px 10px;cursor:pointer;background:var(--soft);color:var(--ink)}.ru-menu b{display:flex;justify-content:space-between;gap:4px;font-size:13px;line-height:1.25}.ru-menu kbd{flex:none;align-self:start;margin:0!important}.ru-menu small{font-size:12px;line-height:1.2}.ru-art{width:100%;height:auto;max-height:92px;display:block}.ru-menu button.on{background:var(--ink);color:var(--bg)}"
-  + "@media (hover:hover){.ru-menu button:not(.on):hover{outline:2px solid var(--ink);outline-offset:-2px}}"
-  + "@media (min-width:641px) and (min-height:521px){html:not(.qfs) #root .game .stage:has(.ru-menu) .screen{max-height:calc(100vh - 432px);min-height:160px}}"
-  + "@media (min-width:761px) and (min-height:481px){html.qfs #root .stage:has(.ru-menu){--strip:268px}html.qfs #root .stage>.ctrl .pre:has(.ru-menu){flex:1 1 100%;max-width:900px}html.qfs #root .stage>.ctrl:has(.ru-menu){align-items:flex-end}}"
-  + "@media (min-width:761px) and (max-width:1100px) and (min-height:481px){html.qfs #root .stage:has(.ru-menu){--strip:312px}}"
-  + "@media (max-width:640px){#root .ctrl .pre{gap:6px}#root .ctrl .pre>.btn{padding-left:4px;padding-right:4px;font-size:clamp(12px,3.6vw,15px)!important;white-space:nowrap;flex:1 1 auto!important}.ru-menu{order:9;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px 6px}.ru-menu button{padding:6px 6px 8px;gap:3px}.ru-menu b,.ru-menu small{font-size:12px}.ru-menu kbd{display:none}html:not(.qfs) #root .stage:has(.ru-menu) .screen{width:calc(100% + 28px);max-height:max(170px,calc(100vh - 516px))}#root .stage:has(.ru-menu) .prot{display:none}}"
-  + "@media (max-width:640px) and (max-height:700px){.ru-menu small,#root .vs-opts small{display:none}.ru-menu .ru-art{height:46px}.ru-menu button{padding:4px 6px}html.qfs #root .game .stage:has(.ru-menu){--strip:276px}}"
-  + "@media (max-width:760px) and (min-height:481px){html.qfs #root .stage:has(.ru-menu){--strip:386px}html.qfs #root .stage>.ctrl:has(.ru-menu){max-height:none}html.qfs .ru-menu{order:9}}"
-  + "@media (max-height:480px){#root .ctrl .pre>.btn{padding-left:4px;padding-right:4px;font-size:14px;white-space:nowrap;min-width:max-content}.ru-menu{order:9}.ru-menu button{padding:4px 8px}.ru-menu small{display:none}.ru-menu b{font-size:12px}.ru-menu .ru-art{height:62px}html.qfs #root .stage:has(.ru-menu){--strip:122px}html.qfs #root .stage>.ctrl:has(.ru-menu){flex-wrap:wrap;max-height:none}html.qfs #root .stage>.ctrl .pre:has(.ru-menu){flex:1 1 100%;max-width:none;order:-2}#root .stage>.ctrl:has(.ru-menu) .prot,#root .ctrl .pre:has(.ru-menu)>.btn{display:none}}"
+const __ruCss = "#root .ctrl .pre{flex-wrap:wrap}html.qfs #root .ctrl .pre>.btn{white-space:nowrap;padding-left:8px;padding-right:8px}.ru-now{flex:1 1 100%;order:-1;margin:0;text-align:center;font-size:13px;line-height:1.2;opacity:.85}.ru-go{display:none}@media (pointer:coarse){.ru-go{display:block;margin:4px auto 0;min-width:120px;align-self:center;touch-action:none}}@media (max-height:480px){#root .ctrl .pre .ru-now{display:none}.ru-hand::after{content:attr(data-run);display:block;font-size:10px;line-height:1.1;opacity:.85}}.ru-menu{flex:1 1 100%;order:-1;box-sizing:border-box;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:0 6px}.ru-menu>button{display:grid;grid-row:span 3;grid-template-rows:auto auto 1fr;grid-template-rows:subgrid;gap:4px;align-items:start;text-align:left;font:inherit;border:0;border-radius:0;padding:8px 10px;cursor:pointer;background:var(--soft);color:var(--ink)}.ru-menu b{display:flex;justify-content:space-between;gap:4px;font-size:13px;line-height:1.25}.ru-menu kbd{flex:none;align-self:start;margin:0!important}.ru-menu small{font-size:12px;line-height:1.2}.ru-art{width:100%;height:auto;max-height:92px;display:block}.ru-menu>button.on{background:var(--ink);color:var(--bg)}.ru-tabs{grid-column:1/-1;display:flex;align-items:center;gap:4px;padding-bottom:6px}.ru-tabs button{font:inherit;font-size:13px;line-height:1;border:0;border-radius:0;padding:8px 12px;min-height:32px;cursor:pointer;background:none;color:var(--ink);opacity:.65}.ru-tabs button[aria-selected=true]{background:var(--soft);opacity:1;box-shadow:inset 0 -2px var(--ink)}.ru-tabs kbd{align-self:center}"
+  + "@media (hover:hover){.ru-menu>button:not(.on):hover{outline:2px solid var(--ink);outline-offset:-2px}}"
+  + "@media (min-width:641px) and (min-height:521px){html:not(.qfs) #root .game .stage:has(.ru-menu) .screen{max-height:calc(100vh - 476px);min-height:160px}}"
+  + "@media (min-width:761px) and (min-height:481px){html.qfs #root .stage:has(.ru-menu){--strip:292px}html.qfs #root .stage>.ctrl .pre:has(.ru-menu){flex:1 1 100%;max-width:900px}html.qfs #root .stage>.ctrl:has(.ru-menu){align-items:flex-end}}"
+  + "@media (min-width:761px) and (max-width:1100px) and (min-height:481px){html.qfs #root .stage:has(.ru-menu){--strip:336px}}"
+  + "@media (max-width:640px){#root .ctrl .pre{gap:6px}#root .ctrl .pre>.btn{padding-left:4px;padding-right:4px;font-size:clamp(12px,3.6vw,15px)!important;white-space:nowrap;flex:1 1 auto!important}.ru-menu{order:9;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px 6px}.ru-menu>button{padding:6px 6px 8px;gap:3px}.ru-menu b,.ru-menu small{font-size:12px}.ru-menu kbd{display:none}html:not(.qfs) #root .stage:has(.ru-menu) .screen{width:calc(100% + 28px);max-height:max(166px,calc(100vh - 560px))}#root .stage:has(.ru-menu) .prot{display:none}}"
+  + "@media (max-width:640px) and (max-height:700px){.ru-menu small,#root .vs-opts small{display:none}.ru-menu .ru-art{height:42px}.ru-menu>button{padding:4px 6px}.ru-tabs{padding-bottom:0}html.qfs #root .game .stage:has(.ru-menu){--strip:304px}}"
+  + "@media (max-width:760px) and (min-height:481px){html.qfs #root .stage:has(.ru-menu){--strip:424px}html.qfs #root .stage>.ctrl:has(.ru-menu){max-height:none}html.qfs .ru-menu{order:9}}"
+  + "@media (max-height:480px){#root .ctrl .pre>.btn{padding-left:4px;padding-right:4px;font-size:14px;white-space:nowrap;min-width:max-content}.ru-menu{order:9;grid-template-columns:auto repeat(5,minmax(0,1fr))}.ru-tabs{grid-column:1;grid-row:1/span 3;flex-direction:column;align-items:stretch;gap:0;padding:0}.ru-tabs button{min-height:0;flex:1 1 0;padding:0 10px;text-align:left}.ru-tabs kbd{display:none}.ru-menu>button{padding:4px 8px}.ru-menu small{display:none}.ru-menu b{font-size:12px}.ru-menu .ru-art{height:54px}html.qfs #root .stage:has(.ru-menu){--strip:122px}html.qfs #root .stage>.ctrl:has(.ru-menu){flex-wrap:wrap;max-height:none}html.qfs #root .stage>.ctrl .pre:has(.ru-menu){flex:1 1 100%;max-width:none;order:-2}#root .stage>.ctrl:has(.ru-menu) .prot,#root .ctrl .pre:has(.ru-menu)>.btn{display:none}}"
 if (typeof document !== "undefined" && document.head) {
   const css = document.createElement("style");
   css.textContent = __ruCss;
@@ -270,6 +272,7 @@ if (typeof document !== "undefined" && document.head) {
     if (e.repeat || e.metaKey || e.ctrlKey || e.altKey || !__ruMine() || e.target?.closest?.("input,textarea,select") || document.querySelector("[role=dialog],.modal")) return;
     const k = e.key.toLowerCase(), eat = () => { e.preventDefault(); e.stopImmediatePropagation(); };
     if (k === "h") { eat(); __ruGo(); } else if (k === "q") { eat(); __ruAudible(); }
+    else if (k === "e" && __ruShown()) { eat(); __ruTab(1); }
     else if (__ruShown() && /^[1-5]$/.test(k)) { eat(); __ruPick(+k - 1); } else if (__ruShown() && k === "escape") { eat(); __ruOpen = null; $draw(); }
   }, true);
   // Phone or mouse: drag left or right to steer the runner.

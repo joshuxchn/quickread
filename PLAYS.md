@@ -85,11 +85,49 @@ Real numbers: quarterbacks gain [8.8 yards a run against man and 6.9 against zon
 
 ## Audibles (Player vs Computer)
 
-Press **Q** or the button for two other passes and two runs with the same players on the field, and what each is best against. Pick one with **1** to **5** or a click. Each one shows a small drawing; on a run the dashed lines are the pulling linemen. A run you pick is the one **H** gives you. The list sits between the field and the buttons (under the buttons on a phone) and the field makes room, so no player is covered. The dark one is the play you have; picking it closes the list. The defense keeps its call (it may flip it to match your formation), so what motion told you stays true. You can keep switching until the snap.
+Press **Q** or the button for other plays with the same players on the field, in small groups: Quick, Deep, Screen, and Run. **E** goes to the next group. Each group shows up to five plays that suit the down, and what each is best against. Pick one with **1** to **5** or a click. Each one shows a small drawing; on a run the dashed lines are the pulling linemen. A run you pick is the one **H** gives you. The list sits between the field and the buttons (under the buttons on a phone) and the field makes room, so no player is covered. The dark one is the play you have; picking it closes the list. The defense keeps its call (it may flip it to match your formation), so what motion told you stays true. You can keep switching until the snap.
+
+## More pass plays (Player vs Computer, `passbook.mjs`)
+
+144 pass plays (the same idea from another lineup counts as another play) for both teams, each with the players it belongs to. The daily five and the tutorial use the site's own lists, so they do not change.
+
+**Who is on the field:** one tight end about two thirds of the time, two tight ends about one in five, two backs about one in fifteen, nobody in the backfield about one in ten. Down, distance and the goal line change that. The menu only offers plays for the players you have.
+
+**Rules every play follows** (checked for every play with every group it can use):
+- Two tight ends never both run straight up the field, and never both go deep. One of them blocks, runs a short route or crosses.
+- A tight end runs up the seam about one play in ten. He mostly runs short hooks, crosses, corners, digs, or blocks.
+- Somebody is open early: a quick route, a screen, or the running back. The two max protect plays are the exception.
+- Deep plays have different depths, and no two receivers end up in the same place.
+
+**The running back** goes to the flat, checks for a blitz first, sits down over the ball, breaks inside behind a linebacker, runs a wheel (rarely), or stays in to block.
+
+**Marks on a play** (at the top of `passbook.mjs`): `in` which players, `on` which downs, `red` and `goal` near the goal line, `only` no farther out than this, `pa` made to follow a run fake, `uc` under center (`u`) or an inside fake (`i`), `boot` the quarterback rolls out, `bk` and `bs` the back's job and side, `max` how many go out on a blocking play. The marks do not play the fake. That is done elsewhere.
+
+**Fixed copies:** some of the site's own plays had tight ends running straight or nobody short. `passFix` has better copies, or leaves the play out. They are only used in Player vs Computer.
+
+**Picking:** first the players, then the play, by down, distance and field position. A play you just had comes back less often, and so do the same four routes under another name. The shares are at the end of `passbook.mjs` under `passbook`: `sets`, `kinds`, `vary`, `cpu`, `again`.
+
+**Double moves:** Hitch and Go, Post Corner, Chair, Corner Post, Bubble and Go, Stack Sluggo, Bunch Whip, Whip Slants. The receiver slows down and shows the first route, then goes.
+- A tight man defender jumps the first route. So does the short corner in Cover 2, and a deep man when the fake is a post or a corner route. Other men in a zone stay home.
+- They take 2 to 3 seconds, so a blitz often gets there first.
+- Sources: [double moves need a first route the defender believes](https://firstdown.playbooktech.com/coaches-community/receiver-double-moves-are-all-different), [and they are for man coverage](https://firstdown.playbooktech.com/coaches-community/double-move-concept-install). We read summaries of these pages, and found no source for how deep to break a post corner; that depth is ours.
+
+**Screens:** Back Screen, Tight End Screen, Bubble Screen, Tunnel Screen, Slip Screen. With two tight ends or nobody in the backfield you get the tight end and slip screens.
+- Real blockers go out in front: linemen let go of the rush after a moment, or receivers block for the man next to them. Each takes the nearest defender who can hurt the play, holds him a moment, then loses him.
+- A blitz leaves few men to stop it. Men in a short zone see it and come up, and deep men with nobody to cover come down too. After a screen or two in your last five plays, everybody expects the next one.
+- Every screen has another receiver to throw to when it is not there.
+- Average yards when it is thrown every time, on Pro: Back Screen 9 against a blitz and 3 to 6 against zones. Tight End Screen 9 and 2 to 5. Slip Screen 9 and 4 to 9. Tunnel Screen 9 and 4 to 7. Bubble Screen 9 and 6 to 9.
+- When the throw is dropped or broken up, the blockers pull up where they are. Their name tags go away at the snap, so you can see the man with the ball.
+- Sources: [a slow screen takes 3 to 4 seconds and linemen let go on about a two count](https://coachesinsider.com/football/detachment-screens-article/) (ours is quicker, because the rush is), [good against a blitz](https://youthfootballonline.com/?p=25829). We found no source for how tunnel and bubble screens do against each coverage; that part is our own design.
+
+**The rest:** Stack Slants, Stick Cross (quick), Slot Fade, Switch Verticals, and three made to follow a run fake (`pa: 1`): Flood Cross, Tight End Leak, Double Post.
+- Sources: [flood is good against Cover 3 and quarters](https://cfbtrack.com/football-plays/pass-concepts), [switch releases](https://breakdownsports.blogspot.com/2014/11/football-fundamentals-switch-route-concepts.html).
+
+If you call the same play again and again, its first look is covered better each time. The best man, the odds, the grades and the coach's words use the same numbers for these plays as for all others. `passWorks` says how often each play has a clear answer against each coverage; it is measured, not guessed.
 
 ## Play action (Player vs Computer)
 
-- From every backfield with a runner in it. Under center, in the I and in the pistol it is often on from the start on early downs, when the play suits it. The button is dark and the line above it says "Pass: fake first". Press **G** or click to turn it off or on. It stays as it is through an audible, motion or max protect.
+- From every backfield with a runner in it. Under center, in the I and in the pistol it is often on from the start on early downs. Then the play is one made for it (`pa: 1`), and those plays are only called with the fake on. Switch to one at the line and the fake comes along. The button is dark and the line above it says "Pass: fake first". Press **G** or click to turn it off or on. It stays as it is through an audible, motion or max protect.
 - He turns to the back, holds the ball out, pulls it, drops, sets and throws. Before he is set he cannot throw: a tap or a pull during the fake waits for it. The back runs into the line, then blocks (max protect) or slips out.
 
 | | Ball at the back | Pulled out | Set | Back can catch | Depth |
@@ -102,7 +140,6 @@ Press **Q** or the button for two other passes and two runs with the same player
 - From under center and the pistol the routes start a little slower, so they come open after he is set.
 - **Boot**: on some plays from under center he rolls out the other way after the fake ("then roll left"). The end on that side is held for a moment. Move him yourself and the roll stops.
 - They bite a bit more when your last runs looked like the fake: same backfield, same direction.
-- In the play book, `pa: 1` marks a play made for the fake, `pa: 0` one that never starts with it, `boot: 1` a boot. Without a mark the routes decide.
 - Linebackers step up most, up to about 4 yards. Safeties near the line and flat defenders step up less, deep safeties a step or two. The man covering the back follows him. A linebacker already up at the line stays there instead of dropping. Blitzers keep coming. Then they turn and have to run back at their own speed.
 - They believe it most on early downs and in short yardage, a bit more if you have run lately, and less against two deep safeties. Hardly at all with more than 6 to go on third or fourth down, or far behind late. Macdonald's defense steps up about a third less.
 - If their front buys it you get a little more time. If not, or against a blitz, you get less.
