@@ -14,7 +14,7 @@ export const passRoutes = {
     why: { c1: "his corner comes up for the screen, and he runs right past him", c2: "the short corner comes up for the screen, and he is gone before the safety gets over" } },
   slotgo: { n: "Fade", key: "GO", p: [[1.2, 3], [5.4, 18], [6, 34]], od: 13, w: .44, open: { c0: [.5, .9], c1: [.45, .85], c2: [.35, .7], c2m: [.12, .4], c3: [.4, .75], c4: [.1, .35] },
     why: { c1: "the short throw outside holds the corner in, and the slot runs up the sideline one on one", c3: "the corner sits on the short throw outside, so the slot has the sideline behind him" } },
-  whip: { n: "Whip", key: "QOUT", p: [[-.6, 3], [-3.4, 5], [3.6, 5.2]], ov: 2, oe: .3, w: .38, fake: [2, -2.2, .4, .4], open: { c0: [.5, .9], c1: [.55, .95], c2: [.08, .35], c2m: [.55, .95], c3: [.3, .65], c4: [.4, .8] },
+  whip: { n: "Whip", key: "CROSS", p: [[-.6, 3], [-3.4, 5], [3.6, 5.2]], ov: 2, oe: .3, w: .38, fake: [2, -2, .4, .36], open: { c0: [.5, .9], c1: [.55, .95], c2: [.08, .35], c2m: [.55, .95], c3: [.3, .65], c4: [.4, .8] },
     why: { c1: "it’s man, his defender runs inside with him, and he turns back out alone", c2m: "his defender trails him inside, and he turns back out alone", c0: "his defender runs inside with him, and he turns back out alone" } },
   leak: { n: "Leak", key: "DIG", p: [[.1, .5], [-5, 1.6], [-16, 20]], od: 10, w: .48, hold: [1, .55], fake: [1, .2, 2, .9], open: { c0: [.55, .95], c1: [.5, .9], c2: [.35, .7], c2m: [.3, .65], c3: [.4, .8], c4: [.25, .6] },
     why: { c1: "he blocked first, so his man stopped watching, and everybody else ran the other way", c3: "he blocked first, and the deep men followed the two crossers to the other side" } },
@@ -41,7 +41,7 @@ export const passPlays = {
   bubblego: ["Bubble and Go", "T", ["dig", "bubble", "seam", "blockgo"], 3, "Beats corners who come up", { deep: 1, dbl: 1 }],
   stacksluggo: ["Stack Sluggo", "K", ["sluggo", "out", "dig", "curl"], 0, "Beats tight man. Needs time", { deep: 1, dbl: 1, o: { c1: [[0, .62, .95]] } }],
   stackslant: ["Stack Slants", "K", ["slant", "out", "shallow", "curl"], 0, "Beats man and a blitz", { red: 1, o: { c1: [[0, .25, .6]], c2: [[0, .08, .3]], c3: [[0, .15, .4]], c4: [[0, .15, .45]] } }],
-  whip: ["Bunch Whip", "B", ["slant", "whip", "corner", "hitch"], 1, "Beats man, good near the goal line", { red: 1, dbl: 1, o: { c1: [[1, .6, .92], [0, .12, .35], [3, .1, .35]], c2m: [[1, .6, .92], [0, .12, .35], [3, .1, .35]] } }],
+  whip: ["Bunch Whip", "B", ["slant", "whip", "corner", "hitch"], 1, "Beats man, good near the goal line", { red: 1, dbl: 1, o: { c1: [[1, .6, .92], [0, .12, .35], [2, .1, .35], [3, .1, .35]], c2m: [[1, .6, .92], [0, .12, .35], [2, .1, .35], [3, .1, .35]] } }],
   whips: ["Whip Slants", "S", ["whip", "seam", "stick", "slant"], 0, "Beats man and quarters", { red: 1, dbl: 1 }],
   slotfade: ["Slot Fade", "D", ["hitch", "slotgo", "stick", "hitch"], 1, "Beats man and three deep", {}],
   stickcross: ["Stick Cross", "S", ["hitch", "shallow", "stick", "slant"], 2, "Fast, good against a blitz", { red: 1 }],
@@ -49,8 +49,8 @@ export const passPlays = {
   leak: ["Tight End Leak", "D", ["go", "shallow", "leak", "comeback"], 2, "Beats man. Good after runs", { deep: 1, pa: 1 }],
   switchv: ["Switch Verticals", "K", ["seamin", "wheel", "dig", "go"], 1, "Beats man and three deep", { deep: 1 }],
   dpost: ["Double Post", "D", ["post", "post", "shallow", "comeback"], 1, "Beats quarters. Good after runs", { deep: 1, pa: 1, o: { c4: [[1, .58, .9], [3, .12, .4]] } }],
-  backscreen: ["Back Screen", "P", ["dig", "back", "block", "go"], 1, "Beats a blitz. Poor against short zones", { scr: "H" }],
-  bubble: ["Bubble Screen", "T", ["slant", "bubble", "block", "block"], 1, "Beats corners who play off, and a blitz", { scr: "H" }],
+  backscreen: ["Back Screen", "P", ["dig", "back", "block", "go"], 1, "Beats a blitz, not short zones", { scr: "H" }],
+  bubble: ["Bubble Screen", "T", ["slant", "bubble", "block", "block"], 1, "Beats loose corners and a blitz", { scr: "H" }],
   tunnel: ["Tunnel Screen", "B", ["slant", "block", "block", "tunnel"], 3, "Beats a blitz and man", { scr: "Z" }],
   slip: ["Slip Screen", "D", ["tunnel", "block", "stick", "slant"], 0, "Beats a blitz and man", { scr: "X" }],
 };
@@ -109,7 +109,7 @@ export function addPassbook(js) {
   edit("labels", `(look:n,fk:c,\\.\\.\\.${N}\\(n\\),)`, (m) => `${m[1]}...(c==="P"?__pbLab(${m[1].match(/\.\.\.([\w$]+)/)[1]}(n)):{}),`);
   edit("step", `(e\\.claim=\\{\\},(?:e\\.pa&&__paSwap\\(e,1\\),)?e\\.defs\\.forEach\\(${N}=>${N}\\(${N},t,e\\)\\))`, (m) => `${m[1]},e.con?.scr&&__pbStep(e,t)`);
   // ---- defenders
-  swap("defender", "if (!__mvOn() || e.shad || e.pl) return 0;", "if (!__mvOn() || e.shad) return 0;\n  if ((!e.pl || P.con?.scr) && __pbDef(e, t, P)) return 1;\n  if (e.pl) return 0;");
+  swap("defender", "if (!__mvOn() || e.shad || e.pl) return 0;", "if (!__mvOn() || e.shad) return 0;\n  if ((!e.pl || P.con?.scr || /^(cornerpost|postcorner)$/.test(P.con?.ck ?? P.sn.ck)) && __pbDef(e, t, P)) return 1;\n  if (e.pl) return 0;");
   swap("in the air", "out = [], top = c.top[k.lab],", "out = [], top = c.top[k.lab] * __pbSlow(P, k.d),");
   swap("after the throw", "__mvPin(t),", "__mvPin(t),__pbAfter(t),");
   swap("kind of ball", "corner|post|deepover|", "corner|post|hitchgo|postcorner|chairgo|cornerpost|blockgo|slotgo|seamin|leak|deepover|");
@@ -197,10 +197,9 @@ function __pbDef(e, t, P) {
   if (scr && e.role.z && t > __pb.read[3] + (scr.route === "back" ? __pb.read[4] : 0) - .4 * seen && Math.abs(scr.p[0] - e.p[0]) < (/half/.test(e.role.zl) ? 14 : 11) && !/middle/.test(e.role.zl) && !P.recs.some((r) => r !== scr && !r.blk && r.p[1] > 4 && Math.abs(r.p[0] - e.p[0]) < 9)) return __pbGo(e, [scr.p[0] + Math.sign(e.p[0] - scr.p[0]) * 2, Math.max(4.5, scr.p[1] + 6)], 0, 5.5 + 2 * seen, 14);   // nobody to cover deep, so he squeezes down
   for (const r of P.recs) {
     if (r.blk || r.a < .55) continue; const w = __pbWhen(r); if (!w) continue;
-    const [i, dx, dy, len] = w.f, q = r.path[i]; if (t < w.at - .12 || t > w.at - .12 + len) continue;
-    const near = Math.hypot(e.p[0] - r.p[0], e.p[1] - r.p[1]), z = e.role.z;
-    if (m ? m !== r : !(e.role.zl === "Flat" && near < 6.5 || /^(postcorner|cornerpost)$/.test(r.route) && z[1] > 14 && near < 10)) continue;
-    const deep = z && z[1] > 14, to = deep ? [e.p[0] + r.dir * Math.sign(dx) * 3, e.p[1] + .3] : [q[0] + r.dir * dx, q[1] + dy]; return __pbGo(e, to, 0, deep ? 5 : m ? 7.4 : 6.5, 17);
+    const [i, dx, dy, len] = w.f, q = r.path[i]; const near = Math.hypot(e.p[0] - r.p[0], e.p[1] - r.p[1]), z = e.role.z; if (t < w.at - .12 || t > w.at - .12 + len * (z?.[1] > 14 ? 2.4 : 1)) continue;
+    if (m ? m !== r : !(e.role.zl === "Flat" && near < 6.5 || /^(postcorner|cornerpost)$/.test(r.route) && z[1] > 14 && near < 14)) continue;
+    const deep = z && z[1] > 14, to = deep ? [r.path[0][0] + r.dir * Math.sign(dx) * 4, e.p[1] + .3] : [q[0] + r.dir * dx, q[1] + dy]; return __pbGo(e, to, 0, deep ? 6 : m ? 7.4 : 6.5, 17);
   }
   return 0;
 }
