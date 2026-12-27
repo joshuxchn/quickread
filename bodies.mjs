@@ -410,7 +410,7 @@ function __bdPlay(e, P, s, T, wall, pose, n, hold, ball, pre, over) {
     const x = T - (G.tA ?? T); if (x < .42) { p = "wrap"; f = x < .06 ? 0 : x < .16 ? 1 : x < .28 ? 2 : 3; face = s.hitA ??= __bdNear(q, e.p) > .2 ? toQb : 180; if (f > 2) face = __bdLie(s, face); } else lying(s.hitA ?? 180);
     quick = 900;
   } else if (pose === "fall" && P.ru?.slide && P.ru.who === e) {
-    s.fallW ??= T - P.ru.done.t > 1.5 ? wall - 9 : wall; p = "feetfirst"; f = Math.min(3, Math.floor((wall - s.fallW) / .11)); face = s.yaw ?? go;
+    s.fallW ??= T - P.ru.done.t > 1.5 ? wall - 9 : wall; p = "feetfirst"; f = Math.min(3, Math.floor((wall - s.fallW) / .11)); const a = __bdLie(s, s.yaw ?? go); face = Math.sign(a) * Math.max(60, Math.abs(a)); quick = 500;   // turned a little, so you see his legs
   } else if (pose === "fall") {
     const sack = qb, start = sack ? G.tA ?? T : G.car?.run?.t1 ?? T; if (s.fallW == null) { s.fallW = T - start > 1.5 ? wall - 9 : wall; const [who, d] = __bdFoe(e, P); s.fallB = who && d < 2.5 && Math.abs(__bdDiff(at(who.p), s.yaw ?? go)) < 60 && (sack || s.v < 3) ? 1 : 0; }
     const x = wall - s.fallW;
