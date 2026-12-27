@@ -144,7 +144,7 @@ function __ruPlan(P, level, share, call, past = []) {
     let wait = d.role.r ? (lab === "DL" ? .05 : k.mesh * .75) : c.wait[lab] * (1 - c.keyed * Math.max(0, share - .35) / .65) * (1 - .5 * seen) * (.85 + .3 * k.rnd()) - (b.pull && lab === "LB" ? .06 : 0) + slow;
     if (it && it === man) wait = b.who === "jet" ? .1 : Math.min(wait, .5);
     const has = it ?? __eyHas(d, P), eye = has && has !== k.who ? { eye: 1, base: Math.max(.2, wait - Math.min(0, slow)), slow: __eyLevel() * (1 - c.keyed * Math.max(0, share - .35) / .65) * (.8 + .4 * k.rnd()) } : null;
-    k.st.set(d, { lab, wait, man: it, ...eye, ...(eye ? { man: has } : {}), v: [0, 0], sp: c.def[lab] * lv[0] * (.96 + .08 * k.rnd()), miss: -9, tried: -9 });
+    k.st.set(d, { lab, wait, man: it, ...eye, ...(eye ? { man: has } : {}), v: [...(P.jet?.w.get(d)?.v ?? [0, 0])], sp: c.def[lab] * lv[0] * (.96 + .08 * k.rnd()), miss: -9, tried: -9 });
   }
   // The blockers. push: which way he moves his man (toward the play side, downfield), yards a second.
   const zone = b.block === "zone", reach = b.block === "reach", gap = b.block === "gap", pass = b.block === "pass", names = ["PT", "PG", "C", "BG", "BT"], ol = [...P.ol].sort((a, z) => U(z.p) - U(a.p)), pull = {}, used = new Set();
@@ -303,6 +303,7 @@ function __ruKey(P, k, d, m, t, dt) {
   if (m.lab === "DL") { const x = P.qb.p[0] - d.p[0]; if (pl.slow?.DL) d.p = __ruTo(d.p, [d.p[0] + x * (Math.abs(x) < 3 ? .04 : .2), -2.4], 2.8, dt); return; }   // the inside men stay in their lanes
   if (m.man && m.man !== k.who && m.man.p[1] > d.p[1] - 4) { d.p = __ruTo(d.p, [m.man.p[0], Math.max(d.p[1], m.man.p[1] + 2)], 2.5, dt); return; }
   const fool = pl.fool && t < pl.fool * (1 - k.seen), side = fool ? -S : pl.pull || pl.who === "jet" ? S : 0;
+  { const f = Math.exp(-dt / .2); m.v = [m.v[0] * f, m.v[1] * f]; d.p = [d.p[0] + m.v[0] * dt, d.p[1] + m.v[1] * dt]; }   // a man who ran along with the motion slows down first
   d.p = [d.p[0] + side * (m.lab === "LB" ? 2.4 : 1.4) * Math.min(1, t * 4) * dt, d.p[1] + (pl.block === "pass" ? 1.6 : m.lab === "LB" ? -.5 : .5) * dt];
 }
 

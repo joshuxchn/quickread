@@ -167,7 +167,7 @@ function __pkRound(P, s, d) {
 }
 // Nobody stands inside anybody: men who are too close slide apart, at walking pace. A receiver on his route is never moved, the man next to him is.
 function __pkApart(P, S, rush, live) {
-  const M = P.mv, put = (e, x, y) => { e.p = [e.p[0] + x, e.p[1] + y]; const s = S.m.get(e), q = M?.st?.get(e); if (s) s.p = [e.p[0], e.p[1]]; if (q) q.p = [e.p[0], e.p[1]]; if (live && e.lp) e.lp = [e.lp[0] + x, e.lp[1] + y]; };
+  const M = P.mv, put = (e, x, y) => { e.p = [e.p[0] + x, e.p[1] + y]; const s = S.m.get(e), q = M?.st?.get(e); if (s) s.p = [e.p[0], e.p[1]]; if (q) q.p = [e.p[0], e.p[1]]; const g = S.go?.get(e); if (g) g.p = [e.p[0], e.p[1]]; if (live && e.lp) e.lp = [e.lp[0] + x, e.lp[1] + y]; };
   const pair = (a, b, room, wa, wb, v = 3) => {   // wa, wb: how much of it each of them gives
     let x = b.p[0] - a.p[0], y = b.p[1] - a.p[1]; const l = Math.hypot(x, y); if (l >= room || a.pl || b.pl || a.whiff || b.whiff) return; if (l < .05) { x = 1; y = 0; } else { x /= l; y /= l; }
     if (Math.abs(x) < .5) { x = .5 * (Math.sign(x) || 1); y = Math.sign(y) * .87; }   // past each other, not head on
