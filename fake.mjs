@@ -75,13 +75,14 @@ export function addFake(js) {
   swap("across", "sn = G.flags([{ ...old, mo }], 1e3)[0];", "sn = G.flags([{ ...old, pa: undefined, mo }], 1e3)[0];");
   swap("across play", "h.chip; h.snaps[h.i] = sn; h.prot", "h.chip; __paKeep(old, sn); h.snaps[h.i] = sn; h.prot");
   // On from the start: decided with the play, before the defense is known, and only plays where the fake has time are kept.
-  swap("on from the start", "}], 1e3)[0];\n  }\n  // How far downfield", "}], 1e3).map((sn) => __paAuto(sn, G.book, v.poss === \"you\", rnd))[0];\n  }\n  // How far downfield");
+  swap("on from the start", "}], 1e3)[0];\n  }\n  // How far downfield", "}], 1e3).map((sn) => __paAuto(sn, G.book, v.poss === \"you\", rnd, o.roll?.[1]))[0];\n  }\n  // How far downfield");
+  swap("plays that suit it", "const ck = list[Math.floor(rnd() * list.length)]", "if (!o.ck && v.poss === \"you\") list = __paPlays(list, sit, fm, G.book, o.roll); const ck = list[Math.floor(rnd() * list.length)]");
   swap("does it fit", "function grade(sn, want) {", "function grade(sn, want) { if (sn.pa) return __paGrade(sn, want, grade, G);");
   swap("computer", "const sn = b.sn ?? b.any;\n", "const sn = b.sn ?? b.any; __paCpu(sn, G.book);\n");
   edit("line above the buttons", `children: \`Run: \\$\\{__rkName\\(now\\)\\}\``, () => "children: `${__paNote()}Run: ${__rkName(now)}`");
   swap("last play", "let used = 6, over = false; v.msg = \"\";", "if (p === \"you\") v.fakes = [...(v.fakes ?? []), P.pa ? 1 : 0].slice(-6); if (P.pa) v.lastPlay += ` ${__paSay(P, e, p === \"cpu\")}`; let used = 6, over = false; v.msg = \"\";");
 
-  const code = `\nlet __paBusy=0;const __pn={get build(){return ${build}},get step(){return ${step}},get move(){return ${move}},get prot(){return ${prot}}};\nconst __pa=${JSON.stringify(fake)};\n${helpers.toString().replace(/^function helpers\(\) \{\n|\n\}$/g, "").replace(/\$(build|step|move|prot)\b/g, "__pn.$1").replace(/\$clock\b/g, "__pg.clock").replace(/\$(game|draw|say|pass|dump|who)\b/g, "__sg.$1")}\n`;
+  const code = `\nlet __paBusy=0;const __pn={get build(){return ${build}},get step(){return ${step}},get move(){return ${move}},get prot(){return ${prot}}};\nconst __pa=${JSON.stringify(fake)};\n${helpers.toString().replace(/^function helpers\(\) \{\n|\n\}$/g, "").replace(/\$(build|step|move|prot)\b/g, "__pn.$1").replace(/\$clock\b/g, "__pg.clock").replace(/\$(game|draw|say|pass|dump|who|route)\b/g, "__sg.$1")}\n`;
   const end = js.lastIndexOf("export{");
   return js.slice(0, end) + code + js.slice(end);
 }
@@ -120,10 +121,15 @@ function __paSuits(ck, book) {
 function __paKeep(was, sn, book) { const on = was.pa && (!book || was.pa.me || __paSuits(sn.ck, book)); sn.pa = on ? { ...__paNew(sn, 0, book ? book[sn.ck]?.boot : was.pa.boot), me: was.pa.me } : undefined; }
 function __paTry(sn) { const s = sn.sit; return s.q >= 4 && s.sd < 0 && s.hs <= 120 ? "" : s.down <= 2 ? (s.togo <= 10 ? "early" : "long") : s.togo <= 2 ? "short" : ""; }
 function __paBoot(sn, book, rnd) { const b = book[sn.ck]; return b.boot || b.pa === undefined && "ui".includes(__bfS(sn)) && b.r.some((x) => /^(xcross|deepover|sail|shallow)$/.test(x)) && rnd() < __pa.boot.chance ? 1 : 0; }
-function __paAuto(sn, book, mine, rnd) {
+// The fake is settled before the play: when it is on, only plays that go with it are looked at.
+function __paPlays(list, sit, fm, book, roll) {
+  const bf = roll && fm !== "empty" && __paTry({ sit }) === "early" ? __bfRoll(sit, fm, "D", roll[0]) : null; if (!bf || roll[1] >= __pa.auto[bf]) return list;
+  const good = list.filter((k) => __paSuits(k, book) && (bf === "p" || book[k].f !== "S")); return good.length ? good : list;
+}
+function __paAuto(sn, book, mine, rnd, roll = rnd()) {
   __paBk = book;
   const c = __pa.auto, bf = __bfS(sn), fit = mine && sn.fm !== "empty" && __paTry(sn) === "early" ? __paSuits(sn.ck, book) : 0, much = (__vs.v?.fakes ?? []).slice(-6).reduce((a, b) => a + b, 0) >= 5;
-  if (fit && !much && rnd() < (fit > 1 ? c.marked : c[bf] ?? 0)) sn.pa = __paNew(sn, 0, __paBoot(sn, book, rnd));
+  if (fit && !much && roll < (fit > 1 ? c.marked : c[bf] ?? 0)) sn.pa = __paNew(sn, 0, __paBoot(sn, book, rnd));
   return sn;
 }
 function __paCpu(sn, book) {
@@ -135,9 +141,10 @@ function __paGrade(sn, want, grade, G) {
   const pa = sn.pa, T = __paTm({ sn }), boot = pa.boot; sn.pa = undefined; const bf = sn.bf; let q = null;
   try { sn.bf = undefined; q = grade(sn, want); } finally { sn.bf = bf; }
   if (q == null) { sn.pa = pa; return null; }
-  const P0 = G.build(sn); sn.pa = pa; const b = P0.recs.find((r) => r.g === "B"), room = b.ideal + T.slow + b.w * .5 - b.hw - T.ready; if (room < 0) return null;
+  const P0 = G.build(sn); sn.pa = pa; const b = P0.recs.find((r) => r.g === "B"), room = b.ideal + T.slow + b.w * .5 - b.hw - T.ready, hot = P0.pk.fam === "blitz";
+  if (hot ? G.sackAt(P0) * (1 - __pa.blitz.other) < T.ready + .45 : room < 0) return null;   // blitzes stay in, or a fake would tell you nobody is coming; there just has to be somebody left to throw to
   const P = G.build(sn), x = P.recs.find((r) => r.g === "B"); if (!P.pa || !x) return null;
-  return x.a < .5 || x.ideal - x.hw < T.ready - .02 || G.sackAt(P) - x.ideal - x.hw < .15 ? null : boot && Math.sign($route(x, x.ideal)[0] - 26.65) === P.pa.s && Math.abs($route(x, x.ideal)[0] - 26.65) > 6 ? null : q;
+  return x.a < (hot ? .35 : .5) || x.ideal - x.hw < T.ready - .02 || G.sackAt(P) - x.ideal - x.hw < (hot ? .06 : .15) ? null : boot && Math.sign($route(x, x.ideal)[0] - 26.65) === P.pa.s && Math.abs($route(x, x.ideal)[0] - 26.65) > 6 ? null : q;
 }
 
 // ---- where the quarterback, the back and the line are

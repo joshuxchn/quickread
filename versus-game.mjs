@@ -76,7 +76,7 @@ export function versus(G) {
       if (sit.g > 20) { const ok = list.filter((k) => (G.works[k]?.[cov] ?? .3) >= .05); if (ok.length) list = ok; }
     }
     const ck = list[Math.floor(rnd() * list.length)], pr = o.pr ?? npr, seed = Math.floor(rnd() * 1e9), st = o.st ?? (v.stars && hasStars() ? __stSnap(v, { seed, fm, cov }, G.book[ck].r) : undefined);
-    const bf = o.bf !== undefined ? o.bf : typeof __bfRoll === "function" ? __bfRoll(sit, fm, G.book[ck].f, rnd()) : null;   // where the passer and the back line up (runbook.mjs)
+    const bf = o.bf !== undefined ? o.bf : typeof __bfRoll === "function" ? __bfRoll(sit, fm, G.book[ck].f, o.roll?.[0] ?? rnd()) : null;   // where the passer and the back line up (runbook.mjs)
     return G.flags([{
       i: 0, fm, ...(bf ? { bf } : {}), sit: { ...sit }, cov, pr, pz: cov === "c0" && pz === "sim" && !c ? "show" : pz, force: pz !== "none" ? 1 : 0, pm: o.pm ?? G.pmOdds(sit, npr, fm), ck,
       diff: L.diff, disg: c ? !!c.rot : rnd() < L.disg, mir: o.mir ?? rnd() < .5, seed, ...(st ? { st } : {}), v: 8, xt: L.xt, fc: 1, sq: 1, sh: 1, vy: 1, cr: 1, rz: 1, bt: 1,
@@ -103,9 +103,10 @@ export function versus(G) {
   }
   // Tries for `ms`, in one go. `best` carries over so it can be called again to keep looking.
   function draw(o, ms, best = { q: 9 }) {
-    const end = performance.now() + ms;
+    const start = performance.now(), end = start + ms;
+    best.roll ??= [rnd(), rnd()];   // where they line up is settled first, then a play is found that fits. Otherwise the quick plays would push most snaps back into the shotgun.
     do {
-      const sn = sketch(o); let q = null;
+      const sn = sketch((best.n || 0) < 60 && (ms < 50 || performance.now() < start + ms * .7) ? { ...o, roll: best.roll } : o); let q = null;
       try { q = grade(sn, o.want); } catch { continue; }
       best.n = (best.n || 0) + 1; best.any = sn;
       if (q != null && q < best.q) { best.q = q; best.sn = sn; }

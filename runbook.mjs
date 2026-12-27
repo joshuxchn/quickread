@@ -10,7 +10,7 @@ export const backfield = {
   u: { n: "Under center", qb: -1.9, back: -6.8, drop: [[3, 5.3, .95], [5, 6.9, 1.4], [7, 8.2, 1.9]] },
   i: { n: "I formation", qb: -1.9, back: -7.4, drop: [[3, 5.3, .95], [5, 6.9, 1.4], [7, 8.2, 1.9]] },
   // How often each is used: [shotgun, pistol, under center, I]
-  mix: { goal: [16, 10, 34, 40], short: [20, 14, 34, 32], first: [30, 18, 34, 18], normal: [40, 18, 29, 13], long: [62, 17, 17, 4], third: [84, 10, 6, 0] },
+  mix: { goal: [10, 10, 38, 42], short: [14, 16, 37, 33], first: [18, 21, 40, 21], normal: [27, 22, 35, 16], long: [48, 22, 25, 5], third: [80, 13, 7, 0] },
 };
 
 // THE RUNS, all drawn to the right; the other way is a mirror. u is yards to the right of the ball, y yards past the line.
