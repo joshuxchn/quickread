@@ -10,6 +10,8 @@
 - Your own Blitz button follows the same rules.
 
 ## Line stunts
+Who gets loose and who stays blocked is settled in `pocket.mjs`, see POCKET.md. This file only says which way they go.
+
 Two linemen cross (tackle-end, end-tackle, tackle-tackle), an end loops all the way inside, or the whole line slants.
 Rates per snap: 13% on Rookie, 27% on Pro, 31% on All-Pro, 35% against Macdonald, more on third and long.
 Mostly the blockers pass it off, and the rush is a little later than a plain one. About one in four gets a man free (less on Rookie or with extra blockers), and he arrives about 15% sooner.
@@ -29,6 +31,8 @@ Linebackers over the center, extra man on one side, one corner up, line shifted,
 - Behind a nickel blitz a safety comes down, behind a corner blitz one rolls over the top: [zone blitz basics](https://bleacherreport.com/articles/2102559-nfl-101-breaking-down-the-basics-of-the-zone-blitz).
 
 Not found, so my own numbers: arrival time by position, how often a line passes a stunt off, and how often Seattle blitzes its corners.
+
+The tables below were measured before this was joined with the new play book.
 
 ## Measured (simulated snaps, one in three a third down)
 | | before | now |

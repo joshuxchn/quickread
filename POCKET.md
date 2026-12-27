@@ -10,6 +10,13 @@ Hold **W A S D** (or the arrow keys) after the snap. Works with every way of thr
 ## Who gets free (Player vs Computer)
 Not every lineman beats his block. On most plays one man wins, sometimes two or three; the rest stay blocked and only come free later.
 
+It is one system with the stunts and blitzes in `fronts.mjs`:
+- Two linemen cross: the second one is the man who gets free, early when nobody picks him up, otherwise when the time is up. The others stay blocked.
+- No stunt: luck decides, as `won` and `wonBlitz` say. A star pass rusher wins more often.
+- For the first moments (`lock` in `__pkLine`, 0.3 to 0.75 seconds) a lineman runs the path from `fronts.mjs`. After that he has hold of his blocker and `pocket.mjs` moves them both.
+- Blitzers come free on their own path. With max protect the runner stays in, steps up to one of them and holds him until just before the time is up.
+- On a screen the linemen leave on purpose, so the men they had come loose right after.
+
 - **Around the edge** (the end loops around the tackle): step up. Worth about 0.8 seconds. He cannot turn on the spot.
 - **Up the middle**: get out to the side.
 - Running away from the free man buys about 2 seconds. Running into him buys nothing.
