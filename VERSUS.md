@@ -14,7 +14,7 @@ Added on top of the local copy by `versus.mjs` (patches), `versus-game.mjs` (the
 | Rookie | More time, bigger windows, few tricks |
 | Pro | Same as the daily game |
 | All-Pro | Less time, smaller windows, more disguise |
-| Mike Macdonald | His 16 calls, below |
+| Mike Macdonald | His 16 calls below, plus corner blitzes and more from `fronts.mjs` (FRONTS.md) |
 
 ## The wind-up in the plays (`hitch.mjs`)
 - Each receiver's wind-up is worked out when the play is drawn, and added to how long he stays open, the pocket clock and the full-marks window.
@@ -32,7 +32,7 @@ Checked against the sources on 24 December 2026.
 
 | Real tendency | In the game |
 |---|---|
-| Same two-safety look before nearly every snap ([78% in 2025](https://www.patriots.com/news/patriots-gameplan-three-keys-to-victory-vs-the-seahawks-in-super-bowl-lx)) | 15 of 16 calls start from it |
+| Same two-safety look before nearly every snap ([78% in 2025](https://www.patriots.com/news/patriots-gameplan-three-keys-to-victory-vs-the-seahawks-in-super-bowl-lx)) | Nearly every call starts from it |
 | [2026: zone 84%, man 16%, two-deep coverage 53%, blitz 24%](https://www.nfl.com/stats/ngs/trends/teams/seattle-seahawks) | Close: in the last simulated check (365 snaps) man was 15%, two-deep coverage 54%, blitz 25% |
 | [Cover 6 is his signature, 20 to 25% in 2025](https://www.matchquarters.com/p/mike-macdonald-cover-6-blueprint-drake-maye) | Most common family, about 22% of snaps |
 | Blitzes more on third and long | Same |

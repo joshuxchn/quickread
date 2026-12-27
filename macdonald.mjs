@@ -44,7 +44,7 @@ export function macdonald(extra = {}) {
       press: press("a linebacker blitz", "Five rushed: one linebacker came through the middle, the other dropped into the hook, man coverage behind it."),
       rot: rot("late spin", "Two safeties showed. One spun to the deep middle, the other took the tight end."),
       role: { M: "rush", W: [-4, 5, "Hook"] } },
-    mugZero: { w: 2.5, cov: "c0", shell: "2h", tight: 1, fam: "blitz", look: "mug", rush: ["M", "W"], name: "Cover 0 with six coming",
+    mugZero: { w: 2, cov: "c0", shell: "2h", tight: 1, fam: "blitz", look: "mug", rush: ["M", "W"], name: "Cover 0 with six coming",
       press: press("an all-out blitz", mugs + " This time both came. Six rushed and nobody was deep."),
       rot: rot("no one deep", "Two safeties showed, then both came down at the snap."),
       role: { FS: [-3, 6, "Rat"] }, fixed: 1 },
