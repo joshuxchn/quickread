@@ -23,7 +23,7 @@ export const stars = {
     hands: { dig: 1, curl: .95, xcross: 1, out: .9, comeback: .9, slant: .85, stick: .8, sail: .8, shallow: .7, hitch: .7, deepover: .7, corner: .6, post: .5, seam: .4 },
   },
   follow: { rookie: .4, pro: .6, allpro: .8, mac: 1, yours: .8 },          // how often the computer's corner lines up over your star receiver
-  double: { rookie: .12, pro: .2, allpro: .25, mac: .3, yours: .35 }, doubleMore: .9,   // how often he gets a second man, and how much that grows when you keep throwing to him
+  double: { rookie: .12, pro: .2, allpro: .25, mac: .3, yours: .35 }, doubleMore: 1.5,   // how often he gets a second man, and how much that grows when you keep throwing to him
   man: 1, zone: .6,                                              // how much a star corner counts in man and in zone
 };
 
@@ -65,7 +65,7 @@ export function addStars(js) {
   put("eyes", "Math.max(-most, Math.min(most, (k.x - z[0]) * c.share))", "Math.max(-most * __stEyes(e), Math.min(most * __stEyes(e), (k.x - z[0]) * c.share * __stEyes(e)))");
   put("reach", "lim = sp >= 4.5 ? c.dive : c.diveSlow,", "lim = (sp >= 4.5 ? c.dive : c.diveSlow) + __stReach(rec.o),");
   put("pick, nobody home", "luck(1) < .42 + hard", "luck(1) < .42 + hard + __stPick(d.d)");
-  put("contested", ".15 * first + hard)", ".15 * first + hard - __stWin(P, rec.o, d.d) * (lurk ? .5 : 1) + (rec.o.dbl && near.some((k) => k.d === P.two) ? .15 : 0))");
+  put("contested", ".15 * first + hard)", ".15 * first + hard - __stWin(P, rec.o, d.d) * (lurk ? .5 : 1) + (rec.o.dbl && near.some((k) => k.d === P.two) ? .35 : 0))");
   put("easy catch", "if (luck(2) < p) return", "p = __stSafe(rec.o, p); if (luck(2) < p) return");
   put("pick", "+ (lob ? .03 : 0) + hard ?", "+ (lob ? .03 : 0) + hard + __stPick(d.d) - (P.st?.o?.k === \"qb\" ? .03 : 0) ?");
   put("after the catch", "sp: __mv.chase[lab] *", "sp: __stTop(d) * __mv.chase[lab] *");
@@ -180,14 +180,14 @@ function __stDone(P) {
 
 // ---- how they play
 function __stRec(o, r) { return o.star ? { ...r, top: r.top * (1 + .55 * __stUp(o, "speed")), a: r.a * (1 + .8 * Math.max(0, __stUp(o, "skill"))) } : r; }
-function __stTop(d) { return d.star ? 1 + (d.star === "rusher" ? .8 : .5) * __stUp(d, "speed") : 1; }
-function __stQuick(d) { return d.star ? { corner: .7, safety: .65, lb: .7 }[d.star] ?? 1 : 1; }
+function __stTop(d) { return d.star ? 1 + ({ rusher: .8, lb: 1 }[d.star] ?? .5) * __stUp(d, "speed") : 1; }
+function __stQuick(d) { return d.star ? { corner: .7, safety: .65, lb: .5 }[d.star] ?? 1 : 1; }
 function __stEyes(e) { return e.star === "safety" ? 1.3 : 1; }
 function __stClose(e, r, to) { return e.star === "corner" ? [r.p[0] + (to[0] - r.p[0]) * .75, r.p[1] + (to[1] - r.p[1]) * .75] : to; }
 function __stBall(o) { return o.star ? .7 * __stUp(o, "hands") + .6 * __stUp(o, "power") : 0; }
-function __stReach(o) { return o.star ? Math.max(0, .9 * __stUp(o, "hands")) : 0; }
+function __stReach(o) { return o.star && !o.dbl ? Math.max(0, .9 * __stUp(o, "hands")) : 0; }
 // Above 0: he takes that much of the defender's part away in a contested catch.
-function __stWin(P, o, d) { return 1.3 * __stBall(o) * (o.dbl ? 0 : 1) - (d.star ? 1.1 * __stUp(d, "skill") + .4 * __stUp(d, "hands") : 0) + (P.st?.o?.k === "qb" ? .1 : 0); }
+function __stWin(P, o, d) { return 1.3 * __stBall(o) * (o.dbl ? 0 : 1) - (d.star ? (d.star === "lb" ? 2.4 : 1.1) * __stUp(d, "skill") + .4 * __stUp(d, "hands") : 0) + (P.st?.o?.k === "qb" ? .1 : 0); }
 function __stSafe(o, p) { return o.star ? 1 - (1 - p) * (1 - 2.2 * Math.max(0, __stUp(o, "hands"))) : p; }
 function __stPick(d) { return d.star ? .8 * Math.max(0, __stUp(d, "hands")) : 0; }
 function __stMiss(P) { return P.st?.o?.k === "qb" ? .6 : 1; }
@@ -242,16 +242,33 @@ function __stMark(x, y, u) {
 function __stShow() { const G = $game, P = G.P; return P?.st && G.mode === "vs" && G.screen === "game" ? P : null; }
 function __stBadges(list, high) {
   const P = __stShow(); if (!P) return; const u = Math.max(1, Math.round(1.4 * $dpr) / $dpr);
-  P.stOn = new Set();
+  P.stOn = new Set(); P.stTags = list.map((s) => [s.x, s.y, s.w / 2 + 4 * u, high / 2 + 4 * u]);
   for (const s of list) if (s.id === P.st.id) { P.stOn.add(s.id === "R" ? P.rb : P.rec[s.id]); __stMark(s.x - s.w / 2 + 1, s.y - high / 2 + 1, u); }
-  // Before the snap the defensive star has his name over his head, or beside him when that place is taken.
+  // Before the snap the defensive star has his name over his head. In a crowd it moves to a free spot, and a line leads down to him.
   const d = P.std, G = $game; if (!d || !["pre", "intro"].includes(G.phase)) return;
   const p = $proj(d.p[0], d.p[1], 0); if (p[3] < 1) return;
   const C = $ctx, k = __rbPx(p[2]) / $dpr, n = high - 4; C.save(); C.font = '700 13px "Departure Mono",sans-serif'; C.textAlign = "center"; C.textBaseline = "middle"; C.shadowBlur = 0; C.globalAlpha = 1;
-  const w = C.measureText(d.who).width + 12, edge = $ctx.canvas.width / $dpr, side = p[0] < edge / 2 ? -1 : 1, top = [p[0], p[1] - (d.star === "rusher" ? 21 : 25) * k - n / 2], out = [p[0] + side * (w / 2 + 8 * k), p[1] - 12 * k], in_ = [p[0] - side * (w / 2 + 8 * k), p[1] - 12 * k];
-  const clear = (q) => q[0] - w / 2 > 3 && q[0] + w / 2 < edge - 3 && q[1] - n / 2 > 40 && !list.some((s) => Math.abs(s.x - q[0]) < (s.w + w) / 2 + 2 && Math.abs(s.y - q[1]) < (high + n) / 2 + 1);
-  const at = [top, out, in_].find(clear);
-  if (at) { const x = Math.round(at[0] - w / 2), y = Math.round(at[1] - n / 2); C.fillStyle = "#24345a"; C.fillRect(x, y, Math.round(w), n); C.fillStyle = "#fff"; C.fillText(d.who, x + w / 2, y + n / 2 + .5); __stMark(x + 1, y + 1, u); P.stOn.add(d); }
+  const w = C.measureText(d.who).width + 12, edge = C.canvas.width / $dpr, head = p[1] - (d.star === "rusher" ? 10.5 : 17) * k;
+  const men = [...P.defs, ...P.recs].filter((x) => x !== d).map((x) => { const q = $proj(x.p[0], x.p[1], 0), z = __rbPx(q[2]) / $dpr; return [q[0], q[1] - 8 * z, 5 * z, 9 * z, x.role ? 1 : .4]; });
+  const cost = ([dx, up]) => {
+    const x = p[0] + dx, y = head - n / 2 - 2 - up;
+    if (x - w / 2 < 4 || x + w / 2 > edge - 4 || y - n / 2 < 40 || list.some((s) => Math.abs(s.x - x) < (s.w + w) / 2 + 3 && Math.abs(s.y - y) < (high + n) / 2 + 2)) return 1e9;
+    let c = Math.abs(dx) / 2 + up; const lx = Math.max(x - w / 2 + 6, Math.min(x + w / 2 - 6, p[0])), to = y + n / 2;
+    for (const [mx, my, mw, mh, m] of men) {
+      if (Math.abs(mx - x) < w / 2 + mw && Math.abs(my - y) < n / 2 + mh) c += 90 * m;
+      if (up && my > to && my < head) { const at = p[0] + (lx - p[0]) * (head - my) / Math.max(1, head - to); if (Math.abs(mx - at) < mw) c += 40 * m; }
+    }
+    return c;
+  };
+  let at = P.stAt, was = at ? cost(at) : 1e9, best = 1e9, spot = null;
+  for (let i = 0; i < 9; i++) for (let j = -4; j <= 4; j++) { const q = [j * w * .22, i * n * .7], c = cost(q); if (c < best) { best = c; spot = q; } }
+  if (!(was < best + 14)) at = spot;   // stays where it is unless another place is clearly better
+  P.stAt = at;
+  if (at && best < 1e9) {
+    const x = Math.round(p[0] + at[0] - w / 2), y = Math.round(head - n - 2 - at[1]), lx = Math.max(x + 6, Math.min(x + w - 6, p[0]));
+    if (at[1] > 2) { C.strokeStyle = "#24345a"; C.lineWidth = 2; C.beginPath(); C.moveTo(lx, y + n); C.lineTo(p[0], head); C.stroke(); }
+    C.fillStyle = "#24345a"; C.fillRect(x, y, Math.round(w), n); C.fillStyle = "#fff"; C.fillText(d.who, x + w / 2, y + n / 2 + .5); __stMark(x + 1, y + 1, u); P.stOn.add(d);
+  }
   C.restore();
 }
 // Without a tag: a star on the grass beside his feet.
@@ -260,10 +277,12 @@ function __stFeet() {
   for (const e of [P.std, P.qb.star ? P.qb : P.rb.star ? P.rb : P.rec[P.st.id]]) {
     if (!e || P.stOn?.has(e)) continue;
     const p = $proj(e.p[0], e.p[1], 0); if (p[3] < 1) continue; const u = Math.max(1, __rbPx(p[2]) / $dpr * .6);
-    const side = e === P.qb && $game.phase !== "live" && P.rb.p[0] > e.p[0] ? -1 : 1;
-    __stMark(p[0] + side * 8 * __rbPx(p[2]) / $dpr, p[1] - 1, u);
+    // Beside his feet, on the free side. Over his head when somebody's tag is in the way, so it never sits on another man's name.
+    const k = __rbPx(p[2]) / $dpr, side = e === P.qb && $game.phase !== "live" && P.rb.p[0] > e.p[0] ? -1 : 1;
+    const at = [[side * 8 * k, -1], [-side * 8 * k, -1], [0, -19 * k]].map((q) => [p[0] + q[0], p[1] + q[1]]).find((q) => !P.stTags?.some((t) => Math.abs(t[0] - q[0]) < t[2] && Math.abs(t[1] - q[1]) < t[3]));
+    if (at) __stMark(at[0], at[1], u);
   }
-  P.stOn = null;
+  P.stOn = P.stTags = null;
 }
 function __stHelp(J) {
   return J.jsxs("details", { className: "fold", children: [J.jsx("summary", { children: "Stars" }), J.jsx("p", { children: "In Player vs Computer each team has two star players, one on offense and one on defense. You pick yours. The computer gets two new ones every game. A small gold star marks them." }), J.jsx("p", { children: "They are faster, stronger or surer than the rest. The defense knows it: it can put its best corner or a second man on your star. When it does, somebody else has more room." })] }, "stars");

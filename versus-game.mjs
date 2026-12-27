@@ -251,7 +251,7 @@ export function versus(G) {
     const heat = P.pk.fam === "blitz", star = v.stars?.cpu.o.k, read = clamp(L.read + (star === "qb" ? .04 : 0) + .25 * (fit - .4) - (heat ? .06 : 0) + (v.last === id ? .06 : 0), .25, .8);
     v.last = id;
     const list = P.recs.map((r, i) => ({ r, i })).filter((x) => !x.r.blk), best = list.find((x) => x.r.g === "B"), rest = list.filter((x) => x !== best);
-    const cover = () => pickOf(rest, rest.map((x) => (({ A: 3, C: 1.6, T: .5 })[x.r.g] ?? 1) * (x.r.star && !x.r.dbl ? 1.5 : 1))), roll = rnd();
+    const cover = () => pickOf(rest, rest.map((x) => (({ A: 3, C: 1.6, T: .5 })[x.r.g] ?? 1) * (x.r.star && !x.r.dbl ? 1.2 : 1))), roll = rnd();
     let to, late = 0;
     if (rnd() < (heat ? .13 : .05) + (P.beat ? .14 : 0)) to = null;                                   // holds it and gets sacked
     else if (rnd() < .04) { to = cover(); late = .6; }                            // forces it late, often picked off
@@ -394,16 +394,16 @@ export function versus(G) {
   function skip() {
     if (!v || v.stage !== "call") return;
     document.activeElement?.blur?.();
-    const L = levels[v.level]; let n = 0;
+    const L = levels[v.level], mine = v.stars && hasStars() ? v.stars.you.d : null, is = (k) => (mine?.k === k ? 1 : 0), did = (k) => { if (mine) { mine.s = mine.s || {}; mine.s[k] = (mine.s[k] || 0) + 1; } }; let n = 0;
     while (v.poss === "cpu" && v.stage !== "over" && n++ < 40) {
       const d = v.d, q0 = v.q;
       if (d.down === 4 && cpuFourth()) break;
-      const r = rnd(), hit = .52 + L.read * .22, s = v.st.cpu, was = { ...d }, rate = (kind, y) => { if (typeof __grAdd === "function") { s.q = (s.q ?? 0) + __grAdd(was.g, Math.min(4, was.down), was.togo, kind, y, y * .6, kind === "comp" && y >= was.g); s.qn = (s.qn ?? 0) + 1; } }; let used = 32, over = false; v.drv.n++; v.msg = "";
-      if (r < .065) { s.s++; rate("sack", -7); d.g += 7; d.togo += 7; v.drv.y -= 7; d.down++; }
-      else if (r < .065 + .024) { s.a++; s.i++; rate("int", 12); turnover(clamp(100 - d.g + 12, 20, 99), "Intercepted."); over = true; used = 6; }
-      else if (r < .089 + (1 - .089) * (1 - hit)) { s.a++; rate("pbu", 0); d.down++; used = 6; }
+      const r = rnd(), sk = .065 + .05 * is("rusher"), pk = .024 + .014 * is("safety"), hit = .52 + L.read * .22 + (mine ? .03 : 0) - .05 * is("corner") - .05 * is("lb"), s = v.st.cpu, was = { ...d }, rate = (kind, y) => { if (typeof __grAdd === "function") { s.q = (s.q ?? 0) + __grAdd(was.g, Math.min(4, was.down), was.togo, kind, y, y * .6, kind === "comp" && y >= was.g); s.qn = (s.qn ?? 0) + 1; } }; let used = 32, over = false; v.drv.n++; v.msg = "";
+      if (r < sk) { s.s++; if (is("rusher")) did("sk"); rate("sack", -7); d.g += 7; d.togo += 7; v.drv.y -= 7; d.down++; }
+      else if (r < sk + pk) { s.a++; s.i++; if (is("safety") && rnd() < .5) did("i"); rate("int", 12); turnover(clamp(100 - d.g + 12, 20, 99), "Intercepted."); over = true; used = 6; }
+      else if (r < sk + pk + (1 - sk - pk) * (1 - hit)) { s.a++; if (is("corner") && rnd() < .3) did("pb"); rate("pbu", 0); d.down++; used = 6; }
       else {
-        const y = Math.min(d.g, Math.round(2 + 4 * -Math.log(1 - rnd()) * 2.1)); s.a++; s.c++; s.y += y; rate("comp", y); v.drv.y += y; d.g -= y;
+        const y = Math.min(d.g, Math.round(2 + 4 * -Math.log(1 - rnd()) * 2.1)); s.a++; s.c++; s.y += y; if (is("lb") && y < d.g && rnd() < .35) did("t"); rate("comp", y); v.drv.y += y; d.g -= y;
         if (d.g <= 0) { s.td++; score("cpu", 7, `Touchdown, ${v.drv.n} plays, ${v.drv.y} yards`); turnover(70, "Touchdown, computer."); over = true; }
         else if (y >= d.togo) { d.down = 1; d.togo = Math.min(10, d.g); } else { d.togo -= y; d.down++; }
       }

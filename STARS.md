@@ -21,12 +21,18 @@ The best read, the trap, the odds and the marks are worked out with the stars in
 ## What the defense does
 
 - A star corner lines up over the star receiver part of the time (`follow`, by level; always for Mike Macdonald). Otherwise he keeps his side.
-- The star receiver gets a second man part of the time (`double`), more often the more you throw to him. That man leans his way before the snap and stays with him. Everybody else has a little more room.
+- The star receiver gets a second man part of the time (`double`), more often the more you throw to him. That man leans his way before the snap and stays with him, and with two men there he no longer wins the ball or reaches farther than others. Throw to him every time and he nearly always has two on him. Everybody else has a little more room.
 - A star back is keyed on instead: the run read counts more against him.
 
 ## Where he lines up
 
 A receiver plays the outside or slot spot whose route suits him best (`spots`), never the tight end's. The tag carries his name.
+
+The defensive star has a name tag above his head before the snap. In a crowd it moves to a free spot and a line leads down to him. After the snap the star is at his feet, or over his head when another tag is in the way.
+
+## Skipping a drive
+
+Your defensive star counts there too: more sacks, picks, or fewer catches, and it goes on his line at the end.
 
 ## Trying it
 
