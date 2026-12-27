@@ -24,7 +24,9 @@ How sure each fact is: **measured** (a study or league data), **coached** (what 
 | Measured: the upper arm is just above shoulder height, elbow still a little bent, so the hand is beside the helmet. | The ball leaves from there. |
 | Coached: the arm finishes across the body, thumb down. | He holds the finish and watches the ball until it lands. |
 | Estimate: bullet, high ball and hurried throw differ in shoulder tilt and finish. | Bullets are level and finish hard, high balls tilt back, hurried ones lean away. |
-| Coached: on the run, the shoulders turn to the target while the legs keep going. | Same, both ways. |
+| Coached: side-on to the target, front shoulder and front foot pointing at it. | He turns his side to where he throws: to the left for a throw left, to the right for a throw right. His chest only opens as the ball goes. |
+| Seen: a hop with both feet before the long step. | Dip, hop, land on the back leg, long step. |
+| Coached: on the run, settle the feet first. Running right, throw off a small hop. Running left, the hips stay behind and the arm comes across. | Two separate throws. Running left he plants, leans, and the arm swings lower and across his body. |
 | Coached: the ball goes over at the back hip with two hands, then he takes two hard steps away. | Same, for about 0.9 s. |
 
 ## Receivers and runners

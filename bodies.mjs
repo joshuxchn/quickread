@@ -53,16 +53,44 @@ export function bodies(sp) {
     // the ball goes straight back and up to the ear, hips sink onto the back leg
     load: { z: 5.4, lean: 0, hip: 74, sh: 92, L: [1.2, -3.6, .8], R: [0, 3, 0], la: [3.2, -1.8, .4], ra: [1.4, 1.8, 1.2], ball: "r" },
     // front foot down toward the target, belt already turning, chest still closed, elbow at shoulder height
-    stride: { z: 5.2, lean: 0, hip: 24, sh: 50, L: [4.2, -2.4, 0], R: [-3, 2, 0], la: [4, -2.6, .6], ra: [-1.8, 2.8, 2.4], ball: "r" },
+    stride: { z: 4.8, lean: -2, hip: 30, sh: 62, L: [5.4, -2.4, 0], R: [-3.4, 2, 0], la: [4, -2.6, .6], ra: [-1.8, 2.8, 2.4], ball: "r" },
     // the arm lies back while the chest comes around
-    whip: { z: 5.4, lean: 4, hip: 4, sh: 20, L: [4, -2, 0], R: [-3.6, 1.8, .4], la: [2, .4, -2.4], ra: [-2.4, 2.6, 3.6], ball: "r" },
+    whip: { z: 5, lean: 5, hip: 4, sh: 36, L: [5.2, -2, 0], R: [-4, 1.8, .4], la: [2, .4, -2.4], ra: [-2.4, 2.6, 3.6], ball: "r" },
     // ball gone: hand just above the helmet and outside it, elbow almost straight
-    release: { z: 5.6, lean: 9, hip: 0, sh: 0, L: [3.6, -1.8, 0], R: [-3.8, 1.8, .9], la: [1, .8, -3], ra: [2.6, 2.6, 4.5] },
+    release: { z: 5.3, lean: 11, hip: 0, sh: 0, L: [4.6, -1.8, 0], R: [-4, 1.8, 1], la: [1, .8, -3], ra: [2.6, 2.6, 4.5] },
     // hand to the target, then down across to the opposite hip while the back foot swings through
     follow: { z: 5.5, lean: 20, hip: -10, sh: -22, L: [2, -1.6, 0], R: [-2, 1.8, 1.8], la: [-.6, -1, -3.6], ra: [4.6, -3, -1] },
     done: { z: 5.9, lean: 12, hip: -10, sh: -22, L: [.4, -1.9, 0], R: [1.6, 1.9, 0], la: [-.2, -.8, -5], ra: [2.6, -4.4, -4.6] },
   };
   const put = (b, t) => { for (const k in t) b[k] = Array.isArray(t[k]) ? t[k].slice() : t[k]; return b; };
+  const near = (a) => ((a % 360) + 540) % 360 - 180;
+  // Throwing on the move, step by step. `way`: how much his hips still follow the run.
+  const MOVE = {
+    R: [
+      { z: 5.2, up: 0, lean: 8, tilt: 0, way: 1, sh: 74, L: [2.2, -1.6, 0], R: [-1.8, 1.5, .7], la: [3.2, 1.6, -1.2], ra: [2.8, -1, -1], ball: "r" },
+      { z: 4.8, up: 0, lean: 2, tilt: 0, way: .8, sh: 82, L: [2.8, -1.7, 1.6], R: [-1.4, 1.7, 0], la: [3.6, -1.4, .4], ra: [.8, 2.2, 1.4], ball: "r" },
+      { z: 5.8, up: 1.5, lean: 3, tilt: 0, way: .6, sh: 46, L: [3.2, -1.7, .8], R: [-2.8, 1.7, 1], la: [3, -1.4, -.8], ra: [-2.2, 2.7, 3.2], ball: "r" },
+      { z: 6, up: 1.9, lean: 9, tilt: 0, way: .4, sh: 16, L: [3, -1.7, 0], R: [-3.4, 1.7, 1.6], la: [1, .6, -3], ra: [3.4, 1.8, 4.4] },
+      { z: 5, up: 0, lean: 18, tilt: 0, way: .4, sh: -14, L: [2.8, -1.9, 0], R: [-3, 1.7, 2], la: [-.6, -1, -3.6], ra: [4.4, -2.6, -.8] },
+      { z: 5.5, up: 0, lean: 10, tilt: 0, way: .3, sh: -10, L: [-1, -2.2, 0], R: [2, 2.2, 0], la: [.2, -.8, -4.8], ra: [2.8, -3.6, -4] },
+    ],
+    L: [
+      { z: 5, up: 0, lean: 9, tilt: 0, way: 1, sh: 62, L: [1, -1.6, .6], R: [-1, 1.5, 0], la: [3.2, 1.6, -1.2], ra: [2.8, -1, -1], ball: "r" },
+      { z: 4.7, up: 0, lean: 4, tilt: -4, way: .9, sh: 76, L: [2.4, -3.2, 0], R: [-1.8, 1.4, .7], la: [3, -.6, -.8], ra: [.4, 2.8, .6], ball: "r" },
+      { z: 4.9, up: 0, lean: 8, tilt: -9, way: .7, sh: 40, L: [2, -3.2, 0], R: [-2.4, 1.6, .5], la: [1.8, .8, -2.6], ra: [-1.6, 3.8, 1.4], ball: "r" },
+      { z: 5.1, up: 0, lean: 12, tilt: -13, way: .5, sh: -6, L: [1.2, -3, 0], R: [-2, 1.4, 1.2], la: [.4, .4, -3.4], ra: [3.4, 3, 1.8] },
+      { z: 5, up: 0, lean: 18, tilt: -13, way: .5, sh: -46, L: [-.4, -2.4, 0], R: [1.8, -.6, 1.5], la: [-1, -1.2, -3.6], ra: [3.6, -4.2, -1.4] },
+      { z: 5.3, up: 0, lean: 12, tilt: -4, way: .3, sh: -30, L: [-1.2, -2, 0], R: [1.6, 1.4, 0], la: [-.2, -.8, -4.8], ra: [2.4, -4.4, -4.2] },
+    ],
+  };
+  // Side-on is judged on the screen, so his chest never points straight away from us in a throw. g: where he throws (left is negative).
+  // Before the ball goes his chest stays in profile. As it goes he opens to the side he throws to: left for left, right for right. Hands keep their place.
+  function aside(b, g, open, much) {
+    const shut = Math.max(b.sh, Math.min(112, 74 - g)), side = g < -11 ? .2 * g - 12 : 34 - clamp(g, 0, 60) * .2, to = lerp(shut, b.sh + side, open), d = (to - b.sh) * much, c = Math.cos(d * RAD), q = Math.sin(d * RAD);
+    // Straight ahead his step would hide behind him, so his feet are drawn a little aslant: front foot up and to the left.
+    const turned = -26 * clamp(1 - Math.abs(g) / 34, 0, 1) * RAD; if (turned) for (const k of ["L", "R"]) { const [f, s, z] = b[k], C = Math.cos(turned), Q = Math.sin(turned); b[k] = [f * C - s * Q, s * C + f * Q, z]; }
+    b.sh += d; if (open > 0) for (const k of ["ra", "la"]) { const [f, s, z] = b[k]; b[k] = [f * c + s * q, s * c - f * q, z]; }
+  }
   const POSE = {
     run(b, n, m) {
       const k = m.k ?? 1; stride(b, n / 8, k); b.lean = m.lean ?? lerp(6, 13, k); b.tilt = m.tilt ?? 0;
@@ -108,17 +136,27 @@ export function bodies(sp) {
     // The drop: crossing steps straight back, side-on, eyes downfield.
     drop(b, n) { put(b, THROW.set); const p = n / 8, a = foot(p, .45), c = foot(p + .5, .45); b.hip = 72; b.sh = 84; b.L = [.8, a[0] * 1.15 - .3, a[1]]; b.R = [-.4, c[0] * 1.15 + .3, c[1]]; b.z = 6 + .3 * Math.abs(Math.sin(2 * Math.PI * p)); },
     // In the pocket: small steps on the balls of his feet.
-    set(b, n, m) { put(b, THROW.set); if (m.tight) { b.z = 5.2; b.lean = 14; b.sh = 100; b.la = [2.2, 1.8, -2.4]; b.ra = [2, -1.2, -2.4]; } b.z += [0, .35, 0, .35][n % 4]; if (n % 4 === 1) b.L[2] = .8; if (n % 4 === 3) b.R[2] = .8; },
+    set(b, n, m, yaw = 0) { put(b, THROW.set); aside(b, near(yaw), 0, 1); if (m.tight) { b.z = 5.2; b.lean = 14; b.sh = 100; b.la = [2.2, 1.8, -2.4]; b.ra = [2, -1.2, -2.4]; } b.z += [0, .35, 0, .35][n % 4]; if (n % 4 === 1) b.L[2] = .8; if (n % 4 === 3) b.R[2] = .8; },
     // Sliding around in the pocket: same as above from the belt up, feet step without crossing. m.d: the way he goes, from where he faces.
     slide(b, n, m) {
       POSE.set(b, 0, m); const one = (p) => { p = (p + 1) % 1; if (p < .6) return [lerp(1.6, -1.6, p / .6), 0]; const q = (p - .6) / .4; return [lerp(-1.6, 1.6, q * q * (3 - 2 * q)), 1 * Math.sin(Math.PI * q)]; };
       const a = (m.d - b.hip) * RAD, c = Math.cos(a), d = Math.sin(a), l = one(n / 8), r = one(n / 8 + .5); b.L = [b.L[0] + c * l[0], b.L[1] + d * l[0], l[1]]; b.R = [b.R[0] + c * r[0], b.R[1] + d * r[0], r[1]];
     },
+    // Throwing on the move. n runs over settle, plant, whip, release, land, done, with halves in between. m.s: 1 running right, -1 running left.
+    // Right: feet gather, a small hop, and the ball goes while he is in the air. Left: he plants, turns his shoulders back over his hips, and the arm comes low and across.
+    move(b, n, m, yaw) {
+      const A = MOVE[m.s > 0 ? "R" : "L"], i = Math.min(4, n >> 1), a = A[i], c = A[i + 1], u = (n - i * 2) / 2;
+      for (const k in a) b[k] = Array.isArray(a[k]) ? mix(a[k], c[k], u) : typeof a[k] === "number" ? lerp(a[k], c[k] ?? a[k], u) : a[k];
+      if (n > 5) b.ball = "";
+      // His hips still point where he was running, as far as his waist allows, and come round to the throw.
+      b.hip = clamp(near(m.s * 78 - yaw), -70, 70) * lerp(a.way, c.way, u);
+    },
     // Throwing: n runs over load, stride, whip, release, follow, done, with halves in between. m.run: his legs keep running.
-    throw(b, n, m) {
+    throw(b, n, m, yaw = 0) {
       const S = ["set", "load", "stride", "whip", "release", "follow", "done"], i = Math.min(5, n >> 1), a = THROW[S[i]], c = THROW[S[i + 1]], u = (n - i * 2) / 2, big = m.k ?? 1;
       for (const k in a) b[k] = Array.isArray(a[k]) ? mix(a[k], c[k] ?? a[k], u) : typeof a[k] === "number" ? lerp(a[k], c[k] ?? a[k], u) : a[k];
       if (n > 6) b.ball = "";
+      if (m.run == null) aside(b, near(yaw), clamp((n - 3) / 4, 0, 1), n > 8 ? clamp((12 - n) / 4, 0, 1) : 1);
       // The higher he throws it, the higher his front shoulder. A bullet stays level and finishes low.
       if (n > 1 && n < 9) b.roll = m.bul ? 0 : m.lob ? 14 : 4 + 12 * big;
       if (m.lob) { b.lean -= n > 3 && n < 10 ? 6 : 2; if (n > 6) b.ra[2] += .8; }
@@ -129,7 +167,13 @@ export function bodies(sp) {
       if (m.run != null) { const r = {}; stride(r, m.run / 8, .5); b.L = r.L; b.R = r.R; b.z = r.z; b.hip = m.d; b.lean = 8; }   // legs keep running, chest turns to the target
     },
     // The hop that gathers him before a long throw.
-    gather(b, n) { put(b, THROW[n < 2 ? "set" : "load"]); if (n === 0) { b.L = [.6, -2.2, 1.4]; b.R = [0, 1.8, 1.2]; b.up = 1.2; } if (n === 1) { b.z = 5; } b.sh = 96; },
+    // Dip, both feet off the grass and together, down again with the weight sunk on the back leg.
+    gather(b, n, m, yaw = 0) {
+      put(b, THROW[n < 3 ? "set" : "load"]); b.sh = 92;
+      if (n === 0) { b.z = 4.9; b.lean = 9; } if (n === 1) { b.L = [1, -2, .5]; b.R = [.2, 1.6, .2]; b.up = 1.5; } if (n === 2) { b.L = [1.8, -1.9, .9]; b.R = [.4, 1.4, .3]; b.up = 2.1; b.z = 5.6; }
+      if (n === 3) { b.z = 4.5; b.lean = -3; b.L = [2.4, -2.8, .9]; b.R = [-1, 2.8, 0]; }
+      aside(b, near(yaw), 0, 1);
+    },
     // Pass blocking: hips down, back straight, head back. m.o: his outside foot (1 right), which kicks back first; the other slides after it. m.h: hands 0 ready, 1 punch, 2 locked on.
     pass(b, n, m) {
       const o = m.o || 1, A = o > 0 ? "R" : "L", B = o > 0 ? "L" : "R", h = m.h ?? 0; b.z = 5.1; b.lean = [9, 15, 12][h];
@@ -199,7 +243,7 @@ export function bodies(sp) {
 
   // yaw: which way his body faces. eyes: which way he looks (his head follows as far as a neck goes).
   function raster(pose, n, yaw, eyes, o, m = {}) {
-    const g = new Array(W * HT).fill(""), b = base(); POSE[pose](b, n, m);
+    const g = new Array(W * HT).fill(""), b = base(); POSE[pose](b, n, m, yaw);
     const px = (x, y, c) => { x = Math.round(x); y = Math.round(y); if (c && c !== "." && x >= 0 && x < W && y >= 0 && y < HT) g[y * W + x] = c; };
     const box = (x, y, w, h, c) => { for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) px(x + i, y + j, c); };
     const art = (rows, x, y, flip) => rows.forEach((r, j) => [...r].forEach((c, i) => px(flip ? x + r.length - 1 - i : x + i, y + j, c)));
@@ -424,8 +468,13 @@ function __bdPlay(e, P, s, T, wall, pose, n, hold, ball, pre, over) {
   } else if (qb) {
     const again = G.phase === "replay" && G.ev?.kind !== "sack" && G.ev?.to ? P.sl?.t0 ?? G.thr?.t0 ?? null : null;
     const [who, near] = __bdFoe(e, P); s.legs = s.v > (s.legs ? 1.3 : 2.1);   // still running while he throws
+    const moved = P.pkS && (P.hitch?.ran || G.ev?.ran && (b || again != null && T > again - .17)) ? { s: P.pkS } : null;   // throwing on the move
     if (pre) { const u = (wall * .28 + .1) % 1; p = "gun"; f = Math.floor(wall * 1.4) % 2; face = 0; s.back = 0; if (u > .4 && u < .55 && G.phase === "pre") m = { pt: 1 }; }
-    else if (b) {
+    else if (moved && (!b || T < b.t1 + .25 || T - b.t0 < 1)) {
+      const x = b ? T - b.t0 : P.hitch ? null : T - again;
+      p = "move"; m = moved; face = s.tAim = aimed(); quick = 700; s.legs = false;
+      f = x == null ? Math.min(3, Math.floor(__bdLim((T - P.hitch.t0) / Math.max(.05, P.hitch.w), 0, .999) * 4)) : x < 0 ? Math.min(3, Math.floor((x + .17) / .17 * 4)) : x < __bdLeave() ? 5 : x < .12 ? 6 : x < .18 ? 7 : x < .32 ? 8 : x < .42 ? 9 : 10;
+    } else if (b) {
       const x = T - b.t0; face = s.tAim = aimed(); quick = 900; if (x < .05) s.hur = near < 2 && who?.lab !== "CB" ? 1 : 0;
       if (T < b.t1 + .25 || x < 1) {
         p = "throw"; f = __bdThrown(x, s.back); m = { k: Math.round(__bdLim(__bdNear(b.to ?? q, q) / 26, .2, 1) * 3) / 3 }; if (P.sl ? P.sl.sl?.bullet : G.ev?.tc === "bullet") m.bul = 1; else if (G.ev?.tc === "lob") m.lob = 1;
@@ -433,8 +482,8 @@ function __bdPlay(e, P, s, T, wall, pose, n, hold, ball, pre, over) {
       } else { p = "stand"; f = 0; }
     } else if (pose === "stand" && !hold) { p = "stand"; f = 0; face = s.yaw ?? 0; }
     else if (P.hitch && T >= P.hitch.t0) {
-      const x = P.hitch, u = __bdLim((T - x.t0) / Math.max(.01, x.w ?? .01), 0, .999), cocked = P.slCock != null, hop = x.w > .2 && !cocked ? .35 : 0; face = aimed(); quick = 500; if (s.hw !== x) { s.hw = x; s.hopOk = s.v < 2; }
-      if (u < hop && s.hopOk) { p = "gather"; f = Math.floor(u / hop * 3); } else { p = "throw"; f = Math.min(6, (hop || cocked ? 2 : 0) + Math.floor(__bdLim((u - hop) / (1 - hop), 0, 1) * (hop || cocked ? 5 : 7))); m = { k: 1, ...(P.slB || x.type === "bullet" ? { bul: 1 } : x.type === "lob" && !x.sl ? { lob: 1 } : {}) }; }
+      const x = P.hitch, u = __bdLim((T - x.t0) / Math.max(.01, x.w ?? .01), 0, .999), cocked = P.slCock != null, hop = x.w > .13 ? .45 : 0; face = aimed(); quick = 500; if (s.hw !== x) { s.hw = x; s.hopOk = s.v < 2; }
+      if (u < hop && s.hopOk) { p = "gather"; f = Math.floor(u / hop * 4); } else { p = "throw"; f = Math.min(6, (hop || cocked ? 2 : 0) + Math.floor(__bdLim((u - hop) / (1 - hop), 0, 1) * (hop || cocked ? 5 : 7))); m = { k: 1, ...(P.slB || x.type === "bullet" ? { bul: 1 } : x.type === "lob" && !x.sl ? { lob: 1 } : {}) }; }
       if (s.legs && p === "throw") { m.run = step; m.d = Math.round(__bdDiff(go, face) / 30) * 30; }
     } else if (again != null && T > again - .36) { p = "throw"; f = Math.min(5, Math.floor((T - again + .36) / .06)); m = { k: 1 }; face = aimed(); quick = 700; if (s.legs) { m.run = step; m.d = Math.round(__bdDiff(go, face) / 30) * 30; } }   // replay: the whole wind-up
     else if (T < .09) { p = "gun"; f = T < .05 ? 1 : 2; face = 0; }

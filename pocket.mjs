@@ -2,6 +2,7 @@
 // Stand still and the play is exactly as it was. Once you move, the rush has to chase you: they must touch you for a sack.
 export const pocket = {
   speed: 6.4, start: 34, stop: 38,   // quarterback: yards a second, and how fast he gets there and stops
+  set: .16,                          // seconds his feet need to gather when he throws at a full run
   settle: .45,                       // seconds after stopping until his feet are set again
   weak: .24, weakAcross: .12,        // share of the pull lost at a full run, and how much more when it goes across his body
   miss: 1, missFar: .13, across: 1.2, // how far a throw on the run can land off, in yards: always, per yard thrown, and extra across his body
@@ -58,9 +59,9 @@ function __pkStep(P, t) {
   const G = $game, c = __pk, dt = 1 / 120, live = G.phase === "live", has = (k) => __pkKeys.has(k) ? 1 : 0;
   let wx = 0, wy = 0, k = P.pkMove;
   if (live && !P.hitch && t > .1 && __pkCan()) { wx = has("r") - has("l"); wy = has("u") - has("d"); const l = Math.hypot(wx, wy) || 1; wx *= c.speed / l; wy *= c.speed / l; }
-  if (!k) { if (!live || !wx && !wy) return; k = P.pkMove = { x: 0, y: 0, vx: 0, vy: 0, u: 0, at: new Map() }; }
-  const dx = wx - k.vx, dy = wy - k.vy, d = Math.hypot(dx, dy), a = (wx || wy ? c.start : c.stop) * dt, s = d > a ? a / d : 1;
-  k.vx += dx * s; k.vy += dy * s;
+  if (!k) { if (!live || !wx && !wy) return; k = P.pkMove = { x: 0, y: 0, vx: 0, vy: 0, tv: [0, 1], u: 0, at: new Map() }; }
+  const dx = wx - k.vx, dy = wy - k.vy, d = Math.hypot(dx, dy), a = (wx || wy ? c.start : k.hold ? 15 : c.stop) * dt, s = d > a ? a / d : 1;
+  k.vx += dx * s; k.vy += dy * s; if (!k.hold && Math.hypot(k.vx, k.vy) > 1) k.tv = [k.vx, k.vy];   // the way he was going when he let go
   const base = __pkBase(P, t), clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v)), was = [base[0] + k.x, base[1] + k.y];
   const x = clamp(was[0] + k.vx * dt, 1.6, 51.7);
   const top = c.front + (-.6 - c.front) * clamp((Math.abs(x - 26.65) - c.edge) / 1.9, 0, 1), low = Math.min(base[1], Math.max(c.back, P.g - 99));
@@ -68,7 +69,7 @@ function __pkStep(P, t) {
   if (x !== was[0] + k.vx * dt) k.vx = 0; if (y !== was[1] + k.vy * dt) k.vy = 0;
   k.x = x - base[0]; k.y = y - base[1]; P.qb.p = [x, y];
   G.camT = live ? Math.min(typeof __slView === "function" ? __slView() : 0, y + 8.2) : Math.max(0, G.camT || 0);   // the view backs up with him
-  k.u = Math.max(Math.min(1, Math.hypot(k.vx, k.vy) / c.speed), k.u - dt / c.settle);
+  k.u = k.hold && live ? k.hold : Math.max(Math.min(1, Math.hypot(k.vx, k.vy) / c.speed), k.u - dt / c.settle);
   // Rushers start on their usual path and bend toward him. When their time is up they go straight at him.
   const clock = $clock(P), w = clamp((t / clock - .3) / .5, 0, 1), bend = w * w * (3 - 2 * w);
   k.near = 99; k.rem = 99;
@@ -103,7 +104,7 @@ function __pkRun(P) { return P.pkMove ? P.pkMove.u : 0; }
 // How far across his body the throw goes, 0 to 1. Running left counts by itself, throwing back the other way counts in full.
 function __pkAcross(P, dir) {
   const k = P.pkMove; if (!k) return 0;
-  const side = k.vx / (Math.hypot(k.vx, k.vy) || 1), back = dir ? Math.min(1, 1.4 * Math.max(0, -side * dir[0])) : 0, left = __pk.left * Math.max(0, -side);
+  const side = k.tv[0] / (Math.hypot(...k.tv) || 1), back = dir ? Math.min(1, 1.4 * Math.max(0, -side * dir[0])) : 0, left = __pk.left * Math.max(0, -side);
   return Math.min(1, left + back);
 }
 function __pkWeak(P, dir) { const u = __pkRun(P); return u ? 1 - u * (__pk.weak + __pk.weakAcross * __pkAcross(P, dir)) : 1; }
@@ -124,7 +125,7 @@ function __pkTap(P, i, type) {
     fly = __slFly(hi, fast); f = fly.f;
   }
   const l = Math.hypot(to[0] - q[0], to[1] - q[1]) || 1;
-  G.aim = null; __slGo(P, [(to[0] - q[0]) / l, (to[1] - q[1]) / l], fly); return true;
+  G.aim = null; __slSettle(P, [(to[0] - q[0]) / l, (to[1] - q[1]) / l], fly, type); return true;
 }
 
 // ---- keys

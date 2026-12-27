@@ -18,6 +18,6 @@ He is right-handed. Running left puts every throw partly across his body. Runnin
 
 ## The hitch
 
-With his feet set, any throw past 22 yards ends with a hitch: a small hop, then a step into the throw. It takes 0.16 to 0.34 seconds, longer for deeper throws, so let go a touch earlier. On the run there is no hitch: the ball leaves at once, but weaker.
+With his feet set, any throw past 14 yards ends with a hitch: a dip, a hop with both feet, then a long step into the throw. It takes 0.2 to 0.36 seconds, longer for deeper throws, so let go a touch earlier. On the run there is no hitch. His feet settle first, up to 0.16 seconds at full speed, and then the ball goes, weaker: with a small hop when he runs right, across his body when he runs left.
 
-Code: `pocket.mjs`, numbers at the top. The hitch length is in `dragthrow.mjs` (`hop`). Start with `POCKET=0` to switch moving off.
+Code: `pocket.mjs`, numbers at the top. The hitch length is in `dragthrow.mjs` (`hop`), how far he steps in `hitch.mjs` (`step`). Start with `POCKET=0` to switch moving off.

@@ -28,7 +28,7 @@ export function versus(G) {
   const other = (p) => (p === "you" ? "cpu" : "you");
   const who = (p) => (p === "you" ? "You" : "Computer");
 
-  let set = { level: "pro", len: 240, weather: true }, v = null, made = null, timer = 0;
+  let set = { level: "pro", len: 240, weather: true, def: true }, v = null, made = null, timer = 0;
   try {
     const s = JSON.parse(localStorage.getItem(KEY) || "{}");
     if (s.set) { set = { ...set, ...s.set }; if (!Object.hasOwn(levels, set.level)) set.level = "pro"; if (![120, 240].includes(set.len)) set.len = 240; }
@@ -213,6 +213,10 @@ export function versus(G) {
       return;
     }
     // computer ball: it picks its play first, then you pick your defense
+    if (!set.def) {                                                              // offense only: his drive is settled with dice
+      if (h.mode !== "vs" || h.screen !== "game") show(draw({ sit: situation() }, 60).any, "cpu");
+      v.stage = "call"; return skip();
+    }
     v.stage = "call"; at = performance.now(); const sit = situation();
     const sn = draw({ sit }, 120); v.cpuSn = sn.sn ?? sn.any;
     show(v.cpuSn, "cpu"); mark(); G.render();
@@ -375,7 +379,7 @@ export function versus(G) {
   }
   function nextLabel() {
     if (!v) return "Next";
-    return v.stage === "over" ? "Game over" : v.poss === "cpu" ? (v.d.down === 4 ? "Their fourth down" : "Their ball") : v.d.down === 4 ? "Fourth down" : "Next snap";
+    return v.stage === "over" ? "Game over" : v.poss === "cpu" ? (v.d.down === 4 ? "Their fourth down" : set.def ? "Their ball" : "Their drive") : v.d.down === 4 ? "Fourth down" : "Next snap";
   }
   // Plays out the rest of the computer's drive with dice instead of showing it.
   function skip() {
@@ -432,9 +436,10 @@ export function versus(G) {
     const live = v && v.stage !== "over";
     return J.jsxs("article", { className: "gm vs", children: [
       J.jsxs("div", { className: "vs-top", children: [J.jsx("h3", { children: "Player vs Computer" }), wxButton(J)] }),
-      J.jsx("p", { children: "A full game. You throw against the computer’s defense, then call the defense when it has the ball." }),
+      J.jsx("p", { children: "A full game. You throw against the computer’s defense, then call the defense when it has the ball. Offense only plays the computer’s drives out for you." }),
       seg(J, "Defense", Object.entries(levels).map(([k, l]) => [k, l.n]), set.level, (k) => (set.level = k)),
       J.jsx("p", { className: "vs-note", children: levels[set.level].t }),
+      seg(J, "You play", [[true, "Offense and defense"], [false, "Offense only"]], set.def, (k) => (set.def = k)),
       seg(J, "Length", [[120, "Short"], [240, "Normal"]], set.len, (k) => (set.len = k)),
       typeof __slSet === "function" && seg(J, "Throwing", [[0, "Tap a receiver"], [1, "Retro Bowl style"]], +!!__slOn, __slSet),
       typeof __slSet === "function" && !!__slOn && __slHelp(J),
@@ -468,7 +473,8 @@ export function versus(G) {
         J.jsxs("dl", { children: [J.jsx("dt", { children: "You" }), J.jsx("dd", { children: s("you") }), J.jsx("dt", { children: "Computer" }), J.jsx("dd", { children: s("cpu") })] }),
         J.jsx("ol", { children: v.log.map((l, i) => J.jsx("li", { children: `${l.q > 4 ? "OT" : `Q${l.q}`} ${who(l.p)}: ${l.what} (${l.s[0]}–${l.s[1]})` }, i)) }));
     }
-    if (v.wait) return box(J.jsx("p", { className: "vs-msg", children: v.msg }), nextBtn);
+    if (v.wait) return box(J.jsx("p", { className: "vs-msg", children: v.msg }), nextBtn,
+      !set.def && J.jsx("button", { type: "button", className: "vs-skip", onClick: () => { set.def = true; save(); G.render(); }, children: "Play defense again" }));
     if (v.stage === "fourth") {
       const g = v.d.g, k = kickOdds(g), opt = (how, n, key, sub, off) => J.jsxs("button", { type: "button", disabled: !!off, onClick: () => early() || fourth(how), children: [J.jsxs("b", { children: [n, " ", J.jsx("kbd", { children: key })] }), J.jsx("small", { children: sub })] }, how);
       return box(J.jsx("p", { className: "vs-msg", children: `Fourth and ${v.d.togo >= g ? "goal" : v.d.togo} at ${g === 50 ? "midfield" : g > 50 ? `your own ${100 - g}` : `their ${g}`}.` }),
@@ -476,7 +482,8 @@ export function versus(G) {
     }
     if (v.stage === "call") return box(J.jsx("p", { className: "vs-msg", children: `${v.msg ? v.msg + " " : ""}Computer’s ball. Call your defense.` }),
       J.jsx("div", { className: "vs-opts", children: Object.entries(myCalls).map(([k, c], i) => J.jsxs("button", { type: "button", onClick: () => early() || call(k), children: [J.jsxs("b", { children: [c.n, " ", J.jsx("kbd", { children: i + 1 })] }), J.jsx("small", { children: c.t })] }, k)) }),
-      J.jsxs("button", { type: "button", className: "vs-skip", onClick: skip, children: ["Skip this drive", J.jsx("kbd", { children: "S" })] }));
+      J.jsxs("button", { type: "button", className: "vs-skip", onClick: skip, children: ["Skip this drive", J.jsx("kbd", { children: "S" })] }),
+      J.jsx("button", { type: "button", className: "vs-skip", onClick: () => { set.def = false; skip(); }, children: "Always skip defense" }));
     if (v.stage === "cpu") return box(J.jsx("p", { className: "vs-msg", children: `Your call: ${h.P.pk.name}.` }));
     if (h.phase === "dead" && (v.lastPlay || v.msg)) {
       return box(J.jsxs("p", { className: "vs-msg", children: [v.msg && J.jsxs("b", { children: [v.msg, " "] }), v.lastPlay] }), watching() && nextBtn);

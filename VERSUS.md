@@ -4,6 +4,7 @@ Added on top of the local copy by `versus.mjs` (patches), `versus-game.mjs` (the
 
 ## The game
 - You throw on your drives. When the computer has the ball you call the defense (two deep, one deep, man, blitz) and watch, or skip the drive.
+- **Offense only:** pick it under "You play" on the start card, or press "Always skip defense" when the computer has the ball. Its drives are then decided for you in one step, and you get the ball back. "Play defense again" brings it back.
 - Four quarters of 2 or 4 minutes, field goals, punts, going for it on fourth down, overtime. Touchdowns count 7. You can hand off or change the play at the line, see [PLAYS.md](PLAYS.md). There are no timeouts.
 - Runs after the catch are shorter than in the daily five, and plays are a mix of short, medium and long. Otherwise scores reach 60 to 70.
 - The game is saved between plays, in its own storage. The daily five and its scores are not touched.

@@ -16,7 +16,7 @@ export const rules = {
   land: 12,          // height at which it counts as arriving
   sense: .68,        // ours: how far you have to pull for a full throw, 1 is the old distance
   gap: 3,            // steps between dots
-  hopFrom: 22, hopFull: 48, hop: [.16, .34],   // ours: throws this long (yards) end with a hitch step of this many seconds
+  hopFrom: 14, hopFull: 46, hop: [.2, .36],   // ours: throws this long (yards) end with a hitch step of this many seconds
   dots: 10,          // dots, plus one for each point of skill
   pxPerYard: 20,
   // Ours. Retro Bowl's field is squashed: its longest throw is 33 of its yards. QB Dimes routes go deeper.
@@ -197,7 +197,8 @@ function __slRelease() {
     // A long throw always ends with a hitch step, so you see him step into it. On the run there is no time for one.
     const k = run < .3 ? Math.min(1, Math.max(0, (fly.far - __sl.hopFrom) / (__sl.hopFull - __sl.hopFrom))) : 0;
     const at = Math.max(.3, run < .3 ? a.t + w : 0, k ? G.t + __sl.hop[0] + (__sl.hop[1] - __sl.hop[0]) * k : 0);
-    if (G.t >= at) __slGo(P, dir, fly);
+    if (run >= .3) __slSettle(P, dir, fly, type);
+    else if (G.t >= at) __slGo(P, dir, fly);
     else {
       const q = P.qb.p;
       if (k) P.hop = [G.t, at];
@@ -206,6 +207,12 @@ function __slRelease() {
     }
   }
   __slAim = null; $draw();
+}
+// On the move his feet gather for a moment before the ball goes (pocket.mjs: set). He drifts on, and the throw is as weak as when he let go.
+function __slSettle(P, dir, fly, type) {
+  const G = $game, q = P.qb.p, k = P.pkMove, w = __pk.set * k.u, to = [q[0] + dir[0] * fly.far, q[1] + dir[1] * fly.far];
+  P.pkS = k.tv[0] < 0 ? -1 : 1; k.hold = k.u;
+  P.hitch = { sl: 1, i: 0, k: 0, ran: 1, type, t0: G.t, t1: 1e9, w, to }; P.slWait = { at: G.t + w, dir, fly, to };
 }
 function __slTick(t) {
   const G = $game, P = G.P, a = __slAim;
