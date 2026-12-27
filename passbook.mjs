@@ -160,7 +160,7 @@ function __pbRun(r, o) {
   for (let i = Math.max(W, at - W); i < at + add + W; i++) for (const a of [0, 1]) { let v = 0; for (let k = -W; k <= W; k++) v += raw[2 * (i + k) + a]; out[2 * i + a] = v / (2 * W + 1); }
   return { s: out, tv: r.tv.map((t, i) => i > n || i === n && !o.stop ? t + sec : t) };
 }
-function __pbLab(l) { return { lab: { ...l.lab, H: "back" }, jer: { ...l.jer, H: "HB" } }; }
+function __pbLab(l) { return { lab: { ...l.lab, H: "HB" }, jer: { ...l.jer, H: "HB" } }; }
 // How much the defense expects a screen: 0 to 1, from your last five plays.
 function __pbSeen(P) { return $game.mode === "vs" && __vs.v?.poss === "you" ? Math.min(1, (__vs.v.pl ?? []).filter((k) => __pbT.book[k]?.scr).length / 3) : 0; }
 function __pbType(con) { return con.r["XHYZ".indexOf(con.scr)]; }

@@ -41,7 +41,7 @@ Press **Q** or the button for other plays with the same players on the field, in
 
 ## More pass plays (Player vs Computer, `passbook.mjs`)
 
-Twenty new plays for both teams, and two new ways to line up: a stack (one receiver behind the other) and two backs beside the quarterback. They are kept out of the lists the daily five picks from, so the daily and the tutorial do not change. About 4 snaps in 10 are now a new play, and no play comes back within 12 snaps on its own.
+Nineteen new plays for both teams, and two new ways to line up: a stack (one receiver behind the other) and two backs beside the quarterback. They are kept out of the lists the daily five picks from, so the daily and the tutorial do not change. About 4 snaps in 10 are now a new play, and no play comes back within 12 snaps on its own.
 
 **Double moves:** Hitch and Go, Post Corner, Chair, Corner Post, Bubble and Go, Stack Sluggo, Bunch Whip, Whip Slants. The receiver slows down and shows the first route, then goes.
 - A tight man defender jumps the first route. So does the short corner in Cover 2, and a deep man when the fake is a post or a corner route. Other men in a zone stay home.
@@ -52,7 +52,7 @@ Twenty new plays for both teams, and two new ways to line up: a stack (one recei
 - Real blockers go out in front: linemen let go of the rush after a moment, or receivers block for the man next to them. Each takes the nearest defender who can hurt the play, holds him a moment, then loses him.
 - A blitz leaves few men to stop it. Men in a short zone see it and come up, and deep men with nobody to cover come down too. After a screen or two in your last five plays, everybody expects the next one.
 - Every screen has another receiver to throw to when it is not there.
-- Average yards when it is thrown every time, on Pro: Back Screen 8 against a blitz and 3 to 6 against zones. The other three: 8 to 13 against a blitz, 4 to 10 against zones.
+- Average yards when it is thrown every time, on Pro: Back Screen 7 against a blitz and 3 to 6 against zones. The other three: 8 to 13 against a blitz, 4 to 10 against zones.
 - Sources: [a slow screen takes 3 to 4 seconds and linemen let go on about a two count](https://coachesinsider.com/football/detachment-screens-article/) (ours is quicker, because the rush is), [good against a blitz](https://youthfootballonline.com/?p=25829). We found no source for how tunnel and bubble screens do against each coverage; that part is our own design.
 
 **The rest:** Stack Slants, Stick Cross (quick), Slot Fade, Switch Verticals, and three made to follow a run fake (`pa: 1`): Flood Cross, Tight End Leak, Double Post.
