@@ -69,6 +69,12 @@ html.qfs #root .game .stage .screen{min-height:0!important;max-height:none!impor
 @media (max-width:374px) and (min-height:481px){html.qfs.vs-cpu #root .game .stage:has(.vs-opts){--strip:236px}}
 @media (max-height:480px) and (min-width:641px){#root div:has(>.game)>.top{padding-top:0;padding-bottom:0}html:not(.qfs) #root .game .stage .screen,html:not(.qfs) #root .game .stage:has(.vs-opts,.ctrl .coach,.vs-panel .vs-go) .screen{max-height:calc(100vh - 156px);min-height:170px}html:not(.qfs) #root .game .stage:has(.vs-opts,.ctrl .ru-menu,.vs-panel .vs-go) .screen{max-height:calc(100vh - 200px);min-height:150px}html:not(.qfs) #root .stage>.vs-panel>div:has(.vs-opts){padding:0;margin-bottom:0}html:not(.qfs) #root .ctrl{margin-top:6px}html:not(.qfs) #root .vs-bar{padding-top:0;padding-bottom:4px}}
 @media (max-height:480px) and (max-width:760px){#root .vs-bar .lv,#root .vs-bar .vs-wx{display:none}html.qfs.vs-cpu #root .game .stage:has(.vs-opts){--strip:136px}}
+html.qfs.vs #root .stage>.ctrl .pre{max-width:900px}
+@media (min-width:1101px) and (min-height:481px){html.qfs.vs:not(.vs-cpu) #root .stage:not(:has(.ru-menu)){--strip:92px}}
+@media (max-width:1100px) and (min-height:481px){html.qfs.vs:not(.vs-cpu):is([data-ph=pre],[data-ph=live]) #root .stage:not(:has(.ru-menu)){--strip:136px}}
+@media (max-width:374px) and (min-height:481px){html.qfs.vs:not(.vs-cpu):is([data-ph=pre],[data-ph=live]) #root .stage:not(:has(.ru-menu)){--strip:152px}}
+@media (max-width:760px) and (min-height:481px){html.qfs[data-ph=dead]:not(.vs-cpu) #root .stage>.vs-panel:not(:has(.vs-opts,.vs-go)){top:48px;left:8px;width:calc(100% - 64px);transform:none}html.qfs[data-ph=dead]:not(.vs-cpu) #root .stage>.vs-panel:not(:has(.vs-opts,.vs-go))>div{padding:6px 10px;font-size:12px;line-height:1.3}}
+@media (max-height:480px) and (min-width:641px){html:not(.qfs) #root .game .stage:has(.whistle):has(.vs-panel) .screen{max-height:calc(100vh - 188px);min-height:160px}html:not(.qfs) #root .stage:has(.whistle)>.vs-panel>div{padding:6px 0 0;font-size:12px;line-height:1.25}}
 `;
 
 const RUNTIME = String.raw`

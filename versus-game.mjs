@@ -548,12 +548,13 @@ export function versus(G) {
     if (v.stage === "fourth") {
       const g = v.d.g, k = kickOdds(g), opt = (how, n, key, sub, off) => J.jsxs("button", { type: "button", disabled: !!off, onClick: () => early() || fourth(how), children: [J.jsxs("b", { children: [n, " ", J.jsx("kbd", { children: key })] }), J.jsx("small", { children: sub })] }, how);
       return box(J.jsx("p", { className: "vs-msg", children: `Fourth and ${v.d.togo >= g ? "goal" : v.d.togo} at ${g === 50 ? "midfield" : g > 50 ? `your own ${100 - g}` : `their ${g}`}.` }),
-        J.jsx("div", { className: "vs-opts", children: [opt("go", "Go for it", 1, `Needs ${v.d.togo} yard${v.d.togo === 1 ? "" : "s"}`), opt("kick", "Field goal", 2, k ? `${g + 17} yards, ${Math.round(k * 100)}% good` : "Too far", !k), opt("punt", "Punt", 3, v.q > 4 ? "Not in overtime" : "Give it back, far away", v.q > 4)] }));
+        J.jsx("div", { className: "vs-opts vs-4th", children: [opt("go", "Go for it", 1, `Needs ${v.d.togo} yard${v.d.togo === 1 ? "" : "s"}`), opt("kick", "Field goal", 2, k ? `${g + 17} yards, ${Math.round(k * 100)}%` : "Too far", !k), opt("punt", "Punt", 3, v.q > 4 ? "Not in overtime" : "Give it back", v.q > 4)] }));
     }
     if (v.stage === "call") return box(J.jsx("p", { className: "vs-msg", children: [`${v.msg ? v.msg + " " : ""}Computer’s ball. `, !!(v.stars && !v.drv.n && hasStars()) && J.jsx("span", { className: "vs-watch", children: `Watch ${v.stars.cpu.o.n}, their ${__stWhat(v.stars.cpu.o)}. ` }), "Call your defense."] }),
       J.jsx("div", { className: "vs-opts", children: Object.entries(myCalls).map(([k, c], i) => J.jsxs("button", { type: "button", onClick: () => early() || call(k), children: [J.jsxs("b", { children: [c.n, " ", J.jsx("kbd", { children: i + 1 })] }), J.jsx("small", { children: c.t })] }, k)) }),
-      J.jsxs("button", { type: "button", className: "vs-skip", onClick: skip, children: ["Skip this drive", J.jsx("kbd", { children: "S" })] }),
-      J.jsx("button", { type: "button", className: "vs-skip", onClick: () => { set.def = false; skip(); }, children: "Always skip defense" }));
+      J.jsxs("div", { className: "vs-skips", children: [
+        J.jsxs("button", { type: "button", className: "vs-skip", onClick: () => early() || skip(), children: ["Skip this drive", J.jsx("kbd", { children: "S" })] }),
+        J.jsx("button", { type: "button", className: "vs-skip", onClick: () => { if (early()) return; set.def = false; skip(); }, children: "Always skip defense" })] }));
     if (v.stage === "cpu") return box(J.jsx("p", { className: "vs-msg", children: `Your call: ${h.P.pk.name}.` }));
     if (h.phase === "dead" && (v.lastPlay || v.msg)) {
       return box(J.jsxs("p", { className: "vs-msg", children: [v.msg && J.jsxs("b", { children: [v.msg, " "] }), v.lastPlay] }), watching() && nextBtn);
@@ -587,7 +588,7 @@ export const versusCss = `
 .vs-opts button{text-align:left;display:grid;align-content:start;gap:4px;padding:11px 12px;border-radius:10px;border:1px solid rgba(255,255,255,.22);background:rgba(255,255,255,.08);color:#fff;font-family:inherit;font-size:14px;cursor:pointer}
 .vs-opts button:hover:not(:disabled){background:rgba(255,255,255,.17)}.vs-opts button:disabled{opacity:.45;cursor:default}.vs-opts small{color:#c9d6e6;font-size:12px;line-height:1.35}
 .vs-panel .vs-skip{justify-self:start;background:none;border:0;color:#c9d6e6;text-decoration:underline;font:inherit;font-size:13px;cursor:pointer;padding:4px 0}
-.vs-panel .btn{justify-self:start}.vs-panel .btn.ghost{color:#fff;border-color:rgba(255,255,255,.4);background:none}
+.vs-skips{display:flex;flex-wrap:wrap;justify-content:space-between;gap:2px 18px}.vs-panel .btn{justify-self:start}.vs-panel .btn.ghost{color:#fff;border-color:rgba(255,255,255,.4);background:none}
 .vs-panel button:focus-visible,.vs-seg button:focus-visible,.vs-wx:focus-visible,.vs-bar button:focus-visible{outline:2px solid #ffd84d;outline-offset:2px}
 html.vs .tally,html.vs .top .lvl,html.vs .screen .sit,html.vs #hint-what{display:none!important}
 html.vs-cpu .ctrl,html.vs-cpu .side,html.vs-cpu .stage .hint,html.vs-cpu .howthrow{display:none!important}
@@ -595,5 +596,6 @@ html.vs-cpu .screen canvas{pointer-events:none}
 @media (max-width:600px){html.vs .top .exit,html.vs .howthrow,html.vs .stage .hint,html.vs .ctlrow[aria-label="How you throw"]{display:none!important}
 .vs-bar{flex-wrap:nowrap;font-size:13px;gap:8px;padding:6px 9px}.vs-bar>*{flex:none}.vs-bar .tm{gap:5px;padding-left:10px}.vs-bar .tm b{font-size:18px}.vs-bar .lv{display:none}.vs-bar .st{flex-direction:column;gap:1px}.vs-bar .st span{font-size:11px;white-space:nowrap}.vs-bar .ac{gap:5px}.vs-bar .ac button{min-height:32px;padding:6px 7px;font-size:11px}
 .vs-opts{grid-template-columns:1fr 1fr}.vs-opts:has(>:nth-child(3):last-child){grid-template-columns:repeat(3,1fr)}.vs-opts button{padding:9px 10px}.vs-panel kbd{display:none}}
-@media (max-width:374px){.vs-bar .vs-wx{display:none}}
+@media (max-width:640px){#root .vs-opts.vs-4th button{font-size:clamp(12px,3.6vw,15px);padding-left:8px;padding-right:6px}}#root .vs-opts.vs-4th small{display:block!important}
+@media (max-width:374px){.vs-bar .vs-wx{display:none}#root .vs-panel .vs-skip{font-size:12px}}
 `;

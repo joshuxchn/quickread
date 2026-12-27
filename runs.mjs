@@ -28,6 +28,7 @@ export function addRuns(js) {
   const edit = (what, src, fn) => { const m = find(what, src); js = js.slice(0, m.index) + fn(m) + js.slice(m.index + m[0].length); };
   const H = find("state", `const (${N})=\\{screen:"home",mode:"daily"`)[1], h = esc(H);
   const [, keep, whistle] = find("step end", `(${N})\\(\\),${h}\\.phase==="after"&&${N}>=${h}\\.whistle&&(${N})\\.whistle\\(\\)\\}`);
+  const prot = find("protection", `function (${N})\\(e\\)\\{if\\(${h}\\.phase!=="pre"\\|\\|${h}\\.prot===e\\|\\|`)[1];
   const cheer = find("crowd", `(${N})\\("them",\\.35\\),`)[1];
   edit("step", `__hitchTick\\(t\\);`, (m) => `if(__ruStep(t))return;${m[0]}`);
   // Words and points: a run is not graded like a throw.
@@ -53,7 +54,7 @@ export function addRuns(js) {
   edit("wind-up depth", `q=\\[26\\.65,-5-1\\.6\\*\\(1-\\(1-Math\\.min\\(1,t/\\.45\\)\\)\\*\\*3\\)\\]`, () => `q=[26.65,__bfCurve(sn,__bfFor(sn,r.ideal),t)]`);
   edit("wind-up under center", `const w=__hitchTime\\(P,i,type\\);\\s*if\\(w<\\.02\\)return false;`, () => `const w=Math.max(__hitchTime(P,i,type),__bfPlant(P,${H}.t));if(w<.02)return false;`);
 
-  const code = `\nvar __ruJ;const __rr={get rec(){return ${keep}},get end(){return ${whistle}},get cheer(){return ${cheer}}};\nconst __ru=${JSON.stringify(run)},__bf=${JSON.stringify(backfield)},__rk=${JSON.stringify(runBook)},__ey=${JSON.stringify(eyes)};\n${[helpers, engine, sight].map((f) => f.toString().replace(/^function \w+\(\) \{\n|\n\}$/g, "")).join("\n").replace(/\$(rec|end|cheer)\b/g, "__rr.$1").replace(/\$(game|hike|draw|route)\b/g, "__sg.$1")}\n`;
+  const code = `\nvar __ruJ;const __rr={get rec(){return ${keep}},get end(){return ${whistle}},get cheer(){return ${cheer}},get protect(){return ${prot}}};\nconst __ru=${JSON.stringify(run)},__bf=${JSON.stringify(backfield)},__rk=${JSON.stringify(runBook)},__ey=${JSON.stringify(eyes)};\n${[helpers, engine, sight].map((f) => f.toString().replace(/^function \w+\(\) \{\n|\n\}$/g, "")).join("\n").replace(/\$(rec|end|cheer|protect)\b/g, "__rr.$1").replace(/\$(game|hike|draw|route)\b/g, "__sg.$1")}\n`;
   const end = js.lastIndexOf("export{");
   return js.slice(0, end) + code + js.slice(end);
 }
@@ -244,12 +245,16 @@ function __ruTake(J) {
   const G = $game, P = G.P; if (G.mode !== "vs" || G.phase !== "live" || !P || P.ru || P.hitch || P.goRun || !__pkCan()) return null;
   return J.jsx("button", { type: "button", className: "btn ghost ru-go", onPointerDown: (e) => { e.stopPropagation(); if (G.phase === "live" && G.P === P && !P.hitch) { P.goRun = 1; $draw(); } }, children: "Run" }, "rugo");
 }
+// One button instead of the site's Base and Max protect pair: dark when they stay in.
+function __ruProtCan() { const G = $game, wait = typeof __moMay === "function" && __moMay(); return (G.phase === "pre" || wait) && (G.prot === "max" || G.P.look !== "empty"); }
+function __ruProt() { const G = $game, go = () => $protect(G.prot === "max" ? "base" : "max"); if (!__ruProtCan()) return; typeof __moWait === "function" && __moWait(go, "Protection") || go(); }
 function __ruButtons(J) {
   if (!__ruMine() && $game.phase !== "motion") return null;
   const wait = typeof __moMay === "function" && __moMay(), off = !__ruCan() && !(wait && $game.P.look !== "empty"), kbd = (k) => J.jsx("kbd", { "aria-hidden": "true", children: k }), list = __ruShown() ? __ruList() : null, now = off || !__ruCan() ? null : __rkNow();
   return J.jsxs(J.Fragment, { children: [
     J.jsxs("button", { type: "button", className: "btn ghost ru-hand", "data-run": now ? __rkName(now) : void 0, disabled: off, title: $game.P?.look === "empty" ? "No running back on this play" : now ? __rk[now.id].t : void 0, "aria-keyshortcuts": "H", onClick: (e) => { e.currentTarget.blur(); wait && __moWait(__ruGo, "Run") || __ruGo(); }, children: ["Run ", kbd("H")] }),
     J.jsxs("button", { type: "button", className: "btn ghost ru-aud", disabled: $game.phase !== "pre" && !wait, "aria-expanded": __ruShown(), "aria-keyshortcuts": "Q", onClick: (e) => { e.currentTarget.blur(); wait && __moWait(__ruAudible, "Audible") || __ruAudible(); }, children: ["Audible ", kbd("Q")] }),
+    J.jsxs("button", { type: "button", className: "btn ghost pr-b", disabled: !__ruProtCan(), "aria-pressed": $game.prot === "max", title: "The tight end and the back stay in to block", "aria-keyshortcuts": "P", onClick: (e) => { e.currentTarget.blur(); __ruProt(); }, children: ["Max protect ", kbd("P")] }),
     now && !list && J.jsx("p", { className: "ru-now", children: `Run: ${__rkName(now)}` }),
     list && J.jsx("div", { className: "ru-menu", role: "group", "aria-label": "Change the play", children: [J.jsxs("div", { className: "ru-tabs", role: "tablist", "aria-label": "Kind of play", children: [...__vs.groups().map((g) => J.jsx("button", { type: "button", role: "tab", "aria-selected": g.k === __vs.group, onClick: (e) => { if (e.detail) e.currentTarget.blur(); __ruTab(g.k); }, children: g.n }, g.k)), kbd("E")] }, "tabs"), ...list.map((x, i) => J.jsxs("button", { type: "button", "aria-pressed": x.on, className: x.on ? "on" : "", onClick: (e) => { if (e.detail) e.currentTarget.blur(); __ruPick(i); }, children: [__ruArt(J, x.art), J.jsxs("b", { children: [J.jsx("span", { children: x.n }), kbd(i + 1)] }), J.jsx("small", { children: x.t })] }, x.ck))] }),
   ] });
@@ -265,6 +270,9 @@ const __ruCss = "#root .ctrl .pre{flex-wrap:wrap}html.qfs #root .ctrl .pre>.btn{
   + "@media (max-width:400px) and (max-height:600px){.ru-menu .ru-art{height:30px}.ru-menu b{line-height:1.12}.ru-tabs button{min-height:28px;padding:6px 12px}html:not(.qfs) #root .stage:has(.vs-opts) .screen{width:calc(100% + 28px);max-height:calc(100vh - 384px)}#root .ctrl:has(.whistle){margin-top:4px;padding-top:0}#root .whistle{gap:8px 10px!important;margin-top:0;padding-top:0}#root .whistle .wcoach{margin:0!important;font-size:14px}}"
   + "@media (max-width:760px) and (min-height:481px){html.qfs #root .stage:has(.ru-menu){--strip:424px}html.qfs #root .stage>.ctrl:has(.ru-menu){max-height:none}html.qfs .ru-menu{order:9}}"
   + "@media (max-height:480px){#root .ctrl .pre>.btn{padding-left:4px;padding-right:4px;font-size:14px;white-space:nowrap;min-width:max-content}.ru-menu{order:9;grid-template-columns:auto repeat(5,minmax(0,1fr))}.ru-tabs{grid-column:1;grid-row:1/span 3;flex-direction:column;align-items:stretch;gap:0;padding:0}.ru-tabs button{min-height:0;flex:1 1 0;padding:0 10px;text-align:left}.ru-tabs kbd{display:none}.ru-menu>button{padding:4px 8px}.ru-menu small{display:none}.ru-menu b{font-size:12px}.ru-menu .ru-art{height:54px}html.qfs #root .stage:has(.ru-menu){--strip:122px}html.qfs #root .stage>.ctrl:has(.ru-menu){flex-wrap:wrap;max-height:none}html.qfs #root .stage>.ctrl .pre:has(.ru-menu){flex:1 1 100%;max-width:none;order:-2}#root .stage>.ctrl:has(.ru-menu) .prot,#root .ctrl .pre:has(.ru-menu)>.btn{display:none}}"
+  // Six buttons: one row where there is room, else three over three.
+  + "html.vs #root .ctrl .prot{display:none!important}#root .ctrl .pre>.pr-b[aria-pressed=true]{background:var(--ink)!important;color:var(--bg)!important;border-color:var(--ink)!important}#root .ctrl .pre>.pr-b[aria-pressed=true] kbd{color:inherit;border-color:currentColor}"
+  + "@media (max-width:1100px) and (min-height:481px){html.vs #root .ctrl .pre:has(.pr-b):not(:has(.ru-menu)){display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}html.vs #root .ctrl .pre:has(.pr-b):not(:has(.ru-menu))>.btn{min-height:46px;font-size:clamp(12px,3.7vw,14px)!important}html.vs #root .ctrl .pre>.ru-now{grid-column:1/-1}#root .ctrl .pre:has(.ru-menu)>:is(.pr-b,.pa-b){display:none}}";
 if (typeof document !== "undefined" && document.head) {
   const css = document.createElement("style");
   css.textContent = __ruCss;
