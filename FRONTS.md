@@ -3,9 +3,9 @@
 `fronts.mjs`, loaded by `versus.mjs`. All calls and weights are at the top of the file. Both teams' defenses use it. The daily, 1v1 and the tutorial do not.
 
 ## Blitzes
-- **Corner blitz** (new, from Pro up): the outside corner leaves his man, or the nickel leaves the slot. He sneaks in a step or two before the snap and comes late around the edge. A safety covers for him from far away, so the man he left is the quick answer.
+- **Corner blitz** (new): the outside corner leaves his man (Pro and up), or the nickel leaves the slot (all levels). He sneaks in a step or two before the snap and comes late around the edge. A safety covers for him from far away, so the man he left is the quick answer.
 - **Linebacker blitz**: gets there about 10% faster than before (6% on Rookie). A safety or a nickel is still a touch faster. An outside corner has farther to run.
-- **Size**: four (sometimes with a nickel or corner in place of an end), five, six or seven. Two extra men and all-out blitzes come more on third down, near the goal line and when protecting a late lead; less on first down and when far behind. Rookie sees six less often, and no corner blitz.
+- **Size**: four (sometimes with a nickel or corner in place of an end), five, six or seven. Two extra men and all-out blitzes come more on third down, near the goal line and when protecting a late lead; less on first down and when far behind. Rookie sees six less often, and never an outside corner.
 - After a sack the game says how many came and whether anyone was deep.
 - Your own Blitz button follows the same rules.
 
@@ -26,3 +26,14 @@ Linebackers over the center, extra man on one side, one corner up, line shifted,
 - Behind a nickel blitz a safety comes down, behind a corner blitz one rolls over the top: [zone blitz basics](https://bleacherreport.com/articles/2102559-nfl-101-breaking-down-the-basics-of-the-zone-blitz).
 
 Not found, so my own numbers: arrival time by position, how often a line passes a stunt off, and how often Seattle blitzes its corners.
+
+## Measured (simulated snaps, one in three a third down)
+| | before | now |
+|---|---|---|
+| Pro: men rushing 4 / 5 / 6 / 7 | 39 / 19 / 36 / 7% | 63 / 26 / 8 / 3% |
+| Pro: linebacker, nickel, safety, corner arrive | 3.14, 3.05, 3.13 s, never | 2.82, 2.75, 2.81, 2.81 s |
+| Macdonald: blitz rate, corner or nickel in all | 32%, nickel only | 29%, an outside corner on 8% of snaps |
+| Pro sacks, right read two times in three | 5.0% of 1248 | 4.7% of 664 |
+| Macdonald sacks, same | 6.4% of 816 | 7.1% of 396 |
+
+Before, a spare linebacker rushed by mistake in some man coverages, which is why six came so often. He covers now.

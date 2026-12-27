@@ -239,12 +239,12 @@ export function versus(G) {
     v.stage = "cpu"; show(sn, "cpu"); mark();
     const P = h.P, L = levels[v.level], cov = sn.cov, fit = G.works[sn.ck]?.[cov] ?? .3;
     // The better your call suits the play, the harder his read. A blitz hurries him.
-    const heat = P.pk.fam === "blitz", n = P.defs.filter((d) => d.role.r).length, read = clamp(L.read + .25 * (fit - .4) - (heat ? [0, .04, .08][clamp(n - 5, 0, 2)] : 0) + (v.last === id ? .06 : 0), .25, .8);
+    const heat = P.pk.fam === "blitz", n = P.defs.filter((d) => d.role.r).length, read = clamp(L.read + .25 * (fit - .4) - (heat ? [0, .04, .08][clamp(n - 5, 0, 2)] - (v.level === "mac" ? .06 : 0) : 0) + (v.last === id ? .06 : 0), .25, .8);
     v.last = id;
     const list = P.recs.map((r, i) => ({ r, i })).filter((x) => !x.r.blk), best = list.find((x) => x.r.g === "B"), rest = list.filter((x) => x !== best);
     const cover = () => pickOf(rest, rest.map((x) => ({ A: 3, C: 1.6, T: .5 })[x.r.g] ?? 1)), roll = rnd();
     let to, late = 0;
-    if (rnd() < (heat ? [.09, .14, .18][clamp(n - 5, 0, 2)] : P.fr?.free ? .09 : .05)) to = null;                                   // holds it and gets sacked
+    if (rnd() < (heat ? [.09, .14, .18][clamp(n - 5, 0, 2)] - (v.level === "mac" ? .04 : 0) : P.fr?.free ? .09 : .05)) to = null;                                   // holds it and gets sacked
     else if (rnd() < .04) { to = cover(); late = .6; }                            // forces it late, often picked off
     else if (roll < read) to = best;
     else if (roll < read + (1 - read) * .28 && P.ck) to = "dump";
