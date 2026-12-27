@@ -132,8 +132,8 @@ function __ruPlan(P, level, share, call, past = []) {
   else if (b.who === "around") { k.way = [from, [from[0] + 1.5, from[1] - 1.2], [-5, -6], [-3, -6.1]]; const l = k.way.reduce((a, p, i) => i ? a + Math.hypot(p[0] - k.way[i - 1][0], p[1] - k.way[i - 1][1]) : 0, 0); k.mesh = Math.max(1.15, .2 + l / 8); k.qb = [[0, ...q0], [.55, -.6, gun ? -5.4 : -4.4], [k.mesh, -2, -5.4], [k.mesh + .3, -2.1, -5.4]]; }
   else if (call.id === "toss") { k.mesh = .81; k.way = [from, [2, from[1] + .1], [4.6, from[1] + .5]]; k.toss = .24; k.qb = [[0, ...q0], [.24, -.1, q0[1] - .9], [.8, -.5, q0[1] - 1.6]]; }
   else {
-    const late = b.block === "pass" ? .42 : 0, step = b.step ? .24 : 0, wide = b.block === "reach" ? 1.1 : 0, to = gun ? [-1.25, -5] : [.8 + wide, bf === "p" ? -5.1 : -5];
-    k.mesh = (gun ? .5 : bf === "p" ? .6 : bf === "u" ? .68 : .78) + late + step; k.way = [from, ...(b.step ? [[from[0] - (gun ? .7 : 1.3), from[1] + .25]] : []), to]; k.wait = late + .08;
+    const late = b.block === "pass" ? .42 : 0, step = b.step ? .27 : 0, wide = b.block === "reach" ? 1.1 : 0, to = gun ? [-1.25, -5] : [.8 + wide, bf === "p" ? -5.1 : -5];
+    k.mesh = (gun ? .5 : bf === "p" ? .6 : bf === "u" ? .68 : .78) + late + step; k.way = [from, ...(b.step ? [[from[0] - (gun ? .5 : .9), from[1] + .25]] : []), to]; k.wait = late + .08;
     const y = gun ? -5.5 : to[1] + .35; k.qb = [[0, ...q0], ...(late ? [[.4, 0, gun ? -5.9 : -5.4]] : []), [k.mesh, to[0] - (gun ? -1 : .95), y], [k.mesh + .16, to[0] - (gun ? -1 : .95), y - .1]];
   }
   // The defense: how fast each man is and how long he needs to see it is a run. Pullers and a play they know give it away.
@@ -202,6 +202,7 @@ function __ruStep(t) {
     if (qb) { const l = k.qb, i = Math.max(1, l.findIndex((x) => x[0] > t)), a = l[i - 1], e = l[i] ?? a, u = e === a ? 1 : __ruEase((t - a[0]) / (e[0] - a[0])), was = b.p; b.p = [X(a[1] + (e[1] - a[1]) * u), a[2] + (e[2] - a[2]) * u]; k.v = [0, 0]; }
     else {
       const w0 = k.even ? 0 : k.wait ?? .08, u = Math.max(0, (t - w0) / (k.mesh - w0)), l = k.way, len = l.map((p, i) => i ? Math.hypot(p[0] - l[i - 1][0], p[1] - l[i - 1][1]) : 0), all = len.reduce((a, x) => a + x, 0); let d = all * (k.even ? u : u ** (k.toss || k.play.who === "around" ? 1.2 : 1.35)), i = 1;
+      if (k.play.step) d = u < .42 ? len[1] * __ruEase(u / .42) : len[1] + len[2] * Math.min(1, (u - .42) / .58) ** 1.6;   // the counter step: he plants his foot before he comes back
       while (i < l.length - 1 && d > len[i]) d -= len[i++]; const f = Math.min(1, d / (len[i] || 1)), was = b.p; b.p = [X(l[i - 1][0] + (l[i][0] - l[i - 1][0]) * f), l[i - 1][1] + (l[i][1] - l[i - 1][1]) * f];
       k.v = [(b.p[0] - was[0]) / dt, (b.p[1] - was[1]) / dt];
     }
@@ -247,6 +248,13 @@ function __ruRoom(P, k, dt) {
     const a = all[i], b = all[j], x = b.p[0] - a.p[0], y = b.p[1] - a.p[1]; if (Math.abs(x) > out || Math.abs(y) > out) continue;
     const l = Math.hypot(x, y); if (l >= out || l < 1e-5) continue; const c = a === car || b === car; if (c && (a.side !== b.side || k.done || $game.t < k.mesh + .1)) continue;
     const m = Math.min((out - l) / 2, 2.6 * dt), nx = x / l, ny = y / l, w = c ? (a === car ? [.4, 1.6] : [1.6, .4]) : [1, 1]; a.p = [a.p[0] - nx * m * w[0], a.p[1] - ny * m * w[0]]; b.p = [b.p[0] + nx * m * w[1], b.p[1] + ny * m * w[1]];
+  }
+  // The runner squeezes past a blocked man, and past one who just missed him, never through him.
+  const t = $game.t; if (k.done || t < k.mesh + .1) return;
+  const l = Math.hypot(...k.v), f = l > .5 ? [k.v[0] / l, k.v[1] / l] : [0, 1];
+  for (const [d, m] of k.st) {
+    const x = d.p[0] - car.p[0], y = d.p[1] - car.p[1], on = x * f[0] + y * f[1], off = x * f[1] - y * f[0]; if (!m.held && t >= m.miss || d.whiff || on > 2 || on < -.7 || Math.abs(off) > .75) { if (on < -.7 || on > 2.5) m.gap = 0; continue; }
+    const S = m.gap ||= Math.sign(off) || 1, g = Math.min(.75 - S * off, 3.6 * dt), a = S * g * f[1], b = -S * g * f[0]; if (g <= 0) continue; d.p = [d.p[0] + a * .7, d.p[1] + b * .7]; if (m.held) { const e = m.held.e; e.p = [e.p[0] + a * .6, e.p[1] + b * .6]; } car.p = [car.p[0] - a * .3, car.p[1] - b * .3];
   }
 }
 // A man building up speed toward a spot. s holds his speed.
