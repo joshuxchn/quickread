@@ -9,7 +9,7 @@ export const run = {
   tackle: { DL: .8, LB: .82, S: .7, CB: .66 }, second: .1, juke: .28,   // chance the tackle sticks, more for each man after the first, less right after a sharp cut
   reach: .95,
   levels: { rookie: [.96, 1.08], pro: [1, 1], allpro: [1.01, .99], mac: [1.015, .98] },   // defenders' speed, length of the blocks
-  levelsCpu: { rookie: [1, 1.02], pro: [1, 1], allpro: [.98, 1.06], mac: [.955, 1.15] },      // the same when the computer has the ball and these are your men
+  levelsCpu: { rookie: [1, 1.02], pro: [1, 1], allpro: [.98, 1.06], mac: [.965, 1.1] },      // the same when the computer has the ball and these are your men
   qb: { top: 7, near: 1.7, see: { man: 1.15, spy: 0, zone: .05, deep: .25 } },   // the quarterback past the line: top speed, how close a man is when he slides, seconds before each kind of defender comes for him
   keyed: .5,                                  // how much sooner they react if you run nearly every play
 };

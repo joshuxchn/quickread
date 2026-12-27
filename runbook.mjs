@@ -21,12 +21,12 @@ export const backfield = {
 export const runBook = {
   iz: { n: "Inside zone", t: "Best against few up front", from: "gpui", aim: 1.5, read: [-3.6, 3.2], block: "zone", slow: { LB: -.12, S: -.25 }, w: 24 },
   oz: { n: "Outside zone", t: "Best against man coverage", from: "gpui", aim: 5.4, read: [-4.8, 4.6], via: [[2.6, -4.3]], block: "reach", w: 20 },
-  power: { n: "Power", t: "Best against a loaded front", from: "gpui", aim: 4, read: [-2.2, 2.4], block: "gap", pull: { BG: "lead" }, slow: { DL: .15, LB: .42, S: .15 }, w: 15 },
+  power: { n: "Power", t: "Best against a loaded front", from: "gpui", aim: 4, read: [-2.2, 2.4], block: "gap", pull: { BG: "lead" }, slow: { DL: .2, LB: .56, S: .3 }, w: 15 },
   counter: { n: "Counter", t: "Best when they chase", from: "gpui", aim: 4.4, read: [-2, 2.2], block: "gap", pull: { BG: "kick", BT: "lead" }, step: 1, slow: { DL: .25, LB: .6, S: .4 }, fool: .55, w: 12 },
   trap: { n: "Trap", t: "Best against a hard rush", from: "gpui", aim: .9, read: [-1.2, 1.4], block: "gap", pull: { BG: "trap" }, slow: { DL: .3, LB: .2 }, w: 7 },
   toss: { n: "Toss", t: "Best with safeties deep", from: "pui", aim: 8.6, read: [-2.6, 3.6], via: [[6.4, -5.2]], block: "reach", pull: { PT: "lead", PG: "lead" }, crack: 1, slow: { LB: -.08, S: -.25, CB: -.4 }, w: 9 },
   draw: { n: "Draw", t: "Best when they drop deep", from: "gp", aim: .8, read: [-2.8, 2.8], block: "pass", slow: { DL: .8, LB: .75, S: .5, CB: .2 }, w: 3 },
-  jet: { n: "Jet sweep", t: "Best against a packed middle", from: "gpui", aim: 8.6, read: [-3, 4], via: [[5, -3.4]], block: "reach", who: "jet", slow: { S: -.15, CB: -.2 }, w: 7 },
+  jet: { n: "Jet sweep", t: "Best against a packed middle", from: "gpui", aim: 8.6, read: [-3, 4], via: [[5, -3.4]], block: "reach", who: "jet", slow: { LB: -.12, S: -.3, CB: -.4 }, w: 7 },
   around: { n: "End around", t: "Best when they chase", from: "gpui", aim: 8.8, read: [-3, 4], via: [[5, -5]], block: "away", pull: { PG: "lead" }, who: "around", slow: { DL: .3, LB: .15, S: .15 }, fool: .75, w: 3 },
   sneak: { n: "QB sneak", t: "Best for one yard", from: "ui", aim: .7, read: [-.8, .8], block: "wedge", who: "qb", w: 0 },
   qdraw: { n: "QB draw", t: "Best when they drop deep", from: "g", aim: .8, read: [-2.8, 2.8], block: "pass", who: "qb", slow: { DL: .7, LB: .5, S: .4, CB: .2 }, w: 2 },
@@ -233,7 +233,7 @@ function __ruAim(P, k, t) {
   const b = k.who.p, to = __ruLane(P, k, t), x = k.X(to[0]) - b[0], y = Math.max(.35, to[1] - b[1]) * (k.via.length ? Math.sign(to[1] - b[1]) || 1 : 1), l = Math.hypot(x, y) || 1; k.dir = k.next = [x / l, y / l];
   // Patient until he is close, never on the heels of the man leading him.
   const lead = k.blk.find((q) => q.lead && !q.off && !q.until && Math.hypot(q.e.p[0] - b[0], q.e.p[1] - b[1]) < 1.35 && (q.e.p[0] - b[0]) * k.dir[0] + (q.e.p[1] - b[1]) * k.dir[1] > 0);
-  return lead ? 5.4 : k.play.who === "jet" || k.play.who === "around" ? 7.9 : k.via.length ? 6.8 : k.id === "sneak" ? 3.4 : b[1] < -2 ? 6.5 : 7.4;
+  return lead ? 5.4 : k.play.who === "jet" || k.play.who === "around" ? 7.5 : k.via.length ? 6.8 : k.id === "sneak" ? 3.4 : b[1] < -2 ? 6.5 : 7.4;
 }
 // Nobody stands inside anybody: men who are too close slide apart.
 function __ruRoom(P, k, dt) {
