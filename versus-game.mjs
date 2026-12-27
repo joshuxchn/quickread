@@ -142,14 +142,16 @@ export function versus(G) {
     const prot = h.prot, chip = h.chip; h.snaps[h.i] = sn; h.prot = ""; G.prot(prot || "base"); if (!h.prot) { h.prot = " "; G.prot("base"); }
     h.chip = chip; return true;
   }
+  // Against a blitz with one quick answer, or too fast for a long route, any depth will do: do not hunt for a play that cannot exist.
+  const deepOk = (want, k) => { const c = D.calls[k]; return c && (c.hot || (c.fam === "blitz" && want[0] > (v.level === "mac" ? 8 : 17))) ? null : want; };
   function yourPlan() {
     const sit = situation(), want = band(sit, levels[v.level].mix);
     if (v.level !== "mac") {   // coverage and pressure once per snap, at the odds the card shows
       const fm = pickOf(G.fms, G.fmOdds(sit)), cov = COV[+pick(G.covOdds(sit, fm))], pz = PZ[+pick(G.pzOdds(sit, cov, fm))], call = D.fronts.fit(cov, pz, sit, v.level, rnd, v.calls);
-      return { sit, want, fm, cov, pz, ...(call ? { call } : {}) };
+      return { sit, want: deepOk(want, call), fm, cov, pz, ...(call ? { call } : {}) };
     }
     const w = D.weights(sit, { hist: v.hist, calls: v.calls, mood: v.mood }), [pr, pm] = macOdds(w);
-    return { sit, want, call: pick(w), pr, pm };
+    const call = pick(w); return { sit, want: deepOk(want, call), call, pr, pm };
   }
   // The next play is drawn in small pieces while you read the result, so there is no wait.
   function prepare() {
@@ -208,7 +210,8 @@ export function versus(G) {
         best = draw({ ...o, call: same[Math.floor(rnd() * same.length)] ?? o.call }, 250, best);
       }
       if (best.q > 1) best = draw({ ...o, want: null }, 250, best);
-      if (!best.sn) best = draw({ ...o, want: null }, 600, best);
+      if (!best.sn) best = draw({ ...o, want: null }, 300, best);
+      if (!best.sn) best = draw({ sit: o.sit }, 600, best);
       made = null; clearTimeout(timer);
       const sn = best.sn ?? best.any;
       if (sn.dc) { v.calls.push(sn.dc); if (v.calls.length > 8) v.calls.shift(); }
