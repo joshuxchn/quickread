@@ -16,7 +16,7 @@ export function versus(G) {
     two: { n: "Two deep", t: "Takes away long throws, gives up short ones", ids: { cloud2: 3, tampa: 2, six: 3, quarters: 2 }, mix: [.66, .28, .06] },
     one: { n: "One deep", t: "Balanced", ids: { spin: 3, spinWeak: 2, mugSim: 1 }, mix: [.5, .34, .16] },
     man: { n: "Man", t: "Tight on everyone, weak to crossing routes", ids: { robber: 3, man2: 2 }, mix: [.48, .36, .16] },
-    blitz: { n: "Blitz", t: "Less time to throw, fewer men in coverage", ids: { nail: 3, nailSafety: 2, pick: 2, mugZero: 1 }, mix: [.5, .3, .2] },
+    blitz: { n: "Blitz", t: "Less time to throw, fewer men in coverage", ids: { nick3: 3, dogm: 3, fire: 2, dbl: 1 }, mix: [.5, .3, .2] },
   };
   const D = G.defense, rnd = Math.random;
   const clamp = (x, a, b) => Math.min(b, Math.max(a, x));
@@ -61,8 +61,8 @@ export function versus(G) {
   // One attempt at a snap. o: { sit, call (a Macdonald call), pr, pm, ck, fm, mir }
   function sketch(o) {
     const { sit } = o, L = levels[v.level], fm = o.fm ?? (o.call ? pickOf(G.fms, G.fmOdds(sit).map((x, i) => (i === 2 ? x * .5 : x))) : pickOf(G.fms, G.fmOdds(sit)));
-    const npr = G.covOdds(sit, fm), c = o.call && D.calls[o.call], cov = c ? c.cov : COV[+pick(npr)];
-    const pz = c ? (c.fam === "sim" ? "sim" : c.fam === "blitz" ? "show" : "none") : PZ[+pick(G.pzOdds(sit, cov, fm))];
+    const npr = G.covOdds(sit, fm), c = o.call && D.calls[o.call], cov = c ? c.cov : o.cov ?? COV[+pick(npr)];
+    const pz = c ? (c.fam === "sim" ? "sim" : c.fam === "blitz" ? "show" : "none") : o.pz ?? PZ[+pick(G.pzOdds(sit, cov, fm))];
     let list = o.ck ? [o.ck] : sit.g <= 20 ? G.redPlays.filter((k) => fm === "eleven" || "DS".includes(G.book[k].f)) : fm === "eleven" ? G.plays : G.fits[fm];
     if (!o.ck) {
       const recent = v.used.slice(-8);
@@ -72,10 +72,10 @@ export function versus(G) {
     const ck = list[Math.floor(rnd() * list.length)], pr = o.pr ?? npr;
     return G.flags([{
       i: 0, fm, sit: { ...sit }, cov, pr, pz: cov === "c0" && pz === "sim" && !c ? "show" : pz, force: pz !== "none" ? 1 : 0, pm: o.pm ?? G.pmOdds(sit, npr, fm), ck,
-      diff: L.diff, disg: c ? !!c.rot : rnd() < L.disg, mir: o.mir ?? rnd() < .5, seed: Math.floor(rnd() * 1e9), v: 8, xt: L.xt, fc: 1, sq: 1, sh: 1, vy: 1, cr: 1, rz: 1, bt: 1,
-      hz: 1, hk: L.hk, hr: L.hr,
+      diff: L.diff, disg: c && (c.rot || !c.g || v.level === "mac") ? !!c.rot : rnd() < L.disg, mir: o.mir ?? rnd() < .5, seed: Math.floor(rnd() * 1e9), v: 8, xt: L.xt, fc: 1, sq: 1, sh: 1, vy: 1, cr: 1, rz: 1, bt: 1,
+      hz: 1, hk: L.hk, hr: L.hr, ...(o.ex ?? D.fronts.extras(sit, v.level, rnd, pz, cov)),
       ...(c ? { dc: o.call, ...(c.cv ? { cv: c.cv } : {}), ...(c.press ? { bz: o.call } : {}), ...(c.rot ? { rt: o.call, lr: .45 + rnd() * .2 } : {}) } : {}),
-      ...(["c0", "c1", "c2m"].includes(cov) && rnd() < (c ? .7 : .4) ? { cb: 1 } : {}),
+      ...(["c0", "c1", "c2m"].includes(cov) && rnd() < (c && !c.g ? .7 : .4) ? { cb: 1 } : {}),
     }], 1e3)[0];
   }
   // How far downfield the open man should be: short, medium or long, in the share real games throw them.
@@ -144,7 +144,10 @@ export function versus(G) {
   }
   function yourPlan() {
     const sit = situation(), want = band(sit, levels[v.level].mix);
-    if (v.level !== "mac") return { sit, want };
+    if (v.level !== "mac") {   // coverage and pressure once per snap, at the odds the card shows
+      const fm = pickOf(G.fms, G.fmOdds(sit)), cov = COV[+pick(G.covOdds(sit, fm))], pz = PZ[+pick(G.pzOdds(sit, cov, fm))], call = D.fronts.fit(cov, pz, sit, v.level, rnd, v.calls);
+      return { sit, want, fm, cov, pz, ...(call ? { call } : {}) };
+    }
     const w = D.weights(sit, { hist: v.hist, calls: v.calls, mood: v.mood }), [pr, pm] = macOdds(w);
     return { sit, want, call: pick(w), pr, pm };
   }
@@ -201,7 +204,7 @@ export function versus(G) {
       const o = made.o; let best = made.best;
       if (best.q > 1) best = draw(o, 350, best);
       if (best.q > 1 && o.call) {                                                // same kind of call, so his mix stays true
-        const kind = D.kind(D.calls[o.call]), same = Object.keys(D.calls).filter((k) => k !== o.call && D.kind(D.calls[k]) === kind && !v.calls.slice(-2).includes(k));
+        const kind = D.kind(D.calls[o.call]), mac = v.level === "mac", same = Object.keys(D.calls).filter((k) => k !== o.call && (mac ? D.calls[k].w > 0 : D.calls[k].g && D.calls[k].cls === D.calls[o.call].cls && D.calls[k].cov === o.cov) && D.kind(D.calls[k]) === kind && !v.calls.slice(-2).includes(k));
         best = draw({ ...o, call: same[Math.floor(rnd() * same.length)] ?? o.call }, 250, best);
       }
       if (best.q > 1) best = draw({ ...o, want: null }, 250, best);
@@ -224,7 +227,7 @@ export function versus(G) {
   function call(id) {
     if (!v || v.stage !== "call") return;
     document.activeElement?.blur?.();
-    const base = v.cpuSn, dc = pick(myCalls[id].ids), sit = base.sit;
+    const base = v.cpuSn, sit = base.sit, dc = id === "blitz" ? D.fronts.blitz(sit, v.level, rnd) : pick(myCalls[id].ids);
     const want = band(sit, myCalls[id].mix);
     // Keep the play that is on screen. Give up the depth first, then the exact call.
     const keep = { sit, ck: base.ck, fm: base.fm, mir: base.mir };
@@ -236,12 +239,12 @@ export function versus(G) {
     v.stage = "cpu"; show(sn, "cpu"); mark();
     const P = h.P, L = levels[v.level], cov = sn.cov, fit = G.works[sn.ck]?.[cov] ?? .3;
     // The better your call suits the play, the harder his read. A blitz hurries him.
-    const heat = P.pk.fam === "blitz", read = clamp(L.read + .25 * (fit - .4) - (heat ? .06 : 0) + (v.last === id ? .06 : 0), .25, .8);
+    const heat = P.pk.fam === "blitz", n = P.defs.filter((d) => d.role.r).length, read = clamp(L.read + .25 * (fit - .4) - (heat ? [.04, .07, .1][clamp(n - 5, 0, 2)] : 0) + (v.last === id ? .06 : 0), .25, .8);
     v.last = id;
     const list = P.recs.map((r, i) => ({ r, i })).filter((x) => !x.r.blk), best = list.find((x) => x.r.g === "B"), rest = list.filter((x) => x !== best);
     const cover = () => pickOf(rest, rest.map((x) => ({ A: 3, C: 1.6, T: .5 })[x.r.g] ?? 1)), roll = rnd();
     let to, late = 0;
-    if (rnd() < (heat ? .13 : .05)) to = null;                                   // holds it and gets sacked
+    if (rnd() < (heat ? [.11, .15, .18][clamp(n - 5, 0, 2)] : P.fr?.free ? .09 : .05)) to = null;                                   // holds it and gets sacked
     else if (rnd() < .04) { to = cover(); late = .6; }                            // forces it late, often picked off
     else if (roll < read) to = best;
     else if (roll < read + (1 - read) * .28 && P.ck) to = "dump";
@@ -312,7 +315,7 @@ export function versus(G) {
     record(e, P, yds);
     v.drv.n++; v.drv.y += yds;
     const name = `${P.con.n} against ${P.pk.name || coverName(P)}`;
-    v.lastPlay = e.run ? `You handed off against ${P.pk.name || coverName(P)}.` : `${p === "you" ? "You ran" : "They ran"} ${name}.`;
+    v.lastPlay = e.run ? `You handed off against ${P.pk.name || coverName(P)}.` : `${p === "you" ? "You ran" : "They ran"} ${name}.${__blLine(P, e)}`;
     let used = 6, over = false; v.msg = "";
     const hurry = (v.q === 2 || v.q === 4) && v.clk <= 120, sent = `${v.drv.n} play${v.drv.n === 1 ? "" : "s"}, ${v.drv.y} yards`;
     if (e.td || (!sack && !inc && e.kind !== "int" && yds >= d.g)) { score(p, 7, `Touchdown, ${sent}`); turnover(70, p === "you" ? "Touchdown!" : "Touchdown, computer."); over = true; }

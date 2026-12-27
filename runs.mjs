@@ -100,7 +100,7 @@ function __ruStep(t) {
   else {
     const u = lim((t - k.done.t) / .22, 0, 1), d = k.done; b.p = [d.a[0] + (d.b[0] - d.a[0]) * u, d.a[1] + (d.b[1] - d.a[1]) * u];
   }
-  __ruBlocks(P, k, t, dt); __ruChase(P, k, t, dt);
+  __blSlant(P, k, t, dt); __ruBlocks(P, k, t, dt); __ruChase(P, k, t, dt);
   if (t >= c.mesh) G.bp = [b.p[0] + .35, b.p[1], 1.15, 1, 0];
   G.camT = Math.max(0, Math.min(b.p[1] - 11, Math.max(0, P.g - 12))); G.k = (G.k || 0) + 1;
   $rec(); if (t >= G.whistle) $end.whistle();
@@ -172,7 +172,7 @@ function __ruBlocks(P, k, t, dt) {
       // Get between him and the runner.
       const l = Math.hypot(b[0] - d.p[0], b[1] - d.p[1]) || 1, to = [d.p[0] + (b[0] - d.p[0]) / l * .6, d.p[1] + (b[1] - d.p[1]) / l * .6];
       x.e.p = __ruTo(p, to, x.sp, dt);
-      if (Math.hypot(d.p[0] - x.e.p[0], d.p[1] - x.e.p[1]) < 1.05) { const h = x.deep ? c.holdDown : c.hold; m.held = x; x.t = t; x.until = t + (h[0] + h[1] * k.rnd()) * k.lv[1]; const s = k.spans; s.get(d) ?? s.set(d, []); s.get(x.e) ?? s.set(x.e, []); s.get(d).push([t, 1e9]); s.get(x.e).push([t, 1e9]); }
+      if (Math.hypot(d.p[0] - x.e.p[0], d.p[1] - x.e.p[1]) < 1.05 && !__blHeld(P, d, t)) { const h = x.deep ? c.holdDown : c.hold; m.held = x; x.t = t; x.until = t + (h[0] + h[1] * k.rnd()) * k.lv[1]; const s = k.spans; s.get(d) ?? s.set(d, []); s.get(x.e) ?? s.set(x.e, []); s.get(d).push([t, 1e9]); s.get(x.e).push([t, 1e9]); }
       else if (t > 3.2 || d.p[1] < p[1] - 2.5) x.off = 1;
       continue;
     }
@@ -219,7 +219,7 @@ function __ruGrade(P, e) {
   return { tag: first ? "G" : e.yds >= 4 ? "G" : "M", dime: false, read: 0, timing: 0, touch: 0, eyes: 0, conv: 0, mot: 0, hit: 0, prot: 0, pts: e.yds, head: `Handoff. ${__ruYards(e)}.`, ban: e.td ? "Touchdown" : first ? "First down" : __ruYards(e), sub: "" };
 }
 function __ruSay(P, e) {
-  const n = e.box ?? 6, b = e.have ?? 5, many = `They had ${n} men up close and you had ${b} to block them: ` + (n <= b ? "enough, so a run made sense." : "more than you could block.");
+  const n = e.box ?? 6, b = e.have ?? 5, many = `They had ${n} men up close and you had ${b} to block them: ` + (n <= b ? "enough, so a run made sense." : "more than you could block.") + __blRunSay(P);
   return `${e.td ? "He took it all the way." : e.yds >= P.need ? `${__ruYards(e)}, and a first down.` : `${__ruYards(e)}.`} ${many}`;
 }
 function __ruCard(J, P, e) {
