@@ -243,8 +243,15 @@ export function bodies(sp) {
       b.z = 5.6; b.lean = 14; b.L = [1.6, -2.2, 0]; b.R = [-1, 2, 0];
       b.la = [[3, 1.2, -2.6], [5, .6, -2.6], [4.4, .8, -2.8], [1.4, 2.4, -4]][n]; b.ra = [[3, -1, -2.8], [5.2, -.4, -2.8], [2.6, 0, -3.4], [.8, .4, -4.6]][n]; if (n < 2) b.ball = "r"; if (n === 3) { b.sh = -22; b.lean = 18; }
     },
+    // Play action: the ball goes into his belly, rides along with him, and comes back out to the far hip. It never leaves the quarterback's hands.
+    // m.d: the side the camera sees, so the ball is on that side.
+    fake(b, n, m) {
+      b.z = [5.6, 5.4, 5.4, 5.6][n]; b.lean = [12, 17, 14, 8][n]; b.L = [1.6, -2.2, 0]; b.R = [-1, 2, 0]; b.ball = "r";
+      b.la = [[3.2, 1.4, -2.4], [4.8, 1, -2.6], [4.2, .6, -3], [2.4, 2.6, -3]][n]; b.ra = [[3.2, -1, -2.6], [5, -.4, -2.8], [3.4, 1, -3.2], [2, .6, -3.4]][n]; if (n > 1) b.sh = [0, 0, 14, 30][n];
+      if (m.d < 0) { const y = ([a, c, d]) => [a, -c, d], a = b.la, l = b.L; b.la = y(b.ra); b.ra = y(a); b.L = y(b.R); b.R = y(l); b.sh *= -1; b.ball = "l"; }
+    },
     // The runner's pocket for the ball: elbow nearest the quarterback up, other arm low. m.d: the side the ball comes from. Then both arms clamp down.
-    take(b, n, m) { const d = m.d || 1, hi = d > 0 ? "ra" : "la", lo = d > 0 ? "la" : "ra"; stride(b, m.f / 8, .4); b.lean = 15; b[hi] = n ? [2.8, -d * 2, -2.4] : [3.4, -d * 2.4, -.3]; b[lo] = n ? [2.8, d * 1.6, -3.2] : [3, d * 1.6, -4]; b.sh = 0; if (n) { b.ball = "r"; b.lean = 20; b.nod = 1; } },
+    take(b, n, m) { const d = m.d || 1, hi = d > 0 ? "ra" : "la", lo = d > 0 ? "la" : "ra"; stride(b, m.f / 8, .4); b.lean = 15; b[hi] = n ? [2.8, -d * 2, -2.4] : [3.4, -d * 2.4, -.3]; b[lo] = n ? [2.8, d * 1.6, -3.2] : [3, d * 1.6, -4]; b.sh = 0; if (n) { if (n < 2) b.ball = "r"; b.lean = 20; b.nod = 1; } },
     point(b, n) { b.ra = n === 0 ? b.ra : n === 1 || n === 3 ? [.6, 1.4, 5.8] : [6.2, .4, .2]; b.L[1] = -2.2; b.R[1] = 2.2; },
     cheer(b, n) { b.up = n * 2; b.la = [.4, -1.6, 5.8]; b.ra = [.4, 1.6, 5.8]; if (n) { b.L[2] = .6; b.R[2] = 1.2; } },
     // "No catch": arms crossing low and wide.
@@ -289,7 +296,7 @@ export function bodies(sp) {
     };
     const arm = (p, dark) => { line(p.a, p.el, dark ? "j" : "J", 2); line(p.el, p.end, dark ? "k" : "K", 2); };
     // The ball: in his hand, or tucked under an arm.
-    const hold = b.ball && o.ball !== false ? b.ball : "", spot = hold === "tl" ? la.end : ra.end, bally = hold && (hold[0] === "t" || spot[2] < chest[2] - .4);
+    const hold = b.ball && o.ball !== false ? b.ball : "", spot = hold === "tl" || hold === "l" ? la.end : ra.end, bally = hold && (hold[0] === "t" || spot[2] < chest[2] - .4);
     const ball = () => { const e = at(spot); if (hold[0] === "t") { art([".FFF", "FLLF", ".fff"], Math.round(e[0] - 2), Math.round(e[1] - 1)); return; } art(spot[2] > chest[2] + 1 ? [".FF.", "FLLF", ".ff."] : [".F.", "FLF", "FLF", ".f."], Math.round(e[0] - 1), Math.round(e[1] - (spot[2] > chest[2] + 1 ? 2.4 : 2))); };
     const torso = () => {
       if (flat) return slab();
@@ -314,7 +321,7 @@ export function bodies(sp) {
       x = Math.round(x); y = Math.round(y); art(HEAD[v], x, y, flip); hat = [x, y, flip];
     };
     const legs = [l, r].sort((p, q) => q.y - p.y); leg(legs[0], 1);
-    const behind = [la, ra].filter((p) => p.y > mid + .5).sort((p, q) => q.y - p.y), front = [la, ra].filter((p) => !behind.includes(p)).sort((p, q) => q.y - p.y), hand = hold === "tl" ? la : ra;
+    const behind = [la, ra].filter((p) => p.y > mid + .5).sort((p, q) => q.y - p.y), front = [la, ra].filter((p) => !behind.includes(p)).sort((p, q) => q.y - p.y), hand = hold === "tl" || hold === "l" ? la : ra;
     leg(legs[1], 0);
     const lifted = (p) => p.end[2] > chest[2] + (p.y < mid - 1 && !flat ? .2 : 1.5);
     for (const p of behind) { arm(p, 1); if (hold && p === hand) ball(); }
@@ -369,7 +376,7 @@ function __bdEyes(e, P, s, T, wall, pre, over) {
   if (e.k === "rec" || e.k === "rb") {
     if (air) { const me = G.ev?.kind === "check" ? e.k === "rb" : P.recs[G.ev?.ri] === e; return T > b.t0 + (me ? .12 : .35) && (!me || rem < 1.6) ? air : null; }
     // Eyes come around last: he gets out of his break first. On a deep route he runs a while before he looks.
-    const o = e.k === "rb" ? .5 : (e.depth >= 16 ? Math.max(1.3, e.o ?? 0) : e.o ?? .6) + .15; return e.blk || T < o ? null : q;
+    const o = e.k === "rb" ? (P.pa ? 1.45 : .5) : (e.depth >= 16 ? Math.max(1.3, e.o ?? 0) : e.o ?? .6) + .15; return e.blk || T < o ? null : q;
   }
   const m = e.role?.m ? P.recs.find((r) => r.id === e.role.m) : P.rbc === e ? P.rb : null;
   if (air) {
@@ -498,6 +505,11 @@ function __bdPlay(e, P, s, T, wall, pose, n, hold, ball, pre, over) {
         if (s.hur) m.hur = 1; if (s.legs) { m.run = step; m.d = Math.round(__bdDiff(go, face) / 30) * 30; }
       } else { p = "stand"; f = 0; }
     } else if (pose === "stand" && !hold) { p = "stand"; f = 0; face = s.yaw ?? 0; }
+    else if (P.pa && T >= .09 && T < __pa.ready) {   // play action: turns to the back, ball in his belly, out again, then sets and looks up
+      const c = __pa, x = T - c.pull; quick = 760;
+      if (x < .16) { p = "fake"; m = { d: P.rb.p0[0] < q[0] ? -1 : 1 }; f = T < c.mesh - .08 ? 0 : x < -.03 ? 1 : x < .06 ? 2 : 3; face = x < -.06 ? s.give = __bdLim(at(P.rb.p), -115, 115) : s.give ?? 0; }
+      else { p = "drop"; f = Math.min(7, Math.floor((x - .16) / (c.ready - c.pull - .16) * 8)); face = 0; }
+    }
     else if (P.hitch && T >= P.hitch.t0) {
       const x = P.hitch, u = __bdLim((T - x.t0) / Math.max(.01, x.w ?? .01), 0, .999), cocked = P.slCock != null, hop = x.w > .13 ? .45 : 0; face = aimed(); quick = 500; if (s.hw !== x) { s.hw = x; s.hopOk = s.v < 2; }
       if (u < hop && s.hopOk) { p = "gather"; f = Math.floor(u / hop * 4); } else { p = "throw"; f = Math.min(6, (hop || cocked ? 2 : 0) + Math.floor(__bdLim((u - hop) / (1 - hop), 0, 1) * (hop || cocked ? 5 : 7))); m = { k: 1, ...(P.slB || x.type === "bullet" ? { bul: 1 } : x.type === "lob" && !x.sl ? { lob: 1 } : {}) }; }
@@ -517,6 +529,10 @@ function __bdPlay(e, P, s, T, wall, pose, n, hold, ball, pre, over) {
     if (!b) s.back = p === "throw" && f > 3 ? 1 : 0;
   } else if (P.ru?.toss && P.ru.who === e && side > -.3 && side < 0) { feet(null, idle); if (p === "run") m = { k: m.k ?? .67, lean: 6, reach: 1 }; }
   else if (P.ru && P.ru.who === e && !keeps && !P.ru.toss && side > -.2 && side < .18) { p = "take"; f = side < 0 ? 0 : 1; m = { f: step, d: __bdDiff(toQb, s.yaw ?? go) > 0 ? 1 : -1 }; face = s.v > 1.5 && side > 0 ? go : s.takeA ??= __bdLim(go, -70, 70); quick = 420; }
+  else if (e.k === "rb" && P.pa && !P.ru && !pre && !b && T > __pa.mesh - .16 && T < 1.45) {   // play action: folds up over nothing and runs as if he had it
+    if (T < __pa.pull + .04) { p = "take"; f = T < __pa.mesh ? 0 : 2; m = { f: step, d: __bdDiff(toQb, s.yaw ?? go) > 0 ? 1 : -1 }; face = s.v > 1.5 ? go : s.takeA ??= __bdLim(go, -70, 70); quick = 420; }
+    else { feet(null, idle); if (p === "run") { m.sell = 1; delete m.tw; } }
+  }
   else if (pose === "td" && s.v > 2) feet(null, idle);
   else if (pose === "td") { p = "cheer"; f = n; face = 180; quick = 900; }
   else if (pose === "point") { if (n < 1) { p = "rise"; f = 3; } else { p = "point"; f = n - 1; } face = 180; }
@@ -540,7 +556,7 @@ function __bdPlay(e, P, s, T, wall, pose, n, hold, ball, pre, over) {
       if (T < .05) { p = "three"; face = 180; } else if (!on && s.v > 1.2) feet(null, idle); else { p = mv >= 0 && mv < 4 ? ["", "swim", "rip"][kind] : "drive"; f = p === "drive" ? (s.v > .6 ? step : Math.floor(wall * 4 + s.id) % 8) : Math.floor(mv); if (p === "drive" && T < .5) m = { lean: 40 }; face = 180 + __bdLim(__bdDiff(who && on ? at(who.p) : toQb, 180), -60, 60); }
     } else {
       const up = def ? toQb : 0; face = who && d < 4 && (def || who.p[1] > e.p[1] - .2) ? up + __bdLim(__bdDiff(at(who.p), up), -60, 60) : up; quick = 260;
-      if (run || def) { if (on) { p = "drive"; f = s.v > .5 ? step : Math.floor(wall * 4 + s.id) % 8; } else feet(null, idle); }
+      if (run || def || P.pa && T < .62) { if (on || !run && !def) { p = "drive"; f = s.v > .5 ? step : Math.floor(wall * 4 + s.id) % 8; } else feet(null, idle); }
       else { const o = e.x0 != null && Math.abs(e.x0 - 26.65) > .8 ? Math.sign(e.x0 - 26.65) : s.id % 2 ? 1 : -1; p = "pass"; f = s.v > .35 ? step >> 1 : on ? Math.floor(wall * 3 + s.id * 1.7) % 4 : 0; m = { o, h: !on ? 0 : x < .16 ? 1 : 2 }; }
     }
   } else if (pose === "ready") { if (pre) idle(); else move(); if (pre) { p = "ready"; f = Math.floor(wall * 1.6 + s.id * 1.3) % 4; const [, d] = __bdFoe(e, P, (o) => o.k === "rec"); m = e.lab === "LB" ? {} : d < 2.6 ? { s: 1, up: 1 } : { s: 1 }; face = toQb; } }

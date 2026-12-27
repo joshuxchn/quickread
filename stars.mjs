@@ -140,7 +140,7 @@ function __stOpen(sn, r, call) {
   if (r.cb && !call.rush.includes(out)) a -= .16 * (__stIsMan(sn) ? __stT.man : __stT.zone);
   if (s.d?.k === "safety" && long && sn.cov !== "c0") { a -= .06; r.hawk = 1; }
   if (s.d?.k === "lb" && !long && /^(SLANT|CROSS|DIG|HITCH)$/.test(r.key) && /^[HY]$/.test(r.id)) a -= .14;
-  r.dbl = 0; if (s.dbl && sn.cov !== "c0" && call.fam !== "blitz") { if (r.star) { r.dbl = 1; a = Math.min(a, .3); } else if (!late) a += .05; }
+  r.dbl = 0; if (s.dbl && sn.cov !== "c0") { if (r.star) { r.dbl = 1; a = Math.min(a, .3); } else if (!late) a += .05; }
   r.a = Math.max(.05, Math.min(1, a));
 }
 // What a throw to him is worth: a star catches some of the covered ones, and a star defender takes some away.
@@ -224,7 +224,7 @@ function __stLine(s) {
 }
 function __stNote(P, t, done) {
   if (!P.st || !t) return "";
-  if (t.star && t.dbl) return `They had two men on ${P.st.o.n}.`;
+  if (t.star && t.dbl) return done ? `They had two men on ${P.st.o.n} and you still hit him.` : `They had two men on ${P.st.o.n}.`;
   return !done && t.cb && t.a < .55 && P.std?.star === "corner" ? `${P.st.d.n}, their star corner, was on him.` : "";
 }
 
