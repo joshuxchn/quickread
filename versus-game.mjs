@@ -139,7 +139,7 @@ export function versus(G) {
     try {
       const P = G.build(sn), cut = (p) => { const o = []; for (const q of p) { if (q[1] > 24) { const a = o[o.length - 1]; if (a && a[1] < 24) { const u = (24 - a[1]) / (q[1] - a[1]); o.push([a[0] + (q[0] - a[0]) * u, 24]); } break; } o.push([q[0], q[1]]); } return o; };
       const scr = P.con.scr, wide = scr && ((r) => { const e = r.path.at(-1), d = Math.sign(e[0] - r.path[0][0]) || 1; return [r.path[0], [(r.path[0][0] + e[0]) / 2, -4], [e[0], -3.4], [e[0] + d * 1.4, 8]]; });   // a screen is drawn a little bigger than it is
-      return { blocks: P.recs.filter((r) => r.blk).map((r) => [r.path[0], [r.path[0][0], r.path[0][1] + 5]]), recs: P.recs.map((r) => ({ at: [r.path[0][0], r.path[0][1]], path: r.blk ? null : r.id === scr ? wide(r) : cut(r.path) })), rb: P.rb ? { at: [P.rb.p[0], P.rb.p[1]], path: P.ck?.path ? cut(P.ck.path) : null } : null };
+      return { bl: P.recs.filter((r) => r.blk).map((r) => [r.path[0], [r.path[0][0], r.path[0][1] + 5]]), recs: P.recs.map((r) => ({ at: [r.path[0][0], r.path[0][1]], path: r.blk ? null : r.id === scr ? wide(r) : cut(r.path) })), rb: P.rb ? { at: [P.rb.p[0], P.rb.p[1]], path: P.ck?.path ? cut(P.ck.path) : null } : null };
     } catch { return null; }
   }
   function audible(i) {
