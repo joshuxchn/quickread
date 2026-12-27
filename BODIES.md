@@ -26,6 +26,7 @@ How sure each fact is: **measured** (a study or league data), **coached** (what 
 | Estimate: bullet, high ball and hurried throw differ in shoulder tilt and finish. | Bullets are level and finish hard, high balls tilt back, hurried ones lean away. |
 | Coached: on the run, the shoulders turn to the target while the legs keep going. | Same, both ways. |
 | Coached: the ball goes over at the back hip with two hands, then he takes two hard steps away. | Same, for about 0.9 s. |
+| Coached: a fake has to look just like the handoff. | Play action: he turns, the ball goes into the back's belly, rides along and comes out to the hip the camera can see. The back folds his arms over nothing and runs. The line fires out low, then sets to pass block. |
 
 ## Receivers and runners
 
