@@ -11,7 +11,7 @@ export const run = {
   reach: .95,
   levels: { rookie: [.985, 1.03], pro: [1, 1], allpro: [1.01, .99], mac: [1.015, .98] },   // defenders' speed, length of the blocks
   levelsCpu: { rookie: [1, 1.02], pro: [1.01, 1], allpro: [1.02, .97], mac: [.98, 1.05] },      // the same when the computer has the ball and these are your men
-  qb: { top: 7, near: 1.7, see: { spy: 0, zone: 0, deep: .15 }, eyes: .45 },   // the quarterback past the line: top speed, how close a man is when he slides, seconds before each kind of zone defender comes for him (man: eyes.mjs); eyes: how much faster those who watched him come
+  qb: { top: 7, near: 1.7, see: { spy: 0, zone: 0, deep: .15 }, eyes: .75 },   // the quarterback past the line: top speed, how close a man is when he slides, seconds before each kind of zone defender comes for him (man: eyes.mjs); eyes: how much faster those who watched him come
   keyed: .5,                                  // how much sooner they react if you run nearly every play
 };
 

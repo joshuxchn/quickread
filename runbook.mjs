@@ -20,7 +20,7 @@ export const backfield = {
 //   slow: extra seconds before a lineman, linebacker, safety or corner sees it. fool: they first go the wrong way for this long.
 export const runBook = {
   iz: { n: "Inside zone", t: "Best against few up front", from: "gpui", aim: 1.5, read: [-3.6, 3.2], block: "zone", slow: { LB: -.12, S: -.25 }, w: 24 },
-  oz: { n: "Outside zone", t: "Best against man coverage", from: "gpui", aim: 5.4, read: [-4.8, 4.6], via: [[2.6, -4.3]], block: "reach", slow: { S: -.1, CB: -.4 }, w: 20 },
+  oz: { n: "Outside zone", t: "Best against man coverage", from: "gpui", aim: 5.4, read: [-4.8, 4.6], via: [[2.6, -4.3]], block: "reach", slow: { S: -.05, CB: -.35 }, w: 20 },
   power: { n: "Power", t: "Best against a loaded front", from: "gpui", aim: 4, read: [-2.2, 2.4], block: "gap", pull: { BG: "lead" }, slow: { DL: .2, LB: .56, S: .3 }, w: 15 },
   counter: { n: "Counter", t: "Best when they chase", from: "gpui", aim: 4.4, read: [-2, 2.2], block: "gap", pull: { BG: "kick", BT: "lead" }, step: 1, slow: { DL: .25, LB: .6, S: .4 }, fool: .55, w: 12 },
   trap: { n: "Trap", t: "Best against a hard rush", from: "gpui", aim: .9, read: [-1.2, 1.4], block: "gap", pull: { BG: "trap" }, slow: { DL: .3, LB: .2 }, w: 7 },

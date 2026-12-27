@@ -45,6 +45,8 @@ How sure each fact is: **measured** (a study or league data), **coached** (what 
 | Coached: kick back with the outside foot, slide the inside one; punch as the outside foot lands. | Kick step, then a two-hand punch, sitting low. |
 | Coached: a run block goes forward with short driving steps. | Leaning forward, legs pumping. |
 | Coached: swim goes over the blocker's shoulder, rip goes under his arms. | Both are drawn, along with a straight push. |
+| Coached: in man, eyes on the receiver's hips, back to the ball. In zone, chest and eyes to the quarterback. | A man defender turns head and chest to his receiver. When he notices a run his head comes around first, then his hips, then he goes. Zone defenders face the ball, and stay open to it while they slow down and change direction. |
+| Coached: a beaten man plays the receiver's hands and does not look back. | Only a man right next to his receiver turns for the ball, late. |
 | Coached: tackle with the head to one side, wrap, keep the feet going. | He sinks, wraps, and both go down. The same on a sack. |
 | Estimate: a hit takes about 0.5 s to reach the ground, a wrap about 1 s. Getting up takes 1 to 3 s. | Falls fold at the knees, and players get up by hand, knee, then feet. |
 

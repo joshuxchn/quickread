@@ -412,16 +412,16 @@ function __bdPlay(e, P, s, T, wall, pose, n, hold, ball, pre, over) {
     let want = "run";
     if (s.v < (keep("still") ? .9 : .5)) want = "still";
     else if (to != null && s.v < 5.4 + .5 * keep("pedal") && a > 118 - 14 * keep("pedal")) want = "pedal";
-    else if (to != null && s.v < 3.3 + .7 * keep("shuffle") && a > 48 - 14 * keep("shuffle")) want = "shuffle";
-    else if (s.v > 1 && s.v < 6.5 && s.acc < -13 + 5 * keep("brake") && !over && !dl) want = "brake";
+    else if (to != null && s.v < 3.3 + (def && (s.acc < -5 || (keep("pedal") || keep("shuffle")) && wall - (s.opT ?? 0) < .45) ? 2.8 : .7 * keep("shuffle")) && a > 48 - 14 * keep("shuffle")) want = "shuffle";
+    else if (s.v > 1 && s.v < 6.5 && s.acc < -13 + 5 * keep("brake") && !over && !dl) want = def && to != null && a > 70 ? (a > 110 ? "pedal" : "shuffle") : "brake";   // slowing down with the ball behind him he sinks and opens up to it, no turn away first
     if (s.v > 2.6 && Math.abs(s.lat) > 15 && age > .1 && wall - (s.cutT ?? -9) > .55 && (want === "run" || want === "brake")) { want = "cut"; s.cutT = wall; s.cutD = s.lat > 0 ? 1 : -1; }
     // Every way of moving is held for a moment, so his legs never flicker between two.
     if (was === "cut" && age < .17 && want !== "still") want = "cut"; else if (want !== was && want !== "cut" && age < (want === "still" || was === "still" ? .1 : .16)) want = was;
-    if (want !== was) { s.bm = want; s.bmT = wall; }
+    if (want !== was) { if (def && (want === "pedal" || want === "shuffle" && was !== "pedal")) s.opT = wall; s.bm = want; s.bmT = wall; }   // opT: since when he is open to the ball; coming out of it he does not turn away again
     f = step;
     if (want === "still") { still(); return; }
     p = want; face = go; m = {};
-    if (want === "pedal") face = go + 180 + __bdLim(__bdDiff(to ?? go, go + 180), -25, 25);
+    if (want === "pedal") face = go + 180 + __bdLim(__bdDiff(to ?? go, go + 180), def ? -55 : -25, def ? 55 : 25);
     else if (want === "shuffle") { face = to ?? go; m = { d: d > 0 ? 1 : -1 }; }
     else if (want === "cut") { m = { d: s.cutD }; f = wall - s.cutT < .085 ? 0 : 1; }
     else if (want === "run") {

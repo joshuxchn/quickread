@@ -9,10 +9,11 @@ export const eyes = {
   hear: 4.5,                                  // this close to the ball he hears it
   told: .4,                                   // how much of that delay is left once his receiver turns around to block him; a block he feels right away
   react: .3,                                  // shortest time on a quarterback run
-  shed: .55,                                  // a man blocked before he noticed does not know where the ball is: he gets rid of his blocker this much later
-  rush: .3,                                   // a rusher has to turn around when the quarterback runs past him
+  shed: .9,                                   // a man blocked before he noticed does not know where the ball is: he gets rid of his blocker this much later
+  rush: .2,                                   // a rusher has to turn around when the quarterback runs past him
+  seek: .4,                                   // on a run around the end he knows it is a run, but he still has to find the ball
   hips: .2,                                   // after his head has come around, seconds until his hips have too and he can run at the ball
-  level: { rookie: 1.3, pro: 1, allpro: .85, mac: .7 },   // the delay on each level when you have the ball
+  level: { rookie: 1.2, pro: 1, allpro: .9, mac: .8 },   // the delay on each level when you have the ball
 };
 
 /* eslint-disable */
@@ -36,7 +37,7 @@ function __eyStep(P, k, d, m, t, dt) {
   if (!m.eye || m.saw != null) return;
   if (m.held && t - m.held.t > .1 || k.done) { m.saw = t; m.wait = t; return; }
   const need = Math.max(.05, m.base + __eyLate(P, k, d, m)); m.n = (m.n ?? 0) + dt / need;
-  if (m.n >= 1) { m.saw = t; m.wait = t + __ey.hips; } else m.wait = t + (1 - m.n) * need + __ey.hips;
+  if (m.n >= 1) { m.saw = t; m.wait = t + __ey.hips + (m.held || k.play.aim < 5 ? 0 : __ey.seek * m.slow); } else m.wait = t + (1 - m.n) * need + __ey.hips;
 }
 // Until he knows, he stays with his man. Once he does, his hips have to come around first.
 function __eyStay(P, k, d, m, t, dt) {
