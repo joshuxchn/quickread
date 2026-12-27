@@ -10,8 +10,8 @@ export const eyes = {
   told: .4,                                   // how much of that delay is left once his receiver turns around to block him; a block he feels right away
   react: .3,                                  // shortest time on a quarterback run
   shed: .9,                                   // a man blocked before he noticed does not know where the ball is: he gets rid of his blocker this much later
-  rush: .2,                                   // a rusher has to turn around when the quarterback runs past him
-  seek: .4,                                   // on a run around the end he knows it is a run, but he still has to find the ball
+  rush: .15,                                  // a rusher has to turn around when the quarterback runs past him
+  seek: .5,                                   // on a run around the end he knows it is a run, but he still has to find the ball
   hips: .2,                                   // after his head has come around, seconds until his hips have too and he can run at the ball
   level: { rookie: 1.2, pro: 1, allpro: .9, mac: .8 },   // the delay on each level when you have the ball
 };

@@ -69,9 +69,17 @@ A man defender watches his receiver, so he sees a run late. Zone defenders face 
 - He finds out sooner when his receiver turns around to block him, and at once when he is hit or the ball is close enough to hear. Blocked before he knew, he takes longer to get loose.
 - The man chasing a jet sweep, and defenders on a blocking tight end in the box, still see it at once or nearly.
 - Harder levels notice sooner. Numbers and code: `eyes.mjs`, one short file.
-- Two receivers' men or more fooled on a long gain: the text after the play says so. Motion's man answer says you can run.
+- When at least two of them were late on a gain of 6 yards or more, the text after the play says so. Motion's man answer says you can run.
 
-BALANCE
+Counted without blitzes (runs around the end: outside zone, toss, jet):
+
+| Level | Your scramble: man / zone | before | Around the end: man / zone | before |
+| --- | --- | --- | --- | --- |
+| Rookie | 7.9 / 6.9 | 7.2 / 6.6 | 8.6 / 6.3 | 6.8 / 7.0 |
+| Pro | 7.9 / 6.7 | 7.0 / 6.5 | 7.2 / 5.9 | about 7.0 / 6.1 |
+| All-Pro | about 8 / 6.7 | 7.4 / 6.5 | 6.8 / 5.7 | 6.3 / 5.9 |
+
+Give or take half a yard. Macdonald's defense hardly ever plays man, too few to count well. Runs up the middle show no clear difference. All scrambles together gain about 6% more than before, all other runs the same.
 
 Real numbers: quarterbacks gain [8.8 yards a run against man and 6.9 against zone](https://pff.com/news/fantasy-football-metrics-that-matter-how-best-to-deploy-your-running-qb) (since 2015, no red zone; all their runs, not only scrambles). No page found that splits running back runs that way.
 
