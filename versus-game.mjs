@@ -245,13 +245,13 @@ export function versus(G) {
     const list = P.recs.map((r, i) => ({ r, i })).filter((x) => !x.r.blk), best = list.find((x) => x.r.g === "B"), rest = list.filter((x) => x !== best);
     const cover = () => pickOf(rest, rest.map((x) => ({ A: 3, C: 1.6, T: .5 })[x.r.g] ?? 1)), roll = rnd();
     let to, late = 0;
-    if (rnd() < (heat ? .13 : .05)) to = null;                                   // holds it and gets sacked
+    if (rnd() < (heat ? .13 : .05)) to = rnd() < .5 && typeof __ruGap === "function" ? "run" : null;                                   // holds it and gets sacked
     else if (rnd() < .04) { to = cover(); late = .6; }                            // forces it late, often picked off
     else if (roll < read) to = best;
     else if (roll < read + (1 - read) * .28 && P.ck) to = "dump";
     else if (roll < read + (1 - read) * .55) { to = best; late = .75 + rnd() * .5; }
     else to = cover();
-    const press = !to ? 1e9 : to === "dump" ? 1.7 + rnd() * .9 : to.r.ideal - to.r.hw + late + (rnd() - .4) * .16;
+    const press = !to ? 1e9 : to === "run" ? 1 + rnd() * .9 : to === "dump" ? 1.7 + rnd() * .9 : to.r.ideal - to.r.hw + late + (rnd() - .4) * .16;
     ai = { to, press: Math.max(.5, press), hike: performance.now() + 1100 };
     waitSnap(ai);
   }
@@ -265,7 +265,7 @@ export function versus(G) {
     if (h.mode === "vs" && v && h.ev && !v.gone && h.phase !== "dead" && (v.stage === "play" || v.stage === "cpu")) { v.gone = h.ev.kind; save(); }
     if (h.mode !== "vs" || !ai || !v || v.stage !== "cpu" || h.phase !== "live" || h.P.hitch || h.t < ai.press) return;
     const a = ai.to; ai.press = 1e9;
-    if (a === "dump") G.dump(); else G.pass(a.i, a.r.tch, true);
+    if (a === "run") h.P.goRun = 1; else if (a === "dump") G.dump(); else G.pass(a.i, a.r.tch, true);
   };
 
   // ---- after the whistle

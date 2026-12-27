@@ -57,7 +57,7 @@ function __pkPace(d, late) { return (d.lab === "DL" ? __pk.line : __pk.rush) + M
 function __pkStep(P, t) {
   const G = $game, c = __pk, dt = 1 / 120, live = G.phase === "live", has = (k) => __pkKeys.has(k) ? 1 : 0;
   let wx = 0, wy = 0, k = P.pkMove;
-  if (live && !P.hitch && t > (P.sn.bf ? .3 : .1) && (P.pkAuto || __pkCan())) { wx = P.pkAuto ? P.pkAuto[0] : has("r") - has("l"); wy = P.pkAuto ? P.pkAuto[1] : has("u") - has("d"); const l = Math.hypot(wx, wy) || 1; wx *= c.speed / l; wy *= c.speed / l; }
+  if (live && !P.hitch && t > (P.sn.bf ? .3 : .1) && (P.goRun || __pkCan())) { if (P.goRun && !has("d")) { wx = has("r") - has("l") || __ruGap(P, t); wy = 1; } else { wx = has("r") - has("l"); wy = has("u") - has("d"); } const l = Math.hypot(wx, wy) || 1; wx *= c.speed / l; wy *= c.speed / l; }
   if (!k) { if (!live || !wx && !wy) return; k = P.pkMove = { x: 0, y: 0, vx: 0, vy: 0, u: 0, at: new Map() }; P.bfStop ??= t; }
   const dx = wx - k.vx, dy = wy - k.vy, d = Math.hypot(dx, dy), a = (wx || wy ? c.start : c.stop) * dt, s = d > a ? a / d : 1;
   k.vx += dx * s; k.vy += dy * s;
@@ -67,7 +67,7 @@ function __pkStep(P, t) {
   const over = wy > 0 && G.mode === "vs" && typeof __ruCross === "function", top = over ? 1 : Math.max(Math.min(was[1], 0), c.front + (-.6 - c.front) * clamp((Math.abs(x - 26.65) - c.edge) / 1.9, 0, 1)), low = Math.min(base[1], Math.max(c.back, P.g - 99));
   let y = clamp(was[1] + k.vy * dt, low, Math.max(low, top));
   if (x !== was[0] + k.vx * dt) k.vx = 0; if (y !== was[1] + k.vy * dt) k.vy = 0;
-  if (y > -4) for (const o of P.ol) { const gx = x - o.p[0], gy = y - o.p[1], g = Math.hypot(gx, gy); if (g < .85) { const s = (Math.sign(gx) || 1) * Math.min(.85 - g, 4.5 * dt); x += s; if (gy < 0 && g < .6) { y -= Math.max(0, k.vy) * dt * .8; } } }
+  if (over && y > -4) for (const o of P.ol) { const gx = x - o.p[0], gy = y - o.p[1], g = Math.hypot(gx, gy); if (g < .85) { const s = (Math.sign(gx) || 1) * Math.min(.85 - g, 4.5 * dt); x += s; if (gy < 0 && g < .6) { y -= Math.max(0, k.vy) * dt * .8; } } }
   k.x = x - base[0]; k.y = y - base[1]; P.qb.p = [x, y];
   G.camT = live ? Math.min(typeof __slView === "function" ? __slView() : 0, y + 8.2) : Math.max(0, G.camT || 0);   // the view backs up with him
   k.u = Math.max(Math.min(1, Math.hypot(k.vx, k.vy) / c.speed), k.u - dt / c.settle);

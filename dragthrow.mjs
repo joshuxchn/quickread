@@ -65,7 +65,7 @@ export function addDragThrow(js) {
   edit("keys", `(${N})==="b"\\?${N}\\("bullet"\\):\\1==="l"\\?`, (m) => `${m[1]}==="b"&&__slActive()?__slFlip():__slActive()&&/^(l|c|5|escape)$/.test(${m[1]})?0:${m[0]}`);
   edit("tap", `function ${N}\\(e\\)\\{if\\(!${N}\\(\\)\\)return ${N}\\(e\\);if\\(${N}\\)\\{`, (m) => m[0].replace("{", "{if(__slActive())return;"));
   edit("live buttons", `return (${N})\\.jsxs\\("div",\\{className:"ctrl",children:\\[\\1\\.jsx\\((${N}),\\{\\}\\),${N},${N}\\]\\}\\)\\}`,
-    (m) => `if(__slActive()||__sg.game.P?.ru)return ${m[1]}.jsxs("div",{className:"ctrl",children:[${m[1]}.jsx(${m[2]},{}),__slHelp(${m[1]})]});${m[0]}`);
+    (m) => `if(__slActive()||__sg.game.P?.ru)return ${m[1]}.jsxs("div",{className:"ctrl",children:[${m[1]}.jsx(${m[2]},{}),__slHelp(${m[1]}),typeof __ruTake==="function"&&__ruTake(${m[1]})]});${m[0]}`);
 
   // ---- the throw
   edit("landing", `(\\[${N},${N},${N},${N}\\]=)(${esc($.engine)}\\(${N},${N},${N},${N},s\\.g,!!s\\.sn\\.fc,s\\.sn\\.wx,!!s\\.sn\\.rz\\))(,${N}=)(${N}&&s\\.sn\\.wx===1)`,
@@ -380,7 +380,7 @@ function __slStreak() {
 function __slHand(T) { return $game.P?.sl ? __bdHand(T) : [0, 0]; }
 function __slHelp(J) {
   const touch = matchMedia("(pointer:coarse)").matches;
-  return J.jsx("p", { className: "sl-help", children: $game.P?.ru ? (touch ? "Drag left or right to steer him." : "Steer him with A and D.") : `Pull back anywhere, let go to throw. ${touch ? "Tap a second finger" : "Right click"} while pulling for a bullet.${!touch && typeof __pkRun === "function" ? " Move with WASD." : ""}` }, "slhelp");
+  return J.jsx("p", { className: "sl-help", children: $game.P?.ru ? (touch ? "Drag left or right to steer him." : $game.P.ru.qbr ? "Steer with WASD. S slides." : "Steer him with A and D.") : `Pull back anywhere, let go to throw. ${touch ? "Tap a second finger" : "Right click"} while pulling for a bullet.${!touch && typeof __pkRun === "function" ? ` Move with WASD.${$game.mode === "vs" && typeof __ruTake === "function" ? " W runs past the line." : ""}` : ""}` }, "slhelp");
 }
 
 // ---- mouse and touch

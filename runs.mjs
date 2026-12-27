@@ -4,11 +4,12 @@ export const run = {
   speed: 8.2, start: 7, turn: 22,             // running back: top speed and speed behind the line, yards a second; how sharply he changes direction
   steer: 2.6,                                 // how much your steering counts against his own choice of lane
   def: { DL: 4.5, LB: 6.8, S: 8.25, CB: 8.4 }, // defenders' speed
-  wait: { DL: .1, LB: .42, S: .7, CB: .9 }, man: .4,   // seconds before each sees it is a run; longer for a man chasing a receiver
-  hold: [1.3, 1.6], holdDown: [.55, .95],       // how long a lineman holds his block, and a block farther downfield: at least, plus up to
+  wait: { DL: .1, LB: .5, S: .78, CB: .9 }, man: .4,   // seconds before each sees it is a run; longer for a man chasing a receiver
+  hold: [1.5, 1.7], holdDown: [.8, 1],       // how long a lineman holds his block, and a block farther downfield: at least, plus up to
   tackle: { DL: .8, LB: .82, S: .7, CB: .66 }, second: .1, juke: .28,   // chance the tackle sticks, more for each man after the first, less right after a sharp cut
   reach: .95,
-  levels: { rookie: [.95, 1.12], pro: [1, 1], allpro: [1.02, .93], mac: [1.03, .9] },   // defenders' speed, length of the blocks
+  levels: { rookie: [.96, 1.08], pro: [1, 1], allpro: [1.01, .99], mac: [1.015, .98] },   // defenders' speed, length of the blocks
+  levelsCpu: { rookie: [1.02, .95], pro: [1, 1], allpro: [.985, 1.05], mac: [.97, 1.1] },      // the same when the computer has the ball and these are your men
   qb: { top: 7, near: 1.7, see: { man: 1.15, spy: 0, zone: .05, deep: .25 } },   // the quarterback past the line: top speed, how close a man is when he slides, seconds before each kind of defender comes for him
   keyed: .5,                                  // how much sooner they react if you run nearly every play
 };
@@ -32,12 +33,13 @@ export function addRuns(js) {
   edit("grade", `function ${N}\\(e,t,n=0\\)\\{(?=const s=t\\.ri!=null\\?e\\.recs)`, (m) => `${m[0]}if(t.run)return __ruGrade(e,t);`);
   edit("title", `function ${N}\\(\\{P:e,e:t,R:n\\}\\)\\{(?=const s=${N}\\(e\\),r=${N}\\(\\{P:e,e:t\\}\\);if\\(t\\.hosp)`, (m) => `${m[0]}if(t.run)return t.play??"Handoff";`);
   edit("coach", `function ${N}\\(e\\)\\{(?=const\\{P:t,e:n,R:s\\}=e,r=n\\.ri!=null\\?t\\.recs\\[n\\.ri\\]:null,o=t\\.recs\\.find)`, (m) => `${m[0]}if(e.e.run)return __ruSay(e.P,e.e);`);
-  edit("card", `if\\(!r\\|\\|!a\\)return null;(?=const f=${N}\\(o\\),u=${N}\\(c\\))`, (m) => `${m[0]}if(a.run)return __ruCard(__ruJ,o,a);`);
+  const J = find("page parts", `children:\\["Motion ",(${N})\\.jsx\\("kbd",\\{"aria-hidden":"true",children:"M"\\}\\)`)[1];
+  edit("card", `if\\(!r\\|\\|!a\\)return null;(?=const f=${N}\\(o\\),u=${N}\\(c\\))`, (m) => `${m[0]}if(a.run)return __ruCard(__ruJ??=${J},o,a);`);
   edit("tape", `function ${N}\\(e,t,n\\)\\{(?=const s=e\\.lab,r=e\\.recs\\.find)`, (m) => `${m[0]}if(t.run)return __ruTape(e,t,n);`);
   // P switches between the two, so its hint sits on the one you are not using.
   edit("protection key", `,(${N})==="max"&&(${N}\\.jsx\\("kbd",\\{"aria-hidden":"true",children:"P"\\}\\))`, (m) => `," ",e.prot!==${m[1]}&&e.mode!=="tutorial"&&${m[2]}`);
   edit("buttons", `(children:\\["Motion ",(${N})\\.jsx\\("kbd",\\{"aria-hidden":"true",children:"M"\\}\\)\\]\\}\\),)`, (m) => `${m[1]}e.mode==="vs"&&__ruButtons(__ruJ=${m[2]}),`);
-  edit("key list", `\\[\\[\\["M"\\],"Motion"\\],\\.\\.\\.${h}\\.mode==="vs"\\?\\[\\]`, (m) => m[0].slice(0, -2) + `[[["H"],"Hand off"],[["Q"],"Audible"]]`);
+  edit("key list", `\\[\\[\\["M"\\],"Motion"\\],\\.\\.\\.${h}\\.mode==="vs"\\?\\[\\]`, (m) => m[0].slice(0, -2) + `[[["H"],"Run the ball"],[["Q"],"Audible"]]`);
 
   // Where the quarterback and the back stand, and the drop (runbook.mjs).
   edit("back's spot", `(=${N}\\?\\?)(\\[(${N})\\+(${N})\\*2\\.9,-5\\])(?=,${N}=\\{k:"rb",side:"off")`, (m) => `${m[1]}__bfAt(e,${m[3]}+${m[4]}*2.9,-5)`);
@@ -188,13 +190,17 @@ function __ruTape(P, e, end) {
 }
 
 // ---- buttons, and changing the play
-function __ruAudible() { if (!__ruMine() || $game.P.ru) return; __ruOpen = __ruShown() ? null : $game.snaps[$game.i]; if (__ruOpen) __vs.audibles(); $draw(); }
+function __ruAudible() { if (!__ruMine() || $game.P.ru) return; __ruOpen = __ruShown() ? null : $game.snaps[$game.i]; if (__ruOpen) { __vs.audibles(); __ruRuns = __vs.runList().slice(0, 2); } $draw(); }
+// The list: three passes, then two runs. A run you pick is the one H gives you.
+let __ruRuns = [];
+function __ruList() { const c = __rkNow(); return [...__vs.audibles().slice(0, 3), ...__ruRuns.map((x) => ({ ...x, ck: x.id + x.s, run: 1, on: !!$game.P.sn.rk && c?.id === x.id && c.s === x.s }))]; }
 let __ruSlide = 0, __ruSet = null;
 // A snap, a handoff or motion does not wait for them: everybody is on his spot at once.
 function __ruSettle() { if (!__ruSet) return; ++__ruSlide; if ($game.P === __ruSet.P) for (const [e, , b] of __ruSet.set) e.p = [b[0], b[1]]; __ruSet = null; }
 function __ruPick(i) {
   const G = $game, was = G.P; if (!__ruMine()) return;
-  if (__vs.audibles()[i]?.on) { __ruOpen = null; $draw(); return; }   // the play you already have: just close the list
+  const it = __ruList()[i]; if (it?.run) { __ruOpen = null; return __vs.runPick(it.id, it.s); }
+  if (it?.on) { __ruOpen = null; $draw(); return; }   // the play you already have: just close the list
   if (!__vs.audible(i)) return;
   // Everybody walks to his new spot.
   const P = G.P, set = [...P.recs, ...P.defs, P.rb].map((e, n) => { const o = [...was.recs, ...was.defs, was.rb][n]; return [e, [o.p[0], o.p[1]], [e.p[0], e.p[1]]]; }), t0 = performance.now(), id = ++__ruSlide; __ruSet = { P, set };
@@ -209,7 +215,9 @@ function __ruPick(i) {
 }
 function __ruArt(J, art) {
   if (!art) return null;
-  const pt = (q) => `${q[0].toFixed(1)},${(25 - q[1]).toFixed(1)}`, men = [...art.recs, ...(art.rb ? [art.rb] : [])], out = [];
+  const pt = (q) => `${q[0].toFixed(1)},${(25 - q[1]).toFixed(1)}`, men = [...art.recs, ...(art.rb ? [art.rb] : []), ...(art.qb ? [{ at: art.qb[0], path: art.qb }] : [])], out = [];
+  for (const [i, p] of (art.pull ?? []).entries()) out.push(J.jsx("polyline", { points: p.map(pt).join(" "), strokeDasharray: "1 .6" }, "p" + i));
+  for (const [i, [a, b]] of (art.blocks ?? []).entries()) out.push(J.jsx("path", { d: `M${pt(a)}L${pt(b)}M${pt([b[0] - .8, b[1]])}L${pt([b[0] + .8, b[1]])}`, opacity: .6 }, "b" + i));
   // A curl or comeback turns back only a little. Drawn that small it is a blot, so open the hook up.
   const hook = (p) => {
     let k = 0; p.forEach((q, i) => { if (q[1] > p[k][1]) k = i; });
@@ -219,24 +227,30 @@ function __ruArt(J, art) {
   };
   men.forEach((m, i) => {
     if (m.path?.length > 1) {
-      const p = hook(m.path), z = p[p.length - 1], y = p.slice(0, -1).reverse().find((q) => Math.hypot(q[0] - z[0], q[1] - z[1]) > 1) ?? p[0], a = Math.atan2(z[1] - y[1], z[0] - y[0]), w = (d) => pt([z[0] - 2.2 * Math.cos(a + d), z[1] - 2.2 * Math.sin(a + d)]);
+      const p = art.blocks ? m.path : hook(m.path), z = p[p.length - 1], y = p.slice(0, -1).reverse().find((q) => Math.hypot(q[0] - z[0], q[1] - z[1]) > 1) ?? p[0], a = Math.atan2(z[1] - y[1], z[0] - y[0]), n = art.blocks ? 1.5 : 2.2, w = (d) => pt([z[0] - n * Math.cos(a + d), z[1] - n * Math.sin(a + d)]);
       out.push(J.jsx("polyline", { points: p.map(pt).join(" ") }, "r" + i), J.jsx("polyline", { points: `${w(.6)} ${pt(z)} ${w(-.6)}` }, "a" + i));
     }
-    out.push(J.jsx("circle", { cx: m.at[0], cy: 25 - m.at[1], r: 1.1, fill: "currentColor" }, "m" + i));
+    out.push(J.jsx("circle", { cx: m.at[0], cy: 25 - m.at[1], r: art.blocks ? .7 : 1.1, fill: "currentColor" }, "m" + i));
   });
-  return J.jsxs("svg", { viewBox: "0 0 53.3 33", className: "ru-art", fill: "none", stroke: "currentColor", strokeWidth: 1, "aria-hidden": "true", children: [J.jsx("path", { d: "M0 25H53.3", strokeWidth: .4, opacity: .5 }, "los"), ...[-2, -1, 0, 1, 2].map((k) => J.jsx("rect", { x: 26.65 + k * 1.9 - .6, y: 25.4, width: 1.2, height: 1.2, fill: "currentColor", stroke: "none", opacity: .5 }, "l" + k)), ...out] });
+  return J.jsxs("svg", { viewBox: art.blocks ? "11.65 13.4 30 18.6" : "0 0 53.3 33", className: "ru-art", fill: "none", stroke: "currentColor", strokeWidth: art.blocks ? .6 : 1, "aria-hidden": "true", children: [J.jsx("path", { d: "M0 25H53.3", strokeWidth: .4, opacity: .5 }, "los"), ...[-2, -1, 0, 1, 2].map((k) => J.jsx("rect", { x: 26.65 + k * 2.2 - .6, y: 25.4, width: 1.2, height: 1.2, fill: "currentColor", stroke: "none", opacity: .5 }, "l" + k)), ...out] });
+}
+// Phones: one tap and the quarterback runs. After that you drag to steer him.
+function __ruTake(J) {
+  const G = $game, P = G.P; if (G.mode !== "vs" || G.phase !== "live" || !P || P.ru || P.hitch || P.goRun || !__pkCan()) return null;
+  return J.jsx("button", { type: "button", className: "btn ghost ru-go", onPointerDown: (e) => { e.stopPropagation(); if (G.phase === "live" && G.P === P && !P.hitch) { P.goRun = 1; $draw(); } }, children: "Run" }, "rugo");
 }
 function __ruButtons(J) {
   if (!__ruMine() && $game.phase !== "motion") return null;
-  const off = !__ruCan(), kbd = (k) => J.jsx("kbd", { "aria-hidden": "true", children: k }), list = __ruShown() ? __vs.audibles() : null;
+  const off = !__ruCan(), kbd = (k) => J.jsx("kbd", { "aria-hidden": "true", children: k }), list = __ruShown() ? __ruList() : null, now = off ? null : __rkNow();
   return J.jsxs(J.Fragment, { children: [
-    J.jsxs("button", { type: "button", className: "btn ghost ru-hand", disabled: off, title: $game.P?.look === "empty" ? "No running back next to you on this play" : void 0, "aria-keyshortcuts": "H", onClick: (e) => { e.currentTarget.blur(); __ruGo(); }, children: ["Hand off ", kbd("H")] }),
+    J.jsxs("button", { type: "button", className: "btn ghost ru-hand", disabled: off, title: $game.P?.look === "empty" ? "No running back on this play" : now ? __rk[now.id].t : void 0, "aria-keyshortcuts": "H", onClick: (e) => { e.currentTarget.blur(); __ruGo(); }, children: ["Run ", kbd("H")] }),
     J.jsxs("button", { type: "button", className: "btn ghost ru-aud", disabled: $game.phase !== "pre", "aria-expanded": __ruShown(), "aria-keyshortcuts": "Q", onClick: (e) => { e.currentTarget.blur(); __ruAudible(); }, children: ["Audible ", kbd("Q")] }),
+    now && !list && J.jsx("p", { className: "ru-now", children: `Run: ${__rkName(now)}` }),
     list && J.jsx("div", { className: "ru-menu", role: "group", "aria-label": "Change the play", children: list.map((x, i) => J.jsxs("button", { type: "button", "aria-pressed": x.on, className: x.on ? "on" : "", onClick: (e) => { if (e.detail) e.currentTarget.blur(); __ruPick(i); }, children: [__ruArt(J, x.art), J.jsxs("b", { children: [J.jsx("span", { children: x.n }), kbd(i + 1)] }), J.jsx("small", { children: x.t })] }, x.ck)) }),
   ] });
 }
 // The list sits between the field and the buttons and the field makes room, so it never covers a player. On a phone held upright it opens under the buttons.
-const __ruCss = "#root .ctrl .pre{flex-wrap:wrap}.ru-menu{flex:1 1 100%;order:-1;box-sizing:border-box;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:0 6px}.ru-menu button{display:grid;grid-row:span 3;grid-template-rows:auto auto 1fr;grid-template-rows:subgrid;gap:4px;align-items:start;text-align:left;font:inherit;border:0;border-radius:0;padding:8px 10px;cursor:pointer;background:var(--soft);color:var(--ink)}.ru-menu b{display:flex;justify-content:space-between;gap:4px;font-size:13px;line-height:1.25}.ru-menu kbd{flex:none;align-self:start;margin:0!important}.ru-menu small{font-size:12px;line-height:1.2}.ru-art{width:100%;height:auto;max-height:92px;display:block}.ru-menu button.on{background:var(--ink);color:var(--bg)}"
+const __ruCss = "#root .ctrl .pre{flex-wrap:wrap}.ru-now{flex:1 1 100%;margin:0;text-align:center;font-size:13px;line-height:1.2;opacity:.85}.ru-go{display:none}@media (pointer:coarse){.ru-go{display:block;margin:4px auto 0;touch-action:none}}@media (max-height:480px){.ru-now{flex:0 1 auto;align-self:center;font-size:12px}}.ru-menu{flex:1 1 100%;order:-1;box-sizing:border-box;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:0 6px}.ru-menu button{display:grid;grid-row:span 3;grid-template-rows:auto auto 1fr;grid-template-rows:subgrid;gap:4px;align-items:start;text-align:left;font:inherit;border:0;border-radius:0;padding:8px 10px;cursor:pointer;background:var(--soft);color:var(--ink)}.ru-menu b{display:flex;justify-content:space-between;gap:4px;font-size:13px;line-height:1.25}.ru-menu kbd{flex:none;align-self:start;margin:0!important}.ru-menu small{font-size:12px;line-height:1.2}.ru-art{width:100%;height:auto;max-height:92px;display:block}.ru-menu button.on{background:var(--ink);color:var(--bg)}"
   + "@media (hover:hover){.ru-menu button:not(.on):hover{outline:2px solid var(--ink);outline-offset:-2px}}"
   + "@media (min-width:641px) and (min-height:521px){html:not(.qfs) #root .game .stage:has(.ru-menu) .screen{max-height:calc(100vh - 432px);min-height:160px}}"
   + "@media (min-width:761px) and (min-height:481px){html.qfs #root .stage:has(.ru-menu){--strip:268px}html.qfs #root .stage>.ctrl .pre:has(.ru-menu){flex:1 1 100%;max-width:900px}html.qfs #root .stage>.ctrl:has(.ru-menu){align-items:flex-end}}"
