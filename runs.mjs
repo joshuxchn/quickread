@@ -71,8 +71,8 @@ function __ruTheirs() { return $game.mode === "vs" && __vs.v?.poss === "cpu"; } 
 function __ruMine() { const G = $game; return G.mode === "vs" && G.screen === "game" && G.phase === "pre" && __vs.v?.poss === "you" && ["play", "go4"].includes(__vs.v.stage) && !!G.P; }
 function __ruCan() { return __ruMine() && $game.P.look !== "empty" && !$game.P.ru && !$game.P.ruCall; }
 function __ruGo() {
-  if (!__ruCan()) return;
-  __ruOpen = null; __ruSettle(); const G = $game, v = __vs.v, last = (v.runs ?? []).slice(-6), c = __rkNow(G.P); if (!c) return;
+  if (!__ruCan() || __ruSoon(__ruGo)) return;
+  __ruOpen = null; const G = $game, v = __vs.v, last = (v.runs ?? []).slice(-6), c = __rkNow(G.P); if (!c) return;
   G.P.ruCall = { ...c, share: last.reduce((a, b) => a + b, 0) / Math.max(4, last.length), past: v.rl ?? [] }; __ruHike();
 }
 // Defenders he has to mind: everybody not on the ground. Blocked ones only count up close.
@@ -201,23 +201,29 @@ function __ruAudible() { if (!__ruMine() || $game.P.ru) return; __ruOpen = __ruS
 // The open group of the list. A run you pick is the one H gives you.
 function __ruList() { return __vs.audibles(); }
 let __ruSlide = 0, __ruSet = null;
-// A snap, a handoff or motion does not wait for them: everybody is on his spot at once.
-function __ruSettle() { if (!__ruSet) return; ++__ruSlide; if ($game.P === __ruSet.P) for (const [e, , b] of __ruSet.set) e.p = [b[0], b[1]]; __ruSet = null; }
+// A snap or a run pressed while they still walk (a second at most, mostly half) happens when everybody is on his spot. Motion waits too, in motion.mjs.
+function __ruSoon(fn) { if (!__ruSet || __ruSet.P !== $game.P || !__ruMine()) return false; __ruSet.then = fn; return true; }
 function __ruPick(i) {
-  const G = $game, was = G.P; if (!__ruMine()) return;
+  if (!__ruMine()) return; const at = __ruAt();
   const it = __ruList()[i]; if (__vs.group === "run") { if (it) { __ruOpen = null; __vs.audible(i); $draw(); } return; }
   if (it?.on) { __ruOpen = null; $draw(); return; }   // the play you already have: just close the list
   if (!__vs.audible(i)) return;
-  // Everybody walks to his new spot.
-  const P = G.P, set = [...P.recs, ...P.defs, P.rb].map((e, n) => { const o = [...was.recs, ...was.defs, was.rb][n]; return [e, [o.p[0], o.p[1]], [e.p[0], e.p[1]]]; }), t0 = performance.now(), id = ++__ruSlide; __ruSet = { P, set };
-  const go = () => {
-    if (id !== __ruSlide || $game.P !== P || $game.phase !== "pre") return;
-    const u = Math.min(1, (performance.now() - t0) / 550), w = u * u * (3 - 2 * u);
-    for (const [e, a, b] of set) e.p = [a[0] + (b[0] - a[0]) * w, a[1] + (b[1] - a[1]) * w];
-    if (u < 1) requestAnimationFrame(go); else __ruSet = null;
-  };
   __ruOpen = null;   // the list covers the players
-  go(); $draw();
+  __ruWalk(at); $draw();
+}
+// Everybody walks from where he stood (at) to his new spot.
+function __ruAt() { const P = $game.P; return [...P.recs, ...P.defs, P.rb].map((e) => e && [e.p[0], e.p[1]]); }
+function __ruWalk(at) {
+  const P = $game.P, set = [...P.recs, ...P.defs, P.rb].map((e, n) => [e, at[n], e && [e.p[0], e.p[1]]]).filter(([e, a]) => e && a), id = ++__ruSlide, t0 = performance.now();
+  if (!set.some(([, a, b]) => Math.hypot(a[0] - b[0], a[1] - b[1]) > .03)) { const f = __ruSet?.then; __ruSet = null; f && f(); return; } __ruSet = { P, set, then: __ruSet?.then };
+  const ms = Math.min(1300, Math.max(500, 45 * Math.max(...set.map(([, a, b]) => Math.hypot(a[0] - b[0], a[1] - b[1])))));   // a long way takes longer
+  const go = () => {
+    if (id !== __ruSlide || $game.P !== P || !["pre", "motion"].includes($game.phase)) return;
+    const u = Math.min(1, (performance.now() - t0) / ms), w = u * u * (3 - 2 * u);
+    for (const [e, a, b] of set) e.p = [a[0] + (b[0] - a[0]) * w, a[1] + (b[1] - a[1]) * w];
+    if (u < 1) return void requestAnimationFrame(go); const then = __ruSet?.then; __ruSet = null; then && then();
+  };
+  go();
 }
 // Groups in the menu: Quick, Deep, Screen and Run.
 function __ruTab(x) { const l = __vs.groups(), i = l.findIndex((g) => g.k === __vs.group); __vs.audibles(typeof x === "string" ? x : l[(i + x + l.length) % l.length].k); $draw(); }
@@ -250,7 +256,7 @@ function __ruTake(J) {
 }
 // One button instead of the site's Base and Max protect pair: dark when they stay in.
 function __ruProtCan() { const G = $game, wait = typeof __moMay === "function" && __moMay(); return (G.phase === "pre" || wait) && (G.prot === "max" || G.P.look !== "empty"); }
-function __ruProt() { const G = $game, go = () => $protect(G.prot === "max" ? "base" : "max"); if (!__ruProtCan()) return; typeof __moWait === "function" && __moWait(go, "Protection") || go(); }
+function __ruProt() { const G = $game, go = () => { const at = __ruAt(); $protect(G.prot === "max" ? "base" : "max"); __ruWalk(at); $draw(); }; if (!__ruProtCan()) return; typeof __moWait === "function" && __moWait(go, "Protection") || go(); }
 function __ruButtons(J) {
   if (!__ruMine() && $game.phase !== "motion") return null;
   const wait = typeof __moMay === "function" && __moMay(), off = !__ruCan() && !(wait && $game.P.look !== "empty"), kbd = (k) => J.jsx("kbd", { "aria-hidden": "true", children: k }), list = __ruShown() ? __ruList() : null, now = off || !__ruCan() ? null : __rkNow();
@@ -297,7 +303,7 @@ if (typeof document !== "undefined" && document.head) {
   window.addEventListener("keydown", (e) => {
     if (e.repeat || e.metaKey || e.ctrlKey || e.altKey || !__ruMine() || e.target?.closest?.("input,textarea,select") || document.querySelector("[role=dialog],.modal")) return;
     const k = e.key.toLowerCase(), eat = () => { e.preventDefault(); e.stopImmediatePropagation(); };
-    if (k === "h") { eat(); __ruGo(); } else if (k === "q") { eat(); __ruAudible(); }
+    if (k === "h") { eat(); __ruGo(); } else if (k === "q") { eat(); __ruAudible(); } else if (k === "p") { eat(); __ruProt(); }
     else if (k === "e" && __ruShown()) { eat(); __ruTab(1); }
     else if (__ruShown() && /^[1-5]$/.test(k)) { eat(); __ruPick(+k - 1); } else if (__ruShown() && k === "escape") { eat(); __ruOpen = null; $draw(); }
   }, true);

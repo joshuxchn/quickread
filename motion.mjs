@@ -33,7 +33,7 @@ export function addMotion(js) {
   edit("clock", clock[0].replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), (m) => m[0].replace("ttt[n]", 'ttt[__moBack(e,n)?n==="empty"?"eleven":n:"empty"]'));
   edit("labels", `form:d\\.n,`, (m) => `${m[0]}...__moLabels(e,d,n),`);
   // Snap, hand off, change the play or the protection while they are still moving: it happens as soon as they are set.
-  edit("snap", `function (${N})\\(\\)\\{(?=if\\(${h}\\.phase==="pre"\\)\\{if\\(${h}\\.mode==="tutorial")`, (m) => `${m[0]}if(__moWait(${m[1]},"Snap"))return;`);
+  edit("snap", `function (${N})\\(\\)\\{(?=if\\(${h}\\.phase==="pre"\\)\\{if\\(${h}\\.mode==="tutorial")`, (m) => `${m[0]}if(__moWait(${m[1]},"Snap")||typeof __ruSoon==="function"&&__ruSoon(${m[1]}))return;`);
   edit("snap button", `(className:${N}\\(${N}\\?\\.need==="snap","btn hot"\\),onClick:${N},disabled:)(e\\.phase==="motion")`, (m) => `${m[1]}${m[2]}&&!__moMay()`);
   edit("protection buttons", `onClick:\\(\\)=>(${N})\\((${N})\\),disabled:(e\\.phase==="motion")(\\|\\|\\2==="max")`, (m) => `onClick:()=>__moWait(()=>${m[1]}(${m[2]}),"Protection")||${m[1]}(${m[2]}),disabled:${m[3]}&&!__moMay()${m[4]}`);
   const hike = find("snap call", `function (${N})\\(\\)\\{if\\(__moWait\\(`)[1], prot = find("protection call", `function (${N})\\(e\\)\\{if\\(${h}\\.phase!=="pre"\\|\\|${h}\\.prot===e\\|\\|`)[1];
@@ -339,7 +339,7 @@ function __moShare(t) {
 }
 function __moStep(P) {
   if (P.ruCall && !__moAll(P)?.fresh && typeof __ruJet === "function") return __ruJet(P);   // a jet sweep (runbook.mjs)
-  if (typeof __ruSettle === "function") __ruSettle();   // players still walking to their spots after an audible
+  if (typeof __ruSoon === "function" && __ruSet?.P === P) { $game.mt = 0; return; }   // players still walking to their spots after an audible
   if ($game.mt < .0125 && $game.mode === "vs" && typeof __vs !== "undefined" && __vs.across && !__moAll(P)?.fresh) { __moPick(); P = $game.P; }   // the first step
   const all = __moAll(P); if (all && all.fresh) return __moStride(P, all, $game.mt);
   const G = $game, t = G.mt, r = P.rec[__moWho(P)], x0 = r.path[0][0], y0 = r.path[0][1], dir = __moIn(x0), far = __moFar(P, x0);

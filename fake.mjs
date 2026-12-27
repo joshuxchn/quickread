@@ -283,8 +283,8 @@ function __paTick(t) {
 function __paCan() { return __ruMine() && !$game.P.ru && __paReady($game.snaps[$game.i]) && !!$game.P.rb && Math.abs($game.P.rb.p0[0] - 26.65) <= 6; }
 function __paFlip() {
   const G = $game; if (!__paCan()) return;
-  __ruSettle(); const sn = G.snaps[G.i], prot = G.prot, chip = G.chip; sn.paNo = sn.pa ? 1 : undefined; sn.pa = sn.pa ? undefined : { ...__paNew(sn, 0, __paBk?.[sn.ck]?.boot), me: 1 };
-  G.prot = " "; $prot(prot || "base"); G.chip = chip; $draw();
+  const at = __ruAt(), sn = G.snaps[G.i], prot = G.prot, chip = G.chip; sn.paNo = sn.pa ? 1 : undefined; sn.pa = sn.pa ? undefined : { ...__paNew(sn, 0, __paBk?.[sn.ck]?.boot), me: 1 };
+  G.prot = " "; $prot(prot || "base"); G.chip = chip; __ruWalk(at); $draw();
 }
 function __paNote() { const p = $game.P?.pa; return p ? `Pass: fake first${p.boot ? `, then roll ${p.s > 0 ? "left" : "right"}` : ""}. ` : ""; }
 function __paButton(J, kbd) {
