@@ -21,7 +21,7 @@ export const fake = {
   often: [.25, .6],                           // faking this much more often than you run is free; past that they bite less and less
   late: .2, runs: [.92, .3],                  // far behind late; no runs lately, and how much more they step up if you have run a lot
   deepLook: { two: .9, one: 1.05, blitz: 1.1 }, level: { rookie: 1.1, pro: 1, allpro: .9, mac: .65 }, yours: { rookie: .7, pro: .75, allpro: .9, mac: 1 },
-  cpu: { g: { early: .2, long: .08, short: .15 }, p: { early: .35, long: .2, short: .3 }, u: { early: .55, long: .4, short: .5 }, i: { early: .6, long: .4, short: .5 } },  // how often the computer fakes, by backfield: early downs, second and long, third and short
+  cpu: { g: { early: .3, long: .08, short: .15 }, p: { early: .5, long: .2, short: .3 }, u: { early: .75, long: .4, short: .5 }, i: { early: .8, long: .4, short: .5 } },  // how often the computer fakes, by backfield: early downs, second and long, third and short
 };
 
 const N = "[\\w$]+";

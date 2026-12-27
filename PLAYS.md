@@ -147,7 +147,7 @@ If you call the same play again and again, its first look is covered better each
 - Faking much more often than you run makes them bite less and less. Faking up to a quarter of your plays more than you run costs nothing.
 - With star players: your star back's fake draws about 15% more. A star linebacker bites about a third less. The second man on a star receiver does not bite at all.
 - How often yours is on by itself: `auto` in `fake.mjs`. Together with the backfields it comes to about a quarter of your passes on early downs (21 to 28% in 954 simulated snaps, 42 to 46% of them under center or in the pistol).
-- The computer fakes too, by backfield: over half its early down passes from under center, about a third from the pistol, a fifth from the shotgun. Never on third and long. Your defense follows the same rules: one deep safety or a blitz call steps up more, two deep less.
+- The computer fakes too, by backfield: most from under center, fewest from the shotgun, about a quarter of its early down passes in all. Never on third and long. Your defense follows the same rules: one deep safety or a blitz call steps up more, two deep less.
 
 Same snap with and without the fake, a test player who throws to the best man on time, Pro, under center and I (long gains counted as 25, an interception as minus 20): no blitz 10.6 against 8.0 yards a throw (476 snaps), blitz 8.3 against 10.1 (153 snaps, 6 sacks). About half of all snaps are from the shotgun. Against Macdonald the fake is on less often, because few such plays hold up, and hardly ever into a blitz.
 
