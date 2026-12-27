@@ -247,7 +247,7 @@ function __mvThrow(P, o) {
   const e = G.ev = {
     kind: res.kind, ri, tRel: judged, at: r, to, tc: o.type, right: !!o.drag || o.type === R.tch, clean: res.kind === "comp" && !res.contest && !res.dive, eyeT: 0, lock: 0, lookoff: false, readers: false, needLO: false, auto: 1,
     hw: !o.drag && P.hw0 != null ? r - P.hw0 : 0, sep: Math.round((f.defs.length ? Math.min(...f.defs.map((k) => gap(k.p, rec.p))) : 99) * 10) / 10, sep0: Math.min(99, ...f.defs.map((k) => k.sep)), spot: o.to, mv: 1, by: Math.max(1, Math.round(rec.gap)),
-    ...(o.drag ? { drag: 1, ran: o.ran } : {}), ...(judged < R.o - .25 ? { early: 1 } : judged > R.o + R.w ? { late: 1 } : {}),
+    ...(o.drag ? { drag: 1, ran: o.ran, ...(o.ran && typeof __pkAcross === "function" && __pkAcross(P, [(o.to[0] - q[0]) / (gap(o.to, q) || 1), 0]) > .45 ? { across: 1 } : {}) } : {}), ...(judged < R.o - .25 ? { early: 1 } : judged > R.o + R.w ? { late: 1 } : {}),
   };
   if (res.kind === "comp" && res.contest) { e.contest = 1; if (d.gap < .8) e.won = 1; }
   if (res.kind === "comp" && res.dive) { e.wide = 1; e.right = false; }

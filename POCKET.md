@@ -9,13 +9,12 @@ Hold **W A S D** (or the arrow keys) after the snap. Works with every way of thr
 
 ## Throwing on the run
 
-| | Feet set | Full run |
-|---|---|---|
-| Longest throw | 54 yards | 40 yards |
-| Where it lands | where you aimed | up to 2.8 yards off on a 20-yard throw, more on longer ones |
-| Aim line | full | shorter |
+| | Feet set | Running right | Running left, or throwing back across his body |
+|---|---|---|---|
+| Longest pull kept | all | about three quarters | about two thirds |
+| Best man caught (near-perfect aim, Pro) | 88% | 60% to 72% | 30% to 47% |
 
-Throwing back across your body is up to 60% less accurate. The penalty fades over about a third of a second once you stop.
+He is right-handed. Running left puts every throw partly across his body. Running left and throwing back right is the worst of all. The aim line shrinks to show it. The penalty fades over just under half a second once you stop, so set your feet first.
 
 ## The hitch
 

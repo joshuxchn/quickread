@@ -159,7 +159,7 @@ function __slSeen() {
 // ---- aiming
 // How much he is running, 0 to 1, and how much of the pull is left (pocket.mjs).
 function __slRun(P) { return typeof __pkRun === "function" ? __pkRun(P) : 0; }
-function __slFeet(P) { return typeof __pkRun === "function" ? 1 - __pk.weak * __pkRun(P) : 1; }
+function __slFeet(P, a = __slAim) { return typeof __pkWeak === "function" ? __pkWeak(P, a && __slDir(P, a)) : 1; }
 function __slPull(a) { return Math.min(__sl.max, Math.hypot(a.x - a.x0, a.y - a.y0) / a.s); }
 // The throw goes exactly opposite the pull, as seen on the screen.
 function __slDir(P, a) {
@@ -191,7 +191,7 @@ function __slFlip() {
 function __slRelease() {
   const a = __slAim, G = $game, P = G.P, dir = P && G.phase === "live" && !P.hitch ? __slGood(P) : null;
   if (dir) {
-    const run = __slRun(P), fly = __slFly(__slPull(a) * __slFeet(P), !!P.slB), c = __hitchCfg, type = fly.bullet ? "bullet" : "lob";
+    const run = __slRun(P), fly = __slFly(__slPull(a) * __slFeet(P, a), !!P.slB), c = __hitchCfg, type = fly.bullet ? "bullet" : "lob";
     // The wind-up already ran while you were pulling back. Whatever is left plays out first.
     const w = c[type] * Math.min(1, Math.max(0, (fly.far - c.free) / (c.full - c.free)));
     // A long throw always ends with a hitch step, so you see him step into it. On the run there is no time for one.
@@ -283,7 +283,7 @@ function __slBounce(t) {
 function __slName(e) { return e.off === "Covered" ? (e.kind === "int" ? "Picked" : "Broken up") : e.off === "Dropped" ? "Dropped" : "Off target"; }
 function __slWhy(P, e) {
   const who = $who(P.recs[e.ri].id, P.lab), by = `${e.by} yard${e.by === 1 ? "" : "s"}`;
-  const on = e.ran ? " on the run" : "";
+  const on = e.across ? " throwing across your body" : e.ran ? " on the run" : "";
   if (e.off === "Covered") { const d = $game.ev?.pm?.lab, by = { CB: "corner", S: "safety", LB: "linebacker", NB: "nickel back" }[d] ?? "defender"; return e.kind === "int" ? `Picked. The ${by} got to the ball before ${who}.` : `Broken up. The ${by} was there with ${who} when the ball came down.`; }
   if (e.off === "Dropped") return `Incomplete. It was there, and ${who} dropped it.`;
   const miss = e.off === "Out of bounds" ? "You threw it out of bounds" : e.off === "Overthrown" ? `You overthrew ${who} by ${by}${on}` : e.off === "Underthrown" ? `You came up ${by} short of ${who}${on}` : `You missed ${who} by ${by}${on}`;

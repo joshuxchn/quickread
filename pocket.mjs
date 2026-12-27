@@ -2,9 +2,10 @@
 // Stand still and the play is exactly as it was. Once you move, the rush has to chase you: they must touch you for a sack.
 export const pocket = {
   speed: 6.4, start: 34, stop: 38,   // quarterback: yards a second, and how fast he gets there and stops
-  settle: .35,                       // seconds after stopping until his feet are set again
-  weak: .18,                         // share of the pull lost at a full run (about a quarter of the distance)
-  miss: .8, missFar: .1, across: .6, // how far a throw on the run can land off, in yards: always, per yard thrown, and extra when throwing back across his body
+  settle: .45,                       // seconds after stopping until his feet are set again
+  weak: .24, weakAcross: .12,        // share of the pull lost at a full run, and how much more when it goes across his body
+  miss: 1, missFar: .13, across: 1.2, // how far a throw on the run can land off, in yards: always, per yard thrown, and extra across his body
+  left: .5,                          // he is right-handed: running left, every throw is at least this much across his body
   back: -10.2, front: -4, edge: 4.6, // how deep he can drop, how close to his line he can step, and how wide the line is
   line: 5.4, rush: 6.6, mad: 2,    // rushers: linemen, everyone else, and how much faster they get each second after the pocket is gone
   touch: 1.05,                       // yards between them for a sack
@@ -31,7 +32,7 @@ export function addPocket(js) {
   edit("sack text", `\\(t\\.hitch\\?"Sacked mid-throw`, (m) => `(t.ran&&!t.hitch?"Sacked. They ran you down.":t.hitch?"Sacked mid-throw`);
   edit("sack coach", `if\\(n\\.kind==="sack"&&n\\.hitch\\)return`, (m) => `if(n.kind==="sack"&&n.ran&&!n.hitch)return"Moving buys you a moment, not the whole play. Throw it sooner.";${m[0]}`);
   edit("sacked tape", `t:(${N})\\(${m0}\\((${N})\\)-\\.02\\),title:"Sacked"`, (m) => `t:${m[1]}((${m[2]}.pkT??${mo}(${m[2]}))-.02),title:"Sacked"`);
-  edit("help", `( and a blitz gets there quicker\\.)`, (m) => `${m[1]} Move with W, A, S and D to buy time. On the run your throws are weaker and less accurate. Stop and set your feet for a long one.`);
+  edit("help", `( and a blitz gets there quicker\\.)`, (m) => `${m[1]} Move with W, A, S and D to buy time. On the run your throws are weaker and less accurate, worst of all going left or back across your body. Stop and set your feet first.`);
   // The wind-up labels and the white tick use the time you really have.
   const cut = js.indexOf("const __hitchCfg=");
   js = js.slice(0, cut) + js.slice(cut).replaceAll(`${mo}(P)`, `__pkClock(P,${H}.t,${mo}(P))`);
@@ -99,16 +100,23 @@ function __pkSack() {
 
 // ---- throwing on the run
 function __pkRun(P) { return P.pkMove ? P.pkMove.u : 0; }
+// How far across his body the throw goes, 0 to 1. Running left counts by itself, throwing back the other way counts in full.
+function __pkAcross(P, dir) {
+  const k = P.pkMove; if (!k) return 0;
+  const side = k.vx / (Math.hypot(k.vx, k.vy) || 1), back = dir ? Math.min(1, 1.4 * Math.max(0, -side * dir[0])) : 0, left = __pk.left * Math.max(0, -side);
+  return Math.min(1, left + back);
+}
+function __pkWeak(P, dir) { const u = __pkRun(P); return u ? 1 - u * (__pk.weak + __pk.weakAcross * __pkAcross(P, dir)) : 1; }
 function __pkOff(P, dir, far) {
   const u = __pkRun(P), c = __pk; if (u < .15) return [0, 0];
-  const v = Math.hypot(P.pkMove.vx, P.pkMove.vy) || 1, across = Math.max(0, -(P.pkMove.vx * dir[0]) / v), luck = (n) => Math.abs(Math.sin((P.sn.seed || 1) * 7.13 + Math.round($game.t * 60) * n) * 43758.5453) % 1;
+  const across = __pkAcross(P, dir), luck = (n) => Math.abs(Math.sin((P.sn.seed || 1) * 7.13 + Math.round($game.t * 60) * n) * 43758.5453) % 1;
   const r = u * (c.miss + c.missFar * far) * (1 + c.across * across) * (.35 + .65 * luck(31.7)), a = luck(57.3) * Math.PI * 2;
   return [r * Math.cos(a), r * Math.sin(a)];
 }
 // Tapping a receiver while running: same rules, aimed for you.
 function __pkTap(P, i, type) {
   const o = P.recs[i], u = __pkRun(P), G = $game; if (u < .3 || !o || !__pkCan()) return false;
-  const q = P.qb.p, fast = type === "bullet", most = __sl.max * (1 - __pk.weak * u);
+  const q = P.qb.p, fast = type === "bullet", aim = $route(o, G.t + .8), al = Math.hypot(aim[0] - q[0], aim[1] - q[1]) || 1, most = __sl.max * __pkWeak(P, [(aim[0] - q[0]) / al, (aim[1] - q[1]) / al]);
   let f = .8, fly, to;
   for (let n = 0; n < 6; n++) {
     to = $route(o, G.t + f); const far = Math.hypot(to[0] - q[0], to[1] - q[1]);
