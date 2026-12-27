@@ -49,6 +49,7 @@ Press **H** or the button. The small line above the buttons names the run you ge
 | QB sneak | straight ahead behind the center | 1 yard to go |
 
 - The runner follows the play: through its spots, behind the pulling lineman, then into the best gap the play allows. **A**, **D** or dragging changes that. Changing direction just before a tackle makes the tackler miss more often.
+- On power and counter the runner slows down until the pulling lineman is in front of him. The puller hits whoever is closest to the hole.
 - Linebackers follow pulling linemen. Men in coverage follow the jet motion.
 - A fresh run gains about 4.5 to 5.5 yards. Calling runs nearly every play cuts that to between 1 and 4, and the same run again and again is read sooner.
 - The computer runs too: nearly half of first downs, almost never on third and long.
