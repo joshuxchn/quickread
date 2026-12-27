@@ -1,16 +1,17 @@
 // Handing the ball off and changing the play at the line, in Player vs Computer. Goes on after dives.mjs. Written up in PLAYS.md.
 import { backfield, runBook, engine } from "./runbook.mjs";
+import { eyes, sight } from "./eyes.mjs";
 export const run = {
   speed: 8.2, start: 7, turn: 22,             // running back: top speed and speed behind the line, yards a second; how sharply he changes direction
   steer: 2.6,                                 // how much your steering counts against his own choice of lane
   def: { DL: 4.5, LB: 6.8, S: 8.25, CB: 8.4 }, // defenders' speed
-  wait: { DL: .1, LB: .5, S: .78, CB: .9 }, man: .4,   // seconds before each sees it is a run; longer for a man chasing a receiver
+  wait: { DL: .1, LB: .5, S: .78, CB: .9 },   // seconds before each sees it is a run; a man chasing a receiver may need longer (eyes.mjs)
   hold: [1.5, 1.7], holdDown: [.8, 1],       // how long a lineman holds his block, and a block farther downfield: at least, plus up to
   tackle: { DL: .8, LB: .82, S: .7, CB: .66 }, second: .1, juke: .28,   // chance the tackle sticks, more for each man after the first, less right after a sharp cut
   reach: .95,
   levels: { rookie: [.985, 1.03], pro: [1, 1], allpro: [1.01, .99], mac: [1.015, .98] },   // defenders' speed, length of the blocks
   levelsCpu: { rookie: [1, 1.02], pro: [1.01, 1], allpro: [1.02, .97], mac: [.98, 1.05] },      // the same when the computer has the ball and these are your men
-  qb: { top: 7, near: 1.7, see: { man: 1.9, spy: 0, zone: 0, deep: .15 }, eyes: .45 },   // the quarterback past the line: top speed, how close a man is when he slides, seconds before each kind of defender comes for him; eyes: how much faster those who watched him come
+  qb: { top: 7, near: 1.7, see: { spy: 0, zone: 0, deep: .15 }, eyes: .75 },   // the quarterback past the line: top speed, how close a man is when he slides, seconds before each kind of zone defender comes for him (man: eyes.mjs); eyes: how much faster those who watched him come
   keyed: .5,                                  // how much sooner they react if you run nearly every play
 };
 
@@ -52,7 +53,7 @@ export function addRuns(js) {
   edit("wind-up depth", `q=\\[26\\.65,-5-1\\.6\\*\\(1-\\(1-Math\\.min\\(1,t/\\.45\\)\\)\\*\\*3\\)\\]`, () => `q=[26.65,__bfCurve(sn,__bfFor(sn,r.ideal),t)]`);
   edit("wind-up under center", `const w=__hitchTime\\(P,i,type\\);\\s*if\\(w<\\.02\\)return false;`, () => `const w=Math.max(__hitchTime(P,i,type),__bfPlant(P,${H}.t));if(w<.02)return false;`);
 
-  const code = `\nvar __ruJ;const __rr={get rec(){return ${keep}},get end(){return ${whistle}},get cheer(){return ${cheer}}};\nconst __ru=${JSON.stringify(run)},__bf=${JSON.stringify(backfield)},__rk=${JSON.stringify(runBook)};\n${[helpers, engine].map((f) => f.toString().replace(/^function \w+\(\) \{\n|\n\}$/g, "")).join("\n").replace(/\$(rec|end|cheer)\b/g, "__rr.$1").replace(/\$(game|hike|draw|route)\b/g, "__sg.$1")}\n`;
+  const code = `\nvar __ruJ;const __rr={get rec(){return ${keep}},get end(){return ${whistle}},get cheer(){return ${cheer}}};\nconst __ru=${JSON.stringify(run)},__bf=${JSON.stringify(backfield)},__rk=${JSON.stringify(runBook)},__ey=${JSON.stringify(eyes)};\n${[helpers, engine, sight].map((f) => f.toString().replace(/^function \w+\(\) \{\n|\n\}$/g, "")).join("\n").replace(/\$(rec|end|cheer)\b/g, "__rr.$1").replace(/\$(game|hike|draw|route)\b/g, "__sg.$1")}\n`;
   const end = js.lastIndexOf("export{");
   return js.slice(0, end) + code + js.slice(end);
 }
@@ -133,12 +134,13 @@ function __ruSpan(k, x, t) { for (const e of [x.d, x.e]) { const l = k.spans.get
 function __ruChase(P, k, t, dt) {
   const b = (k.who || P.rb).p;
   for (const [d, m] of k.st) {
+    __eyStep(P, k, d, m, t, dt);
     if (m.held || t < m.miss) continue;
     if (d.pl && k.done) { d.p = __ruTo(d.p, d.pl.b, 6, dt); continue; }
     if (k.done) { const l = Math.hypot(b[0] - d.p[0], b[1] - d.p[1]), v = Math.hypot(m.v[0], m.v[1]); if (v > 2.6) { const s = Math.max(0, v - 15 * dt) / v; m.v = [m.v[0] * s, m.v[1] * s]; d.p = [Math.min(52.8, Math.max(.5, d.p[0] + m.v[0] * dt)), d.p[1] + m.v[1] * dt]; } else if (l > 2.2) d.p = __ruTo(d.p, b, 2.6, dt); continue; }
     if (t < m.wait && k.play && !k.qbr) { __ruKey(P, k, d, m, t, dt); continue; }
     if (t < m.wait) {   // still playing the pass
-      if (m.man && m.man.p[1] > d.p[1] - 4) d.p = __ruTo(d.p, [m.man.p[0], Math.max(d.p[1], m.man.p[1] + 2)], 2.5, dt);
+      if (m.eye) __eyStay(P, k, d, m, t, dt);
       else if (m.lab !== "DL") d.p = [d.p[0], d.p[1] + .7 * dt];
       continue;
     }
@@ -168,9 +170,9 @@ function __ruGrade(P, e) {
   return { tag: first ? "G" : e.yds >= 4 ? "G" : "M", dime: false, read: 0, timing: 0, touch: 0, eyes: 0, conv: 0, mot: 0, hit: 0, prot: 0, pts: e.yds, head: `${e.play ?? "Handoff"}. ${__ruYards(e)}.`, ban: e.td ? "Touchdown" : first ? "First down" : __ruYards(e), sub: "" };
 }
 function __ruSay(P, e) {
-  if (e.scr) return `${__ruYards(e)}. You ran it yourself. Good when they run with your receivers and nobody watches you.${matchMedia("(pointer:coarse)").matches ? "" : " Slide with S before somebody hits you."}`;
+  const saw = __eySay(P, e); if (e.scr) return `${__ruYards(e)}. ${saw || "You ran it yourself. Man coverage is the time for it: their backs are turned."}${matchMedia("(pointer:coarse)").matches ? "" : " Slide with S before somebody hits you."}`;
   const n = e.box ?? 6, b = e.have ?? 5, many = `They had ${n} men up close and you had ${b} to block them: ` + (n <= b ? "enough, so a run made sense." : "more than you could block."), k = e.id && __rk[e.id];
-  return `${k ? `${e.play}. ${k.t}. ` : ""}${e.td ? "He took it all the way." : e.yds >= P.need ? `${__ruYards(e)}, and a first down.` : `${__ruYards(e)}.`} ${many}`;
+  return `${k ? `${e.play}. ${k.t}. ` : ""}${e.td ? "He took it all the way." : e.yds >= P.need ? `${__ruYards(e)}, and a first down.` : `${__ruYards(e)}.`} ${saw}${many}`;
 }
 function __ruCard(J, P, e) {
   return J.jsxs("div", { className: "card res", children: [

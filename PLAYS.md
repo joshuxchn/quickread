@@ -55,9 +55,33 @@ Press **H** or the button. The small line above the buttons names the run you ge
 - The computer runs too: nearly half of first downs, almost never on third and long.
 - Runs are not graded and have their own line in the statistics. No runs from an empty backfield.
 
+- Corners in zone come up fast on runs around the end.
+
 The plays are data in `runbook.mjs`, the speeds and chances are at the top of `runs.mjs`. For other parts of the game: `__vs.runBook` (all plays), `__vs.runList()` (what works on this snap, best first, with name, one line and drawing), `__vs.runPick(id, side)` (what H runs), `__vs.runNow()`, `__vs.runArt(P, call)`.
 
 Where it comes from: [snaps under center, 35% in 2025](https://abc7news.com/post/nfl-offenses-are-going-center-more-often-2026/19843021/), [zone runs](https://en.wikipedia.org/wiki/Zone_run) and [their reads](https://coachvint.blogspot.com/2020/12/teaching-running-back-to-read-1-to-2-on.html), [power](https://en.wikipedia.org/wiki/Power_run), [yards by kind of run](https://www.pff.com/news/fantasy-football-finding-an-edge-in-offensive-run-concepts-2023), [drops](https://us.humankinetics.com/blogs/excerpt/five-and-seven-step-drops), [sneaks](https://www.pff.com/news/nfl-just-fall-forward-nfl-teams-qb-sneak-underutilized). Under center is used more here than in the real game on purpose.
+
+## Man or zone (all runs, Player vs Computer)
+
+A man defender watches his receiver, so he sees a run late. Zone defenders face the ball and come sooner.
+
+- Every defender needs a moment to see a run. For a man defender that moment gets longer the more his back is turned, and with every yard he is downfield. Off his man, or on a short route in front of the quarterback, he sees both and is not late.
+- He finds out sooner when his receiver turns around to block him, and at once when he is hit or the ball is close enough to hear. Blocked before he knew, he takes longer to get loose.
+- The man chasing a jet sweep, and defenders on a blocking tight end in the box, still see it at once or nearly.
+- Harder levels notice sooner. Numbers and code: `eyes.mjs`, one short file.
+- When at least two of them were late on a gain of 6 yards or more, the text after the play says so. Motion's man answer says you can run.
+
+Counted without blitzes (runs around the end: outside zone, toss, jet):
+
+| Level | Your scramble: man / zone | before | Around the end: man / zone | before |
+| --- | --- | --- | --- | --- |
+| Rookie | 7.9 / 6.9 | 7.2 / 6.6 | 8.6 / 6.3 | 6.8 / 7.0 |
+| Pro | 7.9 / 6.7 | 7.0 / 6.5 | 7.2 / 5.9 | about 7.0 / 6.1 |
+| All-Pro | about 8 / 6.7 | 7.4 / 6.5 | 6.8 / 5.7 | 6.3 / 5.9 |
+
+Give or take half a yard. Macdonald's defense hardly ever plays man, too few to count well. Runs up the middle show no clear difference. All scrambles together gain about 6% more than before, all other runs the same.
+
+Real numbers: quarterbacks gain [8.8 yards a run against man and 6.9 against zone](https://pff.com/news/fantasy-football-metrics-that-matter-how-best-to-deploy-your-running-qb) (since 2015, no red zone; all their runs, not only scrambles). No page found that splits running back runs that way.
 
 ## Audibles (Player vs Computer)
 

@@ -370,6 +370,7 @@ function __bdEyes(e, P, s, T, wall, pre, over) {
     return __bdAim(P, T, s).at;
   }
   if (pre) return e.side === "def" ? q : e.k === "rec" ? [26.65, -1] : null;
+  const mine = typeof __eyOn === "function" && P.ru && !P.ru.done && T > .2 ? __eyOn(e, P, T) : null; if (mine) return mine.p;
   if (over) return e === car ? null : car ? car.p : G.bp ?? null;
   if (e.k === "ol") return null;
   if (e.lab === "DL") return air ? (T > b.t0 + .25 ? air : q) : q;
@@ -420,16 +421,16 @@ function __bdPlay(e, P, s, T, wall, pose, n, hold, ball, pre, over) {
     let want = "run";
     if (s.v < (keep("still") ? .9 : .5)) want = "still";
     else if (to != null && s.v < 5.4 + .5 * keep("pedal") && a > 118 - 14 * keep("pedal")) want = "pedal";
-    else if (to != null && s.v < 3.3 + .7 * keep("shuffle") && a > 48 - 14 * keep("shuffle")) want = "shuffle";
-    else if (s.v > 1 && s.v < 6.5 && s.acc < -13 + 5 * keep("brake") && !over && !dl) want = "brake";
+    else if (to != null && s.v < 3.3 + (def && (s.acc < -5 || (keep("pedal") || keep("shuffle")) && wall - (s.opT ?? 0) < .45) ? 2.8 : .7 * keep("shuffle")) && a > 48 - 14 * keep("shuffle")) want = "shuffle";
+    else if (s.v > 1 && s.v < 6.5 && s.acc < -13 + 5 * keep("brake") && !over && !dl) want = def && to != null && a > 70 ? (a > 110 ? "pedal" : "shuffle") : "brake";   // slowing down with the ball behind him he sinks and opens up to it, no turn away first
     if (s.v > 2.6 && Math.abs(s.lat) > 15 && age > .1 && wall - (s.cutT ?? -9) > .55 && (want === "run" || want === "brake")) { want = "cut"; s.cutT = wall; s.cutD = s.lat > 0 ? 1 : -1; }
     // Every way of moving is held for a moment, so his legs never flicker between two.
     if (was === "cut" && age < .17 && want !== "still") want = "cut"; else if (want !== was && want !== "cut" && age < (want === "still" || was === "still" ? .1 : .16)) want = was;
-    if (want !== was) { s.bm = want; s.bmT = wall; }
+    if (want !== was) { if (def && (want === "pedal" || want === "shuffle" && was !== "pedal")) s.opT = wall; s.bm = want; s.bmT = wall; }   // opT: since when he is open to the ball; coming out of it he does not turn away again
     f = step;
     if (want === "still") { still(); return; }
     p = want; face = go; m = {};
-    if (want === "pedal") face = go + 180 + __bdLim(__bdDiff(to ?? go, go + 180), -25, 25);
+    if (want === "pedal") face = go + 180 + __bdLim(__bdDiff(to ?? go, go + 180), def ? -55 : -25, def ? 55 : 25);
     else if (want === "shuffle") { face = to ?? go; m = { d: d > 0 ? 1 : -1 }; }
     else if (want === "cut") { m = { d: s.cutD }; f = wall - s.cutT < .085 ? 0 : 1; }
     else if (want === "run") {
@@ -442,7 +443,7 @@ function __bdPlay(e, P, s, T, wall, pose, n, hold, ball, pre, over) {
     }
   };
   // Defenders face the quarterback until they have to run with somebody; receivers face him while they wait for the ball.
-  const watch = def && !dl && !over && (!G.ev || P.ru && side < .3 || s.v < 3) ? P.ru && side > .15 && G.car ? at(G.car.p) : toQb : !def && !qb && !over && look === q && s.v < (s.bm === "still" ? 1.6 : 2.4) ? toQb : null;
+  let watch = def && !dl && !over && (!G.ev || P.ru && side < .3 || s.v < 3) ? P.ru && side > .15 && G.car ? at(G.car.p) : toQb : !def && !qb && !over && look === q && s.v < (s.bm === "still" ? 1.6 : 2.4) ? toQb : null;
   const idle = () => {
     p = "stand"; f = Math.floor(wall * 1.1 + s.id) % 2;
     if (over && (!def || s.rest || ball)) { face = s.yaw ?? go; const x = s.rest ? wall - s.rest : 0; if (ball) return; if (P.recs[G.ev?.ri] === e && G.ev?.kind === "pbu" && x > .4 && x < 2.6) { m = { hips: 1 }; f = 0; } else if (x > 1.3 && s.id % 4 === 1) p = "tired"; }
@@ -452,7 +453,9 @@ function __bdPlay(e, P, s, T, wall, pose, n, hold, ball, pre, over) {
     else if (watch != null) { m = { wait: 1 }; face = toQb; }
     else face = ol ? 0 : s.yaw ?? go;
   };
-  const move = () => feet(watch, idle);
+  // In man he turns his chest to his receiver, not to the ball, until he knows somebody is running with it (eyes.mjs).
+  const mine = watch != null && !pre && T > .35 && typeof __eyOn === "function" ? __eyOn(e, P, T, 1) : null; if (mine) { const d = __bdNear(mine.p, e.p); watch = d > (s.near ? 1.1 : .8) ? at(mine.p) : null; s.near = watch == null; }
+  const move = () => { feet(watch, idle); if (def && P.ru && typeof __eyTurn === "function" && __eyTurn(e, P, T)) quick = 330; };
   const lying = (way) => { p = "down"; f = s.id % 2; face = __bdLie(s, way ?? s.yaw ?? go); quick = 420; if (ball) m = { carry: 1 }; };
 
   // ---- which pose

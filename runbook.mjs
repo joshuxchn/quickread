@@ -20,7 +20,7 @@ export const backfield = {
 //   slow: extra seconds before a lineman, linebacker, safety or corner sees it. fool: they first go the wrong way for this long.
 export const runBook = {
   iz: { n: "Inside zone", t: "Best against few up front", from: "gpui", aim: 1.5, read: [-3.6, 3.2], block: "zone", slow: { LB: -.12, S: -.25 }, w: 24 },
-  oz: { n: "Outside zone", t: "Best against man coverage", from: "gpui", aim: 5.4, read: [-4.8, 4.6], via: [[2.6, -4.3]], block: "reach", w: 20 },
+  oz: { n: "Outside zone", t: "Best against man coverage", from: "gpui", aim: 5.4, read: [-4.8, 4.6], via: [[2.6, -4.3]], block: "reach", slow: { S: -.05, CB: -.35 }, w: 20 },
   power: { n: "Power", t: "Best against a loaded front", from: "gpui", aim: 4, read: [-2.2, 2.4], block: "gap", pull: { BG: "lead" }, slow: { DL: .2, LB: .56, S: .3 }, w: 15 },
   counter: { n: "Counter", t: "Best when they chase", from: "gpui", aim: 4.4, read: [-2, 2.2], block: "gap", pull: { BG: "kick", BT: "lead" }, step: 1, slow: { DL: .25, LB: .6, S: .4 }, fool: .55, w: 12 },
   trap: { n: "Trap", t: "Best against a hard rush", from: "gpui", aim: .9, read: [-1.2, 1.4], block: "gap", pull: { BG: "trap" }, slow: { DL: .3, LB: .2 }, w: 7 },
@@ -139,9 +139,10 @@ function __ruPlan(P, level, share, call, past = []) {
   k.box = __rkBox(P); k.have = 5 + P.recs.filter((o) => Math.abs(o.path[0][0] - mid) < 7.5).length;
   for (const d of P.defs) {
     const lab = c.def[d.lab] ? d.lab : "S", mine = /^[XHYZ]$/.test(d.role.m ?? ""), it = mine ? P.recs.find((o) => o.id === d.role.m) : null, late = b.slow?.[lab] ?? 0, slow = late > 0 ? late * (1 - seen) : late;
-    let wait = d.role.r ? (lab === "DL" ? .05 : k.mesh * .75) : (c.wait[lab] + (mine ? c.man : 0)) * (1 - c.keyed * Math.max(0, share - .35) / .65) * (1 - .5 * seen) * (.85 + .3 * k.rnd()) - (b.pull && lab === "LB" ? .06 : 0) + slow;
+    let wait = d.role.r ? (lab === "DL" ? .05 : k.mesh * .75) : c.wait[lab] * (1 - c.keyed * Math.max(0, share - .35) / .65) * (1 - .5 * seen) * (.85 + .3 * k.rnd()) - (b.pull && lab === "LB" ? .06 : 0) + slow;
     if (it && it === man) wait = b.who === "jet" ? .1 : Math.min(wait, .5);
-    k.st.set(d, { lab, wait, man: it, v: [0, 0], sp: c.def[lab] * lv[0] * (.96 + .08 * k.rnd()), miss: -9, tried: -9 });
+    const has = it ?? __eyHas(d, P), eye = has && has !== k.who ? { eye: 1, base: Math.max(.2, wait - Math.min(0, slow)), slow: __eyLevel() * (1 - c.keyed * Math.max(0, share - .35) / .65) * (.8 + .4 * k.rnd()) } : null;
+    k.st.set(d, { lab, wait, man: it, ...eye, ...(eye ? { man: has } : {}), v: [0, 0], sp: c.def[lab] * lv[0] * (.96 + .08 * k.rnd()), miss: -9, tried: -9 });
   }
   // The blockers. push: which way he moves his man (toward the play side, downfield), yards a second.
   const zone = b.block === "zone", reach = b.block === "reach", gap = b.block === "gap", pass = b.block === "pass", names = ["PT", "PG", "C", "BG", "BT"], ol = [...P.ol].sort((a, z) => U(z.p) - U(a.p)), pull = {}, used = new Set();
@@ -275,7 +276,7 @@ function __ruBlocks(P, k, t, dt) {
       // A lineman gets to the side he wants to move his man from; the others get between him and the runner.
       const l = Math.hypot(b[0] - d.p[0], b[1] - d.p[1]) || 1, to = x.deep && !x.pull || x.set ? [d.p[0] + (b[0] - d.p[0]) / l * .6, d.p[1] + (b[1] - d.p[1]) / l * .6] : [d.p[0] - S * Math.sign(x.push[0]) * .45, d.p[1] - .65];
       __ruMove(e, x, [to[0] + m.v[0] * .22, to[1] + m.v[1] * .22], x.sp, dt);
-      if (Math.hypot(d.p[0] - e.p[0], d.p[1] - e.p[1]) < (x.set === 1 || x.lead ? 1.3 : 1.05)) { const h = x.deep ? c.holdDown : c.hold; m.held = x; x.t = t; x.until = t + (h[0] + h[1] * k.rnd()) * k.lv[1] * (1 - .12 * k.seen) + (x.long ?? 0); const s = k.spans; s.get(d) ?? s.set(d, []); s.get(e) ?? s.set(e, []); s.get(d).push([t, 1e9]); s.get(e).push([t, 1e9]); }
+      if (Math.hypot(d.p[0] - e.p[0], d.p[1] - e.p[1]) < (x.set === 1 || x.lead ? 1.3 : 1.05)) { const h = x.deep ? c.holdDown : c.hold; m.held = x; x.t = t; x.until = t + (h[0] + h[1] * k.rnd()) * k.lv[1] * (1 - .12 * k.seen) + (x.long ?? 0) + (m.eye && m.saw == null ? __ey.shed * m.slow : 0); const s = k.spans; s.get(d) ?? s.set(d, []); s.get(e) ?? s.set(e, []); s.get(d).push([t, 1e9]); s.get(e).push([t, 1e9]); }
       else if (t > 3.4 || d.p[1] < p[1] - 2.5) x.off = 1;
       continue;
     }
@@ -297,20 +298,21 @@ function __ruKey(P, k, d, m, t, dt) {
 
 // ---- the quarterback runs. Once he is over the line he cannot throw any more.
 function __ruCross(P, t) {
-  if (!P.pkMove || P.qb.p[1] < .05 || P.hitch) return false;
+  if (!P.pkMove || P.qb.p[1] < .05 || P.hitch) { if (P.pkMove) for (const o of P.recs) o.rq = [o.p[0], o.p[1]]; return false; }
   const G = $game, c = __ru, level = __vs.v?.level ?? "pro", cpu = __vs.v?.poss === "cpu", lv = (cpu ? c.levelsCpu : c.levels)[level] ?? [1, 1], often = cpu ? 0 : (__vs.v?.qr ?? []).reduce((a, x) => a + x, 0) / 6; let r = (P.sn.seed || 1) % 2147483646 + 1; for (let i = 0; i < 5; i++) r = (r * 16807) % 2147483647;
   const k = P.ru = { rnd: () => (r = (r * 16807) % 2147483647) / 2147483647, lv, on: 1, st: new Map(), blk: [], tries: 0, spans: new Map(), steer: 0, cut: -9, share: 0, id: "scramble", s: 1, play: { block: "", aim: 0 }, name: "QB run", seen: 0, U: (p) => p[0] - 26.65, X: (u) => 26.65 + u, via: [], think: 0, lane: 0, who: P.qb, qbr: 1, mesh: t, top: c.qb.top, aim: P.qb.p[0], v: [P.pkMove.vx, P.pkMove.vy], box: __rkBox(P), have: 5 };
   G.ev = { kind: "check", run: 1, qb: 1, scr: 1, tRel: t, at: t, to: [P.qb.p[0], 0], yds: 0, td: false, box: k.box, have: 5, play: "QB run" }; G.phase = "after"; G.tA = t; G.whistle = 1e9; G.car = P.qb; G.aim = null; G.ball = null; G.thr = null; if (typeof __slAim !== "undefined") __slAim = null; P.slCock = null; P.lead = undefined; G.chip = "Running"; k.from = [...P.qb.p];
   P.qb.run = { a: [...P.qb.p], b: [P.qb.p[0], 5], t0: t, t1: 1e9 };
   for (const d of P.defs) {
-    d.pl = d.shad = d.brk = null; const lab = c.def[d.lab] ? d.lab : "S", m = d.role.m ? P.recs.find((o) => o.id === d.role.m) ?? P.rb : null, z = d.role.z, w = c.qb.see, spy = !m && (d.lurk != null || /Hook|Robber/.test(d.role.zl ?? ""));
-    const v = d.lp ? [(d.p[0] - d.lp[0]) * 120, (d.p[1] - d.lp[1]) * 120] : [0, 0], l = Math.hypot(...v) || 1, wait = d.role.r ? 0 : m ? w.man : spy ? w.spy : z && z[1] > 14 ? w.deep : w.zone;
-    k.st.set(d, { lab, wait: t + wait * (cpu ? 1 : __mv.level[level] ?? 1) * (.8 + .4 * k.rnd()) * (1 - .7 * often), man: m, v: l > 9 ? v.map((x) => x * 9 / l) : v, sp: (c.def[lab] + .1 + (m || d.role.r ? 0 : c.qb.eyes) + .7 * often) * lv[0], miss: -9, tried: -9 });
+    d.pl = d.shad = d.brk = null; const lab = c.def[d.lab] ? d.lab : "S", m = __eyHas(d, P), z = d.role.z, w = c.qb.see, spy = !m && (d.lurk != null || /Hook|Robber/.test(d.role.zl ?? ""));
+    const v = d.lp ? [(d.p[0] - d.lp[0]) * 120, (d.p[1] - d.lp[1]) * 120] : [0, 0], l = Math.hypot(...v) || 1, wait = d.role.r ? __ey.rush : m ? 0 : spy ? w.spy : z && z[1] > 14 ? w.deep : w.zone;
+    const eye = m ? { eye: 1, base: __ey.react, slow: __eyLevel() * (.8 + .4 * k.rnd()) * (1 - .7 * often) } : null;
+    k.st.set(d, { lab, ...eye, wait: t + wait * (cpu ? 1 : __mv.level[level] ?? 1) * (.8 + .4 * k.rnd()) * (1 - .7 * often), man: m, v: l > 9 ? v.map((x) => x * 9 / l) : v, sp: (c.def[lab] + .1 + (m || d.role.r ? 0 : c.qb.eyes) + .7 * often) * lv[0], miss: -9, tried: -9 });
   }
   // The line keeps blocking whoever it has; the receivers turn and find somebody.
   const taken = new Set();
   for (const e of P.ol) { const d = P.defs.filter((x) => x.role.r && !taken.has(x) && Math.hypot(x.p[0] - e.p[0], x.p[1] - e.p[1]) < 1.7).sort((a, b) => Math.hypot(a.p[0] - e.p[0], a.p[1] - e.p[1]) - Math.hypot(b.p[0] - e.p[0], b.p[1] - e.p[1]))[0], x = { e, d: d ?? null, sp: 4.5, push: [0, .2], v: [0, 0], t, until: d ? t + .35 + .7 * k.rnd() : 0, off: 0, t0: 0, might: 1 }; if (d) { taken.add(d); k.st.get(d).held = x; k.spans.set(d, [[t, 1e9]]); k.spans.set(e, [[t, 1e9]]); } k.blk.push(x); }
-  for (const o of [...P.recs, P.rb]) { const d = P.defs.filter((x) => !taken.has(x) && !x.role.r && Math.hypot(x.p[0] - o.p[0], x.p[1] - o.p[1]) < 7).sort((a, b) => Math.hypot(a.p[0] - o.p[0], a.p[1] - o.p[1]) - Math.hypot(b.p[0] - o.p[0], b.p[1] - o.p[1]))[0]; if (d) taken.add(d); k.blk.push({ e: o, d: d ?? null, sp: 6, push: [0, .3], v: [0, 0], t: 0, until: 0, off: 0, t0: t + .45, set: 2, deep: 1, might: 1 }); }
+  for (const o of [...P.recs, P.rb]) { const d = P.defs.filter((x) => !taken.has(x) && !x.role.r && Math.hypot(x.p[0] - o.p[0], x.p[1] - o.p[1]) < 7).sort((a, b) => Math.hypot(a.p[0] - o.p[0], a.p[1] - o.p[1]) - Math.hypot(b.p[0] - o.p[0], b.p[1] - o.p[1]))[0]; if (d) taken.add(d); k.blk.push({ e: o, d: d ?? null, sp: 6, push: [0, .3], v: o.rq && Math.hypot(o.p[0] - o.rq[0], o.p[1] - o.rq[1]) < .1 ? [(o.p[0] - o.rq[0]) * 120, (o.p[1] - o.rq[1]) * 120] : [0, 0], t: 0, until: 0, off: 0, t0: t + .45, set: 2, deep: 1, might: 1 }); }
   $draw(); return false;
 }
 // The best gap for a passer who has decided to run: -1 left, 0 straight, 1 right. Used by the Run button on a phone and by the computer.
