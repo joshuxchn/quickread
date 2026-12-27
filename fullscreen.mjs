@@ -76,7 +76,7 @@ html.qfs.vs #root .stage>.ctrl .pre{max-width:900px}
 @media (min-width:1101px) and (min-height:481px){html.qfs.vs:not(.vs-cpu) #root .stage:not(:has(.ru-menu)){--strip:92px}}
 @media (max-width:1100px) and (min-height:481px){html.qfs.vs:not(.vs-cpu):is([data-ph=pre],[data-ph=live]) #root .stage:not(:has(.ru-menu)){--strip:136px}}
 @media (max-width:374px) and (min-height:481px){html.qfs.vs:not(.vs-cpu):is([data-ph=pre],[data-ph=live]) #root .stage:not(:has(.ru-menu)){--strip:152px}}
-@media (max-width:760px) and (min-height:481px){html.qfs[data-ph=dead]:not(.vs-cpu) #root .stage>.vs-panel:not(:has(.vs-opts,.vs-go)){top:60px;left:8px;width:calc(100% - 64px);transform:none}html.qfs[data-ph=dead]:not(.vs-cpu) #root .stage>.vs-panel:not(:has(.vs-opts,.vs-go))>div{padding:6px 10px;font-size:12px;line-height:1.3}}
+@media (max-width:760px) and (min-height:481px){html.qfs.vs[data-ph=dead]:not(.vs-cpu) #root .stage:has(.whistle){--strip:204px}html.qfs[data-ph=dead]:not(.vs-cpu) #root .stage>.vs-panel:not(:has(.vs-opts,.vs-go)){top:60px;left:8px;width:calc(100% - 64px);transform:none}html.qfs[data-ph=dead]:not(.vs-cpu) #root .stage>.vs-panel:not(:has(.vs-opts,.vs-go))>div{padding:6px 10px;font-size:12px;line-height:1.3}}
 @media (max-height:480px){html.vs #root .whistle .wtag{display:none}html.vs #root .whistle .wbtn{flex-basis:250px}#root .stage>.vs-panel>div:has(>.vs-msg):has(>.btn){display:flex;align-items:center;gap:8px 16px}#root .stage>.vs-panel>div:has(>.btn)>.vs-msg{flex:1 1 0}}
 @media (max-height:480px) and (min-width:641px){html:not(.qfs) #root .game .stage:has(.whistle):has(.vs-panel) .screen{max-height:calc(100vh - 188px);min-height:160px}html:not(.qfs) #root .stage:has(.whistle)>.vs-panel>div{padding:6px 0 0;font-size:12px;line-height:1.25}}
 `;

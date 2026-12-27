@@ -218,7 +218,7 @@ function __ruWalk(at) {
   if (!set.some(([, a, b]) => Math.hypot(a[0] - b[0], a[1] - b[1]) > .03)) { const f = __ruSet?.then; __ruSet = null; f && f(); return; } __ruSet = { P, set, then: __ruSet?.then };
   const ms = Math.min(1300, Math.max(500, 45 * Math.max(...set.map(([, a, b]) => Math.hypot(a[0] - b[0], a[1] - b[1])))));   // a long way takes longer
   const go = () => {
-    if (id !== __ruSlide || $game.P !== P || !["pre", "motion"].includes($game.phase)) return;
+    if (id !== __ruSlide) return; if ($game.P !== P || !["pre", "motion"].includes($game.phase)) { __ruSet = null; return; }
     const u = Math.min(1, (performance.now() - t0) / ms), w = u * u * (3 - 2 * u);
     for (const [e, a, b] of set) e.p = [a[0] + (b[0] - a[0]) * w, a[1] + (b[1] - a[1]) * w];
     if (u < 1) return void requestAnimationFrame(go); const then = __ruSet?.then; __ruSet = null; then && then();
@@ -293,6 +293,7 @@ const __ruCss = "#root .ctrl .pre{flex-wrap:wrap}html.qfs #root .ctrl .pre>.btn{
   // On a phone "Next snap" comes first and the words below it, so a long text never pushes it off the screen.
   + "@media (max-width:640px) and (min-height:481px){html.vs #root .whistle{display:flex;flex-direction:column;align-items:stretch}html.vs #root .whistle .wbtn{order:-1}html.vs #root .whistle .wsum{flex-wrap:nowrap;gap:8px}html.vs #root .whistle .wtag{flex:1 1 0;min-width:0}html.vs #root .whistle .wsum .lnk{white-space:nowrap;padding-inline:0}}"
   + "@media (max-width:374px){html.vs #root .whistle .wtag{display:none}}"
+  + "@media (max-width:640px){html.vs #root .throws b{font-size:clamp(11px,3.5vw,17px)!important;letter-spacing:-.3px}html.vs #root .throws small{font-size:11px;line-height:1.1;white-space:normal;overflow:visible}html.vs #root .throws button{padding-left:2px;padding-right:2px}}"
   // Six buttons: one row where there is room, else three over three.
   + "html.vs #root .ctrl .prot{display:none!important}#root .ctrl .pre>.pr-b[aria-pressed=true]{background:var(--ink)!important;color:var(--bg)!important;border-color:var(--ink)!important}#root .ctrl .pre>.pr-b[aria-pressed=true] kbd{color:inherit;border-color:currentColor}"
   + "@media (max-width:1100px) and (min-height:481px){html.vs #root .ctrl .pre:has(.pr-b):not(:has(.ru-menu)){display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}html.vs #root .ctrl .pre:has(.pr-b):not(:has(.ru-menu))>.btn{min-height:46px;font-size:clamp(12px,3.7vw,14px)!important}html.vs #root .ctrl .pre>.ru-now{grid-column:1/-1}#root .ctrl .pre:has(.ru-menu)>:is(.pr-b,.pa-b){display:none}}";
