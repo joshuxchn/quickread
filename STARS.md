@@ -31,7 +31,7 @@ The best read, the trap, the odds and the marks are worked out with the stars in
 
 A receiver plays the outside or slot spot whose route suits him best (`spots`), never the tight end's. The tag carries his name.
 
-The defensive star has a name tag above his head before the snap. In a crowd it moves to a free spot and a line leads down to him. After the snap the star is at his feet, or over his head when another tag is in the way.
+The defensive star has a name tag above his head before the snap. In a crowd it moves to a free spot and a line leads down to him. After the snap, and in the replay, every star wears a gold star on his helmet. It stays with him in a crowd and never lies on somebody else.
 
 ## Skipping a drive
 
