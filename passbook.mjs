@@ -40,7 +40,7 @@ export const passPlays = {
   cornerpost: ["Corner Post", "S", ["comeback", "out", "dig", "cornerpost"], 3, "Beats two deep. Needs time", { deep: 1, dbl: 1, o: { c2: [[3, .62, .92], [0, .12, .35], [2, .12, .4]], c4: [[3, .55, .88], [0, .12, .35]] } }],
   bubblego: ["Bubble and Go", "T", ["dig", "bubble", "seam", "blockgo"], 3, "Beats corners who come up", { deep: 1, dbl: 1 }],
   stacksluggo: ["Stack Sluggo", "K", ["sluggo", "out", "dig", "curl"], 0, "Beats tight man. Needs time", { deep: 1, dbl: 1, o: { c1: [[0, .62, .95]] } }],
-  stackslant: ["Stack Slants", "K", ["slant", "out", "shallow", "curl"], 0, "Beats man and a blitz", { red: 1 }],
+  stackslant: ["Stack Slants", "K", ["slant", "out", "shallow", "curl"], 0, "Beats man and a blitz", { red: 1, o: { c1: [[0, .25, .6]], c2: [[0, .08, .3]], c3: [[0, .15, .4]], c4: [[0, .15, .45]] } }],
   whip: ["Bunch Whip", "B", ["slant", "whip", "corner", "hitch"], 1, "Beats man, good near the goal line", { red: 1, dbl: 1, o: { c1: [[1, .6, .92], [0, .12, .35], [3, .1, .35]], c2m: [[1, .6, .92], [0, .12, .35], [3, .1, .35]] } }],
   whips: ["Whip Slants", "S", ["whip", "seam", "stick", "slant"], 0, "Beats man and quarters", { red: 1, dbl: 1 }],
   slotfade: ["Slot Fade", "D", ["hitch", "slotgo", "stick", "hitch"], 1, "Beats man and three deep", {}],
@@ -59,8 +59,9 @@ export const passbook = {
   screen: { blitz: [.86, 1], sim: [.45, .8], back: { c0: [.8, 1], c1: [.25, .55], c2: [.1, .35], c2m: [.35, .65], c3: [.2, .5], c4: [.3, .65] }, bubble: { c0: [.6, .95], c1: [.45, .8], c2: [.35, .7], c2m: [.3, .6], c3: [.12, .4], c4: [.35, .7] }, slip: { c0: [.75, 1], c1: [.5, .9], c2: [.4, .75], c2m: [.1, .35], c3: [.35, .7], c4: [.3, .65] }, tunnel: { c0: [.75, 1], c1: [.5, .9], c2: [.15, .45], c2m: [.5, .85], c3: [.2, .5], c4: [.35, .7] } },
   gain: { good: 7.5, bad: 3.5 }, wild: .008,
   line: { back: [3, .95], bubble: [1, .5], tunnel: [3, .55] },   // how many linemen go out in front, and when they let go of the rush
-  run: { ol: 6, rec: 6.8, a: 13 }, reach: 1.1, hold: [.35, .6], long: 2.4, seen: .55, look: 9, zone: [.3, .7],   // blockers: speed; how close is locked up; seconds a block lasts, at least and up to that much more, how much longer for a running back, and how much of it is lost against a defense that has just seen a screen or two; how far from the runner they look for somebody; zone: men in a zone face the throw, so a block on them lasts this much of the time, and they still move at this much of their speed
-  read: [.2, 16, 6.8, .6],   // a zone: seconds until they see the screen, from how far they come, and how fast; seconds until a deep man with nobody to cover comes down
+  run: { ol: 6, rec: 6.8, a: 13 }, reach: 1.1, hold: [.35, .6], long: 3.2, seen: .55, look: 9, zone: [.3, .7],   // blockers: speed; how close is locked up; seconds a block lasts, at least and up to that much more, how much longer for a running back, and how much of it is lost against a defense that has just seen a screen or two; how far from the runner they look for somebody; zone: men in a zone face the throw, so a block on them lasts this much of the time, and they still move at this much of their speed
+  read: [.2, 16, 6.8, .6, 1.1],   // a zone: seconds until they see the screen, from how far they come, and how fast; seconds until a deep man with nobody to cover comes down; and how much later against a running back, who blocks first
+  again: .22,   // how much less open a play's first look is each time you repeat it
   often: { fresh: 2.2, dbl: 1.3, scr: 2.2 },                                 // how much more often the new plays come up
 };
 // How often each play has a clear answer, by coverage (for a screen, how often it is there). Measured, like the site's own table: see PLAYS.md.
@@ -102,7 +103,7 @@ export function addPassbook(js) {
   edit("run a route", `Object\\.assign\\((${N}),(${N})\\((${N}),8\\.4\\)\\),(${N})\\.od`, (m) => `Object.assign(${m[1]},__pbRun(${m[2]}(${m[3]},${m[4]}.v??8.4),${m[4]})),${m[4]}.od`);
   edit("blocker", `if\\((${N})&&${N}==="Y"\\)return (${N})\\.blk=!0,\\2\\.path=\\[\\2\\.path\\[0\\],(\\[[^\\]]*\\])\\]`, (m) => m[0].replace(`if(${m[1]}&&`, `if(a.r[J]==="block"||${m[1]}&&`).replace(m[3], `a.r[J]==="block"?${m[2]}.path[1]:${m[3]}`));
   edit("hot man", `(M=${N}\\?null:)(g\\.hot)`, (m) => `${m[1]}a.scr?null:${m[2]}`);
-  edit("openness", `(const J=e\\.v\\?)(${N}\\(e\\.ck,e\\.cov,f,(${N}),e\\.v\\))`, (m) => `${m[1]}__pbOpen(e,a,g,f,${m[3]})??${m[2]}`);
+  edit("openness", `(const J=e\\.v\\?)(${N}\\(e\\.ck,e\\.cov,f,(${N}),e\\.v\\))`, (m) => `${m[1]}__pbAgain(e,${m[3]},__pbOpen(e,a,g,f,${m[3]})??${m[2]})`);
   edit("only two men to look at", `(\\.7\\*(${N})\\.V&&\\2\\.V-)(${N})\\[1\\]\\.V>=\\.1`, (m) => `${m[1]}(${m[3]}[1]?.V??0)>=.1`);
   edit("one other man", `(\\.slice\\(1\\)\\)&&)(${N})\\[1\\]\\.V<=\\.7\\*`, (m) => `${m[1]}(${m[2]}[1]?.V??0)<=.7*`);
   edit("labels", `(look:n,fk:c,\\.\\.\\.${N}\\(n\\),)`, (m) => `${m[1]}...(c==="P"?__pbLab(${m[1].match(/\.\.\.([\w$]+)/)[1]}(n)):{}),`);
@@ -172,6 +173,12 @@ function __pbOpen(e, con, pk, rnd, recs) {
   return recs.map((_, i) => (i === k ? v : null));
 }
 
+// The same play again and again: they start to sit on its first look. sn.sk is how many of your last five plays were this one.
+function __pbAgain(e, recs, v) {
+  if (!(e.sk > 1)) return v; const i = (__pbT.first[e.ck] ?? [0])[0], x = v?.[i] ?? __pbT.open[e.cov]?.[recs[i].route]; if (!x || recs[i].blk) return v;
+  const k = 1 - __pb.again * Math.min(3, e.sk - 1); return recs.map((_, j) => (j === i ? (Array.isArray(x) ? x.map((q) => q * k) : x * k) : v?.[j] ?? null));
+}
+
 // ---- double moves: the defender who is fooled goes to where the first move was heading, then has to turn and run
 function __pbWhen(r) { const f = __pbT.routes[r.route]?.fake; return f && r.tv ? { at: r.tv[f[0]] - (__pbT.routes[r.route].hold?.[0] === f[0] ? __pbT.routes[r.route].hold[1] : 0), f } : null; }
 function __pbSell(e, T) { const w = e.k === "rec" && /^(hitchgo|blockgo)$/.test(e.route) ? __pbWhen(e) : null; return !!w && T > w.at - .1 && T < w.at + .3; }
@@ -186,8 +193,8 @@ function __pbDef(e, t, P) {
     if (m.blk) return __pbGo(e, [e.pre[0] + (m.p[0] - e.pre[0]) * .5, Math.max(Math.min(e.pre[1], 2.6), e.pre[1] - Math.max(0, t - .4) * 1.6)], 0, 4, 12);
   }
   // Men in a zone watch the ball, so the near ones come up as soon as the blocks give the screen away.
-  if (scr && e.role.z && e.role.z[1] < 14 && t > __pb.read[0]) { const x = scr.p[0] - e.p[0], y = scr.p[1] - e.p[1], l = Math.hypot(x, y); if (l < __pb.read[1]) return __pbGo(e, l < 2 ? e.p : [scr.p[0] - x / l * 1.6, scr.p[1] - y / l * 1.6], 0, __pb.read[2], 18); }
-  if (scr && e.role.z && t > __pb.read[3] - .4 * seen && Math.abs(scr.p[0] - e.p[0]) < (/half/.test(e.role.zl) ? 14 : 11) && !/middle/.test(e.role.zl) && !P.recs.some((r) => r !== scr && !r.blk && r.p[1] > 4 && Math.abs(r.p[0] - e.p[0]) < 9)) return __pbGo(e, [scr.p[0] + Math.sign(e.p[0] - scr.p[0]) * 2, Math.max(4.5, scr.p[1] + 6)], 0, 5.5 + 2 * seen, 14);   // nobody to cover deep, so he squeezes down
+  if (scr && e.role.z && e.role.z[1] < 14 && t > __pb.read[0] + (scr.route === "back" ? __pb.read[4] : 0)) { const x = scr.p[0] - e.p[0], y = scr.p[1] - e.p[1], l = Math.hypot(x, y); if (l < __pb.read[1]) return __pbGo(e, l < 2 ? e.p : [scr.p[0] - x / l * 1.6, scr.p[1] - y / l * 1.6], 0, __pb.read[2], 18); }
+  if (scr && e.role.z && t > __pb.read[3] + (scr.route === "back" ? __pb.read[4] : 0) - .4 * seen && Math.abs(scr.p[0] - e.p[0]) < (/half/.test(e.role.zl) ? 14 : 11) && !/middle/.test(e.role.zl) && !P.recs.some((r) => r !== scr && !r.blk && r.p[1] > 4 && Math.abs(r.p[0] - e.p[0]) < 9)) return __pbGo(e, [scr.p[0] + Math.sign(e.p[0] - scr.p[0]) * 2, Math.max(4.5, scr.p[1] + 6)], 0, 5.5 + 2 * seen, 14);   // nobody to cover deep, so he squeezes down
   for (const r of P.recs) {
     if (r.blk || r.a < .55) continue; const w = __pbWhen(r); if (!w) continue;
     const [i, dx, dy, len] = w.f, q = r.path[i]; if (t < w.at - .12 || t > w.at - .12 + len) continue;
@@ -229,7 +236,7 @@ function __pbLock(m, on, t) { if (on) { m.held = 1; m.sp0.push([t, 1e9]); (m.d.p
 function __pbStep(P, t) {
   if (P.ru) return; const C = P.pbC ?? __pbCrew(P), S = C.S; if (!S) return;
   __pbMove(P, C, S.p, t, (d) => d.role.r);
-  if (t > __pb.read[0]) for (const d of P.defs) if (d.pl && d.role.z && Math.hypot(S.p[0] - d.p[0], S.p[1] - d.p[1]) < __pb.read[1]) d.pl = null;   // he leaves his spot in the zone
+  if (t > __pb.read[0] + (C.kind === "back" ? __pb.read[4] : 0)) for (const d of P.defs) if (d.pl && d.role.z && Math.hypot(S.p[0] - d.p[0], S.p[1] - d.p[1]) < __pb.read[1]) d.pl = null;   // he leaves his spot in the zone
   for (const m of C.men) {
     const d = m.d, near = d && Math.hypot(d.p[0] - m.p[0], d.p[1] - m.p[1]) < __pb.reach; if (d && near && !m.held && t >= m.rel) __pbLock(m, 1, t); else if (m.held && (!d || Math.hypot(d.p[0] - m.p[0], d.p[1] - m.p[1]) > 1.9)) __pbLock(m, 0, t);
     if (m.held && d.lp && $game.phase !== "flight") d.p = [d.lp[0] + (d.p[0] - d.lp[0]) * .3, d.lp[1] + (d.p[1] - d.lp[1]) * .3];

@@ -61,6 +61,7 @@ export function versus(G) {
   // Plays from passbook.mjs. Kept out of the site's own lists, so the daily five never sees them.
   const extra = { plays: [], red: [], fits: [] };
   const pool = (sit, fm) => (sit.g <= 20 ? [...G.redPlays, ...extra.red].filter((k) => fm === "eleven" || "DS".includes(G.book[k].f)) : fm === "eleven" ? [...G.plays, ...extra.plays] : [...G.fits[fm], ...extra.fits]);
+  const again = (k) => (v?.poss === "you" ? (v.pl ?? []).filter((x) => x === k).length : 0);
   // One attempt at a snap. o: { sit, call (a Macdonald call), pr, pm, ck, fm, mir }
   function sketch(o) {
     const { sit } = o, L = levels[v.level], fm = o.fm ?? (o.call ? pickOf(G.fms, G.fmOdds(sit).map((x, i) => (i === 2 ? x * .5 : x))) : pickOf(G.fms, G.fmOdds(sit)));
@@ -76,7 +77,7 @@ export function versus(G) {
     return G.flags([{
       i: 0, fm, sit: { ...sit }, cov, pr, pz: cov === "c0" && pz === "sim" && !c ? "show" : pz, force: pz !== "none" ? 1 : 0, pm: o.pm ?? G.pmOdds(sit, npr, fm), ck,
       diff: L.diff, disg: c ? !!c.rot : rnd() < L.disg, mir: o.mir ?? rnd() < .5, seed: Math.floor(rnd() * 1e9), v: 8, xt: L.xt, fc: 1, sq: 1, sh: 1, vy: 1, cr: 1, rz: 1, bt: 1,
-      hz: 1, hk: L.hk, hr: L.hr, ...(G.book[ck].scr ? { relax: 1 } : {}),
+      hz: 1, hk: L.hk, hr: L.hr, ...(G.book[ck].scr ? { relax: 1 } : {}), sk: again(ck),
       ...(c ? { dc: o.call, ...(c.cv ? { cv: c.cv } : {}), ...(c.press ? { bz: o.call } : {}), ...(c.rot ? { rt: o.call, lr: .45 + rnd() * .2 } : {}) } : {}),
       ...(["c0", "c1", "c2m"].includes(cov) && rnd() < (c ? .7 : .4) ? { cb: 1 } : {}),
     }], 1e3)[0];
@@ -125,7 +126,7 @@ export function versus(G) {
       for (const k of all) {
         if (list.length >= 5 || performance.now() > end) break;
         if (names.has(G.book[k].n)) continue;
-        try { const c = G.flags([{ ...sn, ck: k }], 1e3)[0]; c.relax = G.book[k].scr ? 1 : undefined; const q = grade(c); if (q == null) { spare.push([k, c]); continue; } names.add(G.book[k].n); list.push(c); } catch {}
+        try { const c = G.flags([{ ...sn, ck: k }], 1e3)[0]; c.relax = G.book[k].scr ? 1 : undefined; c.sk = again(k); const q = grade(c); if (q == null) { spare.push([k, c]); continue; } names.add(G.book[k].n); list.push(c); } catch {}
       }
       // Plays with nobody well open are still real choices; use them only to fill the list.
       for (const [k, c] of spare) { if (list.length >= 4) break; if (names.has(G.book[k].n)) continue; try { if (!G.build(c).ok && !G.book[k].scr) continue; } catch { continue; } names.add(G.book[k].n); list.push(c); }
