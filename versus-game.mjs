@@ -550,7 +550,7 @@ export function versus(G) {
       return box(J.jsx("p", { className: "vs-msg", children: `Fourth and ${v.d.togo >= g ? "goal" : v.d.togo} at ${g === 50 ? "midfield" : g > 50 ? `your own ${100 - g}` : `their ${g}`}.` }),
         J.jsx("div", { className: "vs-opts vs-4th", children: [opt("go", "Go for it", 1, `Needs ${v.d.togo} yard${v.d.togo === 1 ? "" : "s"}`), opt("kick", "Field goal", 2, k ? `${g + 17} yards, ${Math.round(k * 100)}%` : "Too far", !k), opt("punt", "Punt", 3, v.q > 4 ? "Not in overtime" : "Give it back", v.q > 4)] }));
     }
-    if (v.stage === "call") return box(J.jsx("p", { className: "vs-msg", children: [`${v.msg ? v.msg + " " : ""}Computer’s ball. `, !!(v.stars && !v.drv.n && hasStars()) && J.jsx("span", { className: "vs-watch", children: `Watch ${v.stars.cpu.o.n}, their ${__stWhat(v.stars.cpu.o)}. ` }), "Call your defense."] }),
+    if (v.stage === "call") return box(J.jsx("p", { className: "vs-msg", children: [`${v.msg ? v.msg + " " : ""}${/gets the ball/.test(v.msg) ? "" : "Computer’s ball. "}`, !!(v.stars && !v.drv.n && hasStars()) && J.jsx("span", { className: "vs-watch", children: `Watch ${v.stars.cpu.o.n}, their ${__stWhat(v.stars.cpu.o)}. ` }), "Call your defense."] }),
       J.jsx("div", { className: "vs-opts", children: Object.entries(myCalls).map(([k, c], i) => J.jsxs("button", { type: "button", onClick: () => early() || call(k), children: [J.jsxs("b", { children: [c.n, " ", J.jsx("kbd", { children: i + 1 })] }), J.jsx("small", { children: c.t })] }, k)) }),
       J.jsxs("div", { className: "vs-skips", children: [
         J.jsxs("button", { type: "button", className: "vs-skip", onClick: () => early() || skip(), children: ["Skip this drive", J.jsx("kbd", { children: "S" })] }),

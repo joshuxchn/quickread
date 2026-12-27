@@ -71,7 +71,7 @@ function __grRate(x) { if (!x.a) return null; const c = (v) => Math.min(2.375, M
 function __grLine(J, r) {
   if (r.qv == null) return null;
   const G = $game, me = G.mode === "vs" && typeof __vs !== "undefined" ? __vs.v?.st?.you : null, list = me ? null : (G.res ?? []).filter((x) => x && x.qv != null), q = me ? __grQbr(me.q ?? 0, me.qn ?? 0) : __grQbr(list.reduce((a, x) => a + x.qv, 0), list.length);
-  return J.jsx("p", { className: "gr-q", children: `QBR ${q == null ? "–" : q.toFixed(1)} so far. This play: ${r.qv < 0 ? "−" : "+"}${Math.abs(r.qv).toFixed(1)} points.` });
+  return J.jsx("p", { className: "gr-q", children: `QBR ${q == null ? "–" : q.toFixed(1)} so far. This play: ${r.qv <= -.05 ? "−" : "+"}${Math.abs(r.qv).toFixed(1)} points.` });
 }
 // The daily five: value, attempt, catch, yards, touchdown, interception.
 function __grPack(R, e) { const got = e.kind === "comp" || e.kind === "check"; return R.qv == null ? undefined : [Math.round(R.qv * 100) / 100, e.kind === "sack" ? 0 : 1, got ? 1 : 0, got ? Math.round(e.yds ?? 0) : 0, got && e.td ? 1 : 0, e.kind === "int" ? 1 : 0]; }
