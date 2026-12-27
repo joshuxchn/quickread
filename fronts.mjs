@@ -67,7 +67,7 @@ export function fronts() {
   }
   // Your own blitz button: one extra most of the time, two sometimes, everybody now and then.
   function blitz(sit, level, rnd) {
-    const h = heat(sit), size = draw({ one: 74, six: 17 * h.six, zero: 8 * h.zero }, rnd), w = {};
+    const h = heat(sit), size = draw({ one: 66, six: 20 * h.six, zero: 13 * h.zero }, rnd), w = {};
     for (const [k, c] of Object.entries(calls)) if (c.fam === "blitz" && /^c[013]$/.test(c.cov) && size === (c.cov === "c0" ? "zero" : c.six ? "six" : "one")) w[k] = c.l;
     return draw(w, rnd);
   }
