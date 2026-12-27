@@ -3,6 +3,7 @@
 // Ads, analytics, score uploads and the online 1v1 server are switched off.
 // Adds a throwing wind-up (hitch.mjs), pixel-art graphics (retro.mjs) and Player vs Computer with a weather switch (versus.mjs)
 // "Retro Bowl style" throwing (dragthrow.mjs) moving in the pocket (pocket.mjs), diving catches and break-ups (dives.mjs), handoffs and audibles (runs.mjs), realistic movement (movement.mjs), clearer motion before the snap (motion.mjs), star players (stars.mjs), play action (fake.mjs), full screen (fullscreen.mjs), a minimal look (look.mjs) and its own name (brand.mjs, BRAND.md).
+// Those files bring their own parts: more plays and screens (passbook.mjs), runs (runbook.mjs), man and zone eyes (eyes.mjs), blitzes, stunts and looks (fronts.mjs), the Macdonald defense (macdonald.mjs).
 // Shows only those and the daily five-throw game.
 // Run with HITCH=0, RETRO=0, VERSUS=0, DRAG=0, POCKET=0, DIVES=0, RUNS=0, MOVE=0, MOTION=0, STARS=0, FAKE=0, FULL=0, LOOK=0 and/or BRAND=0 to switch one off. Player vs Computer needs the wind-up; Retro Bowl style throwing needs all three; moving in the pocket needs that too; motion needs the graphics.
 import http from "node:http";
