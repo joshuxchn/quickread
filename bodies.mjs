@@ -267,7 +267,7 @@ export function bodies(sp) {
       x = Math.round(x); y = Math.round(y); art(HEAD[v], x, y, flip); hat = [x, y, flip];
     };
     const legs = [l, r].sort((p, q) => q.y - p.y); leg(legs[0], 1);
-    const behind = [la, ra].filter((p) => p.y > mid + .5).sort((p, q) => q.y - p.y), front = [la, ra].filter((p) => !behind.includes(p)).sort((p, q) => q.y - p.y), hand = hold === "tl" ? la : ra;
+    const behind = [la, ra].filter((p) => p.y > mid + .5).sort((p, q) => q.y - p.y), front = [la, ra].filter((p) => !behind.includes(p)).sort((p, q) => q.y - p.y), hand = hold === "tl" || hold === "l" ? la : ra;
     leg(legs[1], 0);
     const lifted = (p) => p.end[2] > chest[2] + (p.y < mid - 1 && !flat ? .2 : 1.5);
     for (const p of behind) { arm(p, 1); if (hold && p === hand) ball(); }
