@@ -143,7 +143,7 @@ function __pkCalm(P, t) {
   // Sacked: nobody freezes in full stride. The passer goes down over half a step, the men in coverage pull up.
   if (G.phase === "after" && G.ev?.kind === "sack") {
     for (const e of [...P.defs, P.rb, P.qb]) {
-      const s = S.m.get(e), w = S.was?.get(e); if (e.pl) { if (s && !e.pl.set) { e.pl.set = 1; e.pl.a = [s.p[0], s.p[1]]; e.p = [s.p[0], s.p[1]]; } continue; }
+      const s = S.m.get(e), w = S.was?.get(e); if (e.pl) { if (s && !e.pl.set) { e.pl.set = 1; const q = P.qb.p, x = s.p[0] - q[0], y = s.p[1] - q[1], l = Math.hypot(x, y) || 1; e.pl.a = [s.p[0], s.p[1]]; e.pl.b = [q[0] + x / l * .55, q[1] + y / l * .55]; e.pl.t1 = e.pl.t0 + Math.max(.22, l / 7.5); e.p = [s.p[0], s.p[1]]; } continue; }   // the man who gets him runs the last step, from his own side
       const q = S.go ??= new Map(); let g = q.get(e); if (!g) q.set(e, g = { p: s ? [s.p[0], s.p[1]] : w ? [w[0][0], w[0][1]] : [e.p[0], e.p[1]], v: w ? w[1] : [0, 0] });
       const k = Math.exp(-dt / (e === P.qb ? .07 : .28)); g.v = [g.v[0] * k, g.v[1] * k]; g.p = [Math.min(52.8, Math.max(.5, g.p[0] + g.v[0] * dt)), g.p[1] + g.v[1] * dt]; e.p = [g.p[0], g.p[1]]; if (s) s.p = [g.p[0], g.p[1]];
     }

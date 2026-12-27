@@ -312,6 +312,7 @@ function __mvPass(i, type, auto) {
 function __mvPin(t) {
   const G = $game, P = G.P; if (!P || !__mvOn()) return;
   if (G.phase === "flight" && !P.mv && G.ev?.kind === "check" && P.ck && G.thr) {   // the checkdown button
+    for (const d of P.defs) { const w = (d.role.r || d.lab === "DL") && P.calm?.was?.get(d); if (w) { d.p = [w[0][0], w[0][1]]; d.lp = [w[0][0] - w[1][0] / 120, w[0][1] - w[1][1] / 120]; } }   // from where the rush really is
     const c = __mvCatch(P, P.rb, G.ev.to, t, G.thr.t1); P.mv = { ...__mvFlight(P, G.ev.to, t, G.thr.t1, c), rec: c, who: P.rb, i: 0, st: null };
   }
   const m = P.mv; if (!m) return;
