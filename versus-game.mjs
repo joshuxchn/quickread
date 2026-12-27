@@ -67,8 +67,9 @@ export function versus(G) {
   // One attempt at a snap. o: { sit, call (a Macdonald call), pr, pm, ck, fm, mir }
   function sketch(o) {
     const { sit } = o, L = levels[v.level], fm = o.fm ?? (o.call ? pickOf(G.fms, G.fmOdds(sit).map((x, i) => (i === 2 ? x * .5 : x))) : pickOf(G.fms, G.fmOdds(sit)));
-    const npr = v.stars && hasStars() ? __stCalls(G.covOdds(sit, fm), { o: v.stars[v.poss]?.o }) : G.covOdds(sit, fm), c = o.call && D.calls[o.call], cov = c ? c.cov : COV[+pick(npr)];
-    const pz = c ? (c.fam === "sim" ? "sim" : c.fam === "blitz" ? "show" : "none") : PZ[+pick(G.pzOdds(sit, cov, fm))];
+    const npr = v.stars && hasStars() ? __stCalls(G.covOdds(sit, fm), { o: v.stars[v.poss]?.o }) : G.covOdds(sit, fm), c = o.call && D.calls[o.call], held = !c && fm !== "empty" && o.roll?.d, cov = c ? c.cov : held ? held[0] : COV[+pick(npr)];
+    const pz = c ? (c.fam === "sim" ? "sim" : c.fam === "blitz" ? "show" : "none") : held ? held[1] : PZ[+pick(G.pzOdds(sit, cov, fm))];
+    if (o.roll && !c && fm !== "empty") o.roll.d ??= [cov, pz];   // so is what they play. Otherwise quick plays would draw the blitzes, and a fake would tell you nobody is coming.
     let list = o.ck ? [o.ck] : sit.g <= 20 ? G.redPlays.filter((k) => fm === "eleven" || "DS".includes(G.book[k].f)) : fm === "eleven" ? G.plays : G.fits[fm];
     if (!o.ck) {
       const recent = v.used.slice(-8);
@@ -106,6 +107,7 @@ export function versus(G) {
     const start = performance.now(), end = start + ms;
     best.roll ??= [rnd(), rnd()];   // where they line up is settled first, then a play is found that fits. Otherwise the quick plays would push most snaps back into the shotgun.
     do {
+      if (best.n && best.n % 30 === 0) best.roll.d = undefined;   // nothing fits what they play: let them play something else
       const sn = sketch((best.n || 0) < 60 && (ms < 50 || performance.now() < start + ms * .7) ? { ...o, roll: best.roll } : o); let q = null;
       try { q = grade(sn, o.want); } catch { continue; }
       best.n = (best.n || 0) + 1; best.any = sn;

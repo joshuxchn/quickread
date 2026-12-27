@@ -148,7 +148,7 @@ function __paGrade(sn, want, grade, G) {
   const boot = pa.boot;
   if (hot ? G.sackAt(P0) * (1 - __pa.blitz.other) < T.ready + .45 : room < 0) return null;   // blitzes stay in, or a fake would tell you nobody is coming; there just has to be somebody left to throw to
   const P = G.build(sn), x = P.recs.find((r) => r.g === "B"); if (!P.pa || !x) return null;
-  return x.a < (hot ? .35 : .5) || x.ideal - x.hw < T.ready - .02 || G.sackAt(P) - x.ideal - x.hw < (hot ? .06 : .15) ? null : boot && Math.sign($route(x, x.ideal)[0] - 26.65) === P.pa.s && Math.abs($route(x, x.ideal)[0] - 26.65) > 6 ? null : q;
+  return x.a < (hot ? .35 : .5) || (hot ? x.ideal + x.hw * .6 < T.ready + .06 : x.ideal - x.hw < T.ready - .02) || G.sackAt(P) - x.ideal - x.hw < (hot ? .06 : .15) ? null : boot && Math.sign($route(x, x.ideal)[0] - 26.65) === P.pa.s && Math.abs($route(x, x.ideal)[0] - 26.65) > 6 ? null : q;
 }
 
 // ---- where the quarterback, the back and the line are
