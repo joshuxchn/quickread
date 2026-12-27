@@ -129,6 +129,11 @@ function __pkCalm(P, t) {
   const c = __pk.calm, dt = 1 / 120, live = G.phase === "live", L = P.pkL, S = P.calm && t > P.calm.t ? P.calm : (P.calm = { m: new Map() }); S.t = t;
   const of = (e) => { let s = S.m.get(e); if (!s) S.m.set(e, s = { p: [e.p[0], e.p[1]], v: [0, 0] }); return s; };
   const rush = P.defs.filter((d) => d.role.r || d.lab === "DL");
+  // Two linemen never want the same spot.
+  if (live) for (let n = 0; n < 2; n++) for (let i = 0; i < P.ol.length; i++) for (let j = i + 1; j < P.ol.length; j++) {
+    const a = P.ol[i], b = P.ol[j], y = b.p[1] - a.p[1]; if (Math.abs(y) >= .8 || P.pbC?.men.some((m) => (m.e === a || m.e === b) && t >= m.rel)) continue;
+    const S = Math.sign(of(b).p[0] - of(a).p[0]) || 1, g = (Math.sqrt(.64 - y * y) - S * (b.p[0] - a.p[0])) / 2; if (g > 0 && Math.abs(b.p[0] - a.p[0]) < 1.2) { a.p = [a.p[0] - S * g, a.p[1]]; b.p = [b.p[0] + S * g, b.p[1]]; }
+  }
   for (const o of P.ol) {
     const s = of(o), out = P.pbC?.men.some((m) => m.e === o && t >= m.rel); if (live || out) __pkFollow(s, o.p, ...(out ? c.out : c.ol));
     else {   // the ball is gone: he finishes his step and stands, and makes room for a man who jogs by
@@ -138,7 +143,7 @@ function __pkCalm(P, t) {
   }
   // A blocked man never gets behind the man who blocks him, also when the line fires out for a run fake.
   if (live && L) for (const [d, o] of L.man) { const q = S.m.get(o)?.p, s = S.m.get(d)?.p ?? d.p; if (!q || t >= L.free.get(d) || L.edge.has(d) || L.loose.has(d) || Math.abs(s[0] - q[0]) > 1.1 || d.p[1] >= q[1] + .75) continue; d.p = [d.p[0], Math.min(q[1] + .75, s[1] + .02)]; if (L.spot.has(d)) L.spot.set(d, [L.spot.get(d)[0], d.p[1]]); }
-  if (live) for (const d of rush) { const s = of(d); d.lp = [s.p[0], s.p[1]]; __pkFollow(s, __pkRound(P, s, d), ...(d.lab === "DL" ? c.dl : c.blitz)); d.p = [s.p[0], s.p[1]]; }
+  if (live) for (const d of rush) { const s = of(d); d.lp = [s.p[0], s.p[1]]; __pkFollow(s, __pkRound(P, s, d), ...(d.lab === "DL" ? c.dl : c.blitz)); s.p[0] = Math.min(52.8, Math.max(.5, s.p[0])); d.p = [s.p[0], s.p[1]]; }
   if (live && P.rb && !P.ck) { const s = of(P.rb); __pkFollow(s, P.rb.p, ...c.rb); P.rb.p = [s.p[0], s.p[1]]; }
   // Sacked: nobody freezes in full stride. The passer goes down over half a step, the men in coverage pull up.
   if (G.phase === "after" && G.ev?.kind === "sack") {
@@ -170,6 +175,7 @@ function __pkApart(P, S, rush, live) {
   };
   const ol = P.ol, fly = $game.phase === "flight", car = $game.car;
   for (let i = 0; i < ol.length; i++) { for (let j = i + 1; j < ol.length; j++) pair(ol[i], ol[j], .8, .5, .5); if (P.rb && P.rb !== car) pair(P.rb, ol[i], .7, 0, .6); if (P.pkMove && !$game.qbDown) pair(P.qb, ol[i], .75, 0, 1, 4); }
+  if ($game.phase === "after" && $game.ev?.kind === "sack") for (const d of rush) pair(P.qb, d, .9, 0, 1, 4);   // he is down: nobody walks over him
   for (let i = 0; i < rush.length; i++) {
     for (const o of ol) pair(o, rush[i], .82, fly ? 1 : .5, fly ? 0 : .5);
     if (fly) continue;   // where they go while the ball is in the air is laid out beforehand (movement.mjs)
