@@ -13,7 +13,10 @@
 Two linemen cross (tackle-end, end-tackle, tackle-tackle), an end loops all the way inside, or the whole line slants.
 Rates per snap: 13% on Rookie, 27% on Pro, 31% on All-Pro, 35% against Macdonald, more on third and long.
 Mostly the blockers pass it off, and the rush is a little later than a plain one. About one in four gets a man free (less on Rookie or with extra blockers), and he arrives about 15% sooner.
-Against a run, `d.gap` on each rusher is the gap he takes, in yards from the ball (left is minus). A slant into the run closes the lane, one away from it opens it.
+`d.gap` on each rusher is the gap he takes, in yards from the ball (left is minus). On a pass, the end next to an edge blitzer goes inside him (`P.fr.in`); on a run only a slant moves the line. A slant into the run gets off blocks early, one away from it is easy to wall off: 4.2 and 6.9 yards a run at Pro, 5.3 without one.
+
+## Paths
+Edge blitzers try about 45 ways around the tackle and take the tightest one that keeps clear of receivers, the running back, the blockers and their own linemen. Linemen never cover more than about 5.6 yards a second on average between two points. If only one man blitzes he keeps going, and the running back is open.
 
 ## Looks before the snap
 Linebackers over the center, extra man on one side, one corner up, line shifted, ends wide, five on the line, no safety deep. Some are honest, some are not. The label only says what you see, never what is coming.
@@ -37,3 +40,5 @@ Not found, so my own numbers: arrival time by position, how often a line passes 
 | Macdonald sacks, same | 6.4% of 816 | 7.1% of 396 |
 
 Before, a spare linebacker rushed by mistake in some man coverages, which is why six came so often. He covers now.
+
+Checked again after the paths and the play search were changed: Pro sacks 5.7% of 1247 (5.3% of 1668 before all this), yards a throw 14.6 (15.0). Macdonald sacks 7.5% of 1004 (8.4% of 391), yards a throw 11.8 (11.4). Rookie sacks 1.0% of 1333 (0.3%). Perfect passer, points a drive: Rookie 6.41 (6.58), Pro 5.39 (6.00), Macdonald 4.53 (4.97). Your Blitz call: Pro 2.02 (2.31), Macdonald 2.81 (3.65). Handoffs: Pro 4.7 yards (4.3), Macdonald 4.4 (5.1). Fewer men rush than before, so blocks on a run hold 13% shorter (`__blRunLv`).

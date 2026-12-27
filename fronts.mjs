@@ -256,14 +256,14 @@ function __blSeen(P) {
   return [deep ? `${deep} safet${deep === 1 ? "y" : "ies"} deep` : "No safety deep", ...out.slice(0, 2)].join(", ");
 }
 function __blCount(P) { return P.defs.filter((d) => d.role.r).length - (P.rbc?.role.r && P.ck ? 1 : 0); }
-function __blHow(P) { const n = __blCount(P), deep = P.defs.some((d) => (d.role.z?.[1] ?? 0) > 14); return `${__blN[n] ?? n} rushed${P.rbc?.role.r && P.ck ? ", one more turned back for the running back" : ""}. ${deep ? "" : "Nobody deep. "}`; }
+function __blHow(P) { const n = __blCount(P), deep = P.defs.some((d) => (d.role.z?.[1] ?? 0) > 14); return `${__blN[n] ?? n} rushed. ${deep ? "" : "Nobody deep. "}`; }
 function __blStunt(P) {
   const F = P.fr; if (!F?.free) return "";
-  return { TE: "Their tackle and end crossed. The end looped inside and nobody picked him up.", ET: "Their end crashed inside and the tackle looped around him. Nobody picked him up.", TT: "Their two tackles crossed. The second one came through the middle and nobody picked him up.", LONG: "Their end looped all the way to the middle and nobody picked him up." }[F.k];
+  return { TE: "Their tackle and end crossed. Nobody picked up the end.", ET: "Their end and tackle crossed. Nobody picked up the tackle.", TT: "Their two tackles crossed. Nobody picked up the second one.", LONG: "Their end looped to the middle. Nobody picked him up." }[F.k];
 }
 // After a sack.
 function __blSack(P, hot) {
-  if (!P.fr) return ""; const F = P.fr, s = __blStunt(P); if (s) return `${s} Those need time, so a quicker throw beats them.`;
+  if (!P.fr) return ""; const F = P.fr, s = __blStunt(P); if (s) return s;
   if (P.pk.fam === "blitz") return `${__blHow(P)}${hot ? `${hot} was the quick throw.` : "Get it out before they are there."}`;
   return "";
 }
@@ -276,10 +276,14 @@ function __blLine(P, e, mine) {
 }
 // Handoffs: a slanting line is already on its way to the next gap when the ball is handed off.
 function __blSlant(P, k, t, dt) {
-  const F = P.fr; if (!(F?.k || F?.in) || t > .5 || k.done) return;
+  const F = P.fr; if (!F?.k || t > .5 || k.done) return;
   for (const d of P.defs) if (d.lab === "DL" && d.gap != null && (F.k || d === F.in || d === F.in2)) { const x = __blM + d.gap - d.p[0], y = -.35 - d.p[1]; d.p = [d.p[0] + Math.sign(x) * Math.min(Math.abs(x), 5.4 * dt), d.p[1] + Math.sign(y) * Math.min(Math.abs(y), 2.4 * dt)]; }
 }
-function __blHeld(P, d, t) { const F = P.fr; return !!(F?.k || (F?.in && (d === F.in || d === F.in2))) && d.lab === "DL" && t < .34 && Math.abs((d.gap ?? 0) - (d.pre[0] - __blM)) > 1; }
+// Fewer men rush than they used to, so blocks on a run hold a little shorter: yards a run stay where they were.
+function __blRunLv(P, lv) { return P.sn.bv ? [lv[0] * 1.01, lv[1] * .87] : lv; }
+// A slant into the run is in the lane already and gets off his block early. A slant the other way is easy to wall off.
+function __blHold(P, d) { const F = P.fr, a = P.ru?.aim; return F?.k !== "SLANT" || d.lab !== "DL" || a == null ? 1 : Math.sign(a - __blM) === F.s ? .4 : 1.7; }
+function __blHeld(P, d, t) { const F = P.fr; return !!F?.k && d.lab === "DL" && t < .34 && Math.abs((d.gap ?? 0) - (d.pre[0] - __blM)) > 1; }
 function __blRunSay(P) {
   const F = P.fr, k = P.ru; if (F?.k !== "SLANT" || !k?.aim || Math.abs(k.aim - __blM) < 1) return "";
   return Math.sign(k.aim - __blM) === F.s ? " Their line slanted straight into it." : " Their line slanted the other way.";

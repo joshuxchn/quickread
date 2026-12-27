@@ -57,7 +57,7 @@ function __ruGo() {
 }
 // Who blocks whom, and which way it goes.
 function __ruPlan(P, level, share) {
-  const c = __ru, lv = c.levels[level] ?? [1, 1]; let r = (P.sn.seed || 1) % 2147483646 + 1; for (let i = 0; i < 5; i++) r = (r * 16807) % 2147483647;
+  const c = __ru, lv = __blRunLv(P, c.levels[level] ?? [1, 1]); let r = (P.sn.seed || 1) % 2147483646 + 1; for (let i = 0; i < 5; i++) r = (r * 16807) % 2147483647;
   const k = { rnd: () => (r = (r * 16807) % 2147483647) / 2147483647, lv, on: 0, st: new Map(), blk: [], tries: 0, spans: new Map(), steer: 0, cut: -9, share };
   const mid = 26.65, box = P.defs.filter((d) => d.pre[1] < 7.5 && Math.abs(d.pre[0] - mid) < 8.5);
   // He starts toward the side with more blockers than defenders.
@@ -172,7 +172,7 @@ function __ruBlocks(P, k, t, dt) {
       // Get between him and the runner.
       const l = Math.hypot(b[0] - d.p[0], b[1] - d.p[1]) || 1, to = [d.p[0] + (b[0] - d.p[0]) / l * .6, d.p[1] + (b[1] - d.p[1]) / l * .6];
       x.e.p = __ruTo(p, to, x.sp, dt);
-      if (Math.hypot(d.p[0] - x.e.p[0], d.p[1] - x.e.p[1]) < 1.05 && !__blHeld(P, d, t)) { const h = x.deep ? c.holdDown : c.hold; m.held = x; x.t = t; x.until = t + (h[0] + h[1] * k.rnd()) * k.lv[1]; const s = k.spans; s.get(d) ?? s.set(d, []); s.get(x.e) ?? s.set(x.e, []); s.get(d).push([t, 1e9]); s.get(x.e).push([t, 1e9]); }
+      if (Math.hypot(d.p[0] - x.e.p[0], d.p[1] - x.e.p[1]) < 1.05 && !__blHeld(P, d, t)) { const h = x.deep ? c.holdDown : c.hold; m.held = x; x.t = t; x.until = t + (h[0] + h[1] * k.rnd()) * k.lv[1] * __blHold(P, d); const s = k.spans; s.get(d) ?? s.set(d, []); s.get(x.e) ?? s.set(x.e, []); s.get(d).push([t, 1e9]); s.get(x.e).push([t, 1e9]); }
       else if (t > 3.2 || d.p[1] < p[1] - 2.5) x.off = 1;
       continue;
     }
