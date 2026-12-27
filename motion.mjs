@@ -48,7 +48,7 @@ export function addMotion(js) {
   edit("odds", `(${N}=)t\\.pr\\.map\\(\\(o,a\\)=>\\[${N}\\[(${N})\\[a\\]\\],o\\]\\)`, (m) => m[0].replace("t.pr.map", `__moOdds(e,${m[2]}).map`));
   edit("odds label", `"Their coverage here"`, (m) => `__moLabel(e)||${m[0]}`);
   edit("how to play", `" shows man or zone: if a defender follows your slot across, it’s man\\. Reading it is up to you\\."`,
-    () => `" moves one, two or three of your men, or sends the running back out wide. Most stay where they end up and run their routes from there. If a defender goes along, it’s man. If they slide over and hold their spots, it’s zone. If the man over him creeps up instead, that defender is blitzing. It’s free. Press it again for a different one; the answer stays up until you snap."`);
+    () => `" shows man or zone. In the daily five one man runs across and back. In Player vs Computer it can also move two or three men, or send the running back out wide, and most stay where they end up and run their routes from there. If a defender goes along, it’s man. If they slide over and hold their spots, it’s zone. If the man over him creeps up instead, that defender is blitzing. It’s free. Press it again for a different one; the answer stays up until you snap."`);
 
   // As many as you like: each press sends the next man.
   edit("more than one", `(${h}\\.phase!=="pre"\\|\\|)${h}\\.motionUsed(\\|\\|${h}\\.mode==="hard"\\|\\|\\()(${h}\\.motionUsed=1)`, (m) => `${m[1]}${H}.motionUsed&&${H}.mode==="tutorial"${m[2]}__moNext(),${m[3]}`);
@@ -80,9 +80,9 @@ function __moLegal(L, was) {
   return all.every((a, i) => a[0] > 2.4 && a[0] < 50.9 && all.every((b, j) => j <= i || Math.abs(a[0] - b[0]) >= (L.bunch === __moSide(a[0]) && L.bunch === __moSide(b[0]) ? 1.7 : 2.8)));
 }
 function __moForm(e, d) {
-  const m = e.mo; if (!m) return d;
+  const m = e.mo; if (!m?.at) return d;
   const L = { ...__moCopy(d), ...Object.fromEntries(Object.entries(m.at).map(([k, v]) => [k, [...v]])), bunch: m.bunch ?? 0 }; if (m.rb !== undefined) L.rb = m.rb ? [...m.rb] : null;
-  if (m.f !== d.n && !__moLegal(L, d)) return d;   // changed to a play where this does not fit: they line up the normal way
+  if (m.f !== d.n && !__moLegal(L, d)) { e.mo = undefined; return d; }   // changed to a play where this does not fit: everybody, the back too, lines up the normal way
   return { ...d, X: L.X, H: L.H, Y: L.Y, Z: L.Z, rbAt: L.rb ?? undefined, bunch: L.bunch, base: d };
 }
 function __moDef(d, id) { return (d.base ?? d)[id][0]; }
@@ -113,7 +113,7 @@ function __moZoneBack(P) {
   const m = P.sn.mo; if (!m || m.rb === undefined || P.defs.some((d) => /^[XHYZ]$/.test(d.role.m ?? ""))) return false;
   const at = P.moD?.base?.rbAt; if (m.rb || !at) return true;
   const x = P.sn.mir ? 53.3 - at[0] : at[0], d = P.defs.filter((c) => c.lab !== "DL" && c.lurk == null && !c.role.r && (c.role.z?.[1] ?? 99) <= 12.5).sort((a, b) => Math.abs(a.pre[0] - x) - Math.abs(b.pre[0] - x))[0];
-  if (d && Math.abs(d.pre[0] - x) > 3) { d.pre = [x + Math.sign(__moMid - x) * .8, 4.5]; d.p = [...d.pre]; }
+  if (d && Math.abs(d.pre[0] - x) > 3) { d.pre = [x + Math.sign(__moMid - x) * .8, 4.5]; d.moved = 1; __moApart(P.defs); d.p = [...d.pre]; }
   return true;
 }
 
@@ -171,7 +171,7 @@ function __moPick(cpu) {
   const list = __moList(G.P).filter((x) => !cpu || x.name !== "home").map((x, i) => [Math.max(1e-6, __moLuck(G.P, G.moN + i * 3.1 + 1)) ** (1 / (x.w * (G.moUsed.includes(x.name) ? .15 : 1))), x]).sort((a, b) => b[0] - a[0]).map((x) => x[1]);
   let tries = 0; if (G.moOnly) list.sort((a, b) => (b.name === G.moOnly) - (a.name === G.moOnly));
   for (const x of list) {
-    if (!x.L) { G.moUsed.push(x.name); G.moK = x.name; if (x.how !== "swing") G.moR = __moClear(G.P, G.moR ?? "H"); else G.moR = "H"; G.moM = [G.moR]; G.moA = x.how === "swing" ? __moSwing(G.P) : null; return x; }
+    if (!x.L) { const ids = ["H", "Z", "X", "Y"], again = G.moUsed.includes(x.name); G.moUsed.push(x.name); G.moK = x.name; if (x.how !== "swing") G.moR = __moClear(G.P, again ? ids[(ids.indexOf(G.moR) + 1) % 4] : G.moR ?? "H"); else G.moR = "H"; G.moM = [G.moR]; G.moA = x.how === "swing" ? __moSwing(G.P) : null; return x; }
     if (tries++ > 6) continue;
     const was = G.P, old = G.snaps[G.i], from = [...was.recs, was.rb, ...was.defs].map((e) => [e.p[0], e.p[1]]), phase = G.phase;
     G.phase = "pre"; let ok = __vs.across(__moNote(was, x.L)), A = null; if (ok) { __moSame(was, G.P); A = __moPlan(G.P, from, x); if (A.near < 1.05) { __vs.across(old.mo, 1); ok = false; } } G.phase = phase; if (!ok) continue;
@@ -229,7 +229,7 @@ function __moPlan(P, from, x) {
     const cost = Math.max(0, 1.25 - near) * 10 + T * .25 + (o % 4 ? .1 : 0) + Math.max(0, ...men.map((m) => -4 - Math.min(...m.way.map((q) => q[1])))) * (x.how === "orbit" ? 0 : .25); if (!best || cost < best.cost) best = { cost, near, T, men: men.map((m) => ({ ...m })) };
     if (near >= 1.25 && n >= 9) break;
   }
-  return { fresh: 1, sn: $game.snaps[$game.i], at, men: best.men, T: best.T, near: best.near, set: best.men.filter((m) => m.main).length > 1 ? __mo.set : __mo.one, defs: __moDefs(P, at, best.men, best.T) };
+  return { fresh: 1, sn: $game.snaps[$game.i], at, men: best.men, T: best.T, near: best.near, set: best.men.length > 1 ? __mo.set : __mo.one, defs: __moDefs(P, at, best.men, best.T) };
 }
 // Behind the quarterback and back again.
 function __moSwing(P) {
@@ -267,6 +267,11 @@ function __moDefAt(q, t, T, P) {
   else { u = m ? (() => { const p = __moAt(m, t - __mo.lag); return Math.min(1, m.s / (m.way[m.way.length - 1][2] || 1)); })() : (() => { const w = Math.min(1, Math.max(0, (t - __mo.lag) / Math.max(.9, T - .2))); return w * w * (3 - 2 * w); })(); x = a[0] + (b[0] - a[0]) * u; }
   const y = a[1] + (b[1] - a[1]) * u; return [x, q.deep > y ? y + (q.deep - y) * __moBend(x, a[0], b[0]) : y];
 }
+// How far a man in zone slides over. Not into a blitzer, who stays where he is.
+function __moSlide(P, d, dir) {
+  const vs = $game.mode === "vs", s = d.lab === "LB" || vs && d.lab === "NB" ? 1.8 : d.lab === "CB" ? 0 : 1.2, x = (c) => (c.pre[0] - d.pre[0]) * dir;
+  return vs && P.defs.some((c) => c.role.r && c.lab !== "DL" && x(c) > 0 && x(c) < s + 1.5 && Math.abs(c.pre[1] - d.pre[1]) < 1.6) ? 0 : s;
+}
 function __moStride(P, A, t) {
   for (const m of A.men) m.e.p = __moAt(m, t);
   const k = __moRead(P), big = A.men.find((m) => m.main && Math.abs(m.b[0] - m.a[0]) > 7), dir = A.swing ? __moIn(A.men[0].a[0]) : big ? Math.sign(big.b[0] - big.a[0]) : 0, bump = Math.min(1, Math.max(0, t - __mo.lag) * 1.4) * Math.min(1, Math.max(0, A.T - t) * 1.6);
@@ -274,11 +279,11 @@ function __moStride(P, A, t) {
   for (const q of A.defs) {
     const d = q.d, w = __moDefAt(q, t, A.T, P);
     if (d === k.nb && k.blitz) w[1] -= Math.min(1.8, Math.max(0, w[1] - 1.6)) * bump;                                  // blitzing: creeps up
-    else if (!k.man && !d.role.r) w[0] += dir * (d.lab === "LB" ? 1.8 : d.lab === "CB" ? 0 : 1.2) * bump;             // zone: slides over, holds his spot
+    else if (!k.man && !d.role.r) w[0] += dir * __moSlide(P, d, dir) * bump;   // zone: slides over, holds his spot
     want.push([d, w, q.a]);
   }
   __moDefGo(P, want);
-  if (t < A.T + ($game.moQ && A.set < 1 ? .05 : A.set) || t < A.T + 1.5 && A.defs.some((q) => Math.hypot(q.d.p[0] - q.b[0], q.d.p[1] - q.b[1]) > .05)) return;
+  if (t < A.T + ($game.moQ?.key === __moKey() && A.set < 1 ? .05 : A.set) || t < A.T + 1.5 && A.defs.some((q) => Math.hypot(q.d.p[0] - q.b[0], q.d.p[1] - q.b[1]) > .05)) return;
   for (const m of A.men) m.e.p = [m.b[0], m.b[1]]; for (const q of A.defs) q.d.p = [q.b[0], q.b[1]];
   __moDone(P, k);
 }
@@ -309,15 +314,16 @@ function __moNoTag(list) { const A = $game.phase === "motion" ? __moAll($game.P)
 function __moCpuBall() { return $game.mode === "vs" && typeof __vs !== "undefined" && __vs.v?.poss === "cpu"; }
 function __moAll(P) { const A = $game.moA; return A && P === $game.P && A.sn === $game.snaps?.[$game.i] ? A : null; }
 function __moChip(t) { return (t || "").replace(/^(?:Man|Zone)(?:,(?: nickel)? blitz)?(?:\. |$)/, ""); }   // without the last answer
+function __moKey() { return $game.P.sn.seed + "|" + $game.i; }   // which snap this is
 function __moDone(P, k) {
-  const G = $game, q = G.moQ; G.moQ = null; if (G.moA) G.moA.fresh = 0; G.phase = "pre"; if (__moCpuBall()) return void $draw();
+  const G = $game, q = G.moQ?.key === __moKey() ? G.moQ : null; G.moQ = null; if (G.moA) G.moA.fresh = 0; G.phase = "pre"; if (__moCpuBall()) return void $draw();
   G.mo = G.snaps[G.i]; if (q) G.chip = q.chip;
   const key = P.sn.seed + "|" + G.i; if (k.blitz && k.nb?.id === "NB") G.moHot = key;   // once seen it stays in the note
   G.chip = (k.man ? "Man" : "Zone") + (G.moHot === key ? ", nickel blitz" : k.blitz ? ", blitz" : "") + (__moChip(G.chip) ? ". " + __moChip(G.chip) : ""); if (q) q.fn(); $draw();
 }
 // Pressed while they are moving: it waits until everybody is set. A second press takes the place of the first.
 function __moMay() { const G = $game, v = typeof __vs === "undefined" ? null : __vs.v; return G.mode === "vs" && G.screen === "game" && G.phase === "motion" && v?.poss === "you" && ["play", "go4"].includes(v.stage); }
-function __moWait(fn, what) { const G = $game; if (!__moMay() || G.P.ruCall) return false; G.moQ = { fn, chip: G.moQ?.chip ?? G.chip }; G.chip = what + " when set"; $draw(); return true; }
+function __moWait(fn, what) { const G = $game; if (!__moMay() || G.P.ruCall) return false; const q = G.moQ?.key === __moKey() ? G.moQ : null; G.moQ = { fn, key: __moKey(), chip: q ? q.chip : G.chip }; G.chip = what + " when set"; $draw(); return true; }
 // The computer's own motion: chosen right after its play, so its passer reads the line-up he ends up with. It runs just before the snap.
 function __moCpu(luck) { const G = $game; if (luck > __mo.cpu || G.phase !== "pre") return 0; G.moQ = null; G.moOnly = null; const x = __moPick(1); if (!x || !G.moA) { G.moA = null; G.moM = null; return 0; } $draw(); return 1; }
 function __moCpuGo() { const G = $game; if (G.phase === "pre" && __moAll(G.P)?.fresh) { G.phase = "motion"; G.mt = 0; $draw(); } }
@@ -336,7 +342,7 @@ function __moStep(P) {
   if ($game.mt < .0125 && $game.mode === "vs" && typeof __vs !== "undefined" && __vs.across && !__moAll(P)?.fresh) { __moPick(); P = $game.P; }   // the first step
   const all = __moAll(P); if (all && all.fresh) return __moStride(P, all, $game.mt);
   const G = $game, t = G.mt, r = P.rec[__moWho(P)], x0 = r.path[0][0], y0 = r.path[0][1], dir = __moIn(x0), far = __moFar(P, x0);
-  const o = __moShare(t), late = __moShare(t - __mo.lag), k = __moRead(P);
+  const z = G.mode === "vs" ? 1.2 : 1, o = __moShare(t / z), late = __moShare((t - __mo.lag) / z), k = __moRead(P);   // nobody runs faster than about 9 yards a second
   r.p = [x0 + dir * far * o, y0 - (G.mode === "vs" ? y0 + 3 : 1.6) * Math.min(1, o * 3)];
   const want = [];
   for (const d of P.defs) {
@@ -344,10 +350,10 @@ function __moStep(P) {
     const [x, y] = d.pre, w = x + (x0 + dir * far - x) * late;
     if (d === k.on) want.push([d, [w, y < 7 && G.mode === "vs" ? y + (7.4 - y) * __moBend(w, x, x) : y], d.pre]);          // his man: goes with him, behind the linebackers
     else if (d === k.nb && k.blitz) d.p = [x + dir * .6 * late, y - Math.min(1.8, Math.max(0, y - 1.6)) * late];   // blitzing: creeps up
-    else if (!k.man && !d.role.r) d.p = [x + dir * (d.lab === "LB" ? 1.8 : d.lab === "CB" ? 0 : 1.2) * late, y];   // zone: slides over, holds his spot
+    else if (!k.man && !d.role.r) d.p = [x + dir * __moSlide(P, d, dir) * late, y];   // zone: slides over, holds his spot
   }
   if (G.mode === "vs") __moDefGo(P, want); else for (const [d, w] of want) d.p = w;
-  if (t >= __mo.out + __mo.hold + __mo.back + __mo.lag) {
+  if (t >= (__mo.out + __mo.hold + __mo.back) * z + __mo.lag) {
     P.defs.forEach((d) => (d.p = [d.pre[0], d.pre[1]])); r.p = [x0, y0];
     __moDone(P, k);
   }

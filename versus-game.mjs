@@ -138,7 +138,7 @@ export function versus(G) {
   // After a motion: the same play from the new spots (sn.mo, see motion.mjs), if it still works from there and throws about as far. sure: do not ask, just do it.
   function across(mo, sure) {
     const old = h.snaps[h.i]; let sn;
-    try { sn = G.flags([{ ...old, mo }], 1e3)[0]; const far = h.P.recs.find((r) => r.g === "B")?.depth, q = sure ? 0 : grade(sn, far == null ? null : [far - 7, far + 7]); if (q == null || q > 1) return false; } catch { return false; }
+    try { sn = G.flags([{ ...old, mo }], 1e3)[0]; const far = (h.prot === "max" ? G.build(old) : h.P).recs.find((r) => r.g === "B")?.depth, q = sure ? 0 : grade(sn, far == null ? null : [far - 7, far + 7]); if (q == null || q > 1) return false; } catch { return false; }
     const prot = h.prot, chip = h.chip; h.snaps[h.i] = sn; h.prot = ""; G.prot(prot || "base"); if (!h.prot) { h.prot = " "; G.prot("base"); }
     h.chip = chip; return true;
   }

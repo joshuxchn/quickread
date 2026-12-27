@@ -8,7 +8,7 @@ Press it as often as you like. Each press gives something else that fits your pl
 | --- | --- |
 | Jet | One man runs flat across at full speed and stays there |
 | Orbit | He goes around behind the quarterback, to the other side or back again |
-| Across and back | He runs in, waits a moment and goes back to his spot |
+| Across and back | He runs in, waits a moment and goes back to his spot. Next time it is another man |
 | In tight | An outside receiver comes in close to the line |
 | Two over | Two men cross together, so three are on the other side |
 | Swap | The slot and the tight end trade sides, one behind the other |
@@ -21,10 +21,10 @@ Press it as often as you like. Each press gives something else that fits your pl
 
 - **They stay where they end up** and run their routes from there, turned around if they changed sides. The best receiver, the openings, the trap, the clock and the grades are worked out again. The defense keeps its call. If the play would not work from there, a different motion is used.
 - **Back out:** nobody helps the five linemen, so there is a little less time. You cannot hand off or use Max protect. Back in gives both back.
-- **The rules:** several men may move together, but then everybody stands still for a full second before the snap. Each side always has one man on the line.
+- **The rules:** several men may move together, but then everybody stands still for a full second before the snap. That counts for small steps too, like a man stepping up to the line. Each side always has one man on the line.
 - **Nobody bumps into anybody:** every path is checked first. Men who cross pass in front of or behind each other, and around the quarterback.
 - **Too early?** Snap, Hand off, Audible or Protection pressed while they move happens as soon as they are set.
-- **Audibles** keep the new spots if they fit the new play. If not, everybody lines up the normal way.
+- **Audibles** keep the new spots if they fit the new play. If not, everybody lines up the normal way, the running back too.
 - **The computer** sends somebody on about half of its passes and then reads the defense from the new spots.
 - The daily five keeps the old motion: one man across and back.
 
