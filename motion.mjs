@@ -363,7 +363,7 @@ if (typeof window !== "undefined") window.addEventListener("keydown", (e) => {
   if (e.repeat || e.metaKey || e.ctrlKey || e.altKey || !__moMay() || e.target?.closest?.("input,textarea,select") || document.querySelector("[role=dialog],.modal")) return;
   const k = e.key.toLowerCase(), G = $game, eat = () => { e.preventDefault(); e.stopImmediatePropagation(); };
   if ((k === " " || k === "enter") && !e.target?.closest?.("button,summary,a")) { eat(); $hike(); }
-  else if (k === "h" && typeof __ruGo === "function") { eat(); if (G.P.look !== "empty") __moWait(__ruGo, "Hand off"); }
+  else if (k === "h" && typeof __ruGo === "function") { eat(); if (G.P.look !== "empty") __moWait(__ruGo, "Run"); }
   else if (k === "q" && typeof __ruAudible === "function") { eat(); __moWait(__ruAudible, "Audible"); }
   else if (k === "p") { eat(); if (G.prot === "max" || G.P.look !== "empty") __moWait(() => $prot(G.prot === "max" ? "base" : "max"), "Protection"); }
 }, true);

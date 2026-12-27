@@ -196,7 +196,7 @@ function __slRelease() {
     const w = c[type] * Math.min(1, Math.max(0, (fly.far - c.free) / (c.full - c.free)));
     // A long throw always ends with a hitch step, so you see him step into it. On the run there is no time for one.
     const k = run < .3 ? Math.min(1, Math.max(0, (fly.far - __sl.hopFrom) / (__sl.hopFull - __sl.hopFrom))) : 0;
-    const at = Math.max(.3, run < .3 && typeof __bfPlant === "function" ? G.t + __bfPlant(P, G.t) : 0, run < .3 ? a.t + w : 0, k ? G.t + __sl.hop[0] + (__sl.hop[1] - __sl.hop[0]) * k : 0);
+    const at = Math.max(.3, run < .3 ? a.t + w : 0, k ? G.t + __sl.hop[0] + (__sl.hop[1] - __sl.hop[0]) * k : 0, run < .3 && typeof __bfPlant === "function" ? G.t + __bfPlant(P, G.t) : 0);
     if (run >= .3) __slSettle(P, dir, fly, type);
     else if (G.t >= at) __slGo(P, dir, fly);
     else {

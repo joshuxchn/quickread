@@ -56,7 +56,7 @@ export function addStars(js) {
 
   // ---- movement.mjs
   put("receiver", "function __mvRec(P, o) {", "function __mvRec(P, o) { return __stRec(o, __mvRec0(P, o)); }\nfunction __mvRec0(P, o) {");
-  put("man coverage", "const to = $follow(r, t, P), was = e.mt".replace("$follow", "__mg2.follow"), "const to = __stClose(e, r, __mg2.follow(r, t, P)), was = e.mt");
+  put("man coverage", "to = [lag[0] + (r.p[0] - lag[0]) * u, lag[1] + (r.p[1] - lag[1]) * u], was = e.mt", "to = __stClose(e, r, [lag[0] + (r.p[0] - lag[0]) * u, lag[1] + (r.p[1] - lag[1]) * u]), was = e.mt");
   put("second man", "if(__mvLive(e,t,n))", "if(__stDouble(e,t,n)||__mvLive(e,t,n))");
   put("man coverage speed", "/ c.pull, c.top, c.a);", "/ c.pull, c.top * __stTop(e), c.a * (e.star === \"corner\" ? 1.25 : 1));");
   put("on the back", "/ .35, 7.8, __mv.def.a", "/ .35, 7.8 * __stTop(e), __mv.def.a");

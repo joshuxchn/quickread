@@ -52,14 +52,14 @@ export function addFake(js) {
   edit("release", `const at = (G\\.t \\+ \\()?Math\\.max\\(\\.3, run < \\.3 \\? a\\.t \\+ w : 0, k \\? G\\.t \\+([^\\n]*;)`, (m) => `const now = P.pa ? Math.max(G.t, __pa.ready) : G.t, at = ${m[1] ? "now + (" : ""}Math.max(P.pa ? __pa.ready : .3, run < .3 ? (P.pa ? Math.max(a.t, __pa.ready - .2) : a.t) + w : 0, k ? now +${m[1] ? m[2].replace("- G.t) * __stArm", "- now) * __stArm") : m[2]}`);
   swap("hop", "if (k) P.hop = [G.t, at];", "if (k) P.hop = [now, at];");
   swap("wait", "P.hitch = { sl: 1, i: 0, k, type, t0: G.t, t1: 1e9, w: at - G.t,", "P.hitch = { sl: 1, i: 0, k, type, t0: now, t1: 1e9, w: Math.max(.01, at - now),");
-  swap("feet", "if (live && !P.hitch && t > .1 && __pkCan())", "if (live && !P.hitch && t > (P.pa ? __pa.ready : .1) && __pkCan())");
+  swap("feet", "if (live && !P.hitch && t > (P.sn.bf ? .3 : .1) &&", "if (live && !P.hitch && t > (P.pa ? __pa.ready : P.sn.bf ? .3 : .1) &&");
   swap("pocket", "return [26.65, -5 - 1.6 * (1 - (1 - Math.min(1, t / .45)) ** 3) + (P.hitchY || 0)];", "return [26.65, __paY(P, t) + (P.hitchY || 0)];");
   swap("hitch step", `-5-1.6*(1-(1-Math.min(1,${H}.t/.45))**3)+P.hitchY`, `__paY(P,${H}.t)+P.hitchY`);
   swap("eyes", "const k = P.lk ??= { q: [], x: 26.65, w: 0 };", "if (P.pa && t < __pa.pull) to = null; const k = P.lk ??= { q: [], x: 26.65, w: 0 };");
   // ---- buttons, audibles, motion, words, the computer
-  swap("button", `children: ["Hand off ", kbd("H")] }),`, `children: ["Hand off ", kbd("H")] }), __paButton(J, kbd),`);
+  swap("button", `children: ["Run ", kbd("H")] }),`, `children: ["Run ", kbd("H")] }), __paButton(J, kbd),`);
   swap("handoff", "G.P.ru = __ruPlan(", "G.snaps[G.i].pa = undefined; G.P.pa = null; G.P.ru = __ruPlan(");
-  edit("key list", `\\[\\["H"\\],"Hand off"\\],`, (m) => `${m[0]}[["G"],"Play fake on or off"],`);
+  edit("key list", `\\[\\["H"\\],"Run the ball"\\],`, (m) => `${m[0]}[["G"],"Play fake on or off"],`);
   swap("other plays", "G.flags([{ ...sn, ck: k }], 1e3)", "G.flags([{ ...sn, pa: undefined, ck: k }], 1e3)");
   swap("audible", "h.snaps[h.i] = x.sn; h.prot", "__paKeep(old, x.sn); h.snaps[h.i] = x.sn; h.prot");
   swap("across", "sn = G.flags([{ ...old, mo: old.mo ? 0 : 1 }], 1e3)[0];", "sn = G.flags([{ ...old, pa: undefined, mo: old.mo ? 0 : 1 }], 1e3)[0];");
