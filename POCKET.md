@@ -7,6 +7,18 @@ Hold **W A S D** (or the arrow keys) after the snap. Works with every way of thr
 - You cannot run past the line of scrimmage or through your own blockers.
 - A sack costs the yards from where you were caught (Player vs Computer).
 
+## Who gets free (Player vs Computer)
+Not every lineman beats his block. On most plays one man wins, sometimes two or three; the rest stay blocked and only come free later.
+
+- **Around the edge** (the end loops around the tackle): step up. Worth about 0.8 seconds. He cannot turn on the spot.
+- **Up the middle**: get out to the side.
+- Running away from the free man buys about 2 seconds. Running into him buys nothing.
+
+After a sack the coach line says where he came from and what to do.
+
+## Scramble drill (Player vs Computer)
+When you leave the pocket, or keep moving after it is gone, your receivers leave their routes a moment later and come to your side: one deep, one at about 14 yards on the sideline, one short, one trailing over the middle. Zone defenders start to follow men too. These throws are graded by how open he was, not by the play's timing.
+
 ## Throwing on the run
 
 | | Feet set | Running right | Running left, or throwing back across his body |

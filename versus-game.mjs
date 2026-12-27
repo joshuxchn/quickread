@@ -321,8 +321,9 @@ export function versus(G) {
     const hurry = (v.q === 2 || v.q === 4) && v.clk <= 120, sent = `${v.drv.n} play${v.drv.n === 1 ? "" : "s"}, ${v.drv.y} yards`;
     if (e.td || (!sack && !inc && e.kind !== "int" && yds >= d.g)) { score(p, 7, `Touchdown, ${sent}`); turnover(70, p === "you" ? "Touchdown!" : "Touchdown, computer."); over = true; }
     else if (e.kind === "int") {
-      const at = d.g - (e.to?.[1] ?? 0), back = clamp(Math.abs((e.pm?.run?.b?.[1] ?? e.to?.[1] ?? 0) - (e.to?.[1] ?? 0)), 0, 15);
-      turnover(at <= 0 ? 80 : 100 - at - back, "Intercepted."); over = true;
+      const at = d.g - (e.to?.[1] ?? 0), back = clamp(Math.abs((e.pm?.run?.b?.[1] ?? e.to?.[1] ?? 0) - (e.to?.[1] ?? 0)), 0, 99);
+      if (e.six) { score(other(p), 7, `Pick six, ${e.back} yards back`); turnover(70, p === "you" ? "Pick six, computer." : "Pick six!"); v.poss = p; if (v.q > 4) { finish(); prepare(); save(); mark(); return G.render(); } }   // the team that threw it gets the ball back
+      else turnover(at <= 0 ? 80 : 100 - at - back, "Intercepted."); over = true;
     } else {
       const g = d.g - yds;
       if (g >= 100) { score(other(p), 2, "Safety"); turnover(65, "Safety. Two points."); over = true; }
@@ -391,7 +392,7 @@ export function versus(G) {
       if (d.down === 4 && cpuFourth()) break;
       const r = rnd(), hit = .52 + L.read * .22, s = v.st.cpu, was = { ...d }, rate = (kind, y) => { if (typeof __grAdd === "function") { s.q = (s.q ?? 0) + __grAdd(was.g, Math.min(4, was.down), was.togo, kind, y, y * .6, kind === "comp" && y >= was.g); s.qn = (s.qn ?? 0) + 1; } }; let used = 32, over = false; v.drv.n++; v.msg = "";
       if (r < .065) { s.s++; rate("sack", -7); d.g += 7; d.togo += 7; v.drv.y -= 7; d.down++; }
-      else if (r < .065 + .024) { s.a++; s.i++; rate("int", 12); turnover(clamp(100 - d.g + 12, 20, 99), "Intercepted."); over = true; used = 6; }
+      else if (r < .065 + .024) { s.a++; s.i++; rate("int", 12); if (rnd() < .1) { score("you", 7, "Pick six"); turnover(70, "Pick six!"); v.poss = "cpu"; if (v.q > 4) { finish(); break; } } else turnover(clamp(100 - d.g + 12, 20, 99), "Intercepted."); over = true; used = 6; }
       else if (r < .089 + (1 - .089) * (1 - hit)) { s.a++; rate("pbu", 0); d.down++; used = 6; }
       else {
         const y = Math.min(d.g, Math.round(2 + 4 * -Math.log(1 - rnd()) * 2.1)); s.a++; s.c++; s.y += y; rate("comp", y); v.drv.y += y; d.g -= y;

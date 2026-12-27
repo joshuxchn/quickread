@@ -29,6 +29,12 @@ Everybody has a top speed (under 10 yards a second), has to build up to it, and 
 - The game suggests normal for go, seam, fade, sluggo, wheel, corner, post, sail, deep over, shallow and quick stop routes, and bullet for the rest. That comes to about half and half.
 - This is for Player vs Computer and for pulling back. Tapping in the daily keeps the site's rules.
 
+## Better defensive backs on All-Pro and Macdonald
+Man defenders stay closer and close faster. Zone defenders lean toward the nearest receiver. With two men on a deep ball, one of them often just knocks it down. A beaten man can dive and swat it away. Rookie and Pro are unchanged. Numbers: `skill` in `movement.mjs`.
+
+## Interceptions run back (Player vs Computer)
+The man with the ball looks for open grass, his teammates block, your players chase. About one in ten goes all the way: "Pick six", 7 points, and the team that threw it gets the ball back. A ball caught in the end zone is not run back. When you skip defense, the computer can throw one too. Numbers: `ret` in `movement.mjs`.
+
 ## Seeing depth
 - A dark spot under the ball and a dotted line up to it.
 - A yellow ring where it lands. It closes as the ball comes down.

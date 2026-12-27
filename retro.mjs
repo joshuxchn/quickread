@@ -218,7 +218,7 @@ function __rbPlayer(e, P, foot, tint, hat, x, y) {
   const big = line ? 1 : 0, pic = __rbPic(["bd", body.p, body.n, body.yaw, body.eyes, JSON.stringify(body.m), +ball, big, look].join(), __rb.W, __rb.HT, () => __bd.raster(body.p, body.n, body.yaw, body.eyes, { num: lab, hat, big, ball: e.k === "qb" || ball }, body.m), pal);
   if (body.p === "throw" && body.n > 2) s.hand = pic.hand;
   s.palm = body.p === "grab" && body.n < 2 || body.m.reach || body.p === "dive" ? pic.hand : null;
-  const px = s.px = __rbPx($proj(x, y, 0)[2], s.px), u = px / $dpr, low = body.p === "down" || body.p === "dive" && body.n > 1;
+  const px = s.px = __rbPx($proj(x, y, 0)[2], s.px), u = px / $dpr, low = body.p === "down" || (body.p === "dive" || body.p === "lay") && body.n > 1;
   __rbShadow(foot[0], foot[1], px, low ? 10 : 6);
   __rbBlit(pic, foot[0], foot[1], px, __rb.CX, __rb.FOOT, false);
   // Middle, width, helmet height and size: the game places its name tags with these.

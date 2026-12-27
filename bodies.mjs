@@ -212,6 +212,12 @@ export function bodies(sp) {
       if (m.legs) { b.la = [far[0], 2, -1.4]; b.ra = [far[0], -2, -1.4]; }   // arms around his legs
       if (m.got) { b.ball = "r"; if (n > 2) { b.la = [2, 2.4, -.6]; b.ra = [2, -1.4, -.6]; } }
     },
+    // Full-stretch swat: he pushes off one leg, the arm winds up, reaches past the receiver, slaps through the ball, and he lands on his chest and slides.
+    lay(b, n) {
+      b.z = [4.6, 4.4, 4, 2.8, 1.3][n]; b.up = [0, 1.8, 2.6, 1.2, 0][n]; b.lean = [38, 64, 80, 86, 88][n]; b.tilt = [0, 8, 14, 8, 0][n];
+      b.L = [[-1.2, -1.6, 0], [-4.6, -1.5, 1.6], [-6, -1.4, 4.6], [-6.4, -1.6, 2.6], [-6.4, -1.8, .3]][n]; b.R = [[-3.6, 1.8, 1.4], [-5.6, 1.8, 3.4], [-6.2, 2, 6], [-6.4, 1.9, 3.4], [-6.4, 1.8, .2]][n];
+      b.far = 1.6; b.ra = [[-1.4, 1.6, 1.6], [.4, 2.4, 5.4], [9.4, .8, 1.6], [9, -1.6, -1.6], [7, -3.4, -.8]][n]; b.la = [[1.4, -1.6, -2.4], [-.6, -2.4, -1.4], [-2.2, -2.6, .4], [.6, -2.6, -1.2], [2.6, -2.2, -.8]][n];
+    },
     // On the ground.
     down(b, n, m) { b.z = 1.3; b.lean = 88; b.L = [[-6, -1.8, .2], [-5, -2.2, .2]][n]; b.R = [[-6.2, 1.6, .2], [-6.2, 1.4, .2]][n]; b.la = [[3, -1.4, -.8], [2.4, -1.6, -.8]][n]; b.ra = m.carry || m.hold ? [1.6, -1.6, -.4] : [3.2, 1.2, -.8]; if (m.carry || m.hold) b.ball = "tr"; },
     // Going down with the ball: hit, knees fold while his chest keeps going, hand reaching for the grass.
@@ -269,7 +275,7 @@ export function bodies(sp) {
       parts.push({ y: (a[1] + end[1]) / 2, leg: 1, a, knee, end, toe: aim });
     }
     for (const [hd, s] of [[b.la, -1], [b.ra, 1]]) {
-      const a = joint(chest, s * 4, shA, -.6 - s * 3.6 * roll), q = turn(hd[0], hd[1], shA), out = turn(-1, s * .15, shA), [el, end] = bend(a, [a[0] + q[0], a[1] + q[1], a[2] + hd[2]], UPPER, FORE, hd[2] > 1.5 ? [...turn(-.5, s * .9, shA), -.1] : [out[0], out[1], -.3]);
+      const a = joint(chest, s * 4, shA, -.6 - s * 3.6 * roll), q = turn(hd[0], hd[1], shA), out = turn(-1, s * .15, shA), [el, end] = bend(a, [a[0] + q[0], a[1] + q[1], a[2] + hd[2]], UPPER * (s > 0 ? b.far ?? 1 : 1), FORE * (s > 0 ? b.far ?? 1 : 1), hd[2] > 1.5 ? [...turn(-.5, s * .9, shA), -.1] : [out[0], out[1], -.3]);
       parts.push({ y: (el[1] + end[1]) / 2, a, el, end, s });
     }
     const [l, r, la, ra] = parts, mid = (hips[1] + chest[1]) / 2, face = Math.cos(shA * RAD), wide = Math.abs(face);
@@ -453,7 +459,8 @@ function __bdPlay(e, P, s, T, wall, pose, n, hold, ball, pre, over) {
     const x = wall - s.fallW;
     if (x < .5) { p = "crumple"; f = Math.min(3, Math.floor(x / .125)); face = f > 2 ? __bdLie(s, s.yaw ?? go) : s.yaw ?? go; quick = f > 2 ? 420 : 60; if (s.fallB) m.back = 1; if (ball) m[qb ? "both" : "carry"] = 1; }
     else { if (s.fallB && !s.over) { s.over = 1; s.lie = null; s.yaw = (s.yaw ?? go) + 180; exact = 1; } lying(); }
-  } else if (pose === "layout" || pose === "tip") { p = "dive"; f = n; face = __bdLie(s, s.v > 2 || !G.ev?.to ? go : at(G.ev.to)); quick = 700; m = { ...(pose === "tip" ? { one: 1 } : {}), ...(hold || ball ? { got: 1 } : {}) }; if (n === 3 && T - (G.ev?.dv?.t ?? T) > .8) lying(); }
+  } else if (pose === "lay") { p = "lay"; f = n; face = s.layA ??= __bdNear(G.ev?.to ?? e.p, e.p) > .5 ? at(G.ev.to) : go; quick = 900; if (n === 4 && T - (G.ev?.dv?.t ?? T) > .8) lying(); }
+  else if (pose === "layout" || pose === "tip") { p = "dive"; f = n; face = __bdLie(s, s.v > 2 || !G.ev?.to ? go : at(G.ev.to)); quick = 700; m = { ...(pose === "tip" ? { one: 1 } : {}), ...(hold || ball ? { got: 1 } : {}) }; if (n === 3 && T - (G.ev?.dv?.t ?? T) > .8) lying(); }
   else if (pose === "scoop") { p = "grab"; f = n; m = { hi: -1, ...(ball ? { got: 1 } : hold ? {} : { no: 1 }) }; face = look && s.v < 3 ? at(look) : s.v > 3 ? go : toQb; }
   else if (pose === "toe") { p = "toe"; f = n; face = e.p[0] < 26.65 ? -90 : 90; }
   else if (pose === "onehand") { p = "grab"; f = [0, 1, 1, 2, 3][n]; m = { hi: 1, one: 1, up: [0, 3, 4, 2, 0][n], ...(ball ? { got: 1 } : hold ? {} : { no: 1 }) }; face = s.v > 3 ? go : look ? at(look) : toQb; }
@@ -531,7 +538,7 @@ function __bdPlay(e, P, s, T, wall, pose, n, hold, ball, pre, over) {
 
   s.jp = pose;
   // Back on his feet after being on the ground: hands, a knee, up.
-  if (["down", "dive", "crumple"].includes(p) || p === "wrap" && f > 2) { s.downW = wall; if (p !== "crumple" && p !== "wrap") s.low = 1; }
+  if (["down", "dive", "lay", "crumple"].includes(p) || p === "wrap" && f > 2) { s.downW = wall; if (p !== "crumple" && p !== "wrap") s.low = 1; }
   else if (s.downW != null && p !== "rise") { const x = wall - s.downW; if (s.low && x < .9 && s.v < 2.2) { p = "rise"; f = Math.min(3, Math.floor(x / .225)); m = ball ? { carry: s.car?.side || 1 } : {}; face = s.yaw; } else { s.downW = s.lie = null; s.low = s.over = 0; } }
   // The ball goes into the arm nearest the sideline: both hands first, eyes on it, then tucked.
   if (ball && !qb) {

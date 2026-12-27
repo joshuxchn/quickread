@@ -52,8 +52,8 @@ function __dvPlan(P) {
   return dv;
 }
 function __dvDown(e) { const d = $game.P && __dvPlan($game.P); return !!d?.down && $game.ev === e; }
-const __dvCut = { layout: [-.3, -.19, .03, .24], tip: [-.3, -.19, .03, .24], scoop: [-.26, -.1, .04, .34], toe: [-.26, -.1, .06, .3], swat: [-.32, -.17, -.02, .15], rip: [-.22, -.05, .1], hit: [-.26, -.04, .12], onehand: [-.32, -.2, -.07, .08, .2] };
-const __dvQuick = { layout: [-.18, -.11, .03, .2], tip: [-.18, -.11, .03, .2], scoop: [-.18, -.08, .04, .3] };   // where players keep their real speed they leave their feet later, so a dive stays short
+const __dvCut = { layout: [-.3, -.19, .03, .24], tip: [-.3, -.19, .03, .24], lay: [-.34, -.2, -.02, .06, .26], scoop: [-.26, -.1, .04, .34], toe: [-.26, -.1, .06, .3], swat: [-.32, -.17, -.02, .15], rip: [-.22, -.05, .1], hit: [-.26, -.04, .12], onehand: [-.32, -.2, -.07, .08, .2] };
+const __dvQuick = { layout: [-.18, -.11, .03, .2], tip: [-.18, -.11, .03, .2], lay: [-.24, -.14, -.02, .06, .24], scoop: [-.18, -.08, .04, .3] };   // where players keep their real speed they leave their feet later, so a dive stays short
 function __dvFrame(k, x) { const c = $game.P?.mv && __dvQuick[k] || __dvCut[k]; if (x < c[0]) return -1; let n = 0; while (n < c.length - 1 && x >= c[n + 1]) n++; return n; }
 function __dvPose(e, P, s, T, wall, since) {
   const G = $game, ev = G.ev; if (!ev || !G.thr || e.k !== "rec" && e.side !== "def") return null;
@@ -70,7 +70,7 @@ function __dvPose(e, P, s, T, wall, since) {
   if (ev.pm !== e || !d.def) return null;
   if (d.def === "cut") return x > -.3 && x < .12 ? ["reach", Math.floor(s.ph) % 6] : null;
   const n = __dvFrame(d.def, x); if (n < 0) return null;
-  if (d.def === "tip") return up || x > 1.05 ? ["stand", 0] : ["tip", n];
+  if (d.def === "tip" || d.def === "lay") return up || x > 1.05 ? ["stand", 0] : [d.def, n];
   if (x < .42) return [d.def, n];
   return since > .5 ? ["stand", 0] : ["wave", Math.floor(wall * 5) % 2];
 }
@@ -83,8 +83,8 @@ function __dvTop(e) {
 function __dvBall(t) {
   const G = $game, e = G.ev, d = G.P && __dvPlan(G.P), b = G.ball; if (!d?.def || !b) return;
   const q = G.P.qb.p, l = Math.hypot(e.to[0] - q[0], e.to[1] - q[1]) || 1, f = [(e.to[0] - q[0]) / l, (e.to[1] - q[1]) / l], s = __dvLuck(G.P, 5) < .5 ? 1 : -1;
-  const [ahead, side, h, dur, z] = { swat: [-.6, 1.3, .1, .3, 1.7], tip: [3.6, 1.6, 3, .95, 1.2], rip: [.4, 2, .7, .55, 1.2], hit: [2.6, .8, 1.5, .65, 1.3] }[d.def];
+  const [ahead, side, h, dur, z] = { swat: [-.6, 1.3, .1, .3, 1.7], tip: [3.6, 1.6, 3, .95, 1.2], lay: [1.2, 3.4, .25, .4, 1.4], rip: [.4, 2, .7, .55, 1.2], hit: [2.6, .8, 1.5, .65, 1.3] }[d.def];
   G.ball = { from: e.to, to: [e.to[0] + f[0] * ahead - f[1] * side * s, e.to[1] + f[1] * ahead + f[0] * side * s], z0: z, z1: 0, h, t0: t, t1: t + dur };
 }
-function __dvSay(e, who) { const d = __dvPlan($game.P); return who + " " + ({ swat: "swatted it down", tip: "dove and tipped it", rip: "ripped it out", hit: "knocked it loose" }[d?.def] ?? "broke it up"); }
+function __dvSay(e, who) { const d = __dvPlan($game.P); return who + " " + ({ swat: "swatted it down", tip: "dove and tipped it", lay: "dove and swatted it away", rip: "ripped it out", hit: "knocked it loose" }[d?.def] ?? "broke it up"); }
 }
