@@ -238,10 +238,10 @@ function __moSwing(P) {
   let near = 9; for (let t = 0; t <= m.T; t += .06) { const p = __moAt(m, t); for (const d of [...P.recs, P.rb, P.qb, ...P.ol]) if (d !== e) near = Math.min(near, Math.hypot(p[0] - d.p[0], p[1] - d.p[1])); }
   const at = new Map([...P.recs, P.rb, ...P.defs].map((d) => [d, [d.p[0], d.p[1]]])); return { fresh: 1, near, sn: $game.snaps[$game.i], at, men: [m], T: m.T, set: __mo.one, defs: __moDefs(P, at, [m], m.T), swing: 1 };
 }
-// Defenders: a man goes with his man, a step late. Crossing the middle he runs behind the linebackers.
+// Defenders: a man goes with his man, a step late. Linemen shift over when the front changes sides. Crossing the middle he runs behind the linebackers.
 function __moDefs(P, at, men, T) {
   let deep = 0; const zone = !P.defs.some((d) => /^[XHYZ]$/.test(d.role.m ?? ""));
-  return P.defs.filter((d) => d.lab !== "DL").map((d) => {
+  return P.defs.filter((d) => d.lab !== "DL" || Math.hypot(at.get(d)[0] - d.pre[0], at.get(d)[1] - d.pre[1]) > .1).map((d) => {
     const a = at.get(d), b = [d.pre[0], d.pre[1]], m = men.find((m) => m.id === d.role.m || m.id === "R" && !zone && P.rbc === d && (P.rbw || Math.hypot(b[0] - a[0], b[1] - a[1]) > 2)), l = Math.abs(b[0] - a[0]), far = l > 7 || m && m.a === m.b;
     return { d, a, b, m, deep: far && m && a[1] < 9 ? (deep++ ? 1.9 : 0) + 7.4 : 0 };
   });
@@ -253,7 +253,7 @@ function __moDefGo(P, want) {
   const G = $game, sides = G.mt < .02 || !G.moSides ? (G.moSides = new Map()) : G.moSides;
   for (const [d, w, from] of want) {
     let y = w[1]; const ends = Math.min(1, Math.abs(w[0] - from[0]) / 1.6, Math.abs(w[0] - d.pre[0]) / 1.6 + (from === d.pre ? 1 : 0));
-    if (ends > 0) for (const c of P.defs) if (c !== d && c.lab !== "DL") {
+    if (ends > 0 && d.lab !== "DL") for (const c of P.defs) if (c !== d && c.lab !== "DL") {
       const dx = Math.abs(d.p[0] - c.p[0]), k = Math.min(1, Math.max(0, (4 - dx) / 2.2)); if (!k) continue;
       const key = d.id + c.id; if (!sides.has(key)) { const back = sides.get(c.id + d.id); sides.set(key, back ? -back : w[1] >= c.p[1] - .8 ? 1 : -1); }
       const s = sides.get(key), gap = s > 0 ? c.p[1] + 1.9 - y : y - (c.p[1] - 1.9); if (gap > 0) y += s * gap * k * ends;
@@ -328,7 +328,7 @@ function __moWait(fn, what) { const G = $game; if (!__moMay() || G.P.ruCall) ret
 function __moCpu(luck) { const G = $game; if (luck > __mo.cpu || G.phase !== "pre") return 0; G.moQ = null; G.moOnly = null; const x = __moPick(1); if (!x || !G.moA) { G.moA = null; G.moM = null; return 0; } $draw(); return 1; }
 function __moCpuGo() { const G = $game; if (G.phase === "pre" && __moAll(G.P)?.fresh) { G.phase = "motion"; G.mt = 0; $draw(); } }
 // Across and back: how far he goes, and somebody whose way is clear.
-function __moFar(P, x0) { const w = Math.abs(x0 - 26.65), vs = $game.mode === "vs"; return Math.min(P.qb.p[1] > -4.3 ? Math.max(3, w - 2.4) : vs ? 10 : __mo.max, Math.max(__mo.min, w + 3.5)); }
+function __moFar(P, x0) { const w = Math.abs(x0 - 26.65), vs = $game.mode === "vs"; return Math.min(vs ? 10 : __mo.max, P.qb.p[1] > -4.3 ? Math.max(3, w - 2.4) : 99, Math.max(__mo.min, w + 3.5)); }
 function __moClear(P, id) {
   const near = (k) => { const r = P.rec[k]; if (!r || r.blk) return -1; const [x, y] = r.path[0], far = __moFar(P, x); let n = 9; for (let o = 0; o <= 1; o += .04) for (const e of [...P.recs, P.rb, P.qb, ...P.ol]) if (e !== r) n = Math.min(n, Math.hypot(x + __moIn(x) * far * o - e.p[0], y - (y + 3) * Math.min(1, o * 3) - e.p[1])); return n; };
   const all = [id, ...["H", "Z", "X", "Y"].filter((k) => k !== id)]; return all.find((k) => near(k) > 1.15) ?? all.sort((a, b) => near(b) - near(a))[0];
@@ -354,7 +354,8 @@ function __moStep(P) {
     else if (!k.man && !d.role.r) d.p = [x + dir * __moSlide(P, d, dir) * late, y];   // zone: slides over, holds his spot
   }
   if (G.mode === "vs") __moDefGo(P, want); else for (const [d, w] of want) d.p = w;
-  if (t >= (__mo.out + __mo.hold + __mo.back) * z + __mo.lag) {
+  const end = (__mo.out + __mo.hold + __mo.back) * z + __mo.lag;
+  if (t >= end && (G.mode !== "vs" || t > end + 1 || !want.some(([d]) => Math.hypot(d.p[0] - d.pre[0], d.p[1] - d.pre[1]) > .1))) {   // everybody is back first
     P.defs.forEach((d) => (d.p = [d.pre[0], d.pre[1]])); r.p = [x0, y0];
     __moDone(P, k);
   }
