@@ -107,7 +107,7 @@ function __fsButton(J) {
 if (typeof document !== "undefined" && document.head) {
   const css = document.createElement("style"); css.textContent = $css; document.head.append(css);
   document.addEventListener("fullscreenchange", () => { if (!document.fullscreenElement && __fsReal) __fsSet(false); });
-  // The second half of a double click on "Next snap" must not snap the new play. A clicked Base or Max protect button must not keep Space and Enter to itself.
+  // The second half of a double click on "Next snap" must not snap the new play. A clicked Max protect button must not keep Space and Enter to itself.
   const twice = (e) => __fsPre && performance.now() - __fsNew < 400 && ["vs", "daily"].includes($game.mode) && (e.preventDefault(), e.stopImmediatePropagation(), true);
   window.addEventListener("click", (e) => { const b = e.target.closest?.(".game .ctrl button"); if (b && !twice(e) && e.detail && b.closest(".prot")) setTimeout(() => b.blur()); }, true);
   window.addEventListener("keydown", (e) => { if (e.key === " " || e.key === "Enter") twice(e); }, true);

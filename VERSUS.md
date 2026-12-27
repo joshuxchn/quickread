@@ -50,3 +50,11 @@ His corners stand at the same depth in nearly every call, so the look before the
 In 8 simulated games per level, a player who makes the right read 60% of the time scored about 21 a game against Macdonald and 28 against Pro. That is a small sample.
 
 After the new pass book, the blitzes and the defenders' eyes came together, Macdonald and All-Pro had become much harder than any one of them made them (1.1 to 1.6 points a drive for Macdonald). Both were eased: slower reactions (`level` in `movement.mjs` and `eyes.mjs`) and a bit more time and longer openings (`xt` and `hk` in `versus-game.mjs`). Points a drive for a simulated player who mixes runs and passes: Pro 2.9 (197 drives), All-Pro 2.0 (146), Macdonald 1.8 (197). Before the parts were joined: Pro 3.2 to 3.8, All-Pro 2.2 to 2.4, Macdonald 2.2 to 2.4. Give or take 0.3.
+
+## The buttons before the snap
+
+- Six: Motion, Run, Play fake, Audible, Max protect, Snap. One row, or three over three on small screens.
+- Max protect (P) is one button. Dark means it is on, and a second press takes it off. In the other modes the site's own two buttons stay.
+- After an audible, a fake or Max protect everybody walks to his new spot, half a second for most. A snap, a run or motion pressed meanwhile waits until they are there.
+- On phones Next snap comes first after a play and the words are below it.
+- How to play has a part about these buttons. It is open during a game.
