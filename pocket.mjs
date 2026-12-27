@@ -64,7 +64,7 @@ function __pkStep(P, t) {
   const base = __pkBase(P, t), clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v)), was = [base[0] + k.x, base[1] + k.y];
   let x = clamp(was[0] + k.vx * dt, 1.6, 51.7);
   // Forward (W) takes him over the line in Player vs Computer: from there he is a runner (runbook.mjs). He has to find a gap between his blockers.
-  const over = wy > 0 && G.mode === "vs" && typeof __ruCross === "function", top = over ? 1 : Math.max(Math.min(was[1], 0), c.front + (-.6 - c.front) * clamp((Math.abs(x - 26.65) - c.edge) / 1.9, 0, 1)), low = Math.min(base[1], Math.max(c.back, P.g - 99));
+  const over = wy > 0 && G.mode === "vs" && typeof __ruCross === "function", top = over ? 1 : Math.max(G.mode === "vs" ? Math.min(was[1], 0) : -99, c.front + (-.6 - c.front) * clamp((Math.abs(x - 26.65) - c.edge) / 1.9, 0, 1)), low = Math.min(base[1], Math.max(c.back, P.g - 99));
   let y = clamp(was[1] + k.vy * dt, low, Math.max(low, top));
   if (x !== was[0] + k.vx * dt) k.vx = 0; if (y !== was[1] + k.vy * dt) k.vy = 0;
   if (over && y > -4) for (const o of P.ol) { const gx = x - o.p[0], gy = y - o.p[1], g = Math.hypot(gx, gy); if (g < .85) { const s = (Math.sign(gx) || 1) * Math.min(.85 - g, 4.5 * dt); x += s; if (gy < 0 && g < .6) { y -= Math.max(0, k.vy) * dt * .8; } } }

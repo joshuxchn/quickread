@@ -27,7 +27,7 @@ export const runBook = {
   toss: { n: "Toss", t: "Best with safeties deep", from: "pui", aim: 8.6, read: [-2.6, 3.6], via: [[6.4, -5.2]], block: "reach", pull: { PT: "lead", PG: "lead" }, crack: 1, slow: { LB: -.08, S: -.25, CB: -.4 }, w: 9 },
   draw: { n: "Draw", t: "Best when they drop deep", from: "gp", aim: .8, read: [-2.8, 2.8], block: "pass", slow: { DL: .8, LB: .75, S: .5, CB: .2 }, w: 3 },
   jet: { n: "Jet sweep", t: "Best against a packed middle", from: "gpui", aim: 8.6, read: [-3, 4], via: [[5, -3.4]], block: "reach", who: "jet", slow: { LB: -.12, S: -.3, CB: -.4 }, w: 7 },
-  around: { n: "End around", t: "Best when they chase", from: "gpui", aim: 8.8, read: [-3, 4], via: [[5, -5]], block: "away", pull: { PG: "lead" }, who: "around", slow: { DL: .3, LB: .15, S: .15 }, fool: .75, w: 3 },
+  around: { n: "End around", t: "Best when they chase", from: "gpui", aim: 8.8, read: [-3, 4], via: [[5, -4.6]], block: "away", pull: { PG: "lead" }, who: "around", slow: { DL: .3, LB: .15, S: .15 }, fool: .75, w: 3 },
   sneak: { n: "QB sneak", t: "Best for one yard", from: "ui", aim: .7, read: [-.8, .8], block: "wedge", who: "qb", w: 0 },
   qdraw: { n: "QB draw", t: "Best when they drop deep", from: "g", aim: .8, read: [-2.8, 2.8], block: "pass", who: "qb", slow: { DL: .7, LB: .5, S: .4, CB: .2 }, w: 2 },
 };
@@ -127,8 +127,8 @@ function __ruPlan(P, level, share, call, past = []) {
   const q0 = [U(P.qb.p), P.qb.p[1]], w = k.who.p, from = [U(w), w[1]];
   if (b.who === "qb") { k.mesh = call.id === "sneak" ? .12 : .72; k.way = null; k.qb = call.id === "sneak" ? [[0, ...q0], [.12, ...q0]] : [[0, ...q0], [.45, 0, -6.3], [.72, .1, -6.1]]; }
   else if (b.who === "jet") { const y = gun ? -3.9 : bf === "p" ? -2.95 : -3.3; k.way = [from, [-1, y]]; k.mesh = Math.max(.16, Math.hypot(from[0] + 1, from[1] - y) / 7.4); k.even = 1; k.qb = [[0, ...q0], [Math.max(.15, k.mesh), -.1, gun ? -5 : bf === "p" ? -4 : -2.2], [k.mesh + .3, -.3, gun ? -5.2 : bf === "p" ? -4.3 : -2.7]]; }
-  else if (b.who === "around") { k.way = [from, [from[0] + 1.5, from[1] - 1.2], [-5, -6], [-3, -6.1]]; const l = k.way.reduce((a, p, i) => i ? a + Math.hypot(p[0] - k.way[i - 1][0], p[1] - k.way[i - 1][1]) : 0, 0); k.mesh = Math.max(1.15, .2 + l / 7.4); k.qb = [[0, ...q0], [.55, -.6, gun ? -5.4 : -4.4], [k.mesh, -2, -5.4], [k.mesh + .3, -2.1, -5.4]]; }
-  else if (call.id === "toss") { k.mesh = bf === "p" ? .62 : .72; k.way = [from, [2, from[1] + .1], [4.6, from[1] + .5]]; k.toss = .24; k.qb = [[0, ...q0], [.24, -.1, q0[1] - .9], [.8, -.5, q0[1] - 1.6]]; }
+  else if (b.who === "around") { k.way = [from, [from[0] + 1.5, from[1] - 1.2], [-5, -6], [-3, -6.1]]; const l = k.way.reduce((a, p, i) => i ? a + Math.hypot(p[0] - k.way[i - 1][0], p[1] - k.way[i - 1][1]) : 0, 0); k.mesh = Math.max(1.15, .2 + l / 8); k.qb = [[0, ...q0], [.55, -.6, gun ? -5.4 : -4.4], [k.mesh, -2, -5.4], [k.mesh + .3, -2.1, -5.4]]; }
+  else if (call.id === "toss") { k.mesh = .81; k.way = [from, [2, from[1] + .1], [4.6, from[1] + .5]]; k.toss = .24; k.qb = [[0, ...q0], [.24, -.1, q0[1] - .9], [.8, -.5, q0[1] - 1.6]]; }
   else {
     const late = b.block === "pass" ? .42 : 0, step = b.step ? .24 : 0, wide = b.block === "reach" ? 1.1 : 0, to = gun ? [-1.25, -5] : [.8 + wide, bf === "p" ? -5.1 : -5];
     k.mesh = (gun ? .5 : bf === "p" ? .6 : bf === "u" ? .68 : .78) + late + step; k.way = [from, ...(b.step ? [[from[0] - (gun ? .7 : 1.3), from[1] + .25]] : []), to]; k.wait = late + .08;
@@ -163,7 +163,7 @@ function __ruPlan(P, level, share, call, past = []) {
     const how = b.pull[n], u = U(e.p), y = gun ? -2.5 : -2.3;
     if (how !== "lead") { add(e, kick, { sp: 6.8, via: [[u + .5, y]], push: [how === "trap" ? 1.5 : 1.3, .2], pull: 1, long: .1 }); continue; }
     const wide = b.aim > 6, to = wide ? closest(n === "PT" ? b.aim + 3 : b.aim - 1, 4, P.defs.filter((d) => !used.has(d) && d.lab !== "DL" && d.p[1] < 11), 14) : closest(b.aim + .4, 4, free());
-    add(e, to, { sp: 6.9, via: wide ? [[u + 1, k.who === P.rb ? -2.2 : -2.6], [b.aim - (n === "PT" ? .2 : 1.6), -1.8]] : [[u + .5, y], [b.aim - 1.3, y + .1], [b.aim - .1, -.2]], push: wide ? [.6, .7] : [.4, .6], deep: 1, pull: 1, lead: 1, long: .25 });
+    add(e, to, { sp: wide ? 6.9 : 7.3, via: wide ? [[u + 1, k.who === P.rb ? -2.2 : -2.6], [b.aim - (n === "PT" ? .2 : 1.6), -1.8]] : [[u + .5, y], [b.aim - 1.3, y + .1], [b.aim - .1, -.2]], push: wide ? [.6, .7] : [.4, .6], deep: 1, pull: 1, lead: 1, long: .25 });
   }
   if (b.crack) { const o = P.recs.filter((x) => x !== k.who && U(x.p) >= 7.8).sort((a, z) => U(a.p) - U(z.p))[0], d = o && closest(5.5, 2, [...front, ...second].filter((x) => !used.has(x) && U(x.p) > 2), 9); if (d) { busy.add(o); add(o, d, { sp: 6.4, push: [-.6, .3], deep: 1, long: .15 }); } }
   for (const e of line) {
@@ -198,7 +198,7 @@ function __ruStep(t) {
   if (t < k.mesh) {
     if (qb) { const l = k.qb, i = Math.max(1, l.findIndex((x) => x[0] > t)), a = l[i - 1], e = l[i] ?? a, u = e === a ? 1 : __ruEase((t - a[0]) / (e[0] - a[0])), was = b.p; b.p = [X(a[1] + (e[1] - a[1]) * u), a[2] + (e[2] - a[2]) * u]; k.v = [0, 0]; }
     else {
-      const w0 = k.even ? 0 : k.wait ?? .08, u = Math.max(0, (t - w0) / (k.mesh - w0)), l = k.way, len = l.map((p, i) => i ? Math.hypot(p[0] - l[i - 1][0], p[1] - l[i - 1][1]) : 0), all = len.reduce((a, x) => a + x, 0); let d = all * (k.even ? u : u ** 1.35), i = 1;
+      const w0 = k.even ? 0 : k.wait ?? .08, u = Math.max(0, (t - w0) / (k.mesh - w0)), l = k.way, len = l.map((p, i) => i ? Math.hypot(p[0] - l[i - 1][0], p[1] - l[i - 1][1]) : 0), all = len.reduce((a, x) => a + x, 0); let d = all * (k.even ? u : u ** (k.toss || k.play.who === "around" ? 1.2 : 1.35)), i = 1;
       while (i < l.length - 1 && d > len[i]) d -= len[i++]; const f = Math.min(1, d / (len[i] || 1)), was = b.p; b.p = [X(l[i - 1][0] + (l[i][0] - l[i - 1][0]) * f), l[i - 1][1] + (l[i][1] - l[i - 1][1]) * f];
       k.v = [(b.p[0] - was[0]) / dt, (b.p[1] - was[1]) / dt];
     }
@@ -233,7 +233,9 @@ function __ruAim(P, k, t) {
   const b = k.who.p, to = __ruLane(P, k, t), x = k.X(to[0]) - b[0], y = Math.max(.35, to[1] - b[1]) * (k.via.length ? Math.sign(to[1] - b[1]) || 1 : 1), l = Math.hypot(x, y) || 1; k.dir = k.next = [x / l, y / l];
   // Patient until he is close, never on the heels of the man leading him.
   const lead = k.blk.find((q) => q.lead && !q.off && !q.until && Math.hypot(q.e.p[0] - b[0], q.e.p[1] - b[1]) < 1.35 && (q.e.p[0] - b[0]) * k.dir[0] + (q.e.p[1] - b[1]) * k.dir[1] > 0);
-  return lead ? 5.4 : k.play.who === "jet" || k.play.who === "around" ? 7.5 : k.via.length ? 6.8 : k.id === "sneak" ? 3.4 : b[1] < -2 ? 6.5 : 7.4;
+  // On power and counter he waits for the pulling lineman and follows him through the hole.
+  const pull = k.play.block === "gap" && b[1] < -1 && k.blk.find((q) => q.lead && !q.off && !q.until), left = pull ? pull.via.reduce(([n, p], v) => [n + Math.hypot(k.X(v[0]) - p[0], v[1] - p[1]), [k.X(v[0]), v[1]]], [0, pull.e.p])[0] : 0, wait = pull ? left - Math.hypot(k.X(to[0]) - b[0], b[1]) + 1.6 : 0;
+  return lead ? 5.4 : wait > 0 ? Math.max(3.4, 6.5 - 2.2 * wait) : k.play.who === "jet" ? 7.5 : k.play.who === "around" ? 8.2 : k.via.length ? 6.8 : k.id === "sneak" ? 3.4 : b[1] < -2 ? 6.5 : 7.4;
 }
 // Nobody stands inside anybody: men who are too close slide apart.
 function __ruRoom(P, k, dt) {
@@ -252,7 +254,7 @@ function __ruMove(e, s, to, sp, dt, a = 17) {
 function __ruBlocks(P, k, t, dt) {
   const c = __ru, b = k.who.p, S = k.s;
   for (const x of k.blk) {
-    const d = x.d, m = d && k.st.get(d), e = x.e, p = e.p;
+    let d = x.d, m = d && k.st.get(d); const e = x.e, p = e.p;
     if (e === k.who) continue;
     const loose = () => { const far = Math.hypot(b[0] - p[0], b[1] - p[1]); __ruMove(e, x, k.done || far < 3 ? p : [p[0] + (b[0] - p[0]) * .3, Math.max(p[1], b[1] - 2.5)], k.done ? 1 : 2.6, dt, 12); };
     if (x.off || k.done || !d && !x.via?.length && !x.help && !x.set) { if (m?.held === x) { m.held = null; __ruSpan(k, x, t); } loose(); continue; }
@@ -263,13 +265,17 @@ function __ruBlocks(P, k, t, dt) {
       continue;
     }
     if (x.via?.length) { const v = x.via[0], to = [k.X(v[0]), v[1]]; __ruMove(e, x, [to[0] + (to[0] - p[0]) * .6, to[1] + (to[1] - p[1]) * .6], x.sp, dt); if (x.lead && d && d.p[1] < 4 && Math.hypot(d.p[0] - e.p[0], d.p[1] - e.p[1]) < 3.4) x.via.length = 0; else if (Math.hypot(to[0] - e.p[0], to[1] - e.p[1]) < .7 || x.lead && x.via.length === 1 && d && Math.hypot(d.p[0] - e.p[0], d.p[1] - e.p[1]) < 1.6) x.via.shift(); continue; }
+    // Through the hole the puller takes whoever is closest to him and the runner.
+    const away = x.lead && k.play.block === "away";
+    if (away && !x.until && Math.hypot(b[0] - p[0], b[1] - p[1]) > 6.5) { __ruMove(e, x, [k.X(k.play.aim - 1), .3], 6, dt); continue; }   // leading a long run around the end, he waits out there for him
+    if (x.lead && (away || k.play.block === "gap") && !x.until) { let best = d && !m.held ? Math.hypot(d.p[0] - p[0], d.p[1] - p[1]) + .5 * Math.hypot(d.p[0] - b[0], d.p[1] - b[1]) - .8 : 1e9; for (const [q, n] of k.st) if (q !== d && !n.held && t >= n.miss && q.p[1] > p[1] - .6 && !k.blk.some((o) => o !== x && o.lead && o.d === q)) { const g = Math.hypot(q.p[0] - p[0], q.p[1] - p[1]) + .5 * Math.hypot(q.p[0] - b[0], q.p[1] - b[1]); if (g < best && g < 9) { best = g; d = x.d = q; m = n; } } }
     if (!d) { loose(); continue; }
     if (m.held && m.held !== x) { x.off = 1; continue; }
     if (!m.held) {
       // A lineman gets to the side he wants to move his man from; the others get between him and the runner.
       const l = Math.hypot(b[0] - d.p[0], b[1] - d.p[1]) || 1, to = x.deep && !x.pull || x.set ? [d.p[0] + (b[0] - d.p[0]) / l * .6, d.p[1] + (b[1] - d.p[1]) / l * .6] : [d.p[0] - S * Math.sign(x.push[0]) * .45, d.p[1] - .65];
       __ruMove(e, x, [to[0] + m.v[0] * .22, to[1] + m.v[1] * .22], x.sp, dt);
-      if (Math.hypot(d.p[0] - e.p[0], d.p[1] - e.p[1]) < 1.05) { const h = x.deep ? c.holdDown : c.hold; m.held = x; x.t = t; x.until = t + (h[0] + h[1] * k.rnd()) * k.lv[1] * (1 - .12 * k.seen) + (x.long ?? 0); const s = k.spans; s.get(d) ?? s.set(d, []); s.get(e) ?? s.set(e, []); s.get(d).push([t, 1e9]); s.get(e).push([t, 1e9]); }
+      if (Math.hypot(d.p[0] - e.p[0], d.p[1] - e.p[1]) < (x.set === 1 || x.lead ? 1.3 : 1.05)) { const h = x.deep ? c.holdDown : c.hold; m.held = x; x.t = t; x.until = t + (h[0] + h[1] * k.rnd()) * k.lv[1] * (1 - .12 * k.seen) + (x.long ?? 0); const s = k.spans; s.get(d) ?? s.set(d, []); s.get(e) ?? s.set(e, []); s.get(d).push([t, 1e9]); s.get(e).push([t, 1e9]); }
       else if (t > 3.4 || d.p[1] < p[1] - 2.5) x.off = 1;
       continue;
     }
@@ -283,7 +289,7 @@ function __ruBlocks(P, k, t, dt) {
 function __ruKey(P, k, d, m, t, dt) {
   const pl = k.play, S = k.s;
   if (d.role.r && m.lab !== "DL") { d.p = __ruTo(d.p, [d.p[0] + (P.qb.p[0] - (pl.who === "around" ? S * 3 : 0) - d.p[0]) * .25, -2.2], 5.4 * Math.min(1, .3 + t * 2), dt); return; }   // a blitzer shoots his gap
-  if (m.lab === "DL") { if (pl.slow?.DL) d.p = __ruTo(d.p, [d.p[0] + (P.qb.p[0] - d.p[0]) * .2, -2.4], 2.8, dt); return; }
+  if (m.lab === "DL") { const x = P.qb.p[0] - d.p[0]; if (pl.slow?.DL) d.p = __ruTo(d.p, [d.p[0] + x * (Math.abs(x) < 3 ? .04 : .2), -2.4], 2.8, dt); return; }   // the inside men stay in their lanes
   if (m.man && m.man !== k.who && m.man.p[1] > d.p[1] - 4) { d.p = __ruTo(d.p, [m.man.p[0], Math.max(d.p[1], m.man.p[1] + 2)], 2.5, dt); return; }
   const fool = pl.fool && t < pl.fool * (1 - k.seen), side = fool ? -S : pl.pull || pl.who === "jet" ? S : 0;
   d.p = [d.p[0] + side * (m.lab === "LB" ? 2.4 : 1.4) * Math.min(1, t * 4) * dt, d.p[1] + (pl.block === "pass" ? 1.6 : m.lab === "LB" ? -.5 : .5) * dt];
@@ -299,7 +305,7 @@ function __ruCross(P, t) {
   for (const d of P.defs) {
     d.pl = d.shad = d.brk = null; const lab = c.def[d.lab] ? d.lab : "S", m = d.role.m ? P.recs.find((o) => o.id === d.role.m) ?? P.rb : null, z = d.role.z, w = c.qb.see, spy = !m && (d.lurk != null || /Hook|Robber/.test(d.role.zl ?? ""));
     const v = d.lp ? [(d.p[0] - d.lp[0]) * 120, (d.p[1] - d.lp[1]) * 120] : [0, 0], l = Math.hypot(...v) || 1, wait = d.role.r ? 0 : m ? w.man : spy ? w.spy : z && z[1] > 14 ? w.deep : w.zone;
-    k.st.set(d, { lab, wait: t + wait * (cpu ? 1 : __mv.level[level] ?? 1) * (.8 + .4 * k.rnd()) * (1 - .7 * often), man: m, v: l > 9 ? v.map((x) => x * 9 / l) : v, sp: (c.def[lab] + .1 + .7 * often) * lv[0], miss: -9, tried: -9 });
+    k.st.set(d, { lab, wait: t + wait * (cpu ? 1 : __mv.level[level] ?? 1) * (.8 + .4 * k.rnd()) * (1 - .7 * often), man: m, v: l > 9 ? v.map((x) => x * 9 / l) : v, sp: (c.def[lab] + .1 + (m || d.role.r ? 0 : c.qb.eyes) + .7 * often) * lv[0], miss: -9, tried: -9 });
   }
   // The line keeps blocking whoever it has; the receivers turn and find somebody.
   const taken = new Set();
