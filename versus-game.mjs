@@ -123,13 +123,14 @@ export function versus(G) {
       const fm = sn.fm ?? "eleven", at = sn.sit.g, form = G.book[sn.ck].f, list = kind(sn.ck) === g ? [sn] : [], names = new Set([G.book[sn.ck].n]), end = performance.now() + 200, recent = v.used.slice(-8);
       const all = pool(sn.sit, fm).filter((k) => k !== sn.ck && kind(k) === g && !(at < 14 && G.book[k].deep)).map((k) => [k, rnd() ** (1 / (typeof __pbFit === "function" ? __pbFit(k, sn.sit) : 1)) + (G.book[k].f === form ? .2 : 0) - (recent.includes(G.baseOf(k)) ? .8 : 0)]).sort((a, b) => b[1] - a[1]).map((x) => x[0]);
       const spare = [];
-      for (const k of all) {
-        if (list.length >= 5 || performance.now() > end) break;
+      // Usually once through; a group must never open empty, so then again with other luck.
+      for (let n = 0; n < 15 && (!n || !list.length && !spare.length); n++) for (const k of all) {
+        if (list.length >= 5 || (list.length || spare.length) && performance.now() > end) break;
         if (names.has(G.book[k].n)) continue;
-        try { const c = G.flags([{ ...sn, ck: k }], 1e3)[0]; c.relax = G.book[k].scr ? 1 : undefined; c.sk = again(k); const q = grade(c); if (q == null) { spare.push([k, c]); continue; } names.add(G.book[k].n); list.push(c); } catch {}
+        try { const c = G.flags([{ ...sn, ck: k, ...(n ? { seed: Math.floor(rnd() * 1e9) } : {}) }], 1e3)[0]; c.relax = G.book[k].scr ? 1 : undefined; c.sk = again(k); const q = grade(c); if (q == null) { if (G.book[k].scr || G.build(c).ok) spare.push([k, c]); continue; } names.add(G.book[k].n); list.push(c); } catch {}
       }
       // Plays with nobody well open are still real choices; use them only to fill the list.
-      for (const [k, c] of spare) { if (list.length >= 4) break; if (names.has(G.book[k].n)) continue; try { if (!G.build(c).ok && !G.book[k].scr) continue; } catch { continue; } names.add(G.book[k].n); list.push(c); }
+      for (const [k, c] of spare) { if (list.length >= 4) break; if (names.has(G.book[k].n)) continue; names.add(G.book[k].n); list.push(c); }
       aud.by[g] = list;
     }
     return aud.by[g].map((x) => ({ ck: x.ck, n: G.book[x.ck].n, on: x === sn, art: (aud.art ??= new Map()).get(x) ?? aud.art.set(x, routes(x)).get(x), t: G.book[x.ck].t ?? (fits(x.ck).length ? `Best against ${fits(x.ck).join(", ")}` : "No clear favorite") }));

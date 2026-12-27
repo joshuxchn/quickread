@@ -32,7 +32,7 @@ export const passForms = {
   K: { n: "Stack", X: [6.8, 0, -1], H: [7.6, -1.9, -1], Y: [32.85, -.4, 1], Z: [47.8, -1, 1], rb: -1, t: "Two receivers stacked, one behind the other. The front man clears the way, so nobody can press the second one." },
   P: { n: "Split backs", X: [5.5, 0, -1], H: [23.75, -5, -1], Y: [32.85, -.4, 1], Z: [47.8, -1, 1], rb: 1, t: "Two backs beside the quarterback. Either one can block or slip out for a short throw." },
 };
-// name, formation, routes of X, slot, tight end and Z, first look, what it beats, and: deep, red (fine near the goal line), scr (a screen), pa (made to follow a run fake), dbl (a double move), o (by coverage: which man, how open from, to, when this play gets him more open than his route alone)
+// name, formation, routes of X, slot, tight end and Z, first look, what it beats, and: deep, red (fine near the goal line), scr (a screen), ln (how many linemen go out in front, if not the usual number), pa (made to follow a run fake), dbl (a double move), o (by coverage: which man, how open from, to, when this play gets him more open than his route alone)
 export const passPlays = {
   hitchgo: ["Hitch and Go", "D", ["hitchgo", "in5", "dig", "comeback"], 0, "Beats tight man. Needs time", { deep: 1, dbl: 1 }],
   postcorner: ["Post Corner", "D", ["dig", "stick", "shallow", "postcorner"], 3, "Beats man and two deep. Needs time", { deep: 1, dbl: 1, o: { c2: [[3, .62, .92], [0, .12, .35]] } }],
@@ -52,11 +52,11 @@ export const passPlays = {
   backscreen: ["Back Screen", "P", ["dig", "back", "block", "go"], 1, "Beats a blitz, not short zones", { scr: "H" }],
   bubble: ["Bubble Screen", "T", ["slant", "bubble", "block", "block"], 1, "Beats loose corners and a blitz", { scr: "H" }],
   tunnel: ["Tunnel Screen", "B", ["slant", "block", "block", "tunnel"], 3, "Beats a blitz and man", { scr: "Z" }],
-  slip: ["Slip Screen", "D", ["tunnel", "block", "stick", "slant"], 0, "Beats a blitz and man", { scr: "X" }],
+  slip: ["Slip Screen", "D", ["tunnel", "block", "stick", "slant"], 0, "Beats a blitz and man", { scr: "X", ln: 1 }],
 };
 export const passbook = {
   // How often a screen is there, by coverage, and how far it goes when it is caught (average yards).
-  screen: { blitz: [.86, 1], sim: [.45, .8], back: { c0: [.8, 1], c1: [.25, .55], c2: [.1, .35], c2m: [.35, .65], c3: [.2, .5], c4: [.3, .65] }, bubble: { c0: [.6, .95], c1: [.45, .8], c2: [.35, .7], c2m: [.3, .6], c3: [.12, .4], c4: [.35, .7] }, slip: { c0: [.75, 1], c1: [.5, .9], c2: [.4, .75], c2m: [.1, .35], c3: [.35, .7], c4: [.3, .65] }, tunnel: { c0: [.75, 1], c1: [.5, .9], c2: [.15, .45], c2m: [.5, .85], c3: [.2, .5], c4: [.35, .7] } },
+  screen: { blitz: [.86, 1], sim: [.45, .8], back: { c0: [.8, 1], c1: [.25, .55], c2: [.1, .35], c2m: [.35, .65], c3: [.2, .5], c4: [.3, .65] }, bubble: { c0: [.6, .95], c1: [.45, .8], c2: [.35, .7], c2m: [.3, .6], c3: [.12, .4], c4: [.35, .7] }, slip: { c0: [.7, 1], c1: [.5, .9], c2: [.4, .7], c2m: [.1, .3], c3: [.2, .5], c4: [.2, .5] }, tunnel: { c0: [.75, 1], c1: [.5, .9], c2: [.15, .45], c2m: [.5, .85], c3: [.2, .5], c4: [.35, .7] } },
   gain: { good: 7.5, bad: 3.5 }, wild: .008,
   line: { back: [3, .95], bubble: [1, .5], tunnel: [3, .55] },   // how many linemen go out in front, and when they let go of the rush
   run: { ol: 6, rec: 6.8, a: 13 }, reach: 1.1, hold: [.35, .6], long: 3.2, seen: .55, look: 9, zone: [.3, .7],   // blockers: speed; how close is locked up; seconds a block lasts, at least and up to that much more, how much longer for a running back, and how much of it is lost against a defense that has just seen a screen or two; how far from the runner they look for somebody; zone: men in a zone face the throw, so a block on them lasts this much of the time, and they still move at this much of their speed
@@ -84,7 +84,7 @@ export const passWorks = {
   backscreen: { c0: .9, c1: .4, c2: .22, c2m: .5, c3: .35, c4: .47 },
   bubble: { c0: .77, c1: .63, c2: .52, c2m: .45, c3: .26, c4: .52 },
   tunnel: { c0: .88, c1: .7, c2: .3, c2m: .68, c3: .35, c4: .52 },
-  slip: { c0: .88, c1: .7, c2: .57, c2m: .22, c3: .52, c4: .47 },
+  slip: { c0: .85, c1: .7, c2: .55, c2m: .2, c3: .35, c4: .35 },
 };
 
 const N = "[\\w$]+";
@@ -107,6 +107,7 @@ export function addPassbook(js) {
   edit("only two men to look at", `(\\.7\\*(${N})\\.V&&\\2\\.V-)(${N})\\[1\\]\\.V>=\\.1`, (m) => `${m[1]}(${m[3]}[1]?.V??0)>=.1`);
   edit("one other man", `(\\.slice\\(1\\)\\)&&)(${N})\\[1\\]\\.V<=\\.7\\*`, (m) => `${m[1]}(${m[2]}[1]?.V??0)<=.7*`);
   edit("labels", `(look:n,fk:c,\\.\\.\\.${N}\\(n\\),)`, (m) => `${m[1]}...(c==="P"?__pbLab(${m[1].match(/\.\.\.([\w$]+)/)[1]}(n)):{}),`);
+  edit("block tags", `(${N})\\.k==="rec"\\?(${N}\\.push\\(\\{id:\\1\\.id,t:\\1\\.blk)`, (m) => `${m[1]}.k==="rec"?__pbQuiet(${m[1]})||${m[2]}`);
   edit("step", `(e\\.claim=\\{\\},(?:e\\.pa&&__paSwap\\(e,1\\),)?e\\.defs\\.forEach\\(${N}=>${N}\\(${N},t,e\\)\\))`, (m) => `${m[1]},e.con?.scr&&__pbStep(e,t)`);
   // ---- defenders
   swap("defender", "if (!__mvOn() || e.shad || e.pl) return 0;", "if (!__mvOn() || e.shad) return 0;\n  if ((!e.pl || P.con?.scr || /^(cornerpost|postcorner)$/.test(P.con?.ck ?? P.sn.ck)) && __pbDef(e, t, P)) return 1;\n  if (e.pl) return 0;");
@@ -206,7 +207,7 @@ function __pbDef(e, t, P) {
 
 // ---- screens: who is out in front, and whom they block
 function __pbCrew(P) {
-  const c = __pb, S = P.rec[P.con.scr], kind = __pbType(P.con), [n, rel] = c.line[kind], out = Math.sign(S.path.at(-1)[0] - S.path[0][0]) || 1, side = kind === "tunnel" ? -out : out;
+  const c = __pb, S = P.rec[P.con.scr], kind = __pbType(P.con), [n0, rel] = c.line[kind], n = P.con.ln ?? n0, out = Math.sign(S.path.at(-1)[0] - S.path[0][0]) || 1, side = kind === "tunnel" ? -out : out;
   const ol = [...P.ol].sort((a, b) => (b.x0 - a.x0) * side).slice(kind === "back" ? 1 : 0).slice(0, n), men = P.recs.filter((r) => r.blk && P.con.r["XHYZ".indexOf(r.id)] === "block" && !(kind === "back"));
   return (P.pbC = { kind, S, side, men: [...men.map((e) => ({ e, rel: .05, sp: c.run.rec })), ...ol.map((e, i) => ({ e, rel: rel + i * .06, sp: c.run.ol }))].map((m) => ({ ...m, p: null, v: [0, 0], d: null, held: 0, off: 0, sp0: [] })), next: 0 });
 }
@@ -250,7 +251,10 @@ function __pbAfter(t) {
   const G = $game, P = G.P, C = P?.pbC; if (!C || P.ru) return;
   if (G.phase === "flight") return __pbStep(P, t);
   if (G.phase !== "after") return; const M = P.mv, k = M?.k;
-  if (!k || G.car !== M.who) return;
+  if (!k || G.car !== M.who || M.who.side === "def") {   // not caught: everybody out in front pulls up where he is
+    for (const m of C.men) { if (m.held) __pbLock(m, 0, t); if (!m.p) continue; m.v = [m.v[0] * .97, m.v[1] * .97]; m.p = [m.p[0] + m.v[0] * __pbK, m.p[1] + m.v[1] * __pbK]; m.e.p = m.p; }
+    return;
+  }
   const b = M.who.p, c = __pb; if (!C.after) { C.after = 1; C.next = 0; if (M.who === C.S) k.aim = b[0] + C.side * 3; for (const m of C.men) m.until = t + c.hold[0] + c.hold[1] * k.rnd(); }
   __pbMove(P, C, b, t, (d) => !k.st.has(d) || k.st.get(d).pbDone > t);
   for (const m of C.men) {
@@ -261,6 +265,8 @@ function __pbAfter(t) {
     q.held = m; q.v = [0, 0]; const x = d.p[0] - b[0], y = d.p[1] - b[1], l = Math.hypot(x, y) || 1, s = [d.p[0] + x / l * .7 * __pbK, d.p[1] + y / l * .7 * __pbK]; d.p = s; const e = M.st.get(d); if (e) e.p = s;
   }
 }
+// Name tags of the men who block for a screen go away at the snap: they run right beside the man with the ball.
+function __pbQuiet(e) { const G = $game; return e.blk && G.P?.con?.scr && ["live", "flight", "after"].includes(G.phase); }
 // Drawn as blocking: linemen and receivers out in front, and the man each of them has hold of.
 function __pbBlocks(e, P, T) {
   const C = P.pbC; if (!C || P.ru) return false;
