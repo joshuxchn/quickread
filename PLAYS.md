@@ -41,7 +41,7 @@ Press **Q** or the button for other plays with the same players on the field, in
 
 ## More pass plays (Player vs Computer, `passbook.mjs`)
 
-About 120 pass plays for both teams, each with the players it belongs to. The daily five and the tutorial use the site's own lists, so they do not change.
+144 pass plays (the same idea from another lineup counts as another play) for both teams, each with the players it belongs to. The daily five and the tutorial use the site's own lists, so they do not change.
 
 **Who is on the field:** one tight end about two thirds of the time, two tight ends about one in five, two backs about one in fifteen, nobody in the backfield about one in ten. Down, distance and the goal line change that. The menu only offers plays for the players you have.
 

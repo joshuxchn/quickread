@@ -46,3 +46,5 @@ No fake-blitz rate for Seattle was found, so that number is a guess.
 His corners stand at the same depth in nearly every call, so the look before the snap rarely gives the coverage away. Corners up tight still means man.
 
 In 8 simulated games per level, a player who makes the right read 60% of the time scored about 21 a game against Macdonald and 28 against Pro. That is a small sample.
+
+With the new pass book (see PLAYS.md) Macdonald was made a little easier, because the old book had easy yards from tight ends running straight: his men react at 0.92 of the normal time, the pocket holds 0.25s longer than his row says, and receivers stay open for 80% of the wind-up. In thousands of simulated drives a mix of runs and passes scores 3.1 points a drive on Pro (3.0 before) and 2.3 on Macdonald (2.5 before).
