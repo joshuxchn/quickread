@@ -123,7 +123,7 @@ Press **Q** or the button for other plays with the same players on the field, in
 **The rest:** Stack Slants, Stick Cross (quick), Slot Fade, Switch Verticals, and three made to follow a run fake (`pa: 1`): Flood Cross, Tight End Leak, Double Post.
 - Sources: [flood is good against Cover 3 and quarters](https://cfbtrack.com/football-plays/pass-concepts), [switch releases](https://breakdownsports.blogspot.com/2014/11/football-fundamentals-switch-route-concepts.html).
 
-If you call the same play again and again, its first look is covered better each time. The best man, the odds, the grades and the coach's words use the same numbers for these plays as for all others. `passWorks` says how often each play has a clear answer against each coverage; it is measured, not guessed.
+If you call the same play again and again, its first look is covered better each time. After three screens in your last five plays the defense also stays in front of the next one and gets off the blocks sooner (`sit` and `seen` in `passbook.mjs`): a bubble screen every time went from about 9 yards to 5, so it no longer beats reading the field. The best man, the odds, the grades and the coach's words use the same numbers for these plays as for all others. `passWorks` says how often each play has a clear answer against each coverage; it is measured, not guessed.
 
 ## Play action (Player vs Computer)
 
