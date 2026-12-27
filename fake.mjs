@@ -140,10 +140,12 @@ function __paCpu(sn, book) {
 }
 // The play has to be sound without the fake, and leave time for it. The slow part, playing it ahead, comes last.
 function __paGrade(sn, want, grade, G) {
-  const pa = sn.pa, T = __paTm({ sn }), boot = pa.boot; sn.pa = undefined; const bf = sn.bf; let q = null;
+  const pa = sn.pa, T = __paTm({ sn }); sn.pa = undefined; const bf = sn.bf; let q = null;
   try { sn.bf = undefined; q = grade(sn, want); } finally { sn.bf = bf; }
   if (q == null) { sn.pa = pa; return null; }
   const P0 = G.build(sn); sn.pa = pa; const b = P0.recs.find((r) => r.g === "B"), room = b.ideal + T.slow + b.w * .5 - b.hw - T.ready, hot = P0.pk.fam === "blitz";
+  if (hot && pa.boot && ((sn.seed || 1) * 7.31) % 1 > .3) pa.boot = 0;   // a free blitzer meets him on the way out: mostly he stays in the pocket
+  const boot = pa.boot;
   if (hot ? G.sackAt(P0) * (1 - __pa.blitz.other) < T.ready + .45 : room < 0) return null;   // blitzes stay in, or a fake would tell you nobody is coming; there just has to be somebody left to throw to
   const P = G.build(sn), x = P.recs.find((r) => r.g === "B"); if (!P.pa || !x) return null;
   return x.a < (hot ? .35 : .5) || x.ideal - x.hw < T.ready - .02 || G.sackAt(P) - x.ideal - x.hw < (hot ? .06 : .15) ? null : boot && Math.sign($route(x, x.ideal)[0] - 26.65) === P.pa.s && Math.abs($route(x, x.ideal)[0] - 26.65) > 6 ? null : q;
