@@ -27,11 +27,39 @@ export const passRoutes = {
   bubble: { n: "Bubble", key: "QOUT", p: [[.7, -1.2], [4.6, -1.5], [6.4, -.7]], ov: 1, oe: .32, w: .5, v: 7, open: { c0: [.5, .9], c1: [.35, .7], c2: [.05, .3], c2m: [.35, .7], c3: [.2, .5], c4: [.4, .8] } },
   tunnel: { n: "Tunnel", key: "QOUT", p: [[.5, 1.2], [-3.4, -.6], [-7, .2]], ov: 2, oe: -.05, w: .5, v: 7 },
   block: { n: "Block", key: "HITCH", p: [[0, 2]], w: .3, blk: 1 },
+  // ---- tight ends and backs
+  hook: { n: "Hook", key: "HITCH", p: [[-1.6, 5.6], [-2.8, 5]], ov: 1, oe: .1, w: .42, v: 7.8, stop: 1, open: { c0: [.5, .9], c1: [.4, .8], c2: [.4, .75], c2m: [.45, .85], c3: [.5, .9], c4: [.55, .95] } },
+  drag: { n: "Drag", key: "CROSS", p: [[-.8, 2.4], [-15, 4.2]], ov: 1, oe: .4, w: .42, v: 7.8, open: { c0: [.5, .9], c1: [.55, .95], c2: [.35, .7], c2m: [.55, .95], c3: [.4, .8], c4: [.5, .9] } },
+  tedig: { n: "Dig", key: "DIG", p: [[0, 10.5], [-13, 10.8]], ov: 1, oe: .2, w: .38, v: 7.9, open: { c0: [.35, .75], c1: [.3, .7], c2: [.5, .9], c2m: [.35, .75], c3: [.55, .95], c4: [.4, .8] } },
+  teseam: { n: "Seam", key: "GO", p: [[0, 5], [-1.4, 22]], od: 13, w: .42, v: 8, open: { c0: [.45, .85], c1: [.2, .5], c2: [.45, .8], c2m: [.15, .45], c3: [.4, .75], c4: [.1, .4] } },
+  bender: { n: "Bender", key: "POST", p: [[0, 5], [-.6, 12], [-5.6, 20]], ov: 2, oe: .3, w: .42, v: 8, deep: 1, open: { c0: [.4, .8], c1: [.15, .45], c2: [.55, .9], c2m: [.15, .45], c3: [.25, .55], c4: [.2, .5] },
+    why: { c2: "two safeties stay wide, so he bends in and runs between them" } },
+  boxcross: { n: "Crosser", key: "DIG", p: [[-.5, 3], [-6, 8], [-22, 11.5]], ov: 2, oe: .75, w: .48, v: 8, open: { c0: [.45, .85], c1: [.5, .9], c2: [.45, .8], c2m: [.5, .9], c3: [.5, .9], c4: [.4, .8] },
+    why: { c1: "he runs all the way across, and nobody can stay with a man going away from him", c3: "the short men came up for the run, and he crossed behind them" } },
+  chipflat: { n: "Chip, then flat", key: "QOUT", p: [[.5, .3], [1.4, 1], [8, 2.8]], ov: 2, oe: .3, w: .46, v: 7.8, hold: [1, .4], open: { c0: [.45, .85], c1: [.45, .85], c2: [.12, .4], c2m: [.45, .85], c3: [.35, .7], c4: [.45, .85] } },
+  slide: { n: "Slide", key: "QOUT", p: [[-1, -2.2], [-7, -3], [-14, -1.6], [-22, 2]], ov: 3, oe: .2, w: .5, v: 7.8, open: { c0: [.55, .95], c1: [.5, .9], c2: [.2, .5], c2m: [.5, .9], c3: [.4, .75], c4: [.5, .9] },
+    why: { c1: "he started the other way, slipped behind the line, and his man got lost in the traffic" } },
+  banana: { n: "Round corner", key: "CORNER", p: [[-.2, 5], [1.2, 8.6], [6.5, 15]], ov: 2, oe: .2, w: .44, v: 7.9, open: { c0: [.45, .85], c1: [.4, .8], c2: [.5, .88], c2m: [.35, .7], c3: [.3, .6], c4: [.3, .65] },
+    why: { c1: "his man looked at the run, and he ran past him to the corner" } },
+  protect: { n: "Block", key: "HITCH", p: [[.4, -1.1]], w: .3, blk: 1 },
+  drift: { n: "Drift", key: "DIG", p: [[-.6, 8], [-3.2, 11], [-14, 11.6]], ov: 2, oe: .15, w: .42, open: { c0: [.4, .8], c1: [.35, .75], c2: [.55, .92], c2m: [.35, .7], c3: [.6, .95], c4: [.45, .85] },
+    why: { c3: "the linebackers came up for the run, and he ran into the hole behind them", c2: "the linebackers came up for the run, and he ran into the hole behind them" } },
+  snagsit: { n: "Snag", key: "HITCH", p: [[-1.6, 2.4], [-4.6, 5.4]], ov: 2, oe: .02, w: .44, stop: 1, open: { c0: [.55, .95], c1: [.5, .9], c2: [.4, .75], c2m: [.5, .9], c3: [.5, .9], c4: [.5, .9] } },
+  // From the backfield (split backs): these start 5 yards behind the line, so 5 here is the line.
+  bkflat: { n: "Flat", key: "QOUT", p: [[3, 3.8], [6, 5.8], [14, 7.8]], ov: 2, oe: .3, w: .46, v: 7.8, open: { c0: [.45, .85], c1: [.4, .8], c2: [.1, .38], c2m: [.4, .8], c3: [.35, .7], c4: [.45, .85] } },
+  angle: { n: "Angle", key: "SLANT", p: [[2.8, 4], [4.4, 7.2], [-3.2, 12]], ov: 2, oe: .25, w: .44, v: 7.9, fake: [2, 1.6, .4, .4], open: { c0: [.55, .95], c1: [.5, .92], c2: [.5, .9], c2m: [.5, .9], c3: [.35, .7], c4: [.4, .8] },
+    why: { c1: "his man ran to the flat with him, and he cut back inside", c2: "the tight end took the middle man away, and he cut into that space" } },
+  bkwheel: { n: "Wheel", key: "WHEEL", p: [[3, 3.8], [9, 6], [12.4, 9.5], [13, 34]], od: 17, w: .44, v: 8, open: { c0: [.5, .9], c1: [.5, .9], c2: [.2, .55], c2m: [.3, .7], c3: [.35, .7], c4: [.25, .6] },
+    why: { c1: "a linebacker had to run with him all the way up the sideline", c3: "the corner ran inside with the other receiver, and nobody took him" } },
+  // Near the goal line: everything is shorter, because the back line is another defender.
+  cornerg: { n: "Corner", key: "CORNER", p: [[-.3, 4.6], [4.6, 8.8]], ov: 1, oe: .3, w: .42, open: { c0: [.45, .85], c1: [.4, .8], c2: [.45, .8], c2m: [.35, .7], c3: [.3, .65], c4: [.3, .65] } },
+  backcross: { n: "Back line", key: "DIG", p: [[-.6, 6], [-3, 8.4], [-24, 8.7]], ov: 2, oe: .8, w: .5, open: { c0: [.4, .8], c1: [.45, .85], c2: [.35, .7], c2m: [.45, .85], c3: [.35, .7], c4: [.35, .7] } },
 };
 // Two more ways to line up. Same numbers as the site's: across the field, off the line, and which way is outside.
 export const passForms = {
   K: { n: "Stack", X: [6.8, 0, -1], H: [7.6, -1.9, -1], Y: [32.85, -.4, 1], Z: [47.8, -1, 1], rb: -1, t: "Two receivers stacked, one behind the other. The front man clears the way, so nobody can press the second one." },
   P: { n: "Split backs", X: [5.5, 0, -1], H: [23.75, -5, -1], Y: [32.85, -.4, 1], Z: [47.8, -1, 1], rb: 1, t: "Two backs beside the quarterback. Either one can block or slip out for a short throw." },
+  W: { n: "Wing", X: [5.5, 0, -1], H: [36, -1.6, 1], Y: [32.85, -.4, 1], Z: [47.8, -1, 1], rb: -1, t: "Both tight ends on the same side. Good for the run, so the fake works, and one can go short while the other goes deeper." },
 };
 // name, formation, routes of X, slot, tight end and Z, first look, what it beats, and: deep, red (fine near the goal line), scr (a screen), ln (how many linemen go out in front, if not the usual number), pa (made to follow a run fake), dbl (a double move), o (by coverage: which man, how open from, to, when this play gets him more open than his route alone)
 export const passPlays = {
@@ -39,24 +67,123 @@ export const passPlays = {
   postcorner: ["Post Corner", "D", ["dig", "stick", "shallow", "postcorner"], 3, "Beats man and two deep. Needs time", { deep: 1, dbl: 1, o: { c2: [[3, .62, .92], [0, .12, .35]] } }],
   chair: ["Chair", "T", ["comeback", "chairgo", "stick", "hitch"], 1, "Beats man. Needs time", { deep: 1, dbl: 1, o: { c1: [[1, .6, .92], [0, .12, .35]] } }],
   cornerpost: ["Corner Post", "S", ["comeback", "out", "dig", "cornerpost"], 3, "Beats two deep. Needs time", { deep: 1, dbl: 1, o: { c2: [[3, .62, .92], [0, .12, .35], [2, .12, .4]], c4: [[3, .55, .88], [0, .12, .35]] } }],
-  bubblego: ["Bubble and Go", "T", ["dig", "bubble", "seam", "blockgo"], 3, "Beats corners who come up", { deep: 1, dbl: 1 }],
+  bubblego: ["Bubble and Go", "T", ["dig", "bubble", "hook", "blockgo"], 3, "Beats corners who come up", { deep: 1, dbl: 1 }],
   stacksluggo: ["Stack Sluggo", "K", ["sluggo", "out", "dig", "curl"], 0, "Beats tight man. Needs time", { deep: 1, dbl: 1, o: { c1: [[0, .62, .95]] } }],
-  stackslant: ["Stack Slants", "K", ["slant", "out", "shallow", "curl"], 0, "Beats man and a blitz", { red: 1, o: { c1: [[0, .25, .6]], c2: [[0, .08, .3]], c3: [[0, .15, .4]], c4: [[0, .15, .45]] } }],
-  whip: ["Bunch Whip", "B", ["slant", "whip", "corner", "hitch"], 1, "Beats man, good near the goal line", { red: 1, dbl: 1, o: { c1: [[1, .6, .92], [0, .12, .35], [2, .1, .35], [3, .1, .35]], c2m: [[1, .6, .92], [0, .12, .35], [2, .1, .35], [3, .1, .35]] } }],
+  stackslant: ["Stack Slants", "K", ["slant", "flat", "drag", "curl"], 0, "Beats man and a blitz", { red: 1, o: { c1: [[0, .25, .6]], c2: [[0, .08, .3]], c3: [[0, .15, .4]], c4: [[0, .15, .45]] } }],
+  whip: ["Bunch Whip", "B", ["slant", "whip", "drag", "corner"], 1, "Beats man, good near the goal line", { red: 1, dbl: 1, o: { c1: [[1, .6, .92], [0, .12, .35], [2, .1, .35], [3, .1, .35]], c2m: [[1, .6, .92], [0, .12, .35], [2, .1, .35], [3, .1, .35]] } }],
   whips: ["Whip Slants", "S", ["whip", "seam", "stick", "slant"], 0, "Beats man and quarters", { red: 1, dbl: 1 }],
   slotfade: ["Slot Fade", "D", ["hitch", "slotgo", "stick", "hitch"], 1, "Beats man and three deep", {}],
   stickcross: ["Stick Cross", "S", ["hitch", "shallow", "stick", "slant"], 2, "Fast, good against a blitz", { red: 1 }],
-  floodcross: ["Flood Cross", "D", ["post", "xcross", "flat", "sail"], 3, "Beats three deep. Good after runs", { pa: 1, o: { c3: [[3, .6, .9], [1, .12, .35]] } }],
-  leak: ["Tight End Leak", "D", ["go", "shallow", "leak", "comeback"], 2, "Beats man. Good after runs", { deep: 1, pa: 1 }],
-  switchv: ["Switch Verticals", "K", ["seamin", "wheel", "dig", "go"], 1, "Beats man and three deep", { deep: 1 }],
-  dpost: ["Double Post", "D", ["post", "post", "shallow", "comeback"], 1, "Beats quarters. Good after runs", { deep: 1, pa: 1, o: { c4: [[1, .58, .9], [3, .12, .4]] } }],
+  floodcross: ["Flood Cross", "D", ["post", "xcross", "flat", "sail"], 3, "Beats three deep. Good after runs", { pa: 1, boot: 1, uc: "u", bk: "stay", bs: 1, o: { c3: [[3, .6, .9], [1, .12, .35]] } }],
+  leak: ["Tight End Leak", "D", ["go", "shallow", "leak", "comeback"], 2, "Beats man. Good after runs", { deep: 1, pa: 1, boot: 1, max: 2, uc: "u", bk: "stay", bs: 1 }],
+  switchv: ["Switch Verticals", "K", ["seamin", "wheel", "drag", "comeback"], 1, "Beats man and three deep", { deep: 1 }],
+  dpost: ["Double Post", "D", ["post", "post", "shallow", "comeback"], 1, "Beats quarters. Good after runs", { deep: 1, pa: 1, uc: "u", bk: "flat", bs: -1, o: { c4: [[1, .58, .9], [3, .12, .4]] } }],
   backscreen: ["Back Screen", "P", ["dig", "back", "block", "go"], 1, "Beats a blitz, not short zones", { scr: "H" }],
-  tescreen: ["Tight End Screen", "D", ["dig", "seam", "teback", "go"], 2, "Beats a blitz and man", { scr: "Y", ln: 2 }],
+  tescreen: ["Tight End Screen", "D", ["dig", "seam", "teback", "go"], 2, "Beats a blitz and man", { in: "e0", scr: "Y", ln: 2 }],
   bubble: ["Bubble Screen", "T", ["slant", "bubble", "block", "block"], 1, "Beats loose corners and a blitz", { scr: "H" }],
   tunnel: ["Tunnel Screen", "B", ["slant", "block", "block", "tunnel"], 3, "Beats a blitz and man", { scr: "Z" }],
-  slip: ["Slip Screen", "D", ["tunnel", "block", "stick", "slant"], 0, "Beats a blitz and man", { scr: "X", ln: 1 }],
+  slip: ["Slip Screen", "D", ["tunnel", "block", "stick", "slant"], 0, "Beats a blitz and man", { in: "eh0", scr: "X", ln: 1 }],
+  // ---- two tight ends (left tight end is the second name in the list, right tight end the third)
+  h_flats: ["Slants and Flats", "D", ["slant", "flat", "flat", "slant"], 0, "Fast. Beats man", { fam: "quick", in: "eh", on: "sm", red: 1, bk: "check" }],
+  h_curls: ["Curls and Flat", "H", ["curl", "hook", "flat", "curl"], 3, "Beats three deep", { fam: "quick", in: "h", on: "1l", red: 1, bk: "flat", bs: -1 }],
+  h_stick: ["Tight End Stick", "H", ["slant", "flat", "stick", "go"], 2, "Fast. Beats zone", { fam: "quick", in: "h", on: "1sm", red: 1, bk: "flat", bs: 1 }],
+  h_drive: ["Tight End Drive", "H", ["comeback", "shallow", "tedig", "go"], 1, "Beats man and zone", { fam: "mid", in: "h", on: "1ml", red: 1, bk: "flat", bs: -1 }],
+  h_outs: ["Tight End Out", "H", ["go", "out", "hook", "curl"], 1, "Fast. Beats man", { fam: "quick", in: "h", on: "1m", red: 1, bk: "flat", bs: 1 }],
+  h_corner: ["Tight End Corner", "H", ["dig", "drag", "corner", "hitch"], 2, "Beats two deep", { fam: "mid", in: "h", on: "ml", red: 1, bk: "flat", bs: -1 }],
+  h_dig: ["Tight End Dig", "H", ["post", "flat", "tedig", "comeback"], 2, "Beats zone", { fam: "mid", in: "h", on: "1ml", bk: "flat", bs: 1 }],
+  h_sucker: ["Seam and Hook", "H", ["dig", "hook", "teseam", "comeback"], 2, "Beats two deep. Good after runs", { fam: "pa", in: "h", on: "1ml", pa: 1, bk: "flat", bs: -1 }],
+  h_mills: ["Post over Dig", "H", ["comeback", "chipflat", "dig", "post"], 3, "Beats quarters. Good after runs", { fam: "pa", in: "h", on: "1s", pa: 1, deep: 1, bk: "check", bs: -1 }],
+  h_drift: ["Drift", "H", ["drift", "protect", "chipflat", "go"], 0, "Beats zone. Good after runs", { fam: "pa", in: "h", on: "1s", pa: 1, uc: "u", bk: "check", bs: 1 }],
+  h_yankee: ["Post and Over", "H", ["post", "protect", "chipflat", "deepover"], 0, "Beats one deep. Good after runs", { fam: "pa", in: "h", on: "1s", pa: 1, uc: "u", deep: 1, bk: "check", bs: 1 }],
+  h_cross: ["Tight End Over", "H", ["go", "protect", "xcross", "comeback"], 2, "Beats man and three deep. Good after runs", { fam: "pa", in: "h", on: "1m", pa: 1, uc: "u", bk: "flat", bs: 1 }],
+  h_sail: ["Sail off the Fake", "H", ["curl", "protect", "sail", "post"], 2, "Beats three deep. Good after runs", { fam: "pa", in: "h", on: "1m", pa: 1, uc: "u", bk: "flat", bs: -1 }],
+  h_shot: ["Two Man Shot", "H", ["post", "protect", "protect", "dig"], 0, "Two men out, everyone else blocks", { fam: "pa", in: "h", on: "s", pa: 1, uc: "u", deep: 1, max: 2, bk: "check", bs: 1 }],
+  h_boot: ["Boot Flood", "H", ["post", "boxcross", "chipflat", "go"], 1, "Roll out, everyone goes with you", { fam: "boot", in: "h", on: "1s", pa: 1, uc: "u", boot: 1, bk: "stay", bs: 1 }],
+  h_slide: ["Boot Slide", "H", ["boxcross", "slide", "protect", "comeback"], 1, "Roll out. Beats man", { fam: "boot", in: "h", on: "1s", pa: 1, uc: "u", boot: 1, bk: "stay", bs: 1 }],
+  h_leak: ["Throwback Leak", "H", ["deepover", "drag", "leak", "go"], 2, "Everyone goes one way, he sneaks the other", { fam: "boot", in: "h", on: "1s", pa: 1, uc: "u", boot: 1, deep: 1, max: 2, bk: "stay", bs: 1 }],
+  h_spider: ["Flat and Corner", "W", ["shallow", "flat", "banana", "go"], 1, "Beats man. Good near the goal line", { fam: "pa", in: "h", on: "s", red: 1, goal: 1, pa: 1, uc: "i", bk: "stay", bs: 1 }],
+  h_goal: ["Goal Line Corner", "W", ["backcross", "flat", "cornerg", "go"], 1, "For the last few yards", { fam: "pa", in: "h", on: "s", only: 10, red: 1, goal: 1, pa: 1, uc: "i", bk: "stay", bs: 1 }],
+  h_high: ["Goal Line Cross", "H", ["backcross", "drag", "flat", "cornerg"], 1, "Beats man near the goal line", { fam: "quick", in: "h", on: "sm", only: 12, red: 1, goal: 1, bk: "flat", bs: -1 }],
+  h_screen: ["Tight End Screen", "H", ["go", "protect", "teback", "go"], 2, "Beats a blitz and man", { in: "h", scr: "Y", ln: 2, max: 2, bk: "flat", bs: -1 }],
+  h_rsail: ["Corner off the Fake", "H", ["backcross", "protect", "cornerg", "go"], 2, "Good near the goal line, after runs", { fam: "pa", in: "h", on: "1sm", only: 20, red: 1, goal: 1, pa: 1, uc: "u", bk: "flat", bs: -1 }],
+  h_pop: ["Tight End Pop", "H", ["slant", "protect", "hook", "cornerg"], 2, "Fast. Good near the goal line, after runs", { fam: "pa", in: "h", on: "1sm", only: 20, red: 1, goal: 1, pa: 1, bk: "flat", bs: -1 }],
+  h_rboot: ["Goal Line Boot", "H", ["backcross", "slide", "cornerg", "go"], 1, "Roll out, one short, one in the corner", { fam: "boot", in: "h", on: "1sm", only: 12, red: 1, goal: 1, pa: 1, uc: "u", boot: 1, bk: "stay", bs: 1 }],
+  // ---- two backs (the second name in the list is the back on the left)
+  p_angle: ["Back Angle", "P", ["comeback", "angle", "teseam", "curl"], 1, "Beats a slow linebacker", { fam: "mid", in: "e", on: "ml", red: 1, bk: "flat", bs: 1 }],
+  p_wheel: ["Back Wheel", "P", ["post", "bkwheel", "hook", "comeback"], 1, "Beats man. Needs time", { fam: "deep", in: "e", on: "1s", deep: 1, bk: "flat", bs: 1 }],
+  p_flats: ["Two Back Flats", "P", ["curl", "bkflat", "hook", "curl"], 0, "Beats three deep", { fam: "quick", in: "e", on: "1m", red: 1, bk: "flat", bs: 1 }],
+  p_slant: ["Slant and Back Flat", "P", ["slant", "bkflat", "hook", "comeback"], 0, "Fast. Beats man", { fam: "quick", in: "e", on: "sm", red: 1, bk: "flat", bs: 1 }],
+  p_dig: ["Two Back Dig", "P", ["post", "bkflat", "tedig", "curl"], 2, "Beats zone", { fam: "mid", in: "e", on: "1ml", bk: "flat", bs: 1 }],
+  p_cross: ["Two Back Over", "P", ["go", "bkflat", "xcross", "comeback"], 2, "Beats man and three deep. Good after runs", { fam: "pa", in: "e", on: "1sm", pa: 1, uc: "i", bk: "stay", bs: 1 }],
+  p_goal: ["Goal Line Slant", "P", ["slant", "bkflat", "cornerg", "go"], 0, "Good near the goal line, after runs", { fam: "pa", in: "e", on: "1sm", only: 20, red: 1, goal: 1, pa: 1, uc: "i", bk: "stay", bs: 1 }],
+  // ---- one tight end
+  rslant: ["Slant off the Fake", "D", ["slant", "flat", "cornerg", "go"], 0, "Fast. Good near the goal line, after runs", { fam: "pa", in: "e", on: "1sm", only: 20, red: 1, goal: 1, pa: 1, bk: "flat", bs: -1 }],
+  rboot: ["Trips Goal Line Boot", "T", ["backcross", "cornerg", "flat", "go"], 1, "Roll out, one short, one in the corner", { fam: "boot", in: "e", on: "1sm", only: 12, red: 1, goal: 1, pa: 1, uc: "u", boot: 1, bk: "stay", bs: 1 }],
+  dslants: ["Double Slants", "D", ["slant", "slant", "flat", "slant"], 1, "Fast. Beats man and a blitz", { fam: "quick", in: "e", on: "sm", red: 1, bk: "check" }],
+  inscorner: ["Ins and Corner", "D", ["in5", "corner", "hook", "in5"], 1, "Beats two deep", { fam: "quick", in: "e", on: "ml", red: 1, bk: "flat", bs: 1 }],
+  benders: ["Four Verticals", "S", ["go", "seam", "bender", "go"], 1, "Beats two deep and three deep. Needs time", { fam: "deep", in: "e", on: "l", vert: 1, deep: 1, bk: "hook", bs: -1 }],
+  scissors3: ["Trips Post Corner", "T", ["dig", "corner", "hook", "post"], 3, "Beats quarters. Needs time", { fam: "deep", in: "e", on: "ml", deep: 1, bk: "flat", bs: -1 }],
+  bootflood3: ["Trips Boot Flood", "T", ["boxcross", "sail", "flat", "go"], 1, "Roll out. Beats three deep", { fam: "boot", in: "e", on: "1sm", pa: 1, uc: "u", boot: 1, bk: "stay", bs: 1 }],
+  redsnag: ["Goal Line Snag", "B", ["slant", "cornerg", "flat", "snagsit"], 3, "Beats man near the goal line", { fam: "quick", in: "e", on: "sm", only: 15, red: 1, goal: 1, bk: "flat", bs: -1 }],
+  redrub: ["Goal Line Rub", "T", ["backcross", "flat", "protect", "cornerg"], 1, "Beats man near the goal line", { fam: "quick", in: "e", on: "sm", only: 10, red: 1, goal: 1, bk: "flat", bs: -1 }],
+  // ---- empty backfield
+  e_stick: ["Empty Stick", "S", ["slant", "slant", "stick", "go"], 2, "Out fast. Beats zone", { fam: "quick", in: "0", on: "sml", red: 1 }],
+  e_levels: ["Empty Levels", "S", ["in5", "dig", "hook", "comeback"], 0, "Beats zone. Out fast", { fam: "mid", in: "0", on: "ml" }],
+};
+export const passFix = {
+  // the site's plays: [new routes, first look, extra], or 0 to leave the play out. Copies (Spread, Trips, Bunch ...) follow by themselves.
+  smash: [["hitch", "corner", "hook", "hitch"], 1, { bk: "check" }],
+  flood: [["dig", "sail", "flat", "go"], 1, { bk: "flat", bs: -1 }],
+  dagger: [["dig", "seam", "drag", "comeback"], 0, { bk: "flat", bs: 1 }],
+  ycross: [["go", "flat", "xcross", "curl"], 2, { bk: "flat", bs: 1 }],
+  mills: [["post", "dig", "hook", "comeback"], 0, { bk: "flat", bs: 1 }],
+  slants: [["slant", "seam", "flat", "slant"], 0, { bk: "check" }],
+  levels: [["dig", "in5", "teseam", "go"], 0, { bk: "flat", bs: 1 }],
+  yankee: [["post", "out", "hook", "deepover"], 0, { pa: 1, uc: "u", bk: "flat", bs: -1 }],
+  sluggo: [["sluggo", "shallow", "tedig", "sluggo"], 0, { bk: "flat", bs: -1 }],
+  pwheel: [["dig", "wheel", "hook", "post"], 1, { deep: 1, bk: "flat", bs: -1 }],
+  outup: [["outup", "dig", "flat", "comeback"], 0, { bk: "check" }],
+  verts: 0,
+  scissors: [["corner", "post", "drag", "comeback"], 1, { bk: "flat", bs: 1 }],
+  snag: [["comeback", "snagsit", "flat", "corner"], 1, { bk: "flat", bs: -1 }],
+  sucker: [["dig", "hook", "teseam", "comeback"], 0, { bk: "flat", bs: -1 }],
+  pin: [["curl", "flat", "dig", "post"], 3, { bk: "check" }],
+  flat7: [["corner", "flat", "hook", "go"], 0, { bk: "flat", bs: 1 }],
+  hoss: [["hitch", "seam", "hook", "hitch"], 1, { bk: "check" }],
+  bench: [["sail", "flat", "drag", "curl"], 0, { bk: "flat", bs: 1 }],
+  hank: [["curl", "flat", "hook", "curl"], 2, { bk: "flat", bs: 1 }],
+  curlflat: [["curl", "flat", "drag", "comeback"], 0, { bk: "flat", bs: 1 }],
+  slantwheel: [["slant", "wheel", "hook", "dig"], 1, { bk: "flat", bs: 1 }],
+  postdig: [["dig", "post", "hook", "comeback"], 1, { bk: "flat", bs: 1 }],
+  yover: [["post", "flat", "deepover", "comeback"], 2, { pa: 1, uc: "u", bk: "flat", bs: -1 }],
+  outuppost: 0,
+  pwheel_d: [["post", "wheel", "hook", "comeback"], 1, { deep: 1, bk: "flat", bs: 1 }],
+  pwheel_s: [["post", "wheel", "hook", "comeback"], 1, { deep: 1, bk: "flat", bs: 1 }],
+  curlcorner: [["curl", "corner", "hook", "comeback"], 1, { bk: "flat", bs: 1 }],
+  postcurl: [["post", "curl", "flat", "curl"], 0, { bk: "check" }],
+  smashdiv: [["dig", "corner", "teseam", "hitch"], 1, { bk: "flat", bs: -1 }],
+  tverts: [["comeback", "seam", "deepover", "go"], 1, { vert: 1, bk: "hook", bs: 1 }],
+  tosser: [["dig", "slant", "flat", "slant"], 1, { bk: "flat", bs: -1 }],
+  tyankee: [["post", "shallow", "chipflat", "deepover"], 3, { pa: 1, bk: "flat", bs: 1 }],
+  toutup: [["dig", "out", "hook", "outup"], 3, { bk: "flat", bs: -1 }],
+  tsluggo: [["dig", "shallow", "flat", "sluggo"], 3, { bk: "flat", bs: -1 }],
+  twheel: 0,
+  curlsail: 0,
+  spacing: [["slant", "flat", "hook", "hitch"], 3, { bk: "flat", bs: -1 }],
+  ncaa: [["dig", "post", "shallow", "corner"], 1, { bk: "flat", bs: -1 }],
+  bflood: [["dig", "sail", "drag", "go"], 1, { bk: "flat", bs: -1 }],
+  dagger_b: 0,
+  tare_b: 0,
+  ystick_b: 0,
+  fadestick: [["go", "snagsit", "flat", "corner"], 1, { bk: "flat", bs: -1 }],
 };
 export const passbook = {
+  // Who is on the field for a pass, in %: one tight end, two tight ends, two backs, nobody behind the passer.
+  sets: { first: [62, 25, 6, 7], short: [56, 30, 8, 6], mid: [70, 16, 5, 9], long: [74, 13, 3, 10], third1: [62, 20, 6, 12], third4: [78, 6, 3, 13], third8: [82, 3, 2, 13], red: [64, 22, 5, 9], goal: [50, 34, 9, 7] },
+  // What kind of pass, in %: quick, middle, deep, run fake, boot, screen.
+  kinds: { first: [22, 26, 9, 26, 9, 8], short: [22, 18, 14, 28, 12, 6], mid: [28, 30, 8, 18, 7, 9], long: [22, 36, 11, 12, 4, 15], third1: [48, 30, 6, 6, 5, 5], third4: [35, 47, 9, 0, 0, 9], third8: [14, 52, 20, 0, 0, 14], red: [36, 36, 9, 11, 5, 3], goal: [54, 16, 0, 20, 8, 2] },
+  again: { play: 12, look: 3, lookW: .4, form: [.7, .4], kind: .55 },   // plays kept out of the last this many; same first look in the last 3 snaps; same lineup once or twice running; same kind twice running
+
   // How often a screen is there, by coverage, and how far it goes when it is caught (average yards).
   screen: { blitz: [.86, 1], sim: [.45, .8], back: { c0: [.8, 1], c1: [.25, .55], c2: [.1, .35], c2m: [.35, .65], c3: [.2, .5], c4: [.3, .65] }, teback: { c0: [.75, 1], c1: [.45, .8], c2: [.1, .35], c2m: [.45, .8], c3: [.2, .5], c4: [.2, .5] }, bubble: { c0: [.6, .95], c1: [.45, .8], c2: [.35, .7], c2m: [.3, .6], c3: [.12, .4], c4: [.35, .7] }, slip: { c0: [.7, 1], c1: [.5, .9], c2: [.4, .7], c2m: [.1, .3], c3: [.2, .5], c4: [.2, .5] }, tunnel: { c0: [.75, 1], c1: [.5, .9], c2: [.15, .45], c2m: [.5, .85], c3: [.2, .5], c4: [.35, .7] } },
   gain: { good: 7.5, bad: 3.5 }, wild: .008,
@@ -64,7 +191,7 @@ export const passbook = {
   run: { ol: 6, rec: 6.8, a: 13 }, reach: 1.1, hold: [.35, .6], long: 3.2, seen: .55, look: 9, zone: [.3, .7],   // blockers: speed; how close is locked up; seconds a block lasts, at least and up to that much more, how much longer for a running back, and how much of it is lost against a defense that has just seen a screen or two; how far from the runner they look for somebody; zone: men in a zone face the throw, so a block on them lasts this much of the time, and they still move at this much of their speed
   read: [.2, 16, 6.8, .6, 1.1],   // a zone: seconds until they see the screen, from how far they come, and how fast; seconds until a deep man with nobody to cover comes down; and how much later against a running back, who blocks first
   again: .22,   // how much less open a play's first look is each time you repeat it
-  often: { fresh: 2.2, dbl: 1.3, scr: 2.2, cpu: .5 },                            // how much more often the new plays come up
+  cpu: .5,   // slow deep plays: the computer calls them this much less, because it cannot check out of them against a blitz
 };
 // How often each play has a clear answer, by coverage (for a screen, how often it is there). Measured, like the site's own table: see PLAYS.md.
 export const passWorks = {
@@ -103,15 +230,25 @@ export function addPassbook(js) {
     works: find("play against coverage", `(${N})=\\{smash:\\{c0:\\.15,c1:\\.63`)[1], over: find("run under it", `const (${N})=\\["go","sluggo","outup"\\]`)[1], trail: find("trailed", `(${N})=\\["go","sluggo","outup","post"`)[1],
   };
   // ---- building a play: blockers, the pause in a double move, and how open a screen is
-  edit("run a route", `Object\\.assign\\((${N}),(${N})\\((${N}),8\\.4\\)\\),(${N})\\.od`, (m) => `Object.assign(${m[1]},__pbRun(${m[2]}(${m[3]},${m[4]}.v??8.4),${m[4]})),${m[4]}.od`);
-  edit("blocker", `if\\((${N})&&${N}==="Y"\\)return (${N})\\.blk=!0,\\2\\.path=\\[\\2\\.path\\[0\\],(\\[[^\\]]*\\])\\]`, (m) => m[0].replace(`if(${m[1]}&&`, `if(a.r[J]==="block"||${m[1]}&&`).replace(m[3], `a.r[J]==="block"?${m[2]}.path[1]:${m[3]}`));
-  edit("hot man", `(M=${N}\\?null:)(g\\.hot)`, (m) => `${m[1]}a.scr?null:${m[2]}`);
+  T.walk = edit("run a route", `Object\\.assign\\((${N}),(${N})\\((${N}),8\\.4\\)\\),(${N})\\.od`, (m) => `Object.assign(${m[1]},__pbRun(${m[2]}(${m[3]},${m[4]}.v??8.4),${m[4]})),${m[4]}.od`)[2];
+  edit("blocker", `if\\((${N})&&${N}==="Y"\\)return (${N})\\.blk=!0,\\2\\.path=\\[\\2\\.path\\[0\\],(\\[[^\\]]*\\])\\]`, (m) => m[0].replace(`if(${m[1]}&&`, `if(__pbT.routes[a.r[J]].blk||${m[1]}&&`).replace(m[3], `__pbT.routes[a.r[J]].blk?${m[2]}.path[1]:${m[3]}`));
+  edit("hot man", `(M=${N}\\?null:)(g\\.hot)`, (m) => `${m[1]}a.scr||__pbBusy(a,${m[2]})?null:${m[2]}`);
   edit("openness", `(const J=e\\.v\\?)(${N}\\(e\\.ck,e\\.cov,f,(${N}),e\\.v\\))`, (m) => `${m[1]}__pbAgain(e,${m[3]},__pbOpen(e,a,g,f,${m[3]})??${m[2]})`);
   edit("only two men to look at", `(\\.7\\*(${N})\\.V&&\\2\\.V-)(${N})\\[1\\]\\.V>=\\.1`, (m) => `${m[1]}(${m[3]}[1]?.V??0)>=.1`);
   edit("one other man", `(\\.slice\\(1\\)\\)&&)(${N})\\[1\\]\\.V<=\\.7\\*`, (m) => `${m[1]}(${m[2]}[1]?.V??0)<=.7*`);
   edit("labels", `(look:n,fk:c,\\.\\.\\.${N}\\(n\\),)`, (m) => `${m[1]}...(c==="P"?__pbLab(${m[1].match(/\.\.\.([\w$]+)/)[1]}(n)):{}),`);
   edit("block tags", `(${N})\\.k==="rec"\\?(${N}\\.push\\(\\{id:\\1\\.id,t:\\1\\.blk)`, (m) => `${m[1]}.k==="rec"?__pbQuiet(${m[1]})||${m[2]}`);
   edit("step", `(e\\.claim=\\{\\},(?:e\\.pa&&__paSwap\\(e,1\\),)?e\\.defs\\.forEach\\(${N}=>${N}\\(${N},t,e\\)\\))`, (m) => `${m[1]},e.con?.scr&&__pbStep(e,t)`);
+  edit("second formation", `c=n==="eleven"\\?a\\.f:`, () => `c=n==="eleven"||a.f==="W"?a.f:`);
+  edit("no hot seam", `(M==="Y"&&g\\.rush\\.includes\\("SS"\\))\\?"hotseam"`, (m) => `${m[1]}&&!(a.fresh&&n==="heavy")?"hotseam"`);
+  edit("back's side", `\\(e\\.mir\\?-1:1\\)\\*d\\.rb`, () => `(e.mir?-1:1)*(d.rbAt?d.rb:a.bs??d.rb)`);
+  edit("back's job", `s\\?null:(${N}\\(e,_e,ee\\))`, (m) => `s||a.bk==="stay"&&n!=="empty"?null:__pbBack(a,_e,ee,${m[1]},n)`);
+  edit("more time", `\\+\\(e\\.xt\\?\\?0\\)`, (m) => `${m[0]}+__pbStay(a)`);
+  // A man who starts in the backfield: his depth counts from the line.
+  edit("drawn depth", `(depth0:Math\\.round\\(Math\\.max\\(\\.\\.\\.${N}\\.map\\((${N})=>\\2\\[1\\]\\)\\)-)(${N})\\)`, (m) => `${m[1]}Math.max(${m[3]},-1.6))`);
+  edit("depth", `(\\.depth=Math\\.round\\(Math\\.max\\(\\.\\.\\.${N}\\.path\\.map\\((${N})=>\\2\\[1\\]\\)\\)-)(${N})\\)`, (m) => `${m[1]}Math.max(${m[3]},-1.6))`);
+  // Who is on the field, in plain words. The daily keeps the site's own.
+  edit("who is on the field", `personnel:(${N}\\[(${N})\\.look\\]),why:([^,]+),data:\\[(${N}\\(\\2\\))`, (m) => `personnel:__pbWho(${m[2]})??${m[1]},why:${m[3]},data:[${m[2]}.fk!=="P"&&${m[4]}`);
   // ---- defenders
   swap("defender", "if (!__mvOn() || e.shad || e.pl) return 0;", "if (!__mvOn() || e.shad) return 0;\n  if ((!e.pl || P.con?.scr || /^(cornerpost|postcorner)$/.test(P.con?.ck ?? P.sn.ck)) && __pbDef(e, t, P)) return 1;\n  if (e.pl) return 0;");
   swap("in the air", "out = [], top = c.top[k.lab],", "out = [], top = c.top[k.lab] * __pbSlow(P, k.d),");
@@ -121,7 +258,7 @@ export function addPassbook(js) {
   swap("eyes", "return e.blk || T < o ? null : q;", "return e.blk || T < o && !__pbSell(e, T) ? null : q;");
   swap("pose", `if (line && !over) return e.k !== "ol"`, `if (__pbBlocks(e, P, T)) return loop("block");\n  if (line && !over) return e.k !== "ol"`);
   swap("block", "const run = !!P.ru, on =", "const run = !!P.ru || __pbBlocks(e, P, T), on =");
-  const code = `\nconst __pbT={${Object.entries(T).map(([k, v]) => `${k}:${v}`).join(",")}},__pb=${JSON.stringify(passbook)};\n${helpers.toString().replace(/^function helpers\(\) \{\n|\n\}$/g, "").replace(/\$(game|route)\b/g, "__sg.$1")}\n__pbAdd(${JSON.stringify(passRoutes)},${JSON.stringify(passForms)},${JSON.stringify(passPlays)},${JSON.stringify(passWorks)});\n`;
+  const code = `\nconst __pbT={${Object.entries(T).map(([k, v]) => `${k}:${v}`).join(",")}},__pb=${JSON.stringify(passbook)};\n${helpers.toString().replace(/^function helpers\(\) \{\n|\n\}$/g, "").replace(/\$(game|route)\b/g, "__sg.$1")}\n__pbAdd(${JSON.stringify(passRoutes)},${JSON.stringify(passForms)},${JSON.stringify(passPlays)},${JSON.stringify(passWorks)},${JSON.stringify(passFix)});\n`;
   const end = js.lastIndexOf("export{");
   return js.slice(0, end) + code + js.slice(end);
 }
@@ -129,7 +266,7 @@ export function addPassbook(js) {
 /* eslint-disable */
 function helpers() {
 // Everything goes into the site's own tables, but not into the lists the daily five picks from.
-function __pbAdd(routes, forms, plays, works) {
+function __pbAdd(routes, forms, plays, works, fix) {
   const T = __pbT, x = __vs.extra;
   for (const [k, r] of Object.entries(routes)) {
     T.routes[k] = r; T.keys[k] = r.key;
@@ -140,7 +277,18 @@ function __pbAdd(routes, forms, plays, works) {
   for (const [k, f] of Object.entries(forms)) { T.forms[k] = f; T.talk[k] = f.t; }
   for (const [k, [n, f, r, first, t, more]] of Object.entries(plays)) {
     T.book[k] = { n, f, r, t, fresh: 1, ...more }; T.first[k] = [first, ...[0, 1, 2, 3].filter((i) => i !== first)]; if (works[k]) T.works[k] = works[k];
-    x.plays.push(k); if (more.red || more.scr) x.red.push(k); if (f === "D" || f === "S") x.fits.push(k);
+    const all = !more.in, at = more.in ?? "e";
+    if (all || at.includes("e")) x.plays.push(k);
+    if (at.includes("h")) x.heavy.push(k);
+    if (at.includes("0") || all && (f === "D" || f === "S") && !more.scr && !more.pa) x.empty.push(k);
+    if (more.red || more.scr) x.red.push(k);
+  }
+  // Better versions of the site's plays, for this mode only. The daily five keeps the old ones.
+  const names = Object.keys(T.book).filter((k) => !T.book[k].fresh);
+  for (const k of names) {
+    const src = fix[k] !== undefined ? k : Object.keys(fix).find((s) => T.book[s]?.r === T.book[k].r), g = src && fix[src]; if (g === undefined || src === undefined) continue;
+    if (!g) { x.fix[k] = null; continue; }
+    const [r, first, more] = g, id = k + "_v"; T.book[id] = { ...T.book[k], r, fresh: 1, b: T.book[k].b ?? src, ...more }; T.first[id] = [first, ...[0, 1, 2, 3].filter((i) => i !== first)]; x.fix[k] = id; if (works[id]) T.works[id] = works[id];
   }
 }
 // Quick, Deep or Screen: by the play's first look, not by what the defense is doing.
@@ -148,14 +296,48 @@ function __pbKind(ck) {
   const T = __pbT, b = T.book[ck]; if (b.scr) return "screen";
   const r = T.routes[b.r[(T.first[ck] ?? [0])[0]]]; return Math.max(...r.p.map((q) => q[1])) <= 8 && !b.deep ? "quick" : "deep";
 }
-// How well a play suits the down, for picking the next one.
+// The kind of pass: what we wrote on the play, or worked out from its first look.
+function __pbFam(ck) {
+  const T = __pbT, b = T.book[ck]; if (b.scr) return "screen"; if (b.fam) return b.fam; if (b.boot) return "boot"; if (b.pa) return "pa";
+  const r = T.routes[b.r[(T.first[ck] ?? [0])[0]]], y = Math.max(...r.p.map((q) => q[1])); return b.deep || y >= 24 ? "deep" : y <= 8 ? "quick" : "mid";
+}
+const __pbFams = ["quick", "mid", "deep", "pa", "boot", "screen"];
+function __pbSit(s) { return s.g <= 8 ? "goal" : s.g <= 20 ? "red" : s.down >= 3 ? (s.togo <= 3 ? "third1" : s.togo <= 7 ? "third4" : "third8") : s.togo <= 3 ? "short" : s.down === 1 ? "first" : s.togo <= 7 ? "mid" : "long"; }
+function __pbSet(sit, mac) {
+  const w = __pb.sets[__pbSit(sit)].map((x, i) => (mac && i === 1 ? x * .7 : x)); let r = Math.random() * w.reduce((a, b) => a + b, 0);
+  for (let i = 0; i < 4; i++) if ((r -= w[i]) < 0) return ["eleven", "heavy", "back", "empty"][i]; return "eleven";
+}
+// Decided once per snap, before any drawing: who is on the field, and whether it is a screen. Otherwise plays that are easy to draw win too often.
+function __pbPlan(sit, mac) { return { set: __pbSet(sit, mac), scr: Math.random() * 100 < __pb.kinds[__pbSit(sit)][5] }; }
+// How well a play suits the down: letters 1 (first down), s (3 or less), m (4 to 7), l (8 or more).
 function __pbFit(ck, sit) {
-  const b = __pbT.book[ck], c = __pb.often, long = sit.togo >= 7, short = sit.togo <= 3; let w = b.fresh ? c.fresh : 1;
-  if (b.scr) return c.scr * (short ? .4 : sit.down >= 3 && sit.togo > 12 ? .5 : 1) * (sit.g <= 6 ? .2 : 1);
-  if (b.fresh && b.deep && __vs.v?.poss === "cpu") w *= c.cpu;   // slow plays: the computer cannot see a blitz coming and check out of them
-  if (b.dbl) w *= c.dbl * (b.deep && short && sit.down >= 3 ? .4 : 1);
-  if (b.pa) w *= sit.down <= 2 && !(sit.down === 2 && sit.togo > 10) ? 1.3 : .4;
-  const quick = __pbKind(ck) === "quick"; return w * (short && quick || long && sit.down >= 3 && !quick ? 1.4 : 1);
+  const b = __pbT.book[ck]; let w = 1;
+  if (b.on) w *= b.on.includes(sit.togo <= 3 ? "s" : sit.down === 1 ? "1" : sit.togo <= 7 ? "m" : "l") ? 1.5 : .5;
+  if (b.goal) w *= sit.g <= 10 ? 2.5 : .5; if (b.dbl) w *= .7; if (b.scr && sit.g <= 6) w *= .2;
+  if (b.deep && __vs.v?.poss === "cpu") w *= __pb.cpu;
+  return w;
+}
+// Nothing you ran lately: not the same play, and not the same four routes under another name.
+function __pbNew(list, v) {
+  const T = __pbT, last = v.used.slice(-__pb.again.play).filter((k) => T.book[k]), sig = (k) => T.book[k].r.join(), seen = new Set(last.map(sig)), names = new Set(last.map((k) => T.book[k].b ?? k)), out = [], own = new Set();
+  for (const k of list) { const b = T.book[k], s = sig(k) + b.f; if (seen.has(sig(k)) || names.has(b.b ?? k) || own.has(s) || (v.pbN?.[k] ?? 0) >= (b.max ?? 99)) continue; own.add(s); out.push(k); }
+  return out.length > 3 ? out : list;
+}
+// The odds of each play in the list: first the share of its kind, then how well it fits, then what you just ran.
+function __pbOdds(list, sit, v, set) {
+  const T = __pbT, c = __pb.again, share = __pb.kinds[__pbSit(sit)], last = v.used.filter((k) => T.book[k]), look = (k) => { const i = (T.first[k] ?? [0])[0]; return i + T.book[k].r[i]; };
+  const recent = last.slice(-c.look).map(look), f1 = last.at(-1) && T.book[last.at(-1)].f, f2 = last.at(-2) && T.book[last.at(-2)].f, k1 = last.at(-1) && __pbFam(last.at(-1)), k2 = last.at(-2) && __pbFam(last.at(-2));
+  const w = list.map((k) => __pbFit(k, sit) * (recent.includes(look(k)) ? c.lookW : 1) * (T.book[k].f === f1 ? (f1 === f2 ? c.form[1] : c.form[0]) : 1)), sum = {}, fam = list.map(__pbFam);
+  fam.forEach((f, i) => (sum[f] = (sum[f] ?? 0) + w[i]));
+  return w.map((x, i) => x / sum[fam[i]] * (share[__pbFams.indexOf(fam[i])] + .01) * (fam[i] === k1 && k1 === k2 ? c.kind : 1));
+}
+// A man who blocks or chips first is never the quick answer to a blitz.
+function __pbBusy(a, id) { const r = id && __pbT.routes[a.r["XHYZ".indexOf(id)]]; return !!r && !!(r.blk || r.hold) || a.f === "P" && id === "H"; }
+function __pbStay(a) { return a.scr ? 0 : a.r.filter((r) => __pbT.routes[r].blk).length * .2; }
+// The back's job. x is toward his side of the ball; on a play made for a run fake he ends up on the other side.
+function __pbBack(a, s, wide, ck, fm) {
+  const J = { check: [.75, [[3.3, -2.4], [3.4, 1], [1.4, 4.4]]], flat: [.1, [[5.6, -2.4], [8, .4], [15, 2.8]]], hook: [.1, [[5.4, -1.6], [5.6, 2], [3.6, 5.2]]] }[a.bk]; if (!J || wide || fm === "empty") return ck;
+  const to = a.pa ? -s : s, path = [ck.path[0], ...J[1].map(([x, y]) => [26.65 + to * x, y])]; return { ...ck, t0: J[0], path, ...__pbT.walk(path, 7.6) };
 }
 const __pbK = 1 / 120;
 // The hesitation: he slows down, stands for a beat and goes again. Later parts of the route move back by that much.
@@ -165,6 +347,7 @@ function __pbRun(r, o) {
   for (let i = Math.max(W, at - W); i < at + add + W; i++) for (const a of [0, 1]) { let v = 0; for (let k = -W; k <= W; k++) v += raw[2 * (i + k) + a]; out[2 * i + a] = v / (2 * W + 1); }
   return { s: out, tv: r.tv.map((t, i) => i > n || i === n && !o.stop ? t + sec : t) };
 }
+function __pbWho(e) { return $game.mode !== "vs" ? null : e.fk === "P" ? "2 backs, 1 tight end" : { eleven: "1 tight end", heavy: "2 tight ends", empty: "Nobody in the backfield" }[e.look]; }
 function __pbLab(l) { return { lab: { ...l.lab, H: "HB" }, jer: { ...l.jer, H: "HB" } }; }
 // How much the defense expects a screen: 0 to 1, from your last five plays.
 function __pbSeen(P) { return $game.mode === "vs" && __vs.v?.poss === "you" ? Math.min(1, (__vs.v.pl ?? []).filter((k) => __pbT.book[k]?.scr).length / 3) : 0; }

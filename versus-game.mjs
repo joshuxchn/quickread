@@ -59,21 +59,29 @@ export function versus(G) {
     return [pr.map((x) => x / all), pm.map((x) => x / all)];
   }
   // Plays from passbook.mjs. Kept out of the site's own lists, so the daily five never sees them.
-  const extra = { plays: [], red: [], fits: [] };
-  const pool = (sit, fm) => (sit.g <= 20 ? [...G.redPlays, ...extra.red].filter((k) => fm === "eleven" || "DS".includes(G.book[k].f)) : fm === "eleven" ? [...G.plays, ...extra.plays] : [...G.fits[fm], ...extra.fits]);
+  const extra = { plays: [], red: [], heavy: [], empty: [], fix: {} };
+  // Which plays go with the men on the field. Two tight ends use only our own list.
+  const swap = (list) => list.map((k) => (k in extra.fix ? extra.fix[k] : k)).filter(Boolean), slow = (k) => !G.book[k].r.some((r) => /^(hitch|slant|stick|hook|flat|out|in5|shallow6?|drag|whip|snagsit)$/.test(r));
+  const pool = (sit, fm, set) => {
+    const red = sit.g <= 20, mine = extra.red, ok = (k) => !(G.book[k].only < sit.g);
+    let l = fm === "heavy" ? extra.heavy.filter((k) => !red || mine.includes(k)) : fm === "empty" ? [...swap(red ? G.redPlays.filter((k) => "DS".includes(G.book[k].f)) : G.fits.empty), ...extra.empty.filter((k) => !red || mine.includes(k))].filter((k) => !slow(k) && !G.book[k].pa && G.book[k].r[2] !== "flat") : [...swap(red ? G.redPlays : G.plays), ...extra.plays.filter((k) => !red || mine.includes(k))];
+    if (set === "back") l = l.filter((k) => G.book[k].f === "P"); else if (set === "eleven") l = l.filter((k) => G.book[k].f !== "P");
+    const seen = new Set(); return l.filter((k) => { const s = G.book[k].r.join() + (fm === "eleven" ? G.book[k].f : ""); return ok(k) && !seen.has(s) && seen.add(s); });
+  };
+  extra.pool = pool; extra.plan = __pbPlan;
   const again = (k) => (v?.poss === "you" ? (v.pl ?? []).filter((x) => x === k).length : 0);
   // One attempt at a snap. o: { sit, call (a Macdonald call), pr, pm, ck, fm, mir }
   function sketch(o) {
-    const { sit } = o, L = levels[v.level], fm = o.fm ?? (o.call ? pickOf(G.fms, G.fmOdds(sit).map((x, i) => (i === 2 ? x * .5 : x))) : pickOf(G.fms, G.fmOdds(sit)));
+    const { sit } = o, L = levels[v.level], set = o.ck || o.fm ? null : o.plan?.set ?? __pbSet(sit, !!o.call), fm = o.fm ?? (set === "back" ? "eleven" : set);
     const npr = G.covOdds(sit, fm), c = o.call && D.calls[o.call], cov = c ? c.cov : COV[+pick(npr)];
     const pz = c ? (c.fam === "sim" ? "sim" : c.fam === "blitz" ? "show" : "none") : PZ[+pick(G.pzOdds(sit, cov, fm))];
-    let list = o.ck ? [o.ck] : pool(sit, fm);
+    let list = o.ck ? [o.ck] : pool(sit, fm, set);
     if (!o.ck) {
-      const recent = v.used.slice(-12);
-      list = list.filter((k) => !recent.includes(G.baseOf(k)) && !(sit.g < 14 && G.book[k].deep) && !(k === "verts" && (cov !== "c2" || sit.down === 4)));
-      if (sit.g > 20) { const ok = list.filter((k) => (G.works[k]?.[cov] ?? .3) >= .05); if (ok.length) list = ok; }
+      if (o.plan) { const l = list.filter((k) => !!G.book[k].scr === o.plan.scr); if (l.length) list = l; }
+      list = __pbNew(list, v).filter((k) => !(sit.g < 14 && G.book[k].deep) && !(k === "verts" && (cov !== "c2" || sit.down === 4)));
+      if (sit.g > 20) { const ok = list.filter((k) => __pbFam(k) === "quick" || (G.works[k]?.[cov] ?? .3) >= .05); if (ok.length) list = ok; }
     }
-    const ck = typeof __pbFit === "function" ? pickOf(list, list.map((k) => __pbFit(k, sit))) : list[Math.floor(rnd() * list.length)], pr = o.pr ?? npr;
+    const ck = pickOf(list, __pbOdds(list, sit, v, set)), pr = o.pr ?? npr;
     return G.flags([{
       i: 0, fm, sit: { ...sit }, cov, pr, pz: cov === "c0" && pz === "sim" && !c ? "show" : pz, force: pz !== "none" ? 1 : 0, pm: o.pm ?? G.pmOdds(sit, npr, fm), ck,
       diff: L.diff, disg: c ? !!c.rot : rnd() < L.disg, mir: o.mir ?? rnd() < .5, seed: Math.floor(rnd() * 1e9), v: 8, xt: L.xt, fc: 1, sq: 1, sh: 1, vy: 1, cr: 1, rz: 1, bt: 1,
@@ -90,7 +98,7 @@ export function versus(G) {
     const P = G.build(sn);
     if (!P.ok) return null;
     const b = P.recs.find((r) => r.g === "B");
-    if (want && (b.depth < want[0] || b.depth > want[1])) return null;
+    if (want && !G.book[sn.ck].scr && (b.depth < want[0] || b.depth > want[1])) return null;
     if (G.sackAt(P) - b.ideal - b.hw < .19 || b.ideal - b.hw < .45) return null;   // the wind-up has to fit
     if (G.book[sn.ck].scr) return 1;   // a screen is short on purpose
     const bad = G.check(sn);
@@ -121,7 +129,7 @@ export function versus(G) {
     aud.sn = sn; const g = (aud.g = group ?? aud.g ?? kind(sn.ck)); if (g === "run") { const now = __vs.runNow?.(); return (aud.runs ??= runBook()).map((x) => ({ ck: "run" + x.id + x.s, n: x.n, t: x.t, art: x.art, on: now?.id === x.id && now.s === x.s })); }
     if (!aud.by[g]) {
       const fm = sn.fm ?? "eleven", at = sn.sit.g, form = G.book[sn.ck].f, list = kind(sn.ck) === g ? [sn] : [], names = new Set([G.book[sn.ck].n]), end = performance.now() + 200, recent = v.used.slice(-8);
-      const all = pool(sn.sit, fm).filter((k) => k !== sn.ck && kind(k) === g && !(at < 14 && G.book[k].deep)).map((k) => [k, rnd() ** (1 / (typeof __pbFit === "function" ? __pbFit(k, sn.sit) : 1)) + (G.book[k].f === form ? .2 : 0) - (recent.includes(G.baseOf(k)) ? .8 : 0)]).sort((a, b) => b[1] - a[1]).map((x) => x[0]);
+      const all = pool(sn.sit, fm, form === "P" ? "back" : fm).filter((k) => k !== sn.ck && kind(k) === g && !(at < 14 && G.book[k].deep)).map((k) => [k, rnd() ** (1 / (typeof __pbFit === "function" ? __pbFit(k, sn.sit) : 1)) + (G.book[k].f === form ? .2 : 0) - (recent.includes(k) ? .8 : 0)]).sort((a, b) => b[1] - a[1]).map((x) => x[0]);
       const spare = [];
       // Usually once through; a group must never open empty, so then again with other luck.
       for (let n = 0; n < 15 && (!n || !list.length && !spare.length); n++) for (const k of all) {
@@ -159,9 +167,9 @@ export function versus(G) {
   }
   function yourPlan() {
     const sit = situation(), want = band(sit, levels[v.level].mix);
-    if (v.level !== "mac") return { sit, want };
+    if (v.level !== "mac") return { sit, want, plan: __pbPlan(sit, false) };
     const w = D.weights(sit, { hist: v.hist, calls: v.calls, mood: v.mood }), [pr, pm] = macOdds(w);
-    return { sit, want, call: pick(w), pr, pm };
+    return { sit, want, call: pick(w), pr, pm, plan: __pbPlan(sit, true) };
   }
   // The next play is drawn in small pieces while you read the result, so there is no wait.
   function prepare() {
@@ -173,7 +181,7 @@ export function versus(G) {
   }
   function show(sn, side) {
     v.shown = side;
-    v.used.push(G.baseOf(sn.ck)); if (v.used.length > 16) v.used.shift();
+    v.used.push(sn.ck); if (v.used.length > 16) v.used.shift(); if (G.book[sn.ck].max) (v.pbN ??= {})[sn.ck] = (v.pbN[sn.ck] || 0) + 1;
     Object.assign(h, { mode: "vs", tut: null, coach: null, summary: null, i: 0, res: [], picks: [], snaps: [sn], diff: sn.diff, screen: "game" });
     G.setup(); G.render();
   }
@@ -220,7 +228,7 @@ export function versus(G) {
         best = draw({ ...o, call: same[Math.floor(rnd() * same.length)] ?? o.call }, 250, best);
       }
       if (best.q > 1) best = draw({ ...o, want: null }, 250, best);
-      if (!best.sn) best = draw({ ...o, want: null }, 600, best);
+      if (!best.sn) best = draw({ ...o, want: null, plan: null }, 600, best);
       made = null; clearTimeout(timer);
       const sn = best.sn ?? best.any;
       if (sn.dc) { v.calls.push(sn.dc); if (v.calls.length > 8) v.calls.shift(); }
@@ -229,7 +237,7 @@ export function versus(G) {
     }
     // computer ball: it picks its play first, then you pick your defense
     v.stage = "call"; at = performance.now(); const sit = situation();
-    const sn = draw({ sit }, 120); v.cpuSn = sn.sn ?? sn.any;
+    const sn = draw({ sit, plan: __pbPlan(sit, false) }, 120); v.cpuSn = sn.sn ?? sn.any;
     show(v.cpuSn, "cpu"); mark(); G.render();
   }
 

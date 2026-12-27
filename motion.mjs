@@ -23,7 +23,7 @@ export function addMotion(js) {
   edit("motion", `(if\\(${h}\\.phase==="motion"\\)\\{${h}\\.mt\\+=${N};)const s=${N}\\(${h}\\.mt/1\\.5,0,1\\),r=e\\.rec\\.H,.{0,420}?${h}\\.phase="pre",${esc(render)}\\(\\)\\);return\\}`,
     (m) => `${m[1]}__moStep(e);return}`);
   // The same play with the slot starting on the other side. A man defender goes with him; zones and a blitzer stay where they were.
-  edit("slot spot", `(c=n==="eleven"\\?a\\.f:${N}\\[n\\],d=)(${N}\\[c\\])`, (m) => `${m[1]}__moForm(e,${m[2]})`);
+  edit("slot spot", `(c=n==="eleven"(?:\\|\\|a\\.f==="W")?\\?a\\.f:${N}\\[n\\],d=)(${N}\\[c\\])`, (m) => `${m[1]}__moForm(e,${m[2]})`);
   js = js.replace(new RegExp(`(Object\\.fromEntries\\(${N}\\.map\\((${N})=>\\[\\2,\\{x:)(d\\[\\2\\]\\[0\\])`, "g"), (_, a, b, c) => `${a}__moDef(e,d,${b},g)`);
   if (js.split("__moDef(e,d,").length !== 3) throw new Error("motion: could not place the defenders");
   edit("behind the players", `(${h}\\.hint&&\\["pre","motion","live","flight","after"\\]\\.includes\\(${h}\\.phase\\)&&)`, (m) => `__moGround(e),${m[1]}`);
