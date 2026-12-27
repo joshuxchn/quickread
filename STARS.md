@@ -23,6 +23,8 @@ The best read, the trap, the odds and the marks are worked out with the stars in
 - A star corner lines up over the star receiver part of the time (`follow`, by level; always for Mike Macdonald). Otherwise he keeps his side.
 - The star receiver gets a second man part of the time (`double`), more often the more you throw to him, on a blitz too when somebody is left to do it. That man leans his way before the snap and stays with him, and with two men there he no longer wins the ball or reaches farther than others. Throw to him every time and he nearly always has two on him. Everybody else has a little more room.
 - A star back is keyed on instead: the run read counts more against him.
+- Runs use the star who has the ball: a star back, a star receiver on a jet sweep or end around, a star quarterback on a draw, a sneak or a scramble. He is faster and harder to bring down, and the yards go on his line. A deep threat gets those sweeps a bit more often.
+- Star defenders get off run blocks sooner, tackle better, swat more when they dive, and are faster with a pick in their hands.
 - Play fakes: linebackers bite a bit more on a star back, and a star linebacker bites less (PLAYS.md).
 
 ## Where he lines up

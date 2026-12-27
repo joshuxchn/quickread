@@ -14,6 +14,8 @@ Not every lineman beats his block. On most plays one man wins, sometimes two or 
 - **Up the middle**: get out to the side.
 - Running away from the free man buys about 2 seconds. Running into him buys nothing.
 
+From under center he sets deeper, and the ends turn the corner that much deeper too.
+
 After a sack the coach line says where he came from and what to do.
 
 ## Scramble drill (Player vs Computer)

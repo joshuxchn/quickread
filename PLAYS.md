@@ -65,17 +65,31 @@ Press **Q** or the button for two other passes and two runs with the same player
 
 ## Play action (Player vs Computer)
 
-- Press **G** or **Play fake** before the snap. The button turns dark while it is on. It is off again for the next play, and it stays on through an audible, motion or max protect. Not possible with an empty backfield.
-- The quarterback holds the ball out, puts it in the back's belly, pulls it out at 0.70 s and is set again at 1.04 s. Before that he cannot throw. A tap or a pull during the fake waits for it. The back runs into the line as if he had it, then blocks (max protect) or slips out; he can catch from 1.5 s.
+- From every backfield with a runner in it. Under center, in the I and in the pistol it is often on from the start on early downs, when the play suits it. The button is dark and the line above it says "Pass: fake first". Press **G** or click to turn it off or on. It stays as it is through an audible, motion or max protect.
+- He turns to the back, holds the ball out, pulls it, drops, sets and throws. Before he is set he cannot throw: a tap or a pull during the fake waits for it. The back runs into the line, then blocks (max protect) or slips out.
+
+| | Ball at the back | Pulled out | Set | Back can catch | Depth |
+| --- | --- | --- | --- | --- | --- |
+| Shotgun | 0.40 s | 0.70 s | 1.04 s | 1.50 s | 6.6 yards |
+| Pistol | 0.60 | 0.86 | 1.42 | 1.75 | 7 |
+| Under center | 0.68 | 0.96 | 1.66 | 1.95 | 7.7 |
+| I | 0.78 | 1.06 | 1.76 | 2.10 | 7.7 |
+
+- From under center and the pistol the routes start a little slower, so they come open after he is set.
+- **Boot**: on some plays from under center he rolls out the other way after the fake ("then roll left"). The end on that side is held for a moment. Move him yourself and the roll stops.
+- They bite a bit more when your last runs looked like the fake: same backfield, same direction.
+- In the play book, `pa: 1` marks a play made for the fake, `pa: 0` one that never starts with it, `boot: 1` a boot. Without a mark the routes decide.
 - Linebackers step up most, up to about 4 yards. Safeties near the line and flat defenders step up less, deep safeties a step or two. The man covering the back follows him. A linebacker already up at the line stays there instead of dropping. Blitzers keep coming. Then they turn and have to run back at their own speed.
 - They believe it most on early downs and in short yardage, a bit more if you have run lately, and less against two deep safeties. Hardly at all with more than 6 to go on third or fourth down, or far behind late. Macdonald's defense steps up about a third less.
 - If their front buys it you get a little more time. If not, or against a blitz, you get less.
 - The play is worked out twice, with and without the fake. The odds, the best read, the trap man, the grade and the QBR use what the fake really opened. After the play one line says who bit.
 - Faking much more often than you run makes them bite less and less. Faking up to a quarter of your plays more than you run costs nothing.
 - With star players: your star back's fake draws about 15% more. A star linebacker bites about a third less. The second man on a star receiver does not bite at all.
-- The computer fakes too: about 1 in 4 passes on early downs, less on second and long and third and short, never on third and long. Your defense follows the same rules: one deep safety or a blitz call steps up more, two deep less.
+- The computer fakes too, by backfield: over half its early down passes from under center, about a third from the pistol, a fifth from the shotgun. Never on third and long. Your defense follows the same rules: one deep safety or a blitz call steps up more, two deep less.
 
-Measured with a test player, the same snaps with and without the fake, 7,600 pairs, before star players were added and before the rule about faking too often. Plain yards per throw. In brackets: long gains counted as 25 and an interception as minus 20.
+Same snap with and without the fake, a test player who throws to the best man on time, Pro, under center and I (long gains counted as 25, an interception as minus 20): no blitz 10.6 against 8.0 yards a throw (476 snaps), blitz 8.3 against 10.1 (153 snaps, 6 sacks). About half of all snaps are from the shotgun, 44 in 100 on first and 10.
+
+Older numbers, from the shotgun only: 7,600 pairs, before star players were added and before the rule about faking too often. Plain yards per throw. In brackets: long gains counted as 25 and an interception as minus 20.
 
 | | Rookie | Pro | Macdonald |
 | --- | --- | --- | --- |
