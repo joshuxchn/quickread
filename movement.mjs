@@ -5,7 +5,7 @@ import { addPassbook } from "./passbook.mjs";
 export const movement = {
   rec: { top: 9.5, te: 8.9, rb: 8.6, a: 15, react: .12 },                    // yards a second, yards a second squared, seconds
   def: { top: { DL: 6, LB: 8.4, S: 9.4, CB: 9.4 }, a: { DL: 11, LB: 13.5, S: 15, CB: 15.5 }, react: { DL: .4, LB: .27, S: .3, CB: .24 } },
-  level: { rookie: 1.4, pro: 1, allpro: .92, mac: .92 },                     // reaction times are multiplied by this
+  level: { rookie: 1.4, pro: 1, allpro: 1.05, mac: 1.05 },                     // reaction times are multiplied by this
   hard: { rookie: -.08, pro: -.03, allpro: 0, mac: 0 },                    // added to a defender's part in a contested catch
   // The secondary on the harder levels. close: how much tighter he plays his man (share of the gap); zone: the same for a man in zone with a receiver near him; a, pull, top: how fast he gets back to him after a cut;
   // lay: how often he dives and swats a ball he can only just reach; from how far (yards); two: how often it is knocked away when two of them get to a long ball.

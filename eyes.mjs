@@ -13,7 +13,7 @@ export const eyes = {
   rush: .15,                                  // a rusher has to turn around when the quarterback runs past him
   seek: .5,                                   // on a run around the end he knows it is a run, but he still has to find the ball
   hips: .2,                                   // after his head has come around, seconds until his hips have too and he can run at the ball
-  level: { rookie: 1.2, pro: 1, allpro: .9, mac: .8 },   // the delay on each level when you have the ball
+  level: { rookie: 1.2, pro: 1, allpro: 1, mac: .95 },   // the delay on each level when you have the ball
 };
 
 /* eslint-disable */
