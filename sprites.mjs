@@ -19,10 +19,10 @@ export function sprites() {
   const BALL = 15, SPIN = 12;
   function rasterBall(dir, spin, len = 2) {
     const n = BALL, m = 7, g = new Array(n * n).fill(""), a = dir * Math.PI / 16, c = Math.cos(a), s = Math.sin(a);
-    const L = [3.7, 4.3, 4.9][len], R = 2.45, turn = spin * 2 * Math.PI / SPIN;
+    const L = [4.1, 4.6, 5.2][len], R = 2.45, turn = spin * 2 * Math.PI / SPIN;
     for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) {
       const u = (x - m) * c + (y - m) * s, v = -(x - m) * s + (y - m) * c, k = 1 - (u / L) ** 2; if (k <= 0) continue;
-      const r = R * k ** .72; if (Math.abs(v) > r + .15) continue;   // pointed at both ends
+      const r = R * k ** .85; if (Math.abs(v) > r + .15) continue;   // pointed at both ends
       // Where this pixel sits around the ball: 0 is the side facing us. The laces are at `turn`.
       const at = Math.asin(Math.max(-1, Math.min(1, v / r))), off = Math.atan2(Math.sin(at - turn), Math.cos(at - turn)), w = .62 / Math.max(1, r);
       if (Math.abs(u) < L * .4 && Math.abs(off) < w) g[y * n + x] = "L";
