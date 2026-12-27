@@ -10,7 +10,7 @@ export const stars = {
     hands: { n: "Sure hands", full: "sure-handed receiver", w: "Receiver. Catches it with a man on him.", names: ["Oakden", "Pellam", "Wexley"], speed: 85, hands: 98, skill: 96, power: 82 },
     te: { n: "Tight end", w: "Big target. Wins the ball in a crowd.", names: ["Hulbert", "Bramhall", "Cragwell"], speed: 84, hands: 90, skill: 86, power: 96 },
     rb: { n: "Running back", w: "Breaks tackles on handoffs and short passes.", names: ["Rudwick", "Coldren", "Barlock"], speed: 93, hands: 88, skill: 80, power: 90 },
-    qb: { n: "Quarterback", w: "Quicker and more accurate, whoever he throws to.", names: ["Ellwood", "Whitcroft", "Tarrow"], accuracy: 96, release: 95 },
+    qb: { n: "Quarterback", w: "Quicker and more accurate, and harder to catch when he runs.", names: ["Ellwood", "Whitcroft", "Tarrow"], accuracy: 96, release: 95, speed: 94, power: 80 },
   },
   def: {
     corner: { n: "Corner", full: "shutdown corner", w: "Hard to get open on. Often follows their star.", names: ["Quillam", "Shadwell", "Hasker"], speed: 94, hands: 84, skill: 97, power: 74 },
@@ -68,24 +68,32 @@ export function addStars(js) {
   put("contested", ".15 * first + hard)", ".15 * first + hard - __stWin(P, rec.o, d.d) * (lurk ? .5 : 1) + (rec.o.dbl && near.some((k) => k.d === P.two) ? .35 : 0))");
   put("easy catch", "if (luck(2) < p) return", "p = __stSafe(rec.o, p); if (luck(2) < p) return");
   put("pick", "+ (lob ? .03 : 0) + hard ?", "+ (lob ? .03 : 0) + hard + __stPick(d.d) - (P.st?.o?.k === \"qb\" ? .03 : 0) ?");
+  put("diving swat", "sk.lay * (1 - .6 * late) * (lob ? 1 : .8))", "sk.lay * (1 - .6 * late) * (lob ? 1 : .8)) - __stWin(P, rec.o, hand.d) * .5");
+  put("run back", "const v = c.top * (T < slow ? .5 : 1); __mvGo(me, dir[0] * v, dir[1] * v, c.top, 13);", "const v = c.top * __stTop(d) * (T < slow ? .5 : 1); __mvGo(me, dir[0] * v, dir[1] * v, c.top * __stTop(d), 13);");
   put("after the catch", "sp: __mv.chase[lab] *", "sp: __stTop(d) * __mv.chase[lab] *");
   put("computer's aim", "* __mvLuck(P, 11))) * .75", "* __mvLuck(P, 11))) * .75 * __stMiss(P)");
   // ---- runs.mjs
-  put("back's speed", "Math.min(c.speed, c.start + b.p[1] * .55)", "Math.min(c.speed, c.start + b.p[1] * .55) * __stRun(b)");
+  put("runner's speed", ": pace || (b.p[1] < 0 ? c.start : Math.min(c.speed + (b.k === \"rec\" ? .5 : 0), c.start + b.p[1] * .55)))", ": (pace || (b.p[1] < 0 ? c.start : Math.min(c.speed + (b.k === \"rec\" ? .5 : 0), c.start + b.p[1] * .55))) * __stRun(b))");
   put("tackle", "(c.tackle[m.lab] + c.second * k.tries", "(c.tackle[m.lab] + __stHit(d, b) + c.second * k.tries");
   put("blocks", "x.until = t + (h[0] + h[1] * k.rnd())", "x.until = t + __stShed(d) * (h[0] + h[1] * k.rnd())");
+  put("block, pushed back", "* x.might * u, x.push[1] * x.might * u]", "* x.might * __stShed(d) * u, x.push[1] * x.might * __stShed(d) * u]");
   put("run read", "sp: c.def[lab] * lv[0] *", "sp: __stTop(d) * c.def[lab] * lv[0] *");
-  put("run keyed", "__ruPlan(G.P, v.level, share)", "__ruPlan(G.P, v.level, Math.min(1, share + (G.P.st?.o?.k === \"rb\" && G.P.st.dbl ? .3 : 0)))");
+  put("run keyed", "P.ruCall.share ?? 0, P.ruCall,", "__stKeyed(P, P.ruCall), P.ruCall,");
+  put("run chosen", "out.push({ id, s, w: w / (", "out.push({ id, s, w: w * __stLike(P, k, s) / (");
+  put("passer's speed", "top: c.qb.top,", "top: c.qb.top * __stRun(P.qb),");
+  put("chasing the passer", "sp: (c.def[lab] + .1 +", "sp: __stTop(d) * (c.def[lab] + .1 +");
+  put("block on a scramble", "until: d ? t + .35 + .7 * k.rnd() : 0", "until: d ? t + __stShed(d) * (.35 + .7 * k.rnd()) : 0");
   put("tackler", "e.by = by.lab;", "e.by = by.lab; e.tk = by;");
   // ---- hitch.mjs, dragthrow.mjs, pocket.mjs
   put("wind-up", "  }\n  return w;\n}\nfunction __hitchStart", "  }\n  return w*__stArm(P.sn);\n}\nfunction __hitchStart");
   put("designed wind-up", "if(w<.02)return;\n  r.hw=w;", "w*=__stArm(sn);if(w<.02)return;\n  r.hw=w;");
-  edit("drag wind-up", `const at = (Math\\.max\\(\\.3, run < \\.3[^\\n]*\\));`, (m) => `const at = G.t + (${m[1]} - G.t) * __stArm(P.sn);`);
+  edit("drag wind-up", `const set = (Math\\.max\\(\\.3, run < \\.3[^\\n]*\\));`, (m) => `const set = G.t + (${m[1]} - G.t) * __stArm(P.sn);`);
   put("drag aim", "// Close to the sideline, a receiver can still keep his feet in.", "__stAim(P, to, T, wild);\n  // Close to the sideline, a receiver can still keep his feet in.");
   put("chasing him", "Math.max(0, late) * __pk.mad; }", "Math.max(0, late) * __pk.mad + (d.star === \"rusher\" ? .8 : 0); }");
+  put("scramble drill", "const deep = g[1] > 40;", "const deep = g[1] > 40, run = c.run * __stFast(r);");
+  put("scramble drill speed", ": c.run, w = l > .1 ? [x / l * Math.min(pace, c.run), y / l * Math.min(pace, c.run)]", ": run, w = l > .1 ? [x / l * Math.min(pace, run), y / l * Math.min(pace, run)]");
   // ---- words
-  put("motion words", `/^TE/.test(P.lab?.[id] ?? "") ? "tight end" : "outside receiver") : !P.lab?.H || /slot/i.test(P.lab.H) ? "slot" : P.lab.H === "TE2" ? "second tight end" : P.lab.H };`,
-    `/^TE/.test((P.lab0 ?? P.lab)?.[id] ?? "") ? "tight end" : "outside receiver") : !P.lab?.H || /slot/i.test((P.lab0 ?? P.lab).H) ? "slot" : (P.lab0 ?? P.lab).H === "TE2" ? "second tight end" : P.lab.H };`);
+  put("motion words", "function __moName(P, id) { const l = P.lab?.[id];", "function __moName(P, id) { const l = (P.lab0 ?? P.lab)?.[id];");
   put("coach", `coach = coach.filter(Boolean).join(" ");`, `coach = [...coach, __stNote(P, t, done)].filter(Boolean).join(" ");`);
 
   const code = `\nvar __stT=${JSON.stringify(stars)};\n${helpers.toString().replace(/^function helpers\(\) \{\n|\n\}$/g, "").replace(/\$(game|proj|ctx|dpr|route)\b/g, "__sg.$1")}\n`;
@@ -179,7 +187,8 @@ function __stDone(P) {
 }
 
 // ---- how they play
-function __stRec(o, r) { return o.star ? { ...r, top: r.top * (1 + .55 * __stUp(o, "speed")), a: r.a * (1 + .8 * Math.max(0, __stUp(o, "skill"))) } : r; }
+function __stFast(o) { return o.star ? 1 + .55 * __stUp(o, "speed") : 1; }
+function __stRec(o, r) { return o.star ? { ...r, top: r.top * __stFast(o), a: r.a * (1 + .8 * Math.max(0, __stUp(o, "skill"))) } : r; }
 function __stTop(d) { return d.star ? 1 + ({ rusher: .8, lb: 1 }[d.star] ?? .5) * __stUp(d, "speed") : 1; }
 function __stQuick(d) { return d.star ? { corner: .7, safety: .65, lb: .5 }[d.star] ?? 1 : 1; }
 function __stEyes(e) { return e.star === "safety" ? 1.3 : 1; }
@@ -191,7 +200,13 @@ function __stWin(P, o, d) { return 1.3 * __stBall(o) * (o.dbl ? 0 : 1) - (d.star
 function __stSafe(o, p) { return o.star ? 1 - (1 - p) * (1 - 2.2 * Math.max(0, __stUp(o, "hands"))) : p; }
 function __stPick(d) { return d.star ? .8 * Math.max(0, __stUp(d, "hands")) : 0; }
 function __stMiss(P) { return P.st?.o?.k === "qb" ? .6 : 1; }
-function __stRun(b) { return b.star === "rb" ? 1 + .6 * __stUp(b, "speed") : 1; }
+// Whoever carries it: the back, a receiver on a jet sweep or end around, or the quarterback.
+function __stRun(b) { return b.star ? 1 + .6 * Math.max(0, __stUp(b, "speed")) : 1; }
+function __stRunner(P, c) { const w = __rk[c.id]?.who; return w === "qb" ? P.qb : w === "jet" || w === "around" ? __rkRunner(P, c.s) : P.rb; }
+// A star they key on is read sooner.
+function __stKeyed(P, c) { const n = c.share ?? 0; return P.st?.dbl && __stRunner(P, c)?.star ? Math.min(1, n + .3) : n; }
+// Runs that give it to the star come up more often.
+function __stLike(P, k, s) { const o = P.st?.o?.k; return k.who === "jet" || k.who === "around" ? (__rkRunner(P, s)?.star === "deep" ? 1.8 : 1) : k.who === "qb" ? (o === "qb" ? 1.5 : 1) : 1; }
 function __stHit(d, b) { return .5 * Math.max(0, __stUp(d, "power")) - (b.star ? .75 * Math.max(0, __stUp(b, "power")) : 0); }
 function __stShed(d) { return d.star ? 1 - 1.4 * Math.max(0, __stUp(d, "power")) : 1; }
 function __stArm(sn) { return sn.st?.o?.k === "qb" ? .62 : 1; }
@@ -207,8 +222,9 @@ function __stAim(P, to, T, wild) {
 function __stCount(v, e, P, yds) {
   if (!__stGood(v.stars) || !P.st) return;
   const them = v.poss === "you" ? "cpu" : "you", o = v.stars[v.poss].o, d = v.stars[them].d, add = (s, k, n = 1) => { s.s = s.s || {}; s.s[k] = (s.s[k] || 0) + n; }, got = e.kind === "comp" || e.kind === "check", k = o.k, me = P.rec[P.st.id];
-  if (k === "qb") { if (!e.run && e.kind !== "sack") { add(o, "a"); if (got) { add(o, "c"); add(o, "y", yds); if (e.td) add(o, "td"); } } }
-  else if (e.run ? k === "rb" : got && (k === "rb" ? e.kind === "check" : e.kind === "comp" && P.recs[e.ri] === me)) { add(o, e.run ? "r" : "c"); add(o, e.run ? "ry" : "y", yds); if (e.td) add(o, "td"); }
+  if (e.run) { if (P.ru?.who?.star === k) { add(o, "r"); add(o, "ry", yds); if (e.td) add(o, "td"); } }
+  else if (k === "qb") { if (e.kind !== "sack") { add(o, "a"); if (got) { add(o, "c"); add(o, "y", yds); if (e.td) add(o, "td"); } } }
+  else if (got && (k === "rb" ? e.kind === "check" : e.kind === "comp" && P.recs[e.ri] === me)) { add(o, "c"); add(o, "y", yds); if (e.td) add(o, "td"); }
   const D = P.std; if (!D) return;
   if (e.kind === "sack") { const near = (x) => Math.hypot(x.p[0] - P.qb.p[0], x.p[1] - P.qb.p[1]); if (D.role.r && (P.beat || near(D) <= Math.min(...P.defs.filter((x) => x.role.r).map(near)) + .1)) add(d, "sk"); }
   else if (e.kind === "int" ? e.pm === D : false) add(d, "i"); else if (e.kind === "pbu" && e.pm === D) add(d, "pb");
@@ -216,7 +232,7 @@ function __stCount(v, e, P, yds) {
 }
 function __stLine(s) {
   const x = s.s ?? {}, n = (k, one, many = one + "s") => (x[k] ? `${x[k]} ${x[k] === 1 ? one : many}` : ""), t = [];
-  if (s.k === "qb") t.push(`${x.c ?? 0}/${x.a ?? 0}`, `${x.y ?? 0} yards`);
+  if (s.k === "qb") t.push(`${x.c ?? 0}/${x.a ?? 0}`, `${x.y ?? 0} yards`, x.r ? `${n("r", "run")}, ${x.ry} yards` : "");
   else if (__stT.def[s.k]) t.push(n("t", "tackle"), n("sk", "sack"), n("i", "pick"), n("pb", "pass broken up", "passes broken up"));
   else { if (x.r) t.push(`${n("r", "run")}, ${x.ry} yards`); if (x.c || !x.r) t.push(`${n("c", "catch", "catches") || "0 catches"}, ${x.y ?? 0} yards`); }
   if (x.td) t.push(`${x.td} TD`);
