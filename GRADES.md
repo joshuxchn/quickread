@@ -24,6 +24,9 @@ A throw is worth up to 200. The parts are the site's, but each one is now measur
 - The title, the coach's line and the "Why?" list use the same numbers. "Great throw" starts at 185.
 - Handoffs and the lessons are graded as before.
 
+## Odds on the card
+After a play in Player vs Computer, each receiver's numbers say how often a decent throw on time really works. The site's own numbers were too low for covered men and too high for interceptions here (a covered man said to be caught 13% of the time was caught 40%). They are set by level and kind of route in `odds` at the top of `grades.mjs`, from counted throws. If you change how catches are decided, count again. The best read, the grades and the choice of plays still use the site's numbers. A man who was not the read never shows a better first down chance than the read. The daily keeps the site's odds.
+
 ## QBR
 0 to 100, and 50 is average. ESPN's own formula is not public, so this one is ours, in the same spirit.
 
