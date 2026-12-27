@@ -280,10 +280,10 @@ function __ruArt(J, art) {
 }
 function __ruButtons(J) {
   if (!__ruMine() && $game.phase !== "motion") return null;
-  const off = !__ruCan(), kbd = (k) => J.jsx("kbd", { "aria-hidden": "true", children: k }), list = __ruShown() ? __vs.audibles() : null;
+  const wait = typeof __moMay === "function" && __moMay(), off = !__ruCan() && !(wait && $game.P.look !== "empty"), kbd = (k) => J.jsx("kbd", { "aria-hidden": "true", children: k }), list = __ruShown() ? __vs.audibles() : null;
   return J.jsxs(J.Fragment, { children: [
-    J.jsxs("button", { type: "button", className: "btn ghost ru-hand", disabled: off, title: $game.P?.look === "empty" ? "No running back next to you on this play" : void 0, "aria-keyshortcuts": "H", onClick: (e) => { e.currentTarget.blur(); __ruGo(); }, children: ["Hand off ", kbd("H")] }),
-    J.jsxs("button", { type: "button", className: "btn ghost ru-aud", disabled: $game.phase !== "pre", "aria-expanded": __ruShown(), "aria-keyshortcuts": "Q", onClick: (e) => { e.currentTarget.blur(); __ruAudible(); }, children: ["Audible ", kbd("Q")] }),
+    J.jsxs("button", { type: "button", className: "btn ghost ru-hand", disabled: off, title: $game.P?.look === "empty" ? "No running back next to you on this play" : void 0, "aria-keyshortcuts": "H", onClick: (e) => { e.currentTarget.blur(); wait && __moWait(__ruGo, "Hand off") || __ruGo(); }, children: ["Hand off ", kbd("H")] }),
+    J.jsxs("button", { type: "button", className: "btn ghost ru-aud", disabled: $game.phase !== "pre" && !wait, "aria-expanded": __ruShown(), "aria-keyshortcuts": "Q", onClick: (e) => { e.currentTarget.blur(); wait && __moWait(__ruAudible, "Audible") || __ruAudible(); }, children: ["Audible ", kbd("Q")] }),
     list && J.jsx("div", { className: "ru-menu", role: "group", "aria-label": "Change the play", children: list.map((x, i) => J.jsxs("button", { type: "button", "aria-pressed": x.on, className: x.on ? "on" : "", onClick: (e) => { if (e.detail) e.currentTarget.blur(); __ruPick(i); }, children: [__ruArt(J, x.art), J.jsxs("b", { children: [J.jsx("span", { children: x.n }), kbd(i + 1)] }), J.jsx("small", { children: x.t })] }, x.ck)) }),
   ] });
 }

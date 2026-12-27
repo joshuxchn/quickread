@@ -104,7 +104,8 @@ function __mvBack(P) {
 // A back lined up out wide gets a man over him before the snap.
 function __mvWide() {
   const G = $game, P = G.P; if (!P?.ck || !P.rb || !P.defs || P.rbw || !(G.mode === "vs" || __slActive()) || $safety || $duel) return;
-  const x = P.rb.p[0], s = Math.sign(26.65 - x) || 1; if (Math.abs(x - 26.65) <= 10) return;
+  if (typeof __moZoneBack === "function" && __moZoneBack(P)) return;   // he went there in motion and it is zone: nobody goes with him
+  const x = P.rb.p[0], s = Math.sign(26.65 - x) || 1; if (Math.abs(x - 26.65) <= (P.sn.mo?.rb ? 7 : 10)) return;
   P.rbn = P.sit && (P.sit.togo <= 4 || P.g <= 6) ? 1 : 0;
   const man = P.defs.filter((d) => /^[XHYZ]$/.test(d.role.m ?? "")).length >= 3, by = (a, b) => Math.abs(a.pre[0] - x) - Math.abs(b.pre[0] - x);
   const near = P.defs.filter((d) => d.lab !== "DL" && !d.role.m && d.lurk == null && !d.role.r && (d.role.z?.[1] ?? 99) <= 12.5).sort(by)[0];

@@ -135,10 +135,10 @@ export function versus(G) {
     h.snaps[h.i] = x.sn; h.prot = ""; G.prot(prot || "base"); if (!h.prot) { h.prot = " "; G.prot("base"); }
     if (seen) h.mo = x.sn; h.chip = chip; G.render(); return true;
   }
-  // Motion all the way across: the same play with the slot on the other side, if it still works from there.
-  function across() {
+  // After a motion: the same play from the new spots (sn.mo, see motion.mjs), if it still works from there and throws about as far. sure: do not ask, just do it.
+  function across(mo, sure) {
     const old = h.snaps[h.i]; let sn;
-    try { sn = G.flags([{ ...old, mo: old.mo ? 0 : 1 }], 1e3)[0]; const q = grade(sn); if (q == null || q > 1) return false; } catch { return false; }
+    try { sn = G.flags([{ ...old, mo }], 1e3)[0]; const far = h.P.recs.find((r) => r.g === "B")?.depth, q = sure ? 0 : grade(sn, far == null ? null : [far - 7, far + 7]); if (q == null || q > 1) return false; } catch { return false; }
     const prot = h.prot, chip = h.chip; h.snaps[h.i] = sn; h.prot = ""; G.prot(prot || "base"); if (!h.prot) { h.prot = " "; G.prot("base"); }
     h.chip = chip; return true;
   }
@@ -238,6 +238,7 @@ export function versus(G) {
     if (!b.sn) b = draw({ sit, call: dc, fm: base.fm }, 250, b);
     const sn = b.sn ?? b.any;
     v.stage = "cpu"; show(sn, "cpu"); mark();
+    const moves = typeof __moCpu === "function" && __moCpu(rnd());   // motion first: what follows is worked out from the new line-up
     const P = h.P, L = levels[v.level], cov = sn.cov, fit = G.works[sn.ck]?.[cov] ?? .3;
     // The better your call suits the play, the harder his read. A blitz hurries him.
     const heat = P.pk.fam === "blitz", read = clamp(L.read + .25 * (fit - .4) - (heat ? .06 : 0) + (v.last === id ? .06 : 0), .25, .8);
@@ -252,14 +253,16 @@ export function versus(G) {
     else if (roll < read + (1 - read) * .55) { to = best; late = .75 + rnd() * .5; }
     else to = cover();
     const press = !to ? 1e9 : to === "dump" ? 1.7 + rnd() * .9 : to.r.ideal - to.r.hw + late + (rnd() - .4) * .16;
-    ai = { to, press: Math.max(.5, press), hike: performance.now() + 1100 };
+    ai = { to, press: Math.max(.5, press), hike: performance.now() + (moves ? 1500 : 1100), moves };
     waitSnap(ai);
   }
   function waitSnap(a) {
     if (ai !== a || h.mode !== "vs" || h.screen !== "game") return;
     if (h.modal || document.hidden) a.hike = Math.max(a.hike, performance.now() + 600);
+    if (a.moves && h.phase === "pre" && performance.now() >= a.hike - 700) { a.moves = 0; __moCpuGo(); }
+    if (h.phase === "motion") a.hike = Math.max(a.hike, performance.now() + 350);
     if (performance.now() >= a.hike && h.phase === "pre") { G.hike(); G.render(); return; }
-    if (h.phase === "pre" || h.phase === "intro") setTimeout(() => waitSnap(a), 80);
+    if (["pre", "intro", "motion"].includes(h.phase)) setTimeout(() => waitSnap(a), 80);
   }
   G.ticks.tick = () => {
     if (h.mode === "vs" && v && h.ev && !v.gone && h.phase !== "dead" && (v.stage === "play" || v.stage === "cpu")) { v.gone = h.ev.kind; save(); }
