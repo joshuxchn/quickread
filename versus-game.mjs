@@ -28,14 +28,20 @@ export function versus(G) {
   const other = (p) => (p === "you" ? "cpu" : "you");
   const who = (p) => (p === "you" ? "You" : "Computer");
 
-  let set = { level: "pro", len: 240, weather: true }, v = null, made = null, timer = 0;
+  let set = { level: "pro", len: 240, weather: true, star: { on: 1, o: "deep", d: "corner" } }, v = null, made = null, timer = 0;
   try {
     const s = JSON.parse(localStorage.getItem(KEY) || "{}");
-    if (s.set) { set = { ...set, ...s.set }; if (!Object.hasOwn(levels, set.level)) set.level = "pro"; if (![120, 240].includes(set.len)) set.len = 240; }
+    if (s.set) { set = { ...set, ...s.set }; if (!Object.hasOwn(levels, set.level)) set.level = "pro"; if (![120, 240].includes(set.len)) set.len = 240; const x = set.star; if (!x || typeof x.o !== "string" || typeof x.d !== "string") set.star = { on: 1, o: "deep", d: "corner" }; }
     const q = s.game;
     if (q && Object.hasOwn(levels, q.level) && q.stage !== "over" && [q.q, q.clk, q.len, q.you, q.cpu, q.d?.g, q.d?.down, q.d?.togo].every(Number.isFinite) && ["you", "cpu"].includes(q.poss)
       && [q.used, q.calls, q.hist, q.log].every(Array.isArray) && q.st?.you && q.st?.cpu && q.drv && (q.q <= 4 || q.ot)) v = q;
   } catch {}
+  // Stars (stars.mjs). Read late: that part of the page is loaded after this one.
+  const hasStars = () => typeof __stSnap === "function";
+  function starsReady() {
+    const x = set.star; if (!Object.hasOwn(__stT.off, x.o)) x.o = "deep"; if (!Object.hasOwn(__stT.def, x.d)) x.d = "corner";
+    if (!__stGood({ you: __stMine(x.o, x.d), cpu: set.them })) set.them = __stDraw();
+  }
   const save = () => { try { localStorage.setItem(KEY, JSON.stringify({ set, game: v })); } catch {} };
 
   // ---- weather: snow by date, snow and rain by field style, and the wind and rain that slow the ball
@@ -61,7 +67,7 @@ export function versus(G) {
   // One attempt at a snap. o: { sit, call (a Macdonald call), pr, pm, ck, fm, mir }
   function sketch(o) {
     const { sit } = o, L = levels[v.level], fm = o.fm ?? (o.call ? pickOf(G.fms, G.fmOdds(sit).map((x, i) => (i === 2 ? x * .5 : x))) : pickOf(G.fms, G.fmOdds(sit)));
-    const npr = G.covOdds(sit, fm), c = o.call && D.calls[o.call], cov = c ? c.cov : COV[+pick(npr)];
+    const npr = v.stars && hasStars() ? __stCalls(G.covOdds(sit, fm), { o: v.stars[v.poss]?.o }) : G.covOdds(sit, fm), c = o.call && D.calls[o.call], cov = c ? c.cov : COV[+pick(npr)];
     const pz = c ? (c.fam === "sim" ? "sim" : c.fam === "blitz" ? "show" : "none") : PZ[+pick(G.pzOdds(sit, cov, fm))];
     let list = o.ck ? [o.ck] : sit.g <= 20 ? G.redPlays.filter((k) => fm === "eleven" || "DS".includes(G.book[k].f)) : fm === "eleven" ? G.plays : G.fits[fm];
     if (!o.ck) {
@@ -69,10 +75,10 @@ export function versus(G) {
       list = list.filter((k) => !recent.includes(G.baseOf(k)) && !(sit.g < 14 && G.book[k].deep) && !(k === "verts" && (cov !== "c2" || sit.down === 4)));
       if (sit.g > 20) { const ok = list.filter((k) => (G.works[k]?.[cov] ?? .3) >= .05); if (ok.length) list = ok; }
     }
-    const ck = list[Math.floor(rnd() * list.length)], pr = o.pr ?? npr;
+    const ck = list[Math.floor(rnd() * list.length)], pr = o.pr ?? npr, seed = Math.floor(rnd() * 1e9), st = o.st ?? (v.stars && hasStars() ? __stSnap(v, { seed, fm, cov }, G.book[ck].r) : undefined);
     return G.flags([{
       i: 0, fm, sit: { ...sit }, cov, pr, pz: cov === "c0" && pz === "sim" && !c ? "show" : pz, force: pz !== "none" ? 1 : 0, pm: o.pm ?? G.pmOdds(sit, npr, fm), ck,
-      diff: L.diff, disg: c ? !!c.rot : rnd() < L.disg, mir: o.mir ?? rnd() < .5, seed: Math.floor(rnd() * 1e9), v: 8, xt: L.xt, fc: 1, sq: 1, sh: 1, vy: 1, cr: 1, rz: 1, bt: 1,
+      diff: L.diff, disg: c ? !!c.rot : rnd() < L.disg, mir: o.mir ?? rnd() < .5, seed, ...(st ? { st } : {}), v: 8, xt: L.xt, fc: 1, sq: 1, sh: 1, vy: 1, cr: 1, rz: 1, bt: 1,
       hz: 1, hk: L.hk, hr: L.hr,
       ...(c ? { dc: o.call, ...(c.cv ? { cv: c.cv } : {}), ...(c.press ? { bz: o.call } : {}), ...(c.rot ? { rt: o.call, lr: .45 + rnd() * .2 } : {}) } : {}),
       ...(["c0", "c1", "c2m"].includes(cov) && rnd() < (c ? .7 : .4) ? { cb: 1 } : {}),
@@ -89,6 +95,8 @@ export function versus(G) {
     if (want && (b.depth < want[0] || b.depth > want[1])) return null;
     if (G.sackAt(P) - b.ideal - b.hw < .19 || b.ideal - b.hw < .45) return null;   // the wind-up has to fit
     const bad = G.check(sn);
+    // A star can be the right throw with a man on him, so for him the site's "he must be wide open" checks do not count.
+    if (b.star && b.a < .6 && P.st) { const x = bad.filter((q) => !/^(best|crowded|gap)/.test(q)); return !x.length ? 0 : x.some((q) => /^(lands|waits|gain|trap)/.test(q)) ? 2 : 1; }
     return !bad.length ? 0 : bad.some((x) => /^(best|crowded|lands|waits|gain|trap)/.test(x)) ? 2 : 1;
   }
   // Tries for `ms`, in one go. `best` carries over so it can be called again to keep looking.
@@ -168,10 +176,12 @@ export function versus(G) {
     clearTimeout(timer); made = null; ai = null;
     v = { level: set.level, len: set.len, you: 0, cpu: 0, q: 1, clk: set.len, poss: "you", stage: "play", d: { g: 70, down: 1, togo: 10 }, used: [], calls: [], hist: [], log: [], mood: rnd() < .15, msg: "", drv: { n: 0, y: 0 },
       st: { you: { c: 0, a: 0, y: 0, td: 0, i: 0, s: 0 }, cpu: { c: 0, a: 0, y: 0, td: 0, i: 0, s: 0 } } };
+    if (hasStars()) { starsReady(); if (set.star.on) { v.stars = { you: __stMine(set.star.o, set.star.d), cpu: set.them }; set.them = __stDraw(); } }
     go();
   }
   function open() { document.activeElement?.blur?.(); start(); }
   function resume() {
+    if (v.stars && !(hasStars() && __stGood(v.stars))) delete v.stars;
     document.activeElement?.blur?.(); clearTimeout(timer); made = null;
     // Left after the ball was gone: the play still counts, so a bad throw cannot be undone.
     if (v.gone) {
@@ -209,7 +219,9 @@ export function versus(G) {
       made = null; clearTimeout(timer);
       const sn = best.sn ?? best.any;
       if (sn.dc) { v.calls.push(sn.dc); if (v.calls.length > 8) v.calls.shift(); }
-      v.quality = best.q; show(sn, "you"); mark(); save();
+      v.quality = best.q; show(sn, "you");
+      if (v.stars && !v.told) { v.told = 1; const s = v.stars.cpu.d; h.chip = `Watch their ${{ corner: "corner", safety: "safety", rusher: "pass rusher", lb: "linebacker" }[s.k]}, ${s.n}`; }
+      mark(); save();
       return;
     }
     // computer ball: it picks its play first, then you pick your defense
@@ -227,7 +239,7 @@ export function versus(G) {
     const base = v.cpuSn, dc = pick(myCalls[id].ids), sit = base.sit;
     const want = band(sit, myCalls[id].mix);
     // Keep the play that is on screen. Give up the depth first, then the exact call.
-    const keep = { sit, ck: base.ck, fm: base.fm, mir: base.mir };
+    const keep = { sit, ck: base.ck, fm: base.fm, mir: base.mir, st: base.st };
     let b = draw({ ...keep, call: dc, want }, 120);
     if (!b.sn) b = draw({ ...keep, call: dc }, 150, b);
     for (const c of Object.keys(myCalls[id].ids)) if (!b.sn && c !== dc) b = draw({ ...keep, call: c }, 100, b);
@@ -236,15 +248,15 @@ export function versus(G) {
     v.stage = "cpu"; show(sn, "cpu"); mark();
     const P = h.P, L = levels[v.level], cov = sn.cov, fit = G.works[sn.ck]?.[cov] ?? .3;
     // The better your call suits the play, the harder his read. A blitz hurries him.
-    const heat = P.pk.fam === "blitz", read = clamp(L.read + .25 * (fit - .4) - (heat ? .06 : 0) + (v.last === id ? .06 : 0), .25, .8);
+    const heat = P.pk.fam === "blitz", star = v.stars?.cpu.o.k, read = clamp(L.read + (star === "qb" ? .04 : 0) + .25 * (fit - .4) - (heat ? .06 : 0) + (v.last === id ? .06 : 0), .25, .8);
     v.last = id;
     const list = P.recs.map((r, i) => ({ r, i })).filter((x) => !x.r.blk), best = list.find((x) => x.r.g === "B"), rest = list.filter((x) => x !== best);
-    const cover = () => pickOf(rest, rest.map((x) => ({ A: 3, C: 1.6, T: .5 })[x.r.g] ?? 1)), roll = rnd();
+    const cover = () => pickOf(rest, rest.map((x) => (({ A: 3, C: 1.6, T: .5 })[x.r.g] ?? 1) * (x.r.star && !x.r.dbl ? 1.5 : 1))), roll = rnd();
     let to, late = 0;
-    if (rnd() < (heat ? .13 : .05)) to = null;                                   // holds it and gets sacked
+    if (rnd() < (heat ? .13 : .05) + (P.beat ? .14 : 0)) to = null;                                   // holds it and gets sacked
     else if (rnd() < .04) { to = cover(); late = .6; }                            // forces it late, often picked off
     else if (roll < read) to = best;
-    else if (roll < read + (1 - read) * .28 && P.ck) to = "dump";
+    else if (roll < read + (1 - read) * (star === "rb" ? .42 : .28) && P.ck) to = "dump";
     else if (roll < read + (1 - read) * .55) { to = best; late = .75 + rnd() * .5; }
     else to = cover();
     const press = !to ? 1e9 : to === "dump" ? 1.7 + rnd() * .9 : to.r.ideal - to.r.hw + late + (rnd() - .4) * .16;
@@ -268,13 +280,14 @@ export function versus(G) {
   function record(e, P, yds) {
     const s = v.st[v.poss], a = P.recs[e.ri];
     if (v.poss === "you") { v.runs = [...(v.runs ?? []), e.run ? 1 : 0].slice(-6); }
+    if (v.stars && hasStars()) __stCount(v, e, P, yds);
     if (e.run) { s.r = (s.r || 0) + 1; s.ry = (s.ry || 0) + yds; if (e.td) s.rtd = (s.rtd || 0) + 1; h.reveal = 0; return; }
     if (typeof __grValue === "function") { s.q = (s.q ?? 0) + __grValue(P, e); s.qn = (s.qn ?? 0) + 1; }
     if (e.kind === "sack") s.s++;
     else { s.a++; if (e.kind === "comp" || e.kind === "check") { s.c++; s.y += yds; if (e.td) s.td++; } if (e.kind === "int") s.i++; }
     if (v.poss === "you") {
       const good = (e.kind === "comp" || e.kind === "check") && (yds >= v.d.togo || yds >= 5);
-      v.hist.push({ good, t: (e.tRel ?? G.sackAt(P)) - (e.hw || 0), air: e.kind === "check" ? 0 : a ? a.depth : 0 }); if (v.hist.length > 8) v.hist.shift();
+      v.hist.push({ good, t: (e.tRel ?? G.sackAt(P)) - (e.hw || 0), air: e.kind === "check" ? 0 : a ? a.depth : 0, ...(e.kind !== "check" && a?.star ? { st: 1 } : {}) }); if (v.hist.length > 8) v.hist.shift();
     }
   }
   function tickClock(used) {
@@ -423,11 +436,23 @@ export function versus(G) {
     else if (e.key === " " || e.key === "Enter") { e.preventDefault(); next(); }
   }, true);
 
-  function seg(J, label, opts, cur, fn) {
-    return J.jsxs("div", { className: "vs-seg", role: "group", "aria-label": label, children: [J.jsx("span", { children: label }),
+  function seg(J, label, opts, cur, fn, more = "") {
+    return J.jsxs("div", { className: "vs-seg" + more, role: "group", "aria-label": label, children: [J.jsx("span", { children: label }),
       J.jsx("div", { children: opts.map(([k, n]) => J.jsx("button", { type: "button", "aria-pressed": k === cur, className: k === "mac" ? "mac" : "", onClick: () => { fn(k); save(); G.render(); }, children: n }, String(k))) })] });
   }
   const wxButton = (J) => J.jsx("button", { type: "button", className: "vs-wx", "aria-pressed": set.weather, onClick: (e) => { if (e.detail) e.currentTarget.blur(); weather(!set.weather); }, children: `Weather: ${set.weather ? "on" : "off"}` });
+  // Two short lists, with one line about the man you picked.
+  function starPick(J) {
+    if (!hasStars()) return null;
+    starsReady(); const x = set.star, t = __stT, list = (o) => Object.entries(o).map(([k, s]) => [k, s.n]);
+    const row = (label, key, from) => { const s = from[x[key]], num = ["accuracy", "release", "speed", "hands", "skill", "power"].filter((q) => s[q]).map((q) => `${q === "skill" ? (key === "o" ? "routes" : "cover") : q} ${s[q]}`).join(", ");
+      return J.jsxs(J.Fragment, { children: [seg(J, label, list(from), x[key], (k) => { set.star = { ...set.star, [key]: k }; }, " vs-star"), J.jsxs("div", { className: "vs-line", children: [`${s.names[0]}. ${s.w}`, J.jsx("small", { children: num[0].toUpperCase() + num.slice(1) })] })] }, key); };
+    return J.jsxs(J.Fragment, { children: [
+      seg(J, "Stars", [[1, "On"], [0, "No stars"]], x.on ? 1 : 0, (k) => { set.star = { ...set.star, on: k }; }),
+      !!x.on && row("Your star on offense", "o", t.off), !!x.on && row("Your star on defense", "d", t.def),
+      !!x.on && J.jsx("div", { className: "vs-line", children: `They have ${set.them.o.n}, ${__stWhat(set.them.o)}, and ${set.them.d.n}, ${__stWhat(set.them.d)}.` }),
+    ] }, "stars");
+  }
   function card(J) {
     const live = v && v.stage !== "over";
     return J.jsxs("article", { className: "gm vs", children: [
@@ -436,6 +461,7 @@ export function versus(G) {
       seg(J, "Defense", Object.entries(levels).map(([k, l]) => [k, l.n]), set.level, (k) => (set.level = k)),
       J.jsx("p", { className: "vs-note", children: levels[set.level].t }),
       seg(J, "Length", [[120, "Short"], [240, "Normal"]], set.len, (k) => (set.len = k)),
+      starPick(J),
       typeof __slSet === "function" && seg(J, "Throwing", [[0, "Tap a receiver"], [1, "Retro Bowl style"]], +!!__slOn, __slSet),
       typeof __slSet === "function" && !!__slOn && __slHelp(J),
       J.jsxs("div", { className: "vs-go", children: [
@@ -465,7 +491,8 @@ export function versus(G) {
       const s = (k) => { const x = v.st[k], q = qbr(k), r = typeof __grRate === "function" ? __grRate(x) : null; return `${q != null ? `QBR ${q.toFixed(1)}. ` : ""}${r != null ? `Passer rating ${r.toFixed(1)}. ` : ""}${x.c}/${x.a}, ${x.y} yards, ${x.td} TD, ${x.i} INT, sacked ${x.s}${x.r ? `. ${x.r} run${x.r === 1 ? "" : "s"}, ${x.ry} yards${x.rtd ? `, ${x.rtd} TD` : ""}` : ""}`; };
       return box(J.jsx("h3", { children: v.you > v.cpu ? `You win, ${v.you}–${v.cpu}` : `The computer wins, ${v.cpu}–${v.you}` }),
         J.jsxs("div", { className: "vs-go", children: [J.jsx("button", { type: "button", className: "btn hot", onClick: () => { set.level = v.level; set.len = v.len; open(); }, children: "Play again" }), J.jsx("button", { type: "button", className: "btn ghost", onClick: leave, children: "Home" })] }),
-        J.jsxs("dl", { children: [J.jsx("dt", { children: "You" }), J.jsx("dd", { children: s("you") }), J.jsx("dt", { children: "Computer" }), J.jsx("dd", { children: s("cpu") })] }),
+        J.jsxs("dl", { children: [J.jsx("dt", { children: "You" }), J.jsx("dd", { children: s("you") }), J.jsx("dt", { children: "Computer" }), J.jsx("dd", { children: s("cpu") }),
+          ...(v.stars && hasStars() ? [v.stars.you.o, v.stars.you.d].flatMap((x) => [J.jsx("dt", { className: "vs-st", children: x.n }, x.n), J.jsx("dd", { children: `${__stLine(x)} (${__stWhat(x)})` }, x.n + "d")]) : [])] }),
         J.jsx("ol", { children: v.log.map((l, i) => J.jsx("li", { children: `${l.q > 4 ? "OT" : `Q${l.q}`} ${who(l.p)}: ${l.what} (${l.s[0]}–${l.s[1]})` }, i)) }));
     }
     if (v.wait) return box(J.jsx("p", { className: "vs-msg", children: v.msg }), nextBtn);
@@ -474,7 +501,7 @@ export function versus(G) {
       return box(J.jsx("p", { className: "vs-msg", children: `Fourth and ${v.d.togo >= g ? "goal" : v.d.togo} at ${g === 50 ? "midfield" : g > 50 ? `your own ${100 - g}` : `their ${g}`}.` }),
         J.jsx("div", { className: "vs-opts", children: [opt("go", "Go for it", 1, `Needs ${v.d.togo} yard${v.d.togo === 1 ? "" : "s"}`), opt("kick", "Field goal", 2, k ? `${g + 17} yards, ${Math.round(k * 100)}% good` : "Too far", !k), opt("punt", "Punt", 3, v.q > 4 ? "Not in overtime" : "Give it back, far away", v.q > 4)] }));
     }
-    if (v.stage === "call") return box(J.jsx("p", { className: "vs-msg", children: `${v.msg ? v.msg + " " : ""}Computer’s ball. Call your defense.` }),
+    if (v.stage === "call") return box(J.jsx("p", { className: "vs-msg", children: [`${v.msg ? v.msg + " " : ""}Computer’s ball. `, !!(v.stars && !v.drv.n && hasStars()) && J.jsx("span", { className: "vs-watch", children: `Watch ${v.stars.cpu.o.n}, their ${__stWhat(v.stars.cpu.o)}. ` }), "Call your defense."] }),
       J.jsx("div", { className: "vs-opts", children: Object.entries(myCalls).map(([k, c], i) => J.jsxs("button", { type: "button", onClick: () => early() || call(k), children: [J.jsxs("b", { children: [c.n, " ", J.jsx("kbd", { children: i + 1 })] }), J.jsx("small", { children: c.t })] }, k)) }),
       J.jsxs("button", { type: "button", className: "vs-skip", onClick: skip, children: ["Skip this drive", J.jsx("kbd", { children: "S" })] }));
     if (v.stage === "cpu") return box(J.jsx("p", { className: "vs-msg", children: `Your call: ${h.P.pk.name}.` }));
@@ -497,6 +524,8 @@ export const versusCss = `
 .vs-seg{display:grid;gap:6px;font-size:12px;color:#c9d6e6}.vs-seg div{display:flex;flex-wrap:wrap;gap:6px}
 .vs-seg button,.vs-wx,.vs-bar .ac button{font-family:inherit;font-weight:600;font-size:13px;line-height:1;white-space:nowrap;padding:9px 11px;border-radius:9px;border:1px solid rgba(255,255,255,.22);background:rgba(255,255,255,.07);color:#fff;cursor:pointer}
 .vs-seg button[aria-pressed=true]{background:#fff;color:#0a1a30;border-color:#fff}.vs-seg button.mac[aria-pressed=true]{background:#7bd13b;border-color:#7bd13b;color:#04203f}
+#root .gm.vs .vs-star div{display:grid;grid-template-columns:repeat(6,1fr);gap:0}#root .gm.vs .vs-star button{grid-column:span 2}#root .gm.vs .vs-star button:nth-child(n+4){grid-column:span 3}#root .gm.vs .vs-star:has(button:nth-child(4):last-child) div{grid-template-columns:repeat(2,1fr)}#root .gm.vs .vs-star:has(button:nth-child(4):last-child) button{grid-column:auto}#root .gm.vs .vs-star button{white-space:normal;padding:4px 2px;line-height:1.15}
+@media (max-width:360px),(max-height:420px){#root .vs-watch{display:none}}.vs-line{font-size:13px;line-height:1.45;margin-top:-4px}.vs-line small{display:block;font-size:12px;opacity:.75}
 .vs-go{display:flex;flex-wrap:wrap;gap:8px}.vs-go .btn,.vs-panel .btn{padding-left:22px;padding-right:22px}.gm.vs .btn.hot{background:#ffd84d;color:#0a1a30}.gm.vs .btn.ghost{color:#fff;border-color:rgba(255,255,255,.4);background:none}
 .vs-bar{display:flex;align-items:center;gap:8px 14px;flex-wrap:wrap;background:#0a1a30;color:#fff;border-radius:12px;padding:8px 12px;margin-bottom:8px;font-size:14px}
 .vs-bar .tm{display:flex;align-items:baseline;gap:7px;opacity:.7;padding-left:12px;position:relative}.vs-bar .tm.on{opacity:1}.vs-bar .tm.on:before{content:"";position:absolute;left:0;top:50%;width:7px;height:7px;margin-top:-3px;border-radius:9px;background:#ffd84d}
