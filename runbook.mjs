@@ -10,7 +10,7 @@ export const backfield = {
   u: { n: "Under center", qb: -1.9, back: -6.8, drop: [[3, 5.3, .95], [5, 6.9, 1.4], [7, 8.2, 1.9]] },
   i: { n: "I formation", qb: -1.9, back: -7.4, drop: [[3, 5.3, .95], [5, 6.9, 1.4], [7, 8.2, 1.9]] },
   // How often each is used: [shotgun, pistol, under center, I]
-  mix: { goal: [10, 10, 38, 42], short: [14, 16, 37, 33], first: [18, 21, 40, 21], normal: [27, 22, 35, 16], long: [48, 22, 25, 5], third: [80, 13, 7, 0] },
+  mix: { goal: [10, 10, 38, 42], short: [14, 16, 37, 33], first: [42, 22, 24, 12], normal: [44, 20, 25, 11], long: [58, 18, 20, 4], third: [80, 13, 7, 0] },
 };
 
 // THE RUNS, all drawn to the right; the other way is a mirror. u is yards to the right of the ball, y yards past the line.
@@ -120,7 +120,7 @@ function __rkCpu(P, roll) {
 function __ruEase(u) { u = Math.min(1, Math.max(0, u)); return u * u * (3 - 2 * u); }
 // Who does what. Everything is worked out toward the play side: u is yards that way from the ball.
 function __ruPlan(P, level, share, call, past = []) {
-  const c = __ru, lv = (__vs.v?.poss === "cpu" ? c.levelsCpu : c.levels)[level] ?? [1, 1]; let r = (P.sn.seed || 1) % 2147483646 + 1; for (let i = 0; i < 5; i++) r = (r * 16807) % 2147483647;
+  const c = __ru, lv = __blRunLv(P, (__vs.v?.poss === "cpu" ? c.levelsCpu : c.levels)[level] ?? [1, 1]); let r = (P.sn.seed || 1) % 2147483646 + 1; for (let i = 0; i < 5; i++) r = (r * 16807) % 2147483647;
   if ((__rk[call.id].who === "jet" || __rk[call.id].who === "around") && !__rkRunner(P, call.s)) call = { id: "oz", s: call.s };
   const b = __rk[call.id], s = call.s, bf = __bfS(P.sn), gun = bf === "g", U = (p) => (p[0] - 26.65) * s, X = (u) => 26.65 + s * u, seen = Math.min(1, past.slice(-4).filter((x) => x === call.id).length * .3);
   const k = { rnd: () => (r = (r * 16807) % 2147483647) / 2147483647, lv, on: 0, st: new Map(), blk: [], tries: 0, spans: new Map(), steer: 0, cut: -9, share, id: call.id, s, play: b, name: __rkName(call), seen, U, X, via: (b.via ?? []).map((v) => [...v]), think: 0, lane: b.aim };
@@ -207,7 +207,7 @@ function __ruStep(t) {
     }
   } else if (!k.done) { if (!G.car) { G.car = b; b.run = { a: [b.p[0], b.p[1]], b: [k.aim, 0], t0: t, t1: 1e9 }; } __ruCarry(P, k, t, dt); }
   else { const u = Math.min(1, Math.max(0, (t - k.done.t) / (k.done.slow ?? .22))), d = k.done; b.p = [d.a[0] + (d.b[0] - d.a[0]) * u, d.a[1] + (d.b[1] - d.a[1]) * u]; }
-  __ruBlocks(P, k, t, dt); __ruChase(P, k, t, dt); __ruRoom(P, k, dt);
+  __blSlant(P, k, t, dt); __ruBlocks(P, k, t, dt); __ruChase(P, k, t, dt); __ruRoom(P, k, dt);
   if (t >= k.mesh) G.bp = [b.p[0] + .35, b.p[1], 1.15, 1, 0];
   else if (k.toss && t >= k.toss) { const a = (k.pit ??= [P.qb.p[0], P.qb.p[1]]), u = (t - k.toss) / (k.mesh - k.toss); G.bp = [a[0] + (b.p[0] - a[0]) * u, a[1] + (b.p[1] - a[1]) * u, 1.1 + .7 * Math.sin(Math.PI * u), 1, 0]; }
   G.camT = Math.max(typeof __slView === "function" && b.p[1] < 6 ? __slView() : 0, Math.min(b.p[1] - 11, Math.max(0, P.g - 12))); G.k = (G.k || 0) + 1;
@@ -278,7 +278,7 @@ function __ruBlocks(P, k, t, dt) {
       // A lineman gets to the side he wants to move his man from; the others get between him and the runner.
       const l = Math.hypot(b[0] - d.p[0], b[1] - d.p[1]) || 1, to = x.deep && !x.pull || x.set ? [d.p[0] + (b[0] - d.p[0]) / l * .6, d.p[1] + (b[1] - d.p[1]) / l * .6] : [d.p[0] - S * Math.sign(x.push[0]) * .45, d.p[1] - .65];
       __ruMove(e, x, [to[0] + m.v[0] * .22, to[1] + m.v[1] * .22], x.sp, dt);
-      if (Math.hypot(d.p[0] - e.p[0], d.p[1] - e.p[1]) < (x.set === 1 || x.lead ? 1.3 : 1.05)) { const h = x.deep ? c.holdDown : c.hold; m.held = x; x.t = t; x.until = t + (h[0] + h[1] * k.rnd()) * k.lv[1] * (1 - .12 * k.seen) + (x.long ?? 0) + (m.eye && m.saw == null ? __ey.shed * m.slow : 0); const s = k.spans; s.get(d) ?? s.set(d, []); s.get(e) ?? s.set(e, []); s.get(d).push([t, 1e9]); s.get(e).push([t, 1e9]); }
+      if (Math.hypot(d.p[0] - e.p[0], d.p[1] - e.p[1]) < (x.set === 1 || x.lead ? 1.3 : 1.05) && !__blHeld(P, d, t)) { const h = x.deep ? c.holdDown : c.hold; m.held = x; x.t = t; x.until = t + (h[0] + h[1] * k.rnd()) * k.lv[1] * __blHold(P, d) * (1 - .12 * k.seen) + (x.long ?? 0) + (m.eye && m.saw == null ? __ey.shed * m.slow : 0); const s = k.spans; s.get(d) ?? s.set(d, []); s.get(e) ?? s.set(e, []); s.get(d).push([t, 1e9]); s.get(e).push([t, 1e9]); }
       else if (t > 3.4 || d.p[1] < p[1] - 2.5) x.off = 1;
       continue;
     }

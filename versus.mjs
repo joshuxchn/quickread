@@ -1,6 +1,7 @@
 // Player vs Computer, the weather switch and the Mike Macdonald defense for QB Dimes.
 // Needs hitch.mjs applied first (it uses the wind-up); goes on after retro.mjs.
 import { macdonald } from "./macdonald.mjs";
+import { fronts, frontsCode } from "./fronts.mjs";
 import { versus, versusCss } from "./versus-game.mjs";
 
 const N = "[\\w$]+";
@@ -69,6 +70,16 @@ export function addVersus(js) {
   edit("lateness", `hold:(${N}),pk:(${N}),sn:(${N}),`, (m) => `hold:${m[3]}.lr&&${m[1]}?${m[3]}.lr:${m[1]},pk:${m[2]},sn:${m[3]},`);
   edit("eyes", `(${N})\\.reads=(${N})\\.cov==="c1"&&`, (m) => `${m[1]}.reads=!!${m[2]}.dc&&!!${m[1]}.eyes||${m[2]}.cov==="c1"&&`);
 
+  // ---- blitz times, stunts and looks (fronts.mjs)
+  edit("rush time", `,w=(\\(e\\.v&&e\\.v>=4&&!s\\?(${N})\\.fam==="blitz"[^;]{10,60}?\\+\\(e\\.xt\\?\\?0\\)),M=`, (m) => `,w=__blClock(e,${m[2]},${m[1]},s),M=`);
+  const posAt = name("a man on his route", `e\\.rb\\.p=e\\.ck\\?(${N})\\(e\\.ck,t-e\\.ck\\.t0\\)`);
+  const pk = name("pressure pack", `hold:[^;]{3,80}?,pk:(${N}),sn:`);
+  edit("front", `rec:(${N}),defs:(${N}),`, (m) => `${m[0]}fr:__blPlan(e,${pk},${m[2]},${m[1]},s),`);
+  edit("rush path", `if\\(s\\.r&&n\\.sn\\.sh\\)\\{`, (m) => `${m[0]}const q=__blAt(e,t,n);if(q){e.p=q;return}`);
+  js = js.replaceAll("e.ol.forEach(s=>s.p=[s.x0,", "e.ol.forEach(s=>s.p=[s.x0+__blOl(s,t,e),");
+  edit("label", `${h}\\.chip=(\`\\$\\{${N}\\[(${N})\\.sk\\]\\}\\$\\{[^\`]*\`)`, (m) => `${H}.chip=${m[2]}.fr?__blSeen(${m[2]}):${m[1]}`);
+  edit("sack words", `if\\(n\\.kind==="sack"&&t\\.pk\\.fam==="blitz"\\)\\{const a=t\\.recs\\.find\\([^;]*?\\);return a\\?\`The blitz got home\\. \\$\\{(${N}\\(a\\.id,t\\.lab\\))\\}`, (m) => `if(n.kind==="sack"&&t.fr){const a=t.recs.find(c=>/^hot/.test(c.route)&&!c.blk),b=__blSack(t,a&&${m[1]});if(b)return b}${m[0]}`);
+
   // ---- weather and the game
   edit("weather", `function ${esc(G.build)}\\(e,t="base"\\)\\{`, (m) => `${m[0]}if(e.wx&&__wxOff)e={...e,wx:0};`);
   // Runs after the catch are shorter in a full game than in the daily five.
@@ -85,7 +96,8 @@ export function addVersus(js) {
 
   const code = `
 var __wxOff;
-const __dc=(${macdonald.toString()})();
+const __fr=(${fronts.toString()})(),__dc=(${macdonald.toString()})(__fr.calls);__dc.fronts=__fr;
+${frontsCode(H, G.sackAt, posAt)}
 for(const [k,c] of Object.entries(__dc.calls)){if(c.press)${T.press}[k]=c.press;if(c.rot)${T.rot}[k]={sk:c.shell,press:c.tight??0,...c.rot}}
 ${T.level}[6]={n:"Mike Macdonald",band:[.06,.24],dis:.75,trap:.8,wm:.75,ck:-.35};
 ${T.vari}.c4m={fam:"c4",n:"Quarters Match",t:"Quarters that turns into man on anyone who runs deep."};
@@ -98,21 +110,23 @@ ${T.beat}.t2n={_:"A safety holds the deep middle and the seams are gone: attack 
 ${T.open}.t2n=${T.open}.t2;
 function __dcSide(v){return id=>v>0?id:({CL:"CR",CR:"CL",FS:"SS",SS:"FS",D0:"D3",D3:"D0",D1:"D2",D2:"D1"}[id]??id)}
 function __dcPack(sn){
-  const c=__dc.calls[sn.dc],fm=sn.fm??"eleven",S=__dcSide(${forms}[fm==="eleven"?${G.book}[sn.ck].f:${formOf}[fm]].H[0]>${mid}?1:-1);
-  return{look:c.look??"base",rush:(c.rush??[]).map(S),drop:Object.keys(c.drop??{}).map(S),hot:null,k:c.k??1,fam:c.fam??"base",name:c.name,dc:sn.dc}
+  const c=__dc.calls[sn.dc],fm=sn.fm??"eleven",S=c.fixed?i=>i:__dcSide(${forms}[fm==="eleven"?${G.book}[sn.ck].f:${formOf}[fm]].H[0]>${mid}?1:-1);
+  return{look:c.look??"base",mac:sn.diff===6||!c.g,rush:(c.rush??[]).map(S),drop:Object.keys(c.drop??{}).map(S),hot:c.hot==="C"?{CL:"X",CR:"Z"}[S(c.rush[0])]:c.hot??null,k:c.k??1,fam:c.fam??"base",name:c.name,dc:sn.dc}
 }
 function __dcJobs(pk,x,v,m,max){
   const c=pk&&pk.dc&&__dc.calls[pk.dc];if(!c)return;
   const S=c.fixed?i=>i:__dcSide(v);
-  x.NB.lab="S";x.NB.pre=[x.NB.pre[0]-v*.6,m(Math.max(x.NB.pre[1],5))];   // a third safety in the slot
+  if(pk.mac)x.NB.lab="S",x.NB.pre=[x.NB.pre[0]-v*.6,m(Math.max(x.NB.pre[1],5))];   // a third safety in the slot
   if(c.look!=="mug")for(const q of [x.W,x.M])if(Math.hypot(q.pre[0]-x.NB.pre[0],q.pre[1]-x.NB.pre[1])<1.6)x.NB.pre[0]=q.pre[0]+v*1.6;
-  if(c.cov==="c2")x.CL.pre[1]=x.CR.pre[1]=m(6.5);                       // same corner depth as his other calls, so it gives nothing away
+  if(c.cov==="c2"&&pk.mac)x.CL.pre[1]=x.CR.pre[1]=m(6.5);                       // same corner depth as his other calls, so it gives nothing away
   for(const id of c.reads??[])x[S(id)].eyes=1;
   for(const [id,q] of Object.entries({...c.role,...c.drop})){
     const d=x[S(id)];
-    if(typeof q!=="string")d.role={z:[${mid}+v*q[0],m(q[1])],zl:q[2]};
+    if(q==="C")d.role={m:{CL:"X",CR:"Z"}[S(c.rush[0])]};
+    else if(typeof q!=="string")d.role={z:[${mid}+v*q[0],m(q[1])],zl:q[2]};
     else if(!(max&&q==="Y"))d.role=q==="rush"?{r:1}:{m:q};
   }
+  for(const [id,q] of Object.entries(c.pre??{}))x[S(id)].pre=[${mid}+v*q[0],m(q[1])];
   if(max&&pk.dc==="man2")x.W.role={z:[${mid}-v*7,m(8)],zl:"Hook"};
 }
 const __vs=(${versus.toString()})({${Object.entries(G).map(([k, v]) => `${k}:${v}`).join(",")},windup:__hitchTime,defense:__dc,setWeather:o=>{__wxOff=o},css:${JSON.stringify(versusCss)}});

@@ -11,7 +11,7 @@ export const fake = {
   },
   match: .07,                                 // for each of your last five runs that looked like this fake, up to three: they step up this much more
   boot: { speed: 5.6, wide: 7.6, end: .6, miss: .55, line: .3, chance: .45 },   // rolling out the other way after the fake: yards a second, how far from the middle, seconds the end on that side is held after the ball is out, how much of the usual loss there is for throwing on the run (he planned it), extra time, how often on plays that suit it but are not marked for it
-  auto: { marked: .95, u: .62, i: .66, p: .5, g: .1 },   // your fake is on from the start this often: on plays made for it, and on others that suit it, by backfield
+  auto: { marked: .95, u: .78, i: .78, p: .65, g: .32 },   // your fake is on from the start this often: on plays made for it, and on others that suit it, by backfield
   line: [.2, .9], blitz: { rookie: .2, other: .12 },                 // more time in the pocket when their front four buy the run, less when they do not; and this share less against a blitz: the line went forward and the back is not there to block him
   bite: 4, side: .45, back: .7,                 // yards a middle linebacker steps up on a normal first down; how much of it he also goes sideways, with the back; and his speed running back while he looks for the ball
   job: { back: 1.1, hook: 1, edge: .8, corner: .4, manLB: .6, manS: .5, slot: .15, tampa: .8, box: .5, deep: .4 },   // share of that, by what a man has to do
@@ -47,7 +47,7 @@ export function addFake(js) {
   // ---- one step of the play
   const step = find("step", `function (${N})\\(e,t,n\\)\\{n\\|\\|\\(e\\.qb\\.p=`)[1];
   edit("quarterback", `(n\\|\\|\\(e\\.qb\\.p=)(\\[${N},__bfY\\(e,t\\)\\])`, (m) => `${m[1]}e.pa?__paQ(e,t):${m[2]}`);
-  edit("line", `(e\\.ol\\.forEach\\((${N})=>\\2\\.p=)\\[\\2\\.x0,(-1-[^\\]]*)\\]\\)(?=,e\\.rb\\.p)`, (m) => `${m[1]}e.pa?__paLine(e,${m[2]},${m[3]},t):[${m[2]}.x0,${m[3]}])`);
+  edit("line", `(e\\.ol\\.forEach\\((${N})=>\\2\\.p=)\\[(\\2\\.x0(?:\\+__blOl\\([^)]*\\))?),(-1-[^\\]]*)\\]\\)(?=,e\\.rb\\.p)`, (m) => `${m[1]}e.pa?__paLine(e,${m[2]},${m[4]},t):[${m[3]},${m[4]}])`);
   edit("back", `e\\.rb\\.p=e\\.ck\\?`, () => `e.rb.p=e.pa&&!e.ck?__paBack(e,t):e.ck?`);
   edit("defenders", `e\\.claim=\\{\\},(e\\.defs\\.forEach\\((${N})=>(${N})\\(\\2,t,e\\)\\))`, (m) => `e.claim={},e.pa&&__paSwap(e,1),${m[1]},e.pa&&__paSwap(e,0)`);
   const move = edit("defender", `function (${N})\\(e,t,n\\)\\{const s=e\\.p,r=e\\.lp;(?=if\\((?:__stDouble\\(e,t,n\\)\\|\\|)?__mvLive)`, (m) => `${m[0]}if(n.pa&&__paDef(e,t,n))return void(e.lp=s);`)[1];
@@ -62,7 +62,7 @@ export function addFake(js) {
   swap("wait", "P.hitch = { sl: 1, i: 0, k, type, t0: G.t, t1: 1e9, w: at - G.t,", "P.hitch = { sl: 1, i: 0, k, type, t0: now, t1: 1e9, w: Math.max(.01, at - now),");
   swap("feet", "if (live && !P.hitch && t > (P.sn.bf ? .3 : .1) &&", "if (live && !P.hitch && t > (P.pa ? __paFree(P) : P.sn.bf ? .3 : .1) &&");
   swap("boot", "if (!k) { if (t < .3 ||", "if (live && P.pa?.boot) { if (wx || wy) P.pa.mine = 1; else if (!P.hitch && !P.pa.mine) [wx, wy] = __paRoll(P, t); }\n  if (!k) { if (t < .3 ||");
-  swap("end on a boot", 'L.how ??= L.edge.get(r) ? "edge" : "inside"; });', 'L.how ??= L.edge.get(r) ? "edge" : "inside"; }); if (P.pa?.boot) __paEnd(P, L);');
+  swap("end on a boot", "  // Who has whom: each blocked man", "  if (P.pa?.boot) __paEnd(P, L);\n  // Who has whom: each blocked man");
   swap("throwing on a boot", "function __pkRun(P) { return P.pkMove ? P.pkMove.u : 0; }", "function __pkRun(P) { return P.pkMove ? P.pkMove.u * (P.pa?.boot && !P.pa.mine ? __pa.boot.miss : 1) : 0; }");
   swap("no drill on a boot", "if (P.scr || G.mode !== \"vs\" || !k", "if (P.pa?.boot && !P.pa.mine && t < $clock(P) + c.drillLate || P.scr || G.mode !== \"vs\" || !k".replace("$clock", "__pg.clock"));
   swap("pocket", "function __pkBase(P, t) { return", "function __pkBase(P, t) { if (P.pa) { const q = __paQ(P, t); return [q[0], q[1] + (P.hitchY || 0)]; } return");
@@ -180,7 +180,7 @@ function __paRoll(P, t) {
 // The end on that side goes down the line after the run, so he is late getting out to the passer.
 function __paEnd(P, L) { for (const [r, e] of L.edge) if (e === -P.pa.s) { L.edge.delete(r); L.free.set(r, Math.max(L.free.get(r), __paTm(P).pull + __pa.boot.end)); } }
 // They fire out low for a beat, a little toward the run, then drop back and pass block.
-function __paLine(P, o, y, t) { const T = __paTm(P), far = T.mesh - .4, out = -1 + .6 * __paEase(t / .3), w = __paEase((t - .6 - far) / .6), x = /g/.test(__bfS(P.sn)) ? 0 : .45 * __paEase(t / .5) * (1 - w); return [o.x0 + P.pa.s * x, out + (y - out) * w]; }
+function __paLine(P, o, y, t) { const T = __paTm(P), far = T.mesh - .4, out = -1 + .6 * __paEase(t / .3), w = __paEase((t - .6 - far) / .6), x = /g/.test(__bfS(P.sn)) ? 0 : .45 * __paEase(t / .5) * (1 - w); return [o.x0 + (typeof __blOl === "function" ? __blOl(o, t, P) : 0) + P.pa.s * x, out + (y - out) * w]; }
 function __paAt(k, t) {
   let i = 0; while (i < k.length - 2 && t > k[i + 1][0]) i++;
   const a = k[i], b = k[i + 1], h = b[0] - a[0], u = __paLim((t - a[0]) / h), v = (j, n) => j <= 0 || j >= k.length - 1 ? 0 : (k[j + 1][n] - k[j - 1][n]) / (k[j + 1][0] - k[j - 1][0]);
