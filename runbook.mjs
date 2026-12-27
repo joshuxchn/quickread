@@ -300,7 +300,7 @@ function __ruKey(P, k, d, m, t, dt) {
 
 // ---- the quarterback runs. Once he is over the line he cannot throw any more.
 function __ruCross(P, t) {
-  if (!P.pkMove || P.qb.p[1] < .05 || P.hitch) { if (P.pkMove) for (const o of P.recs) o.rq = [o.p[0], o.p[1]]; return false; }
+  if (!P.pkMove || P.qb.p[1] < .05 || P.hitch) { if (P.pkMove) for (const o of [...P.recs, P.rb]) o.rq = [o.p[0], o.p[1]]; return false; }
   const G = $game, c = __ru, level = __vs.v?.level ?? "pro", cpu = __vs.v?.poss === "cpu", lv = (cpu ? c.levelsCpu : c.levels)[level] ?? [1, 1], often = cpu ? 0 : (__vs.v?.qr ?? []).reduce((a, x) => a + x, 0) / 6; let r = (P.sn.seed || 1) % 2147483646 + 1; for (let i = 0; i < 5; i++) r = (r * 16807) % 2147483647;
   const k = P.ru = { rnd: () => (r = (r * 16807) % 2147483647) / 2147483647, lv, on: 1, st: new Map(), blk: [], tries: 0, spans: new Map(), steer: 0, cut: -9, share: 0, id: "scramble", s: 1, play: { block: "", aim: 0 }, name: "QB run", seen: 0, U: (p) => p[0] - 26.65, X: (u) => 26.65 + u, via: [], think: 0, lane: 0, who: P.qb, qbr: 1, mesh: t, top: c.qb.top, aim: P.qb.p[0], v: [P.pkMove.vx, P.pkMove.vy], box: __rkBox(P), have: 5 };
   G.ev = { kind: "check", run: 1, qb: 1, scr: 1, tRel: t, at: t, to: [P.qb.p[0], 0], yds: 0, td: false, box: k.box, have: 5, play: "QB run" }; G.phase = "after"; G.tA = t; G.whistle = 1e9; G.car = P.qb; G.aim = null; G.ball = null; G.thr = null; if (typeof __slAim !== "undefined") __slAim = null; P.slCock = null; P.lead = undefined; G.chip = "Running"; k.from = [...P.qb.p];

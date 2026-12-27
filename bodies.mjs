@@ -14,6 +14,7 @@ export function bodies(sp) {
     fs: ["..HHSH.", ".HHHHSH", "HHHHHHH", "HHhKEKE", "HhhMMMM", ".hhKMKM"],
     f: ["..HSH..", ".HHSHH.", "HHHSHHh", "HKEKEKh", "hMMMMMh", ".MKMKM."],
   };
+  const STAR = ["...y...", "..yYy..", "yyYYYyy", "yYYYYYy", ".yYYYy.", ".yYyYy.", "..y.y.."];   // on top of a star player's helmet
   const HATS = ["...RRR..", "..RRRRR.", ".RRRRRRw", "wwwwwww."];
 
   // Everything about one pose. Feet are measured from the spot under his hips, hands from the shoulder they hang on.
@@ -332,6 +333,7 @@ export function bodies(sp) {
     for (const p of front) if (lifted(p)) { arm(p, 0); if (hold && p === hand) ball(); }
     if (hold && behind.includes(hand) && lifted(hand)) ball();
     if (o.hat && hat) art(HATS, hat[0] + (hat[2] ? -1 : 0), hat[1] - 2, hat[2]);
+    if (o.star && hat) art(STAR, hat[0], hat[1] - (o.hat ? 5 : 4), 0);
     const edge = g.map((c, i) => c ? "" : (i % W && g[i - 1]) || (i % W < W - 1 && g[i + 1]) || g[i - W] || g[i + W] ? "o" : ""), h = at(ra.end), t = at(chest);
     const out = g.map((c, i) => c || edge[i]); out.hand = [h[0] - CX, h[1] - FOOT]; out.top = t[1] - 6 - FOOT; return out;
   }

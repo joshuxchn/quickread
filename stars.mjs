@@ -90,7 +90,7 @@ export function addStars(js) {
   put("designed wind-up", "if(w<.02)return;\n  r.hw=w;", "w*=__stArm(sn);if(w<.02)return;\n  r.hw=w;");
   edit("drag wind-up", `const set = (Math\\.max\\(\\.3, run < \\.3[^\\n]*\\));`, (m) => `const set = G.t + (${m[1]} - G.t) * __stArm(P.sn);`);
   put("drag aim", "// Close to the sideline, a receiver can still keep his feet in.", "__stAim(P, to, T, wild);\n  // Close to the sideline, a receiver can still keep his feet in.");
-  put("chasing him", "Math.max(0, late) * __pk.mad; }", "Math.max(0, late) * __pk.mad + (d.star === \"rusher\" ? .8 : 0); }");
+  put("chasing him", "Math.max(0, late) * __pk.mad); }", "Math.max(0, late) * __pk.mad) + (d.star === \"rusher\" ? .8 : 0); }");
   put("scramble drill", "const deep = g[1] > 40;", "const deep = g[1] > 40, run = c.run * __stFast(r);");
   put("scramble drill speed", ": c.run, w = l > .1 ? [x / l * Math.min(pace, c.run), y / l * Math.min(pace, c.run)]", ": run, w = l > .1 ? [x / l * Math.min(pace, run), y / l * Math.min(pace, run)]");
   // ---- words
@@ -288,18 +288,8 @@ function __stBadges(list, high) {
   }
   C.restore();
 }
-// Without a tag: a star on the grass beside his feet.
-function __stFeet() {
-  const P = __stShow(); if (!P) return;
-  for (const e of [P.std, P.qb.star ? P.qb : P.rb.star ? P.rb : P.rec[P.st.id]]) {
-    if (!e || P.stOn?.has(e)) continue;
-    const p = $proj(e.p[0], e.p[1], 0); if (p[3] < 1) continue; const u = Math.max(1, __rbPx(p[2]) / $dpr * .6);
-    // Beside his feet, on the free side. Over his head when somebody's tag is in the way, so it never sits on another man's name.
-    const k = __rbPx(p[2]) / $dpr, side = e === P.qb && $game.phase !== "live" && P.rb.p[0] > e.p[0] ? -1 : 1;
-    const at = [[side * 8 * k, -1], [-side * 8 * k, -1], [0, -19 * k]].map((q) => [p[0] + q[0], p[1] + q[1]]).find((q) => !P.stTags?.some((t) => Math.abs(t[0] - q[0]) < t[2] && Math.abs(t[1] - q[1]) < t[3]));
-    if (at) __stMark(at[0], at[1], u);
-  }
-  P.stOn = P.stTags = null;
+// The men themselves wear the star on their helmets (retro.mjs, bodies.mjs): it stays with them and never lies on somebody else.
+function __stFeet() { const P = __stShow(); if (P) P.stOn = P.stTags = null;
 }
 function __stHelp(J) {
   return J.jsxs("details", { className: "fold", children: [J.jsx("summary", { children: "Stars" }), J.jsx("p", { children: "In Player vs Computer each team has two star players, one on offense and one on defense. You pick yours. The computer gets two new ones every game. A small gold star marks them." }), J.jsx("p", { children: "They are faster, stronger or surer than the rest. The defense knows it: it can put its best corner or a second man on your star. When it does, somebody else has more room." })] }, "stars");

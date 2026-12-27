@@ -210,12 +210,12 @@ function __rbPlayer(e, P, foot, tint, hat, x, y) {
   const lab = e.k === "rec" ? P.jer[e.id] : e.k === "rb" ? "RB" : e.k === "qb" ? "QB" : !off && e.lab !== "DL" ? e.lab : "";
   const pal = {
     H: hel, h: __rbShade(hel, .8), S: trim, J: jer, j: __rbShade(jer, .78), N: num, P: pants, p: __rbShade(pants, .8), K: skin[0], k: skin[1],
-    C: sock, c: __rbShade(sock, .78), B: "#17191d", M: "#a4abb4", E: "#121212", F: "#8a4a22", f: "#5f2f12", L: "#ffffff", o: "rgba(12,28,16,.8)", R: "#d42a2f", w: "#ffffff",
+    C: sock, c: __rbShade(sock, .78), B: "#17191d", M: "#a4abb4", E: "#121212", F: "#8a4a22", f: "#5f2f12", L: "#ffffff", o: "rgba(12,28,16,.8)", R: "#d42a2f", w: "#ffffff", Y: "#f2c230", y: "#3a2c08",
   };
   const pre = ["pre", "intro", "motion"].includes(G.phase) || (G.phase === "replay" && T < .03), over = !pre && !["live", "flight"].includes(G.phase) && (G.phase !== "replay" || T >= (G.tA ?? 1e9));
   const body = __bdPlay(e, P, s, T, wall, pose, n, hold, ball, pre, over); s.now = body;
-  const look = [+hat, lab, jer, hel, num, trim, sock, skin[0]].join();
-  const big = line ? 1 : 0, pic = __rbPic(["bd", body.p, body.n, body.yaw, body.eyes, JSON.stringify(body.m), +ball, big, look].join(), __rb.W, __rb.HT, () => __bd.raster(body.p, body.n, body.yaw, body.eyes, { num: lab, hat, big, ball: e.k === "qb" || ball }, body.m), pal);
+  const star = G.mode === "vs" && e.star ? 1 : 0, look = [+hat, star, lab, jer, hel, num, trim, sock, skin[0]].join();
+  const big = line ? 1 : 0, pic = __rbPic(["bd", body.p, body.n, body.yaw, body.eyes, JSON.stringify(body.m), +ball, big, look].join(), __rb.W, __rb.HT, () => __bd.raster(body.p, body.n, body.yaw, body.eyes, { num: lab, hat, star, big, ball: e.k === "qb" || ball }, body.m), pal);
   if (body.p === "throw" && body.n > 2) s.hand = pic.hand;
   s.palm = body.p === "grab" && body.n < 2 || body.m.reach || body.p === "dive" ? pic.hand : null;
   const px = s.px = __rbPx($proj(x, y, 0)[2], s.px), u = px / $dpr, low = body.p === "down" || (body.p === "dive" || body.p === "lay") && body.n > 1;
