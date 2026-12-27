@@ -5,11 +5,11 @@ import { addPassbook } from "./passbook.mjs";
 export const movement = {
   rec: { top: 9.5, te: 8.9, rb: 8.6, a: 15, react: .12 },                    // yards a second, yards a second squared, seconds
   def: { top: { DL: 6, LB: 8.4, S: 9.4, CB: 9.4 }, a: { DL: 11, LB: 13.5, S: 15, CB: 15.5 }, react: { DL: .4, LB: .27, S: .3, CB: .24 } },
-  level: { rookie: 1.4, pro: 1, allpro: 1.05, mac: 1.05 },                     // reaction times are multiplied by this
+  level: { rookie: 1.4, pro: 1, allpro: 1.02, mac: 1.05 },                     // reaction times are multiplied by this
   hard: { rookie: -.08, pro: -.03, allpro: 0, mac: 0 },                    // added to a defender's part in a contested catch
   // The secondary on the harder levels. close: how much tighter he plays his man (share of the gap); zone: the same for a man in zone with a receiver near him; a, pull, top: how fast he gets back to him after a cut;
   // lay: how often he dives and swats a ball he can only just reach; from how far (yards); two: how often it is knocked away when two of them get to a long ball.
-  skill: { allpro: { close: .4, zone: .28, a: 26, pull: .16, top: 9.7, lay: .34, reach: 2, two: .42 }, mac: { close: .6, zone: .42, a: 31, pull: .13, top: 9.9, lay: .5, reach: 2.3, two: .58 } },
+  skill: { allpro: { close: .28, zone: .18, a: 24, pull: .18, top: 9.6, lay: .26, reach: 1.8, two: .34 }, mac: { close: .6, zone: .42, a: 31, pull: .13, top: 9.9, lay: .5, reach: 2.3, two: .58 } },
   yours: { react: { rookie: 1.1, pro: 1.25, allpro: 1.45, mac: 1.65 }, chase: { rookie: .98, pro: .96, allpro: .94, mac: .92 }, hard: { rookie: .06, pro: 0, allpro: -.06, mac: -.1 } },   // your defense, when the computer has the ball
   body: .6,                                                                  // two men cannot stand on the same spot: a defender plays the ball from this far off
   deep: .28,                                                                 // deep men read a high, long ball this much later
