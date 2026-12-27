@@ -52,3 +52,11 @@ In 8 simulated games per level, a player who makes the right read 60% of the tim
 After the new pass book, the blitzes and the defenders' eyes came together, Macdonald and All-Pro had become much harder than any one of them made them (1.1 to 1.6 points a drive for Macdonald). Both were eased: slower reactions (`level` in `movement.mjs` and `eyes.mjs`) and a bit more time and longer openings (`xt` and `hk` in `versus-game.mjs`). Points a drive for a simulated player who mixes runs and passes: Pro 2.9 (197 drives), All-Pro 2.0 (146), Macdonald 1.8 (197). Before the parts were joined: Pro 3.2 to 3.8, All-Pro 2.2 to 2.4, Macdonald 2.2 to 2.4. Give or take 0.3.
 
 Counted again with a fresh simulator, which waits for the signs of a fake and makes the computer's motion. Ordinary player (60% right man, about 28% runs, throws mostly on time), points a drive: Rookie 5.2 (246 drives), Pro 3.9 (251), All-Pro 3.6 (330), Macdonald 2.8 (183). All-Pro had come out as hard as Macdonald (2.9), so its secondary got a little easier (`skill.allpro` and `level` in `movement.mjs`). The computer against random calls: 1.7, 2.3, 3.1 and 3.8 (about 155 drives each). One standard error is about 0.2 to 0.3. The simulated player is on time, so he is sacked only about 3% of the time; a slower player is sacked more.
+
+## The buttons before the snap
+
+- Six: Motion, Run, Play fake, Audible, Max protect, Snap. One row, or three over three on small screens.
+- Max protect (P) is one button. Dark means it is on, and a second press takes it off. In the other modes the site's own two buttons stay.
+- After an audible, a fake or Max protect everybody walks to his new spot, half a second for most. A snap, a run or motion pressed meanwhile waits until they are there.
+- On phones Next snap comes first after a play and the words are below it.
+- How to play has a part about these buttons. It is open during a game.

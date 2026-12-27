@@ -28,6 +28,7 @@ export function addRuns(js) {
   const edit = (what, src, fn) => { const m = find(what, src); js = js.slice(0, m.index) + fn(m) + js.slice(m.index + m[0].length); };
   const H = find("state", `const (${N})=\\{screen:"home",mode:"daily"`)[1], h = esc(H);
   const [, keep, whistle] = find("step end", `(${N})\\(\\),${h}\\.phase==="after"&&${N}>=${h}\\.whistle&&(${N})\\.whistle\\(\\)\\}`);
+  const prot = find("protection", `function (${N})\\(e\\)\\{if\\(${h}\\.phase!=="pre"\\|\\|${h}\\.prot===e\\|\\|`)[1];
   const cheer = find("crowd", `(${N})\\("them",\\.35\\),`)[1];
   edit("step", `__hitchTick\\(t\\);`, (m) => `if(__ruStep(t))return;${m[0]}`);
   // Words and points: a run is not graded like a throw.
@@ -42,6 +43,9 @@ export function addRuns(js) {
   edit("buttons", `(children:\\["Motion ",(${N})\\.jsx\\("kbd",\\{"aria-hidden":"true",children:"M"\\}\\)\\]\\}\\),)`, (m) => `${m[1]}e.mode==="vs"&&__ruButtons(__ruJ=${m[2]}),`);
   edit("key list", `\\[\\[\\["M"\\],"Motion"\\],\\.\\.\\.${h}\\.mode==="vs"\\?\\[\\]`, (m) => m[0].slice(0, -2) + `[[["H"],"Run the ball"],[["Q"],"Audible"]]`);
 
+  edit("help", `(${N})\\.jsxs\\("details",\\{className:"fold",children:\\[\\1\\.jsxs\\("summary",\\{children:\\["New to football\\? "`, (m) => `__ruHelp(${m[1]}),${m[0]}`);
+  edit("help, first line", `className:"h-lede",children:("You’re the quarterback for five plays a day\\. Same five for everyone\\.")`, (m) => `className:"h-lede",children:${H}.mode==="vs"&&${H}.screen==="game"?"You’re the quarterback for a full game.":${m[1]}`);
+
   // Where the quarterback and the back stand, and the drop (runbook.mjs).
   edit("back's spot", `(=${N}\\?\\?)(\\[(${N})\\+(${N})\\*2\\.9,-5\\])(?=,${N}=\\{k:"rb",side:"off")`, (m) => `${m[1]}__bfAt(e,${m[3]}+${m[4]}*2.9,-5)`);
   edit("passer's spot", `(\\{k:"qb",side:"off",p:\\[${N},)-5\\]`, (m) => `${m[1]}__bfQ(e)]`);
@@ -53,7 +57,7 @@ export function addRuns(js) {
   edit("wind-up depth", `q=\\[26\\.65,-5-1\\.6\\*\\(1-\\(1-Math\\.min\\(1,t/\\.45\\)\\)\\*\\*3\\)\\]`, () => `q=[26.65,__bfCurve(sn,__bfFor(sn,r.ideal),t)]`);
   edit("wind-up under center", `const w=__hitchTime\\(P,i,type\\);\\s*if\\(w<\\.02\\)return false;`, () => `const w=Math.max(__hitchTime(P,i,type),__bfPlant(P,${H}.t));if(w<.02)return false;`);
 
-  const code = `\nvar __ruJ;const __rr={get rec(){return ${keep}},get end(){return ${whistle}},get cheer(){return ${cheer}}};\nconst __ru=${JSON.stringify(run)},__bf=${JSON.stringify(backfield)},__rk=${JSON.stringify(runBook)},__ey=${JSON.stringify(eyes)};\n${[helpers, engine, sight].map((f) => f.toString().replace(/^function \w+\(\) \{\n|\n\}$/g, "")).join("\n").replace(/\$(rec|end|cheer)\b/g, "__rr.$1").replace(/\$(game|hike|draw|route)\b/g, "__sg.$1")}\n`;
+  const code = `\nvar __ruJ;const __rr={get rec(){return ${keep}},get end(){return ${whistle}},get cheer(){return ${cheer}},get protect(){return ${prot}}};\nconst __ru=${JSON.stringify(run)},__bf=${JSON.stringify(backfield)},__rk=${JSON.stringify(runBook)},__ey=${JSON.stringify(eyes)};\n${[helpers, engine, sight].map((f) => f.toString().replace(/^function \w+\(\) \{\n|\n\}$/g, "")).join("\n").replace(/\$(rec|end|cheer|protect)\b/g, "__rr.$1").replace(/\$(game|hike|draw|route)\b/g, "__sg.$1")}\n`;
   const end = js.lastIndexOf("export{");
   return js.slice(0, end) + code + js.slice(end);
 }
@@ -67,8 +71,8 @@ function __ruTheirs() { return $game.mode === "vs" && __vs.v?.poss === "cpu"; } 
 function __ruMine() { const G = $game; return G.mode === "vs" && G.screen === "game" && G.phase === "pre" && __vs.v?.poss === "you" && ["play", "go4"].includes(__vs.v.stage) && !!G.P; }
 function __ruCan() { return __ruMine() && $game.P.look !== "empty" && !$game.P.ru && !$game.P.ruCall; }
 function __ruGo() {
-  if (!__ruCan()) return;
-  __ruOpen = null; __ruSettle(); const G = $game, v = __vs.v, last = (v.runs ?? []).slice(-6), c = __rkNow(G.P); if (!c) return;
+  if (!__ruCan() || __ruSoon(__ruGo)) return;
+  __ruOpen = null; const G = $game, v = __vs.v, last = (v.runs ?? []).slice(-6), c = __rkNow(G.P); if (!c) return;
   G.P.ruCall = { ...c, share: last.reduce((a, b) => a + b, 0) / Math.max(4, last.length), past: v.rl ?? [] }; __ruHike();
 }
 // Defenders he has to mind: everybody not on the ground. Blocked ones only count up close.
@@ -171,8 +175,8 @@ function __ruGrade(P, e) {
 }
 function __ruSay(P, e) {
   const saw = __eySay(P, e); if (e.scr) return `${__ruYards(e)}. ${saw || "You ran it yourself. Man coverage is the time for it: their backs are turned."}${matchMedia("(pointer:coarse)").matches ? "" : " Slide with S before somebody hits you."}`;
-  const n = e.box ?? 6, b = e.have ?? 5, many = `They had ${n} men up close and you had ${b} to block them: ` + (n <= b ? "enough, so a run made sense." : "more than you could block."), k = e.id && __rk[e.id];
-  return `${k ? `${e.play}. ${k.t}. ` : ""}${e.td ? "He took it all the way." : e.yds >= P.need ? `${__ruYards(e)}, and a first down.` : `${__ruYards(e)}.`} ${saw}${many}${typeof __blRunSay === "function" ? __blRunSay(P) : ""}`;
+  const n = e.box ?? 6, b = e.have ?? 5;
+  return `${saw}${n <= b ? `They had ${n} men up close and you had ${b} to block them, so a run made sense.` : `They had ${n} men up close and you could only block ${b}.`}${typeof __blRunSay === "function" ? __blRunSay(P) : ""}`;
 }
 function __ruCard(J, P, e) {
   return J.jsxs("div", { className: "card res", children: [
@@ -197,23 +201,29 @@ function __ruAudible() { if (!__ruMine() || $game.P.ru) return; __ruOpen = __ruS
 // The open group of the list. A run you pick is the one H gives you.
 function __ruList() { return __vs.audibles(); }
 let __ruSlide = 0, __ruSet = null;
-// A snap, a handoff or motion does not wait for them: everybody is on his spot at once.
-function __ruSettle() { if (!__ruSet) return; ++__ruSlide; if ($game.P === __ruSet.P) for (const [e, , b] of __ruSet.set) e.p = [b[0], b[1]]; __ruSet = null; }
+// A snap or a run pressed while they still walk (mostly half a second) happens when everybody is on his spot. Motion waits too, in motion.mjs.
+function __ruSoon(fn) { if (!__ruSet || __ruSet.P !== $game.P || !__ruMine()) return false; __ruSet.then = fn; return true; }
 function __ruPick(i) {
-  const G = $game, was = G.P; if (!__ruMine()) return;
+  if (!__ruMine()) return; const at = __ruAt();
   const it = __ruList()[i]; if (__vs.group === "run") { if (it) { __ruOpen = null; __vs.audible(i); $draw(); } return; }
   if (it?.on) { __ruOpen = null; $draw(); return; }   // the play you already have: just close the list
   if (!__vs.audible(i)) return;
-  // Everybody walks to his new spot.
-  const P = G.P, set = [...P.recs, ...P.defs, P.rb].map((e, n) => { const o = [...was.recs, ...was.defs, was.rb][n]; return [e, [o.p[0], o.p[1]], [e.p[0], e.p[1]]]; }), t0 = performance.now(), id = ++__ruSlide; __ruSet = { P, set };
-  const go = () => {
-    if (id !== __ruSlide || $game.P !== P || $game.phase !== "pre") return;
-    const u = Math.min(1, (performance.now() - t0) / 550), w = u * u * (3 - 2 * u);
-    for (const [e, a, b] of set) e.p = [a[0] + (b[0] - a[0]) * w, a[1] + (b[1] - a[1]) * w];
-    if (u < 1) requestAnimationFrame(go); else __ruSet = null;
-  };
   __ruOpen = null;   // the list covers the players
-  go(); $draw();
+  __ruWalk(at); $draw();
+}
+// Everybody walks from where he stood (at) to his new spot.
+function __ruAt() { const P = $game.P; return [...P.recs, ...P.defs, P.rb].map((e) => e && [e.p[0], e.p[1]]); }
+function __ruWalk(at) {
+  const P = $game.P, set = [...P.recs, ...P.defs, P.rb].map((e, n) => [e, at[n], e && [e.p[0], e.p[1]]]).filter(([e, a]) => e && a), id = ++__ruSlide, t0 = performance.now();
+  if (!set.some(([, a, b]) => Math.hypot(a[0] - b[0], a[1] - b[1]) > .03)) { const f = __ruSet?.then; __ruSet = null; f && f(); return; } __ruSet = { P, set, then: __ruSet?.then };
+  const ms = Math.min(2000, Math.max(500, 70 * Math.max(...set.map(([, a, b]) => Math.hypot(a[0] - b[0], a[1] - b[1])))));   // a long way takes longer
+  const go = () => {
+    if (id !== __ruSlide) return; if ($game.P !== P || !["pre", "motion"].includes($game.phase)) { __ruSet = null; return; }
+    const u = Math.min(1, (performance.now() - t0) / ms), w = u * u * (3 - 2 * u);
+    for (const [e, a, b] of set) e.p = [a[0] + (b[0] - a[0]) * w, a[1] + (b[1] - a[1]) * w];
+    if (u < 1) return void requestAnimationFrame(go); const then = __ruSet?.then; __ruSet = null; then && then();
+  };
+  go();
 }
 // Groups in the menu: Quick, Deep, Screen and Run.
 function __ruTab(x) { const l = __vs.groups(), i = l.findIndex((g) => g.k === __vs.group); __vs.audibles(typeof x === "string" ? x : l[(i + x + l.length) % l.length].k); $draw(); }
@@ -244,15 +254,30 @@ function __ruTake(J) {
   const G = $game, P = G.P; if (G.mode !== "vs" || G.phase !== "live" || !P || P.ru || P.hitch || P.goRun || !__pkCan()) return null;
   return J.jsx("button", { type: "button", className: "btn ghost ru-go", onPointerDown: (e) => { e.stopPropagation(); if (G.phase === "live" && G.P === P && !P.hitch) { P.goRun = 1; $draw(); } }, children: "Run" }, "rugo");
 }
+// One button instead of the site's Base and Max protect pair: dark when they stay in.
+function __ruProtCan() { const G = $game, wait = typeof __moMay === "function" && __moMay(); return (G.phase === "pre" || wait) && (G.prot === "max" || G.P.look !== "empty"); }
+function __ruProt() { const G = $game, go = () => { const at = __ruAt(); $protect(G.prot === "max" ? "base" : "max"); __ruWalk(at); $draw(); }; if (!__ruProtCan()) return; typeof __moWait === "function" && __moWait(go, "Protection") || go(); }
 function __ruButtons(J) {
   if (!__ruMine() && $game.phase !== "motion") return null;
   const wait = typeof __moMay === "function" && __moMay(), off = !__ruCan() && !(wait && $game.P.look !== "empty"), kbd = (k) => J.jsx("kbd", { "aria-hidden": "true", children: k }), list = __ruShown() ? __ruList() : null, now = off || !__ruCan() ? null : __rkNow();
   return J.jsxs(J.Fragment, { children: [
     J.jsxs("button", { type: "button", className: "btn ghost ru-hand", "data-run": now ? __rkName(now) : void 0, disabled: off, title: $game.P?.look === "empty" ? "No running back on this play" : now ? __rk[now.id].t : void 0, "aria-keyshortcuts": "H", onClick: (e) => { e.currentTarget.blur(); wait && __moWait(__ruGo, "Run") || __ruGo(); }, children: ["Run ", kbd("H")] }),
     J.jsxs("button", { type: "button", className: "btn ghost ru-aud", disabled: $game.phase !== "pre" && !wait, "aria-expanded": __ruShown(), "aria-keyshortcuts": "Q", onClick: (e) => { e.currentTarget.blur(); wait && __moWait(__ruAudible, "Audible") || __ruAudible(); }, children: ["Audible ", kbd("Q")] }),
+    J.jsxs("button", { type: "button", className: "btn ghost pr-b", disabled: !__ruProtCan(), "aria-pressed": $game.prot === "max", title: "The tight end and the back stay in to block", "aria-keyshortcuts": "P", onClick: (e) => { e.currentTarget.blur(); __ruProt(); }, children: ["Max protect ", kbd("P")] }),
     now && !list && J.jsx("p", { className: "ru-now", children: `Run: ${__rkName(now)}` }),
     list && J.jsx("div", { className: "ru-menu", role: "group", "aria-label": "Change the play", children: [J.jsxs("div", { className: "ru-tabs", role: "tablist", "aria-label": "Kind of play", children: [...__vs.groups().map((g) => J.jsx("button", { type: "button", role: "tab", "aria-selected": g.k === __vs.group, onClick: (e) => { if (e.detail) e.currentTarget.blur(); __ruTab(g.k); }, children: g.n }, g.k)), kbd("E")] }, "tabs"), ...list.map((x, i) => J.jsxs("button", { type: "button", "aria-pressed": x.on, className: x.on ? "on" : "", onClick: (e) => { if (e.detail) e.currentTarget.blur(); __ruPick(i); }, children: [__ruArt(J, x.art), J.jsxs("b", { children: [J.jsx("span", { children: x.n }), kbd(i + 1)] }), J.jsx("small", { children: x.t })] }, x.ck))] }),
   ] });
+}
+function __ruHelp(J) {
+  const li = (b, t) => J.jsxs("li", { children: [J.jsx("b", { children: b }), " " + t] }, b);
+  return J.jsxs("details", { className: "fold", open: $game.mode === "vs" && $game.screen === "game", children: [J.jsxs("summary", { children: ["Player vs Computer ", J.jsx("span", { children: "the buttons" })] }), J.jsx("ul", { className: "h-list", children: [
+    li("Motion.", "Some of your men move. If defenders go along it’s man, if they stay it’s zone. Press again for another."),
+    li("Run.", "Hands the ball off right away. The line above the buttons names the run. Drag, or A and D, to steer."),
+    li("Play fake.", "Fakes that run first. It pulls the linebackers up, but you throw later."),
+    li("Audible.", "Other plays for the men on the field: quick, deep, screens and runs."),
+    li("Max protect.", "The tight end and the back stay in to block. More time, fewer men to throw to."),
+    li("Their ball.", "Pick a defense and watch, or skip the drive."),
+  ] })] }, "vshelp");
 }
 // The list sits between the field and the buttons and the field makes room, so it never covers a player. On a phone held upright it opens under the buttons.
 const __ruCss = "#root .ctrl .pre{flex-wrap:wrap}html.qfs #root .ctrl .pre>.btn{white-space:nowrap;padding-left:8px;padding-right:8px}.ru-now{flex:1 1 100%;order:-1;margin:0;text-align:center;font-size:13px;line-height:1.2;opacity:.85}.ru-go{display:none}@media (pointer:coarse){.ru-go{display:block;margin:4px auto 0;min-width:120px;align-self:center;touch-action:none}}@media (max-height:480px){#root .ctrl .pre .ru-now{display:none}.ru-hand::after{content:attr(data-run);display:block;font-size:10px;line-height:1.1;opacity:.85}}.ru-menu{flex:1 1 100%;order:-1;box-sizing:border-box;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:0 6px}.ru-menu>button{display:grid;grid-row:span 3;grid-template-rows:auto auto 1fr;grid-template-rows:subgrid;gap:4px;align-items:start;text-align:left;font:inherit;border:0;border-radius:0;padding:8px 10px;cursor:pointer;background:var(--soft);color:var(--ink)}.ru-menu b{display:flex;justify-content:space-between;gap:4px;font-size:13px;line-height:1.25}.ru-menu kbd{flex:none;align-self:start;margin:0!important}.ru-menu small{font-size:12px;line-height:1.2}.ru-art{width:100%;height:auto;max-height:92px;display:block}.ru-menu>button.on{background:var(--ink);color:var(--bg)}.ru-tabs{grid-column:1/-1;display:flex;align-items:center;gap:4px;padding-bottom:6px}.ru-tabs button{font:inherit;font-size:13px;line-height:1;border:0;border-radius:0;padding:8px 12px;min-height:32px;cursor:pointer;background:none;color:var(--ink);opacity:.65}.ru-tabs button[aria-selected=true]{background:var(--soft);opacity:1;box-shadow:inset 0 -2px var(--ink)}.ru-tabs kbd{align-self:center}"
@@ -265,6 +290,13 @@ const __ruCss = "#root .ctrl .pre{flex-wrap:wrap}html.qfs #root .ctrl .pre>.btn{
   + "@media (max-width:400px) and (max-height:600px){.ru-menu .ru-art{height:30px}.ru-menu b{line-height:1.12}.ru-tabs button{min-height:28px;padding:6px 12px}html:not(.qfs) #root .stage:has(.vs-opts) .screen{width:calc(100% + 28px);max-height:calc(100vh - 384px)}#root .ctrl:has(.whistle){margin-top:4px;padding-top:0}#root .whistle{gap:8px 10px!important;margin-top:0;padding-top:0}#root .whistle .wcoach{margin:0!important;font-size:14px}}"
   + "@media (max-width:760px) and (min-height:481px){html.qfs #root .stage:has(.ru-menu){--strip:424px}html.qfs #root .stage>.ctrl:has(.ru-menu){max-height:none}html.qfs .ru-menu{order:9}}"
   + "@media (max-height:480px){#root .ctrl .pre>.btn{padding-left:4px;padding-right:4px;font-size:14px;white-space:nowrap;min-width:max-content}.ru-menu{order:9;grid-template-columns:auto repeat(5,minmax(0,1fr))}.ru-tabs{grid-column:1;grid-row:1/span 3;flex-direction:column;align-items:stretch;gap:0;padding:0}.ru-tabs button{min-height:0;flex:1 1 0;padding:0 10px;text-align:left}.ru-tabs kbd{display:none}.ru-menu>button{padding:4px 8px}.ru-menu small{display:none}.ru-menu b{font-size:12px}.ru-menu .ru-art{height:54px}html.qfs #root .stage:has(.ru-menu){--strip:122px}html.qfs #root .stage>.ctrl:has(.ru-menu){flex-wrap:wrap;max-height:none}html.qfs #root .stage>.ctrl .pre:has(.ru-menu){flex:1 1 100%;max-width:none;order:-2}#root .stage>.ctrl:has(.ru-menu) .prot,#root .ctrl .pre:has(.ru-menu)>.btn{display:none}}"
+  // On a phone "Next snap" comes first and the words below it, so a long text never pushes it off the screen.
+  + "@media (max-width:640px) and (min-height:481px){html.vs #root .whistle{display:flex;flex-direction:column;align-items:stretch}html.vs #root .whistle .wbtn{order:-1}html.vs #root .whistle .wsum{flex-wrap:nowrap;gap:8px}html.vs #root .whistle .wtag{flex:1 1 0;min-width:0}html.vs #root .whistle .wsum .lnk{white-space:nowrap;padding-inline:0}}"
+  + "@media (max-width:374px){html.vs #root .whistle .wtag{display:none}}"
+  + "@media (max-width:640px){html.vs #root .throws b{font-size:clamp(11px,3.5vw,17px)!important;letter-spacing:-.3px}html.vs #root .throws small{font-size:11px;line-height:1.1;white-space:normal;overflow:visible}html.vs #root .throws button{padding-left:2px;padding-right:2px}}"
+  // Six buttons: one row where there is room, else three over three.
+  + "html.vs #root .ctrl .prot{display:none!important}#root .ctrl .pre>.pr-b[aria-pressed=true]{background:var(--ink)!important;color:var(--bg)!important;border-color:var(--ink)!important}#root .ctrl .pre>.pr-b[aria-pressed=true] kbd{color:inherit;border-color:currentColor}"
+  + "@media (max-width:1100px) and (min-height:481px){html.vs #root .ctrl .pre:has(.pr-b):not(:has(.ru-menu)){display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}html.vs #root .ctrl .pre:has(.pr-b):not(:has(.ru-menu))>.btn{min-height:46px;font-size:clamp(12px,3.7vw,14px)!important}html.vs #root .ctrl .pre>.ru-now{grid-column:1/-1}#root .ctrl .pre:has(.ru-menu)>:is(.pr-b,.pa-b){display:none}}";
 if (typeof document !== "undefined" && document.head) {
   const css = document.createElement("style");
   css.textContent = __ruCss;
@@ -272,7 +304,7 @@ if (typeof document !== "undefined" && document.head) {
   window.addEventListener("keydown", (e) => {
     if (e.repeat || e.metaKey || e.ctrlKey || e.altKey || !__ruMine() || e.target?.closest?.("input,textarea,select") || document.querySelector("[role=dialog],.modal")) return;
     const k = e.key.toLowerCase(), eat = () => { e.preventDefault(); e.stopImmediatePropagation(); };
-    if (k === "h") { eat(); __ruGo(); } else if (k === "q") { eat(); __ruAudible(); }
+    if (k === "h") { eat(); __ruGo(); } else if (k === "q") { eat(); __ruAudible(); } else if (k === "p") { eat(); __ruProt(); }
     else if (k === "e" && __ruShown()) { eat(); __ruTab(1); }
     else if (__ruShown() && /^[1-5]$/.test(k)) { eat(); __ruPick(+k - 1); } else if (__ruShown() && k === "escape") { eat(); __ruOpen = null; $draw(); }
   }, true);

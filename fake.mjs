@@ -283,8 +283,8 @@ function __paTick(t) {
 function __paCan() { return __ruMine() && !$game.P.ru && __paReady($game.snaps[$game.i]) && !!$game.P.rb && Math.abs($game.P.rb.p0[0] - 26.65) <= 6; }
 function __paFlip() {
   const G = $game; if (!__paCan()) return;
-  __ruSettle(); const sn = G.snaps[G.i], prot = G.prot, chip = G.chip; sn.paNo = sn.pa ? 1 : undefined; sn.pa = sn.pa ? undefined : { ...__paNew(sn, 0, __paBk?.[sn.ck]?.boot), me: 1 };
-  G.prot = " "; $prot(prot || "base"); G.chip = chip; $draw();
+  const at = __ruAt(), sn = G.snaps[G.i], prot = G.prot, chip = G.chip; sn.paNo = sn.pa ? 1 : undefined; sn.pa = sn.pa ? undefined : { ...__paNew(sn, 0, __paBk?.[sn.ck]?.boot), me: 1 };
+  G.prot = " "; $prot(prot || "base"); G.chip = chip; __ruWalk(at); $draw();
 }
 function __paNote() { const p = $game.P?.pa; return p ? `Pass: fake first${p.boot ? `, then roll ${p.s > 0 ? "left" : "right"}` : ""}. ` : ""; }
 function __paButton(J, kbd) {
@@ -298,7 +298,7 @@ function __paSay(P, e, cpu) {
   const place = (r) => { const x = r.path[r.path.length - 1][0], y = r.depth; return y >= 18 ? "deep" : Math.abs(x - 26.65) < 13 ? "the middle" : "the outside"; };
   if (step < .9) {
     if (e.kind === "sack" && blitz) return `${start}${them === "Your" ? "Your blitz" : "They blitzed and"} did not care about the fake.`;
-    return start + (k.why === "long" ? `Nobody ${cpu ? "fell for" : "bought"} it on ${["", "", "", "third", "fourth"][P.sit.down] || "a"} and ${P.sit.togo > 6 ? "long" : P.sit.togo}.` : k.why === "late" ? `Nobody ${cpu ? "fell for" : "bought"} it. ${cpu ? "They" : "You"} had to throw.` : !lbs.length ? (blitz ? `${cpu ? "Your" : "Their"} linebackers were blitzing, so nobody was left to fool.` : P.defs.some((d) => d.lab === "LB" && d.role.m) ? `${cpu ? "You were" : "They were"} in man coverage, so ${cpu ? "your" : "their"} linebackers watched their men, not the fake.` : `${them} linebackers never moved.`) : `${them} linebackers barely moved.`);
+    return start + (k.why === "long" ? `Nobody fell for it on ${["", "", "", "third", "fourth"][P.sit.down] || "a"} and ${P.sit.togo > 6 ? "long" : P.sit.togo}.` : k.why === "late" ? `Nobody fell for it. ${cpu ? "They" : "You"} had to throw.` : !lbs.length ? (blitz ? `${cpu ? "Your" : "Their"} linebackers were blitzing, so nobody was left to fool.` : P.defs.some((d) => d.lab === "LB" && d.role.m) ? `${cpu ? "You were" : "They were"} in man coverage, so ${cpu ? "your" : "their"} linebackers watched their men, not the fake.` : `${them} linebackers never moved.`) : `${them} linebackers barely moved.`);
   }
   if (e.kind === "sack") return `${start}${them} linebackers bit, but ${blitz ? "the blitz got there first" : "it took too long"}.`;
   const got = e.kind === "comp" || e.kind === "check", b = P.recs.findIndex((r) => r.g === "B");

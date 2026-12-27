@@ -23,7 +23,7 @@ Press it as often as you like. Each press gives something else that fits your pl
 - **Back out:** nobody helps the five linemen, so there is a little less time. You cannot hand off or use Max protect. Back in gives both back.
 - **The rules:** several men may move together, but then everybody stands still for a full second before the snap. That counts for small steps too, like a man stepping up to the line. Each side always has one man on the line.
 - **Nobody bumps into anybody:** every path is checked first. Men who cross pass in front of or behind each other, and around the quarterback.
-- **Too early?** Snap, Hand off, Audible or Protection pressed while they move happens as soon as they are set.
+- **Too early?** Snap, Run, Play fake, Audible or Max protect pressed while they move happens as soon as they are set.
 - **Audibles** keep the new spots if they fit the new play. If not, everybody lines up the normal way, the running back too.
 - **The computer** sends somebody on about half of its passes and then reads the defense from the new spots.
 - The daily five keeps the old motion: one man across and back.

@@ -92,7 +92,7 @@ html:not(.qfs) #root .coach,#root .side .coach{padding:0!important}
 #root .vs-bar .ac button{background:none!important;color:$quiet!important;border:0!important;padding:0 6px;min-height:32px}#root .vs-bar .lv,#root .vs-bar .lv.mac{color:$quiet;opacity:1;font-size:13px}
 html.vs #root .top .exit,html.vs #root .top .tally{display:none!important}
 #root .vs-panel>div{background:none;color:$ink;padding:10px 0;margin:0}#root .vs-panel h3{color:$ink}#root .vs-panel ol{color:$quiet}#root .vs-panel p b{color:inherit}
-#root .vs-opts{gap:8px}#root .vs-opts button{background:$block!important;color:$ink!important;border:0!important;font-size:15px}#root .vs-opts button:hover:not(:disabled){background:$ink!important;color:$page!important}#root .vs-opts button:hover small{color:inherit}#root .vs-opts small{color:$quiet;font-size:13px}#root .vs-panel .vs-skip{color:$quiet}
+#root .vs-opts{gap:8px}#root .vs-opts button{background:$block!important;color:$ink!important;border:0!important;font-size:15px}@media (hover:hover){#root .vs-opts button:hover:not(:disabled){background:$ink!important;color:$page!important}#root .vs-opts button:hover:not(:disabled) small{color:inherit}}#root .vs-opts small{color:$quiet;font-size:13px}#root .vs-panel .vs-skip{color:$quiet}
 
 /* beside the field */
 #root .side{gap:0}#root .side .card{background:none;border:0;padding:0;font-size:14px}
