@@ -28,6 +28,7 @@ Measured from the official web version (Poki, December 2026). It is a GameMaker 
 - Farther players are smaller, but art pixels always cover whole screen pixels, so they stay crisp.
 - Dives and break-ups in different styles: see [PLAYS.md](PLAYS.md).
 - The field, crowd and ball are pixelated to match.
+- A thrown ball flies as a spiral: its nose follows the flight, the laces roll across and round the back, about 5.5 turns a second (7 for a bullet; real ones are nearer 10, which would only flicker). Knocked down, it tumbles.
 
 ## Files
 

@@ -235,11 +235,17 @@ function __rbBall(b) {
   if (p[3] < 1) return;
   if (__bdInHand(T)) return;   // still in his hand
   for (const o of [__bdHand(T), __bdMeet(T)]) { p[0] += o[0]; p[1] += o[1]; }
-  const px = __rbPx(p[2]), was = __rbBall.p, dx = was ? p[0] - was[0] : 0, dy = was ? p[1] - was[1] : 0;
-  if (Math.hypot(dx, dy) > .5 && Math.hypot(dx, dy) < 60) __rbBall.a = Math.atan2(dy, dx);
-  if (!was || Math.hypot(dx, dy) > .5) __rbBall.p = p;
-  const dir = ((Math.round((__rbBall.a ?? -Math.PI / 2) / (Math.PI / 8)) % 8) + 8) % 8, spin = Math.floor(T * (G.P?.sl ? 10 : 14)) % 4;
-  const pic = __rbPic("ball" + dir + spin, __rb.BALL, __rb.BALL, () => __rb.rasterBall(dir, spin), { F: "#9a5428", f: "#6b3514", L: "#ffffff", o: "rgba(12,28,16,.85)" });
+  // A spiral: the nose points along the flight, over the top and down again, while the ball turns about its long axis.
+  const px = __rbPx(p[2]), was = __rbBall.p, step = was ? [b[0] - was[0], b[1] - was[1], b[2] - was[2]] : [0, 0, 0], far = Math.hypot(...step), air = G.ball;
+  if (far > .04 && far < 6 && T > __rbBall.t) __rbBall.v = step.map((q) => q / far);
+  else if (__rbBall.of !== air && air?.to) { const f = air.from, x = air.to[0] - f[0], y = air.to[1] - f[1], l = Math.hypot(x, y) || 1; __rbBall.v = [x / l, y / l, .25]; }
+  if (!was || far > .04) { __rbBall.p = [b[0], b[1], b[2]]; __rbBall.t = T; } __rbBall.of = air;
+  const v = __rbBall.v ?? [0, 1, 0], A = $proj(b[0], b[1], b[2] + __rbLift), B = $proj(b[0] + v[0] * .3, b[1] + v[1] * .3, b[2] + v[2] * .3 + __rbLift), C = $proj(b[0] + .3, b[1], b[2] + __rbLift);
+  const long = Math.hypot(B[0] - A[0], B[1] - A[1]) / (Math.hypot(C[0] - A[0], C[1] - A[1]) || 1), len = long > .85 ? 2 : long > .5 ? 1 : 0;
+  // Knocked down, it tumbles end over end instead.
+  const nose = Math.atan2(B[1] - A[1], B[0] - A[0]) + (drop ? drop * 9 : 0), dir = ((Math.round(nose / (Math.PI / 16)) % 32) + 32) % 32;
+  const turns = G.P?.sl?.sl?.bullet || G.ev?.tc === "bullet" ? 7 : 5.5, spin = drop ? 0 : Math.floor(((T * turns) % 1 + 1) % 1 * __rb.SPIN);
+  const pic = __rbPic("ball" + dir + "." + spin + "." + len, __rb.BALL, __rb.BALL, () => __rb.rasterBall(dir, spin, len), { F: "#9a5428", f: "#6b3514", l: "#b9703c", L: "#ffffff", o: "rgba(12,28,16,.85)" });
   // In the air: a dark spot right below the ball and a thin dotted line up to it show where it is and how high.
   if (G.phase === "flight" || G.phase === "replay" && !after) {
     const gx = __rbPx(g[2]); __rbShadow(g[0], g[1], gx, 4); __rbShadow(g[0], g[1], gx, 3);
@@ -247,7 +253,7 @@ function __rbBall(b) {
     for (let y = g[1] - u * 3; y > p[1] + 5 * px / $dpr; y -= u * 4) $ctx.fillRect(g[0] - u / 2, y - u, u, u * 2);
     $ctx.restore();
   } else __rbShadow(g[0], g[1], px, 3);
-  __rbBlit(pic, p[0], p[1], px, 5, 5);
+  __rbBlit(pic, p[0], p[1], px, 7, 7);
 }
 
 // Redraw the finished field in big square pixels.

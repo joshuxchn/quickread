@@ -14,16 +14,23 @@ export function sprites() {
     layout: 4, tip: 4, scoop: 4, toe: 4, onehand: 5, swat: 4, rip: 3, hit: 3, wave: 2, give: 2, take: 1 };
   const FPS = { run: 8, reach: 8, ready: 2, block: 4, aim: 6, jump: 8, dive: 8, fall: 3, point: 4, td: 4, onehand: 8, wave: 5 };
 
-  // Ball in the air: 8 directions, 4 frames of spiral.
-  function rasterBall(dir, spin) {
-    const n = 11, m = 5, g = new Array(n * n).fill(""), a = dir * Math.PI / 8, c = Math.cos(a), s = Math.sin(a);
+  // Ball in the air: 32 directions its nose can point, 12 steps of one full turn about its long axis, and 3 lengths,
+  // because a ball flying away from you looks shorter. The laces roll across the side you see and then go round the back.
+  const BALL = 15, SPIN = 12;
+  function rasterBall(dir, spin, len = 2) {
+    const n = BALL, m = 7, g = new Array(n * n).fill(""), a = dir * Math.PI / 16, c = Math.cos(a), s = Math.sin(a);
+    const L = [3.7, 4.3, 4.9][len], R = 2.45, turn = spin * 2 * Math.PI / SPIN;
     for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) {
-      const u = (x - m) * c + (y - m) * s, v = -(x - m) * s + (y - m) * c;
-      if ((u / 4.2) ** 2 + (v / 2.5) ** 2 > 1) continue;
-      const lace = spin < 3 && Math.abs(v - (spin - 1) * 1.3) < .55 && Math.abs(u) < 1.8;
-      g[y * n + x] = lace || (Math.abs(Math.abs(u) - 2.9) < .5 && Math.abs(v) < 1.6 && spin % 2 === 0) ? "L" : v > .9 ? "f" : "F";
+      const u = (x - m) * c + (y - m) * s, v = -(x - m) * s + (y - m) * c, k = 1 - (u / L) ** 2; if (k <= 0) continue;
+      const r = R * k ** .72; if (Math.abs(v) > r + .15) continue;   // pointed at both ends
+      // Where this pixel sits around the ball: 0 is the side facing us. The laces are at `turn`.
+      const at = Math.asin(Math.max(-1, Math.min(1, v / r))), off = Math.atan2(Math.sin(at - turn), Math.cos(at - turn)), w = .62 / Math.max(1, r);
+      if (Math.abs(u) < L * .4 && Math.abs(off) < w) g[y * n + x] = "L";
+      else if (Math.abs(Math.abs(u) - L * .66) < .5) g[y * n + x] = "L";   // stripes near both ends, all the way round, so it never blinks
+      else if (Math.abs(u) < L * .8 && [1, 2, 3].some((q) => { const z = at - turn - q * Math.PI / 2; return Math.abs(Math.atan2(Math.sin(z), Math.cos(z))) < w; })) g[y * n + x] = "f";   // the other three seams
+      else g[y * n + x] = (x - m) * .5 + (y - m) > 1.2 ? "f" : (x - m) * .5 + (y - m) < -1.5 ? "l" : "F";
     }
     return g.map((c, i) => c || ((i % n && g[i - 1]) || (i % n < n - 1 && g[i + 1]) || g[i - n] || g[i + n] ? "o" : ""));
   }
-  return { FONT, W, HT, CX, FOOT, FRAMES, FPS, rasterBall, BALL: 11 };
+  return { FONT, W, HT, CX, FOOT, FRAMES, FPS, rasterBall, BALL, SPIN };
 }

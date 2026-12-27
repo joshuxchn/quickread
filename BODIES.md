@@ -8,7 +8,7 @@ How sure each fact is: **measured** (a study or league data), **coached** (what 
 
 | Real football | In the game |
 | --- | --- |
-| Measured: a jog at 2.2 yd/s takes 0.75 s for two steps. A sprinter at 11 yd/s takes about 0.43 s, with steps up to 2.14 m. | Steps are driven by distance covered, so a planted foot stays put. Faster means longer steps, then quicker ones. |
+| Measured: a jog at 2.2 yd/s takes 0.75 s for two steps. A sprinter at 11 yd/s takes about 0.43 s, with steps up to 2.14 m. | Steps follow distance covered, but about 40% slower than real legs and never more than 1.25 full strides a second (`__bdLegs`), because true speed looked jittery at this size. Feet slide a little as a result. Faster means longer steps, then quicker ones. |
 | Measured: runners start leaning far forward and are nearly upright after about 16 steps. | Lean is deepest while speeding up and fades. |
 | Estimate: arms swing front to back, against the legs, elbows bent about 90 degrees. | Elbows go straight back, never out like wings. |
 | Measured: a hard 90 degree cut keeps the outside foot down 0.31 s, about a foot wide of the body, and loses 28% of speed. | A cut plants the outside foot wide and drops the hips. A stop is short steps with the feet in front. |
