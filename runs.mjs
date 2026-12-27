@@ -43,6 +43,9 @@ export function addRuns(js) {
   edit("buttons", `(children:\\["Motion ",(${N})\\.jsx\\("kbd",\\{"aria-hidden":"true",children:"M"\\}\\)\\]\\}\\),)`, (m) => `${m[1]}e.mode==="vs"&&__ruButtons(__ruJ=${m[2]}),`);
   edit("key list", `\\[\\[\\["M"\\],"Motion"\\],\\.\\.\\.${h}\\.mode==="vs"\\?\\[\\]`, (m) => m[0].slice(0, -2) + `[[["H"],"Run the ball"],[["Q"],"Audible"]]`);
 
+  edit("help", `(${N})\\.jsxs\\("details",\\{className:"fold",children:\\[\\1\\.jsxs\\("summary",\\{children:\\["New to football\\? "`, (m) => `__ruHelp(${m[1]}),${m[0]}`);
+  edit("help, first line", `className:"h-lede",children:("You’re the quarterback for five plays a day\\. Same five for everyone\\.")`, (m) => `className:"h-lede",children:${H}.mode==="vs"&&${H}.screen==="game"?"You’re the quarterback for a full game.":${m[1]}`);
+
   // Where the quarterback and the back stand, and the drop (runbook.mjs).
   edit("back's spot", `(=${N}\\?\\?)(\\[(${N})\\+(${N})\\*2\\.9,-5\\])(?=,${N}=\\{k:"rb",side:"off")`, (m) => `${m[1]}__bfAt(e,${m[3]}+${m[4]}*2.9,-5)`);
   edit("passer's spot", `(\\{k:"qb",side:"off",p:\\[${N},)-5\\]`, (m) => `${m[1]}__bfQ(e)]`);
@@ -172,8 +175,8 @@ function __ruGrade(P, e) {
 }
 function __ruSay(P, e) {
   const saw = __eySay(P, e); if (e.scr) return `${__ruYards(e)}. ${saw || "You ran it yourself. Man coverage is the time for it: their backs are turned."}${matchMedia("(pointer:coarse)").matches ? "" : " Slide with S before somebody hits you."}`;
-  const n = e.box ?? 6, b = e.have ?? 5, many = `They had ${n} men up close and you had ${b} to block them: ` + (n <= b ? "enough, so a run made sense." : "more than you could block."), k = e.id && __rk[e.id];
-  return `${k ? `${e.play}. ${k.t}. ` : ""}${e.td ? "He took it all the way." : e.yds >= P.need ? `${__ruYards(e)}, and a first down.` : `${__ruYards(e)}.`} ${saw}${many}${typeof __blRunSay === "function" ? __blRunSay(P) : ""}`;
+  const n = e.box ?? 6, b = e.have ?? 5;
+  return `${saw}${n <= b ? `They had ${n} men up close and you had ${b} to block them, so a run made sense.` : `They had ${n} men up close and you could only block ${b}.`}${typeof __blRunSay === "function" ? __blRunSay(P) : ""}`;
 }
 function __ruCard(J, P, e) {
   return J.jsxs("div", { className: "card res", children: [
@@ -259,6 +262,17 @@ function __ruButtons(J) {
     list && J.jsx("div", { className: "ru-menu", role: "group", "aria-label": "Change the play", children: [J.jsxs("div", { className: "ru-tabs", role: "tablist", "aria-label": "Kind of play", children: [...__vs.groups().map((g) => J.jsx("button", { type: "button", role: "tab", "aria-selected": g.k === __vs.group, onClick: (e) => { if (e.detail) e.currentTarget.blur(); __ruTab(g.k); }, children: g.n }, g.k)), kbd("E")] }, "tabs"), ...list.map((x, i) => J.jsxs("button", { type: "button", "aria-pressed": x.on, className: x.on ? "on" : "", onClick: (e) => { if (e.detail) e.currentTarget.blur(); __ruPick(i); }, children: [__ruArt(J, x.art), J.jsxs("b", { children: [J.jsx("span", { children: x.n }), kbd(i + 1)] }), J.jsx("small", { children: x.t })] }, x.ck))] }),
   ] });
 }
+function __ruHelp(J) {
+  const li = (b, t) => J.jsxs("li", { children: [J.jsx("b", { children: b }), " " + t] }, b);
+  return J.jsxs("details", { className: "fold", open: $game.mode === "vs" && $game.screen === "game", children: [J.jsxs("summary", { children: ["Player vs Computer ", J.jsx("span", { children: "the buttons" })] }), J.jsx("ul", { className: "h-list", children: [
+    li("Motion.", "Some of your men move. If defenders go along it’s man, if they stay it’s zone. Press again for another."),
+    li("Run.", "Hands the ball off right away. The line above the buttons names the run. Drag, or A and D, to steer."),
+    li("Play fake.", "Fakes that run first. It pulls the linebackers up, but you throw later."),
+    li("Audible.", "Other plays for the men on the field: quick, deep, screens and runs."),
+    li("Max protect.", "The tight end and the back stay in to block. More time, fewer men to throw to."),
+    li("Their ball.", "Pick a defense and watch, or skip the drive."),
+  ] })] }, "vshelp");
+}
 // The list sits between the field and the buttons and the field makes room, so it never covers a player. On a phone held upright it opens under the buttons.
 const __ruCss = "#root .ctrl .pre{flex-wrap:wrap}html.qfs #root .ctrl .pre>.btn{white-space:nowrap;padding-left:8px;padding-right:8px}.ru-now{flex:1 1 100%;order:-1;margin:0;text-align:center;font-size:13px;line-height:1.2;opacity:.85}.ru-go{display:none}@media (pointer:coarse){.ru-go{display:block;margin:4px auto 0;min-width:120px;align-self:center;touch-action:none}}@media (max-height:480px){#root .ctrl .pre .ru-now{display:none}.ru-hand::after{content:attr(data-run);display:block;font-size:10px;line-height:1.1;opacity:.85}}.ru-menu{flex:1 1 100%;order:-1;box-sizing:border-box;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:0 6px}.ru-menu>button{display:grid;grid-row:span 3;grid-template-rows:auto auto 1fr;grid-template-rows:subgrid;gap:4px;align-items:start;text-align:left;font:inherit;border:0;border-radius:0;padding:8px 10px;cursor:pointer;background:var(--soft);color:var(--ink)}.ru-menu b{display:flex;justify-content:space-between;gap:4px;font-size:13px;line-height:1.25}.ru-menu kbd{flex:none;align-self:start;margin:0!important}.ru-menu small{font-size:12px;line-height:1.2}.ru-art{width:100%;height:auto;max-height:92px;display:block}.ru-menu>button.on{background:var(--ink);color:var(--bg)}.ru-tabs{grid-column:1/-1;display:flex;align-items:center;gap:4px;padding-bottom:6px}.ru-tabs button{font:inherit;font-size:13px;line-height:1;border:0;border-radius:0;padding:8px 12px;min-height:32px;cursor:pointer;background:none;color:var(--ink);opacity:.65}.ru-tabs button[aria-selected=true]{background:var(--soft);opacity:1;box-shadow:inset 0 -2px var(--ink)}.ru-tabs kbd{align-self:center}"
   + "@media (hover:hover){.ru-menu>button:not(.on):hover{outline:2px solid var(--ink);outline-offset:-2px}}"
@@ -270,6 +284,8 @@ const __ruCss = "#root .ctrl .pre{flex-wrap:wrap}html.qfs #root .ctrl .pre>.btn{
   + "@media (max-width:400px) and (max-height:600px){.ru-menu .ru-art{height:30px}.ru-menu b{line-height:1.12}.ru-tabs button{min-height:28px;padding:6px 12px}html:not(.qfs) #root .stage:has(.vs-opts) .screen{width:calc(100% + 28px);max-height:calc(100vh - 384px)}#root .ctrl:has(.whistle){margin-top:4px;padding-top:0}#root .whistle{gap:8px 10px!important;margin-top:0;padding-top:0}#root .whistle .wcoach{margin:0!important;font-size:14px}}"
   + "@media (max-width:760px) and (min-height:481px){html.qfs #root .stage:has(.ru-menu){--strip:424px}html.qfs #root .stage>.ctrl:has(.ru-menu){max-height:none}html.qfs .ru-menu{order:9}}"
   + "@media (max-height:480px){#root .ctrl .pre>.btn{padding-left:4px;padding-right:4px;font-size:14px;white-space:nowrap;min-width:max-content}.ru-menu{order:9;grid-template-columns:auto repeat(5,minmax(0,1fr))}.ru-tabs{grid-column:1;grid-row:1/span 3;flex-direction:column;align-items:stretch;gap:0;padding:0}.ru-tabs button{min-height:0;flex:1 1 0;padding:0 10px;text-align:left}.ru-tabs kbd{display:none}.ru-menu>button{padding:4px 8px}.ru-menu small{display:none}.ru-menu b{font-size:12px}.ru-menu .ru-art{height:54px}html.qfs #root .stage:has(.ru-menu){--strip:122px}html.qfs #root .stage>.ctrl:has(.ru-menu){flex-wrap:wrap;max-height:none}html.qfs #root .stage>.ctrl .pre:has(.ru-menu){flex:1 1 100%;max-width:none;order:-2}#root .stage>.ctrl:has(.ru-menu) .prot,#root .ctrl .pre:has(.ru-menu)>.btn{display:none}}"
+  // On a phone "Next snap" comes first and the words below it, so a long text never pushes it off the screen.
+  + "@media (max-width:640px) and (min-height:481px){html.vs #root .whistle{display:flex;flex-direction:column;align-items:stretch}html.vs #root .whistle .wbtn{order:-1}html.vs #root .whistle .wsum{flex-wrap:nowrap;gap:8px}html.vs #root .whistle .wtag{flex:1 1 0;min-width:0}html.vs #root .whistle .wsum .lnk{white-space:nowrap;padding-inline:0}}"
   // Six buttons: one row where there is room, else three over three.
   + "html.vs #root .ctrl .prot{display:none!important}#root .ctrl .pre>.pr-b[aria-pressed=true]{background:var(--ink)!important;color:var(--bg)!important;border-color:var(--ink)!important}#root .ctrl .pre>.pr-b[aria-pressed=true] kbd{color:inherit;border-color:currentColor}"
   + "@media (max-width:1100px) and (min-height:481px){html.vs #root .ctrl .pre:has(.pr-b):not(:has(.ru-menu)){display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}html.vs #root .ctrl .pre:has(.pr-b):not(:has(.ru-menu))>.btn{min-height:46px;font-size:clamp(12px,3.7vw,14px)!important}html.vs #root .ctrl .pre>.ru-now{grid-column:1/-1}#root .ctrl .pre:has(.ru-menu)>:is(.pr-b,.pa-b){display:none}}";

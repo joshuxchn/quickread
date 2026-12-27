@@ -588,7 +588,7 @@ export const versusCss = `
 .vs-opts button{text-align:left;display:grid;align-content:start;gap:4px;padding:11px 12px;border-radius:10px;border:1px solid rgba(255,255,255,.22);background:rgba(255,255,255,.08);color:#fff;font-family:inherit;font-size:14px;cursor:pointer}
 .vs-opts button:hover:not(:disabled){background:rgba(255,255,255,.17)}.vs-opts button:disabled{opacity:.45;cursor:default}.vs-opts small{color:#c9d6e6;font-size:12px;line-height:1.35}
 .vs-panel .vs-skip{justify-self:start;background:none;border:0;color:#c9d6e6;text-decoration:underline;font:inherit;font-size:13px;cursor:pointer;padding:4px 0}
-.vs-skips{display:flex;flex-wrap:wrap;justify-content:space-between;gap:2px 18px}.vs-panel .btn{justify-self:start}.vs-panel .btn.ghost{color:#fff;border-color:rgba(255,255,255,.4);background:none}
+.vs-skips{display:flex;flex-wrap:wrap;justify-content:space-between;gap:2px 10px}.vs-panel .btn{justify-self:start}.vs-panel .btn.ghost{color:#fff;border-color:rgba(255,255,255,.4);background:none}
 .vs-panel button:focus-visible,.vs-seg button:focus-visible,.vs-wx:focus-visible,.vs-bar button:focus-visible{outline:2px solid #ffd84d;outline-offset:2px}
 html.vs .tally,html.vs .top .lvl,html.vs .screen .sit,html.vs #hint-what{display:none!important}
 html.vs-cpu .ctrl,html.vs-cpu .side,html.vs-cpu .stage .hint,html.vs-cpu .howthrow{display:none!important}

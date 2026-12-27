@@ -20,6 +20,9 @@ export function addFullScreen(js) {
   edit("grade link", `className:"lnk",onClick:(${N}),children:"See the grade"`, (m) => `className:"lnk",onClick:()=>{if(!__fsOn)return ${m[1]}();__fsSet(false);setTimeout(${m[1]},120)},children:__sg.game.ev?.run?"See the play":"See the grade"`);
   // On a wide, low field the end of the play could scroll the view far past the spot. Never let it pass the spot.
   edit("view after the play", `camT=(${N})\\?(${N})\\(\\1\\[1\\],3,80,Math\\.max\\(0,(${N})\\.P\\.g-12\\)\\)`, (m) => `camT=${m[1]}?${m[2]}(${m[1]}[1],3,80,Math.max(0,Math.min(${m[3]}.P.g-12,${m[1]}[1]-3)))`);
+  // Against the computer the words over a player ("Corner swatted it") stay inside the picture on a narrow screen.
+  const W = find("picture width", `\\+${N}/2<(${N})-4&&\\(${N}=${N},${N}=${N}\\[1\\]\\+12`)[1];
+  edit("words over a player", `\\.translate\\((${N}),(${N})\\)(?=,.{0,160}?roundRect\\(-(${N})/2,-30,\\3,28,14\\))`, (m) => `.translate(${H}.mode==="vs"?Math.max(${m[3]}/2+4,Math.min(${W}-${m[3]}/2-4,${m[1]})):${m[1]},${m[2]})`);
   // The daily had no way out until all five throws were done.
   edit("leave button", `(${N})\\.mode!=="daily"&&\\1\\.screen==="game"&&\\(\\1\\.phase!=="done"\\|\\|\\1\\.mode==="mesh"\\)`, (m) => m[0].slice(m[0].indexOf("&&") + 2));
   edit("leave label", `("Leave the drive":(${N})\\.mode===)"mesh"\\?"Leave"`, (m) => `${m[1]}"mesh"||${m[2]}.mode==="daily"?"Leave"`);
@@ -73,7 +76,7 @@ html.qfs.vs #root .stage>.ctrl .pre{max-width:900px}
 @media (min-width:1101px) and (min-height:481px){html.qfs.vs:not(.vs-cpu) #root .stage:not(:has(.ru-menu)){--strip:92px}}
 @media (max-width:1100px) and (min-height:481px){html.qfs.vs:not(.vs-cpu):is([data-ph=pre],[data-ph=live]) #root .stage:not(:has(.ru-menu)){--strip:136px}}
 @media (max-width:374px) and (min-height:481px){html.qfs.vs:not(.vs-cpu):is([data-ph=pre],[data-ph=live]) #root .stage:not(:has(.ru-menu)){--strip:152px}}
-@media (max-width:760px) and (min-height:481px){html.qfs[data-ph=dead]:not(.vs-cpu) #root .stage>.vs-panel:not(:has(.vs-opts,.vs-go)){top:48px;left:8px;width:calc(100% - 64px);transform:none}html.qfs[data-ph=dead]:not(.vs-cpu) #root .stage>.vs-panel:not(:has(.vs-opts,.vs-go))>div{padding:6px 10px;font-size:12px;line-height:1.3}}
+@media (max-width:760px) and (min-height:481px){html.qfs[data-ph=dead]:not(.vs-cpu) #root .stage>.vs-panel:not(:has(.vs-opts,.vs-go)){top:60px;left:8px;width:calc(100% - 64px);transform:none}html.qfs[data-ph=dead]:not(.vs-cpu) #root .stage>.vs-panel:not(:has(.vs-opts,.vs-go))>div{padding:6px 10px;font-size:12px;line-height:1.3}}
 @media (max-height:480px) and (min-width:641px){html:not(.qfs) #root .game .stage:has(.whistle):has(.vs-panel) .screen{max-height:calc(100vh - 188px);min-height:160px}html:not(.qfs) #root .stage:has(.whistle)>.vs-panel>div{padding:6px 0 0;font-size:12px;line-height:1.25}}
 `;
 
