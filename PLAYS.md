@@ -146,6 +146,7 @@ If you call the same play again and again, its first look is covered better each
 - The play is worked out twice, with and without the fake. The odds, the best read, the trap man, the grade and the QBR use what the fake really opened. After the play one line says who bit.
 - Faking much more often than you run makes them bite less and less. Faking up to a quarter of your plays more than you run costs nothing.
 - With star players: your star back's fake draws about 15% more. A star linebacker bites about a third less. The second man on a star receiver does not bite at all.
+- With "Tap a receiver": once Bullet or Lob is picked during the fake, that throw stands. A second touch does not stop the play again.
 - How often yours is on by itself: `auto` in `fake.mjs`. Together with the backfields it comes to about a quarter of your passes on early downs (21 to 28% in 954 simulated snaps, 42 to 46% of them under center or in the pistol).
 - The computer fakes too, by backfield: most from under center, fewest from the shotgun, about a quarter of its early down passes in all. Never on third and long. Your defense follows the same rules: one deep safety or a blitz call steps up more, two deep less.
 

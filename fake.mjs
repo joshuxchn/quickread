@@ -53,6 +53,8 @@ export function addFake(js) {
   const move = edit("defender", `function (${N})\\(e,t,n\\)\\{const s=e\\.p,r=e\\.lp;(?=if\\((?:__stDouble\\(e,t,n\\)\\|\\|)?__mvLive)`, (m) => `${m[0]}if(n.pa&&__paDef(e,t,n))return void(e.lp=s);`)[1];
   edit("back's label", `(${N})\\.ck&&${h}\\.t>=\\1\\.ck\\.t0(?=\\))`, (m) => `${m[1]}.ck&&${H}.t>=(${m[1]}.pa?__paTm(${m[1]}).out-.15:${m[1]}.ck.t0)`);
   // ---- nothing leaves his hand before the fake is over; it waits instead
+  // Bullet or Lob is picked and the fake is still going: another touch on a name does not stop the play again.
+  edit("one pick", `(\\.blk\\|\\|${h}\\.P\\.hitch)(\\)return;const ${N}=${h}\\.P;\\(!${N}\\.eye\\|\\|)`, (m) => `${m[1]}||${h}.P.paWait${m[2]}`);
   edit("easy throw", `function ${N}\\(\\)\\{(?=if\\(!${N}\\(\\)\\)return;const e=${h}\\.P,t=e\\.ck,n=${h}\\.t)`, (m) => `${m[0]}if(__paHold({dump:1}))return;`);
   swap("wind-up", "if(P.hitch)return true;", "if(P.hitch)return true;if(__paHold({i,type,auto}))return true;");
   edit("clock", `__hitchTick\\(t\\);`, (m) => `__paTick(t);${m[0]}`);
