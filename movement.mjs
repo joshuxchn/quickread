@@ -5,8 +5,8 @@ import { addPassbook } from "./passbook.mjs";
 export const movement = {
   rec: { top: 9.5, te: 8.9, rb: 8.6, a: 15, react: .12 },                    // yards a second, yards a second squared, seconds
   def: { top: { DL: 6, LB: 8.4, S: 9.4, CB: 9.4 }, a: { DL: 11, LB: 13.5, S: 15, CB: 15.5 }, react: { DL: .4, LB: .27, S: .3, CB: .24 } },
-  level: { rookie: 1.4, pro: 1, allpro: .92, mac: .86 },                     // reaction times are multiplied by this
-  hard: { rookie: -.08, pro: -.03, allpro: 0, mac: .02 },                    // added to a defender's part in a contested catch
+  level: { rookie: 1.4, pro: 1, allpro: .92, mac: .92 },                     // reaction times are multiplied by this
+  hard: { rookie: -.08, pro: -.03, allpro: 0, mac: 0 },                    // added to a defender's part in a contested catch
   yours: { react: { rookie: 1.1, pro: 1.25, allpro: 1.45, mac: 1.65 }, chase: { rookie: .98, pro: .96, allpro: .94, mac: .92 }, hard: { rookie: .06, pro: 0, allpro: -.06, mac: -.1 } },   // your defense, when the computer has the ball
   body: .6,                                                                  // two men cannot stand on the same spot: a defender plays the ball from this far off
   deep: .28,                                                                 // deep men read a high, long ball this much later

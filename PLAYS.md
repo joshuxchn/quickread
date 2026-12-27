@@ -41,7 +41,23 @@ Press **Q** or the button for other plays with the same players on the field, in
 
 ## More pass plays (Player vs Computer, `passbook.mjs`)
 
-Twenty new plays for both teams, and two new ways to line up: a stack (one receiver behind the other) and two backs beside the quarterback. They are kept out of the lists the daily five picks from, so the daily and the tutorial do not change. About 4 snaps in 10 are now a new play, and no play comes back within 12 snaps on its own.
+About 120 pass plays for both teams, each with the players it belongs to. The daily five and the tutorial use the site's own lists, so they do not change.
+
+**Who is on the field:** one tight end about two thirds of the time, two tight ends about one in five, two backs about one in fifteen, nobody in the backfield about one in ten. Down, distance and the goal line change that. The menu only offers plays for the players you have.
+
+**Rules every play follows** (checked for every play with every group it can use):
+- Two tight ends never both run straight up the field, and never both go deep. One of them blocks, runs a short route or crosses.
+- A tight end runs up the seam about one play in ten. He mostly runs short hooks, crosses, corners, digs, or blocks.
+- Somebody is open early: a quick route, a screen, or the running back. The two max protect plays are the exception.
+- Deep plays have different depths, and no two receivers end up in the same place.
+
+**The running back** goes to the flat, checks for a blitz first, sits down over the ball, breaks inside behind a linebacker, runs a wheel (rarely), or stays in to block.
+
+**Marks on a play** (at the top of `passbook.mjs`): `in` which players, `on` which downs, `red` and `goal` near the goal line, `only` no farther out than this, `pa` made to follow a run fake, `uc` under center (`u`) or an inside fake (`i`), `boot` the quarterback rolls out, `bk` and `bs` the back's job and side, `max` how many go out on a blocking play. The marks do not play the fake. That is done elsewhere.
+
+**Fixed copies:** some of the site's own plays had tight ends running straight or nobody short. `passFix` has better copies, or leaves the play out. They are only used in Player vs Computer.
+
+**Picking:** first the players, then the play, by down, distance and field position. A play you just had comes back less often, and so do the same four routes under another name. The shares are in `config.mjs` under `passbook`: `sets`, `kinds`, `vary`, `cpu`, `again`.
 
 **Double moves:** Hitch and Go, Post Corner, Chair, Corner Post, Bubble and Go, Stack Sluggo, Bunch Whip, Whip Slants. The receiver slows down and shows the first route, then goes.
 - A tight man defender jumps the first route. So does the short corner in Cover 2, and a deep man when the fake is a post or a corner route. Other men in a zone stay home.

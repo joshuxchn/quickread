@@ -9,7 +9,7 @@ export function versus(G) {
     rookie: { n: "Rookie", t: "Simple looks and lots of time.", diff: 2, xt: .9, hk: 1, hr: .25, disg: .1, read: .34, mix: [.45, .33, .22] },
     pro: { n: "Pro", t: "The daily game’s difficulty.", diff: 4, xt: .5, hk: 1, hr: .15, disg: .5, read: .41, mix: [.5, .32, .18] },
     allpro: { n: "All-Pro", t: "Tighter windows, more disguise.", diff: 5, xt: .4, hk: .8, hr: .12, disg: .7, read: .47, mix: [.53, .32, .15] },
-    mac: { n: "Mike Macdonald", t: "Every play looks the same until the snap, then it changes.", diff: 6, xt: .15, hk: .5, hr: .08, disg: 1, read: .53, mix: [.68, .25, .07] },
+    mac: { n: "Mike Macdonald", t: "Every play looks the same until the snap, then it changes.", diff: 6, xt: .25, hk: .8, hr: .1, disg: 1, read: .53, mix: [.57, .33, .1] },
   };
   // What you can call when the computer has the ball.
   const myCalls = {
