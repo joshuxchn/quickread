@@ -70,8 +70,9 @@ export function versus(G) {
       if (sit.g > 20) { const ok = list.filter((k) => (G.works[k]?.[cov] ?? .3) >= .05); if (ok.length) list = ok; }
     }
     const ck = list[Math.floor(rnd() * list.length)], pr = o.pr ?? npr;
+    const bf = o.bf !== undefined ? o.bf : typeof __bfRoll === "function" ? __bfRoll(sit, fm, G.book[ck].f, rnd()) : null;   // where the passer and the back line up (runbook.mjs)
     return G.flags([{
-      i: 0, fm, sit: { ...sit }, cov, pr, pz: cov === "c0" && pz === "sim" && !c ? "show" : pz, force: pz !== "none" ? 1 : 0, pm: o.pm ?? G.pmOdds(sit, npr, fm), ck,
+      i: 0, fm, ...(bf ? { bf } : {}), sit: { ...sit }, cov, pr, pz: cov === "c0" && pz === "sim" && !c ? "show" : pz, force: pz !== "none" ? 1 : 0, pm: o.pm ?? G.pmOdds(sit, npr, fm), ck,
       diff: L.diff, disg: c ? !!c.rot : rnd() < L.disg, mir: o.mir ?? rnd() < .5, seed: Math.floor(rnd() * 1e9), v: 8, xt: L.xt, fc: 1, sq: 1, sh: 1, vy: 1, cr: 1, rz: 1, bt: 1,
       hz: 1, hk: L.hk, hr: L.hr,
       ...(c ? { dc: o.call, ...(c.cv ? { cv: c.cv } : {}), ...(c.press ? { bz: o.call } : {}), ...(c.rot ? { rt: o.call, lr: .45 + rnd() * .2 } : {}) } : {}),
@@ -88,6 +89,7 @@ export function versus(G) {
     const b = P.recs.find((r) => r.g === "B");
     if (want && (b.depth < want[0] || b.depth > want[1])) return null;
     if (G.sackAt(P) - b.ideal - b.hw < .19 || b.ideal - b.hw < .45) return null;   // the wind-up has to fit
+    if (sn.bf && __bfDrop(P)?.[2] > b.ideal - b.hw + .02) return null;   // so does the drop
     const bad = G.check(sn);
     return !bad.length ? 0 : bad.some((x) => /^(best|crowded|lands|waits|gain|trap)/.test(x)) ? 2 : 1;
   }
@@ -231,7 +233,7 @@ export function versus(G) {
     const base = v.cpuSn, dc = pick(myCalls[id].ids), sit = base.sit;
     const want = band(sit, myCalls[id].mix);
     // Keep the play that is on screen. Give up the depth first, then the exact call.
-    const keep = { sit, ck: base.ck, fm: base.fm, mir: base.mir };
+    const keep = { sit, ck: base.ck, fm: base.fm, mir: base.mir, bf: base.bf ?? null };
     let b = draw({ ...keep, call: dc, want }, 120);
     if (!b.sn) b = draw({ ...keep, call: dc }, 150, b);
     for (const c of Object.keys(myCalls[id].ids)) if (!b.sn && c !== dc) b = draw({ ...keep, call: c }, 100, b);
@@ -239,6 +241,8 @@ export function versus(G) {
     const sn = b.sn ?? b.any;
     v.stage = "cpu"; show(sn, "cpu"); mark();
     const moves = typeof __moCpu === "function" && __moCpu(rnd());   // motion first: what follows is worked out from the new line-up
+    const run = typeof __rkCpu === "function" ? __rkCpu(h.P, rnd) : null;
+    if (run) { const r = (v.crn ?? []).slice(-6); h.P.ruCall = { ...run, share: r.reduce((a, b) => a + b, 0) / Math.max(4, r.length), past: v.crl ?? [] }; ai = { to: null, press: 1e9, hike: performance.now() + (moves ? 1500 : 1100), moves }; return waitSnap(ai); }
     const P = h.P, L = levels[v.level], cov = sn.cov, fit = G.works[sn.ck]?.[cov] ?? .3;
     // The better your call suits the play, the harder his read. A blitz hurries him.
     const heat = P.pk.fam === "blitz", read = clamp(L.read + .25 * (fit - .4) - (heat ? .06 : 0) + (v.last === id ? .06 : 0), .25, .8);
@@ -246,13 +250,13 @@ export function versus(G) {
     const list = P.recs.map((r, i) => ({ r, i })).filter((x) => !x.r.blk), best = list.find((x) => x.r.g === "B"), rest = list.filter((x) => x !== best);
     const cover = () => pickOf(rest, rest.map((x) => ({ A: 3, C: 1.6, T: .5 })[x.r.g] ?? 1)), roll = rnd();
     let to, late = 0;
-    if (rnd() < (heat ? .13 : .05)) to = null;                                   // holds it and gets sacked
+    if (rnd() < (heat ? .13 : .05)) to = rnd() < .5 && typeof __ruGap === "function" ? "run" : null;                                   // holds it and gets sacked
     else if (rnd() < .04) { to = cover(); late = .6; }                            // forces it late, often picked off
     else if (roll < read) to = best;
     else if (roll < read + (1 - read) * .28 && P.ck) to = "dump";
     else if (roll < read + (1 - read) * .55) { to = best; late = .75 + rnd() * .5; }
     else to = cover();
-    const press = !to ? 1e9 : to === "dump" ? 1.7 + rnd() * .9 : to.r.ideal - to.r.hw + late + (rnd() - .4) * .16;
+    const press = !to ? 1e9 : to === "run" ? 1 + rnd() * .9 : to === "dump" ? 1.7 + rnd() * .9 : to.r.ideal - to.r.hw + late + (rnd() - .4) * .16;
     ai = { to, press: Math.max(.5, press), hike: performance.now() + (moves ? 1500 : 1100), moves };
     waitSnap(ai);
   }
@@ -261,20 +265,21 @@ export function versus(G) {
     if (h.modal || document.hidden) a.hike = Math.max(a.hike, performance.now() + 600);
     if (a.moves && h.phase === "pre" && performance.now() >= a.hike - 700) { a.moves = 0; __moCpuGo(); }
     if (h.phase === "motion") a.hike = Math.max(a.hike, performance.now() + 350);
-    if (performance.now() >= a.hike && h.phase === "pre") { G.hike(); G.render(); return; }
+    if (performance.now() >= a.hike && h.phase === "pre") { h.P.ruCall ? __ruHike() : G.hike(); G.render(); return; }
     if (["pre", "intro", "motion"].includes(h.phase)) setTimeout(() => waitSnap(a), 80);
   }
   G.ticks.tick = () => {
     if (h.mode === "vs" && v && h.ev && !v.gone && h.phase !== "dead" && (v.stage === "play" || v.stage === "cpu")) { v.gone = h.ev.kind; save(); }
     if (h.mode !== "vs" || !ai || !v || v.stage !== "cpu" || h.phase !== "live" || h.P.hitch || h.t < ai.press) return;
     const a = ai.to; ai.press = 1e9;
-    if (a === "dump") G.dump(); else G.pass(a.i, a.r.tch, true);
+    if (a === "run") h.P.goRun = 1; else if (a === "dump") G.dump(); else G.pass(a.i, a.r.tch, true);
   };
 
   // ---- after the whistle
   function record(e, P, yds) {
     const s = v.st[v.poss], a = P.recs[e.ri];
-    if (v.poss === "you") { v.runs = [...(v.runs ?? []), e.run ? 1 : 0].slice(-6); }
+    if (v.poss === "you") { v.runs = [...(v.runs ?? []), e.run && !e.scr ? 1 : 0].slice(-6); v.qr = [...(v.qr ?? []), e.scr ? 1 : 0].slice(-6); if (e.id) v.rl = [...(v.rl ?? []), e.id].slice(-8); }
+    else { v.crn = [...(v.crn ?? []), e.run && !e.scr ? 1 : 0].slice(-6); if (e.id) v.crl = [...(v.crl ?? []), e.id].slice(-8); }
     if (e.run) { s.r = (s.r || 0) + 1; s.ry = (s.ry || 0) + yds; if (e.td) s.rtd = (s.rtd || 0) + 1; h.reveal = 0; return; }
     if (typeof __grValue === "function") { s.q = (s.q ?? 0) + __grValue(P, e); s.qn = (s.qn ?? 0) + 1; }
     if (e.kind === "sack") s.s++;
@@ -319,7 +324,7 @@ export function versus(G) {
     record(e, P, yds);
     v.drv.n++; v.drv.y += yds;
     const name = `${P.con.n} against ${P.pk.name || coverName(P)}`;
-    v.lastPlay = e.run ? `You handed off against ${P.pk.name || coverName(P)}.` : `${p === "you" ? "You ran" : "They ran"} ${name}.`;
+    v.lastPlay = e.run ? `${p === "you" ? "You" : "They"} ran ${e.scr ? "with the quarterback" : (e.play ?? "it")} against ${P.pk.name || coverName(P)}.` : `${p === "you" ? "You ran" : "They ran"} ${name}.`;
     let used = 6, over = false; v.msg = "";
     const hurry = (v.q === 2 || v.q === 4) && v.clk <= 120, sent = `${v.drv.n} play${v.drv.n === 1 ? "" : "s"}, ${v.drv.y} yards`;
     if (e.td || (!sack && !inc && e.kind !== "int" && yds >= d.g)) { score(p, 7, `Touchdown, ${sent}`); turnover(70, p === "you" ? "Touchdown!" : "Touchdown, computer."); over = true; }

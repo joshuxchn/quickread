@@ -23,18 +23,42 @@ A man who dives, scoops or taps his toes goes down where he caught it. That only
 | Rip | he is right behind the receiver | drops at their feet |
 | Hit | he comes from over the top | flies loose, and the receiver goes down |
 
-## Handing off (Player vs Computer)
+## Formations
 
-- Press **H** or the button. That snaps the ball and gives it to the running back.
-- He picks his own lane. Steer him with **A** and **D**, the arrow keys, or by dragging left or right. Changing direction just before a tackle makes the tackler miss more often.
-- The play is worked out step by step: linemen hold their men for a while, defenders need a moment to see it is a run, and tackles can be broken.
-- Count the men up close. With enough blockers for all of them, a run gains about 5.5 yards on Pro. With one too few it gains almost nothing. Overall it is a little over 4.
-- If you run nearly every play, the defense reacts sooner.
-- Runs are not graded, and they get their own line in the statistics.
-- Not possible with an empty backfield. The computer does not run.
+The quarterback lines up in the shotgun, in the pistol (4 yards back, runner behind him) or under center (single back or I). About half of all snaps are not from the shotgun: most first downs and short yardage, few third-and-longs. Both offenses do it.
 
-All numbers are at the top of `runs.mjs`.
+- Under center he drops 3, 5 or 7 steps (5, 7 or 8 yards). The game picks the longest drop that is done before the best throw comes open, and leaves out plays that are too quick for it.
+- He cannot throw in the first half second after an under-center snap.
+- Everything about where he and the runner stand, and the drops, is in one place: `backfield` at the top of `runbook.mjs`. In the game: `sn.bf` is the letter, `__bfQ(sn)` his spot, `__bfY(P, t)` how deep he is after t seconds, `__bfDrop(P)` the drop.
+
+## Runs (Player vs Computer)
+
+Press **H** or the button. The small line above the buttons names the run you get. It fits the down, the distance and the men up close. Pick another in the audible list.
+
+| Run | Blocking | Best against |
+| --- | --- | --- |
+| Inside zone | all step the same way, two on one man, then on to a linebacker | few men up close |
+| Outside zone | same, wide and flat | man coverage |
+| Power | block down, back-side guard pulls and leads | many men up close |
+| Counter | first step the wrong way, guard kicks out, tackle leads | defenders who chase |
+| Trap | one tackle is left alone, the guard hits him from the side | a hard rush |
+| Toss | ball pitched wide, two linemen pull, a receiver blocks in | no safety up close |
+| Draw, QB draw | shows pass first | deep drops, late downs |
+| Jet sweep | a receiver runs across before the snap and takes the ball | a crowded middle |
+| End around | fake one way, a receiver comes back the other way | defenders who chase |
+| QB sneak | straight ahead behind the center | 1 yard to go |
+
+- The runner follows the play: through its spots, behind the pulling lineman, then into the best gap the play allows. **A**, **D** or dragging changes that. Changing direction just before a tackle makes the tackler miss more often.
+- On power and counter the runner slows down until the pulling lineman is in front of him. The puller hits whoever is closest to the hole.
+- Linebackers follow pulling linemen. Men in coverage follow the jet motion.
+- A fresh run gains about 4.5 to 5.5 yards. Calling runs nearly every play cuts that to between 1 and 4, and the same run again and again is read sooner.
+- The computer runs too: nearly half of first downs, almost never on third and long.
+- Runs are not graded and have their own line in the statistics. No runs from an empty backfield.
+
+The plays are data in `runbook.mjs`, the speeds and chances are at the top of `runs.mjs`. For other parts of the game: `__vs.runBook` (all plays), `__vs.runList()` (what works on this snap, best first, with name, one line and drawing), `__vs.runPick(id, side)` (what H runs), `__vs.runNow()`, `__vs.runArt(P, call)`.
+
+Where it comes from: [snaps under center, 35% in 2025](https://abc7news.com/post/nfl-offenses-are-going-center-more-often-2026/19843021/), [zone runs](https://en.wikipedia.org/wiki/Zone_run) and [their reads](https://coachvint.blogspot.com/2020/12/teaching-running-back-to-read-1-to-2-on.html), [power](https://en.wikipedia.org/wiki/Power_run), [yards by kind of run](https://www.pff.com/news/fantasy-football-finding-an-edge-in-offensive-run-concepts-2023), [drops](https://us.humankinetics.com/blogs/excerpt/five-and-seven-step-drops), [sneaks](https://www.pff.com/news/nfl-just-fall-forward-nfl-teams-qb-sneak-underutilized). Under center is used more here than in the real game on purpose.
 
 ## Audibles (Player vs Computer)
 
-Press **Q** or the button for up to four other plays with the same players on the field, and what each is best against. Pick one with **1** to **5** or a click. Each one shows a small drawing of its routes. The list sits between the field and the buttons (under the buttons on a phone) and the field makes room, so no player is covered. The dark one is the play you have; picking it closes the list. The defense keeps its call (it may flip it to match your formation), so what motion told you stays true. You can keep switching until the snap.
+Press **Q** or the button for two other passes and two runs with the same players on the field, and what each is best against. Pick one with **1** to **5** or a click. Each one shows a small drawing; on a run the dashed lines are the pulling linemen. A run you pick is the one **H** gives you. The list sits between the field and the buttons (under the buttons on a phone) and the field makes room, so no player is covered. The dark one is the play you have; picking it closes the list. The defense keeps its call (it may flip it to match your formation), so what motion told you stays true. You can keep switching until the snap.

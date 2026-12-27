@@ -65,7 +65,7 @@ export function addDragThrow(js) {
   edit("keys", `(${N})==="b"\\?${N}\\("bullet"\\):\\1==="l"\\?`, (m) => `${m[1]}==="b"&&__slActive()?__slFlip():__slActive()&&/^(l|c|5|escape)$/.test(${m[1]})?0:${m[0]}`);
   edit("tap", `function ${N}\\(e\\)\\{if\\(!${N}\\(\\)\\)return ${N}\\(e\\);if\\(${N}\\)\\{`, (m) => m[0].replace("{", "{if(__slActive())return;"));
   edit("live buttons", `return (${N})\\.jsxs\\("div",\\{className:"ctrl",children:\\[\\1\\.jsx\\((${N}),\\{\\}\\),${N},${N}\\]\\}\\)\\}`,
-    (m) => `if(__slActive()||__sg.game.P?.ru)return ${m[1]}.jsxs("div",{className:"ctrl",children:[${m[1]}.jsx(${m[2]},{}),__slHelp(${m[1]})]});${m[0]}`);
+    (m) => `if(__slActive()||__sg.game.P?.ru)return ${m[1]}.jsxs("div",{className:"ctrl",children:[${m[1]}.jsx(${m[2]},{}),__slHelp(${m[1]}),typeof __ruTake==="function"&&__ruTake(${m[1]})]});${m[0]}`);
 
   // ---- the throw
   edit("landing", `(\\[${N},${N},${N},${N}\\]=)(${esc($.engine)}\\(${N},${N},${N},${N},s\\.g,!!s\\.sn\\.fc,s\\.sn\\.wx,!!s\\.sn\\.rz\\))(,${N}=)(${N}&&s\\.sn\\.wx===1)`,
@@ -196,7 +196,7 @@ function __slRelease() {
     const w = c[type] * Math.min(1, Math.max(0, (fly.far - c.free) / (c.full - c.free)));
     // A long throw always ends with a hitch step, so you see him step into it. On the run there is no time for one.
     const k = run < .3 ? Math.min(1, Math.max(0, (fly.far - __sl.hopFrom) / (__sl.hopFull - __sl.hopFrom))) : 0;
-    const at = Math.max(.3, run < .3 ? a.t + w : 0, k ? G.t + __sl.hop[0] + (__sl.hop[1] - __sl.hop[0]) * k : 0);
+    const at = Math.max(.3, run < .3 && typeof __bfPlant === "function" ? G.t + __bfPlant(P, G.t) : 0, run < .3 ? a.t + w : 0, k ? G.t + __sl.hop[0] + (__sl.hop[1] - __sl.hop[0]) * k : 0);
     if (run >= .3) __slSettle(P, dir, fly, type);
     else if (G.t >= at) __slGo(P, dir, fly);
     else {
@@ -386,8 +386,9 @@ function __slStreak() {
 // The ball leaves from his hand and joins its path over the first few steps. Drawing only.
 function __slHand(T) { return $game.P?.sl ? __bdHand(T) : [0, 0]; }
 function __slHelp(J) {
+  if (typeof __ruTheirs === "function" && __ruTheirs()) return null;
   const touch = matchMedia("(pointer:coarse)").matches;
-  return J.jsx("p", { className: "sl-help", children: $game.P?.ru ? (touch ? "Drag left or right to steer him." : "Steer him with A and D.") : `Pull back anywhere, let go to throw. ${touch ? "Tap a second finger" : "Right click"} while pulling for a bullet.${!touch && typeof __pkRun === "function" ? " Move with WASD." : ""}` }, "slhelp");
+  return J.jsx("p", { className: "sl-help", children: $game.P?.ru ? (touch ? "Drag left or right to steer him." : $game.P.ru.qbr ? "Steer with WASD. S slides." : "Steer him with A and D.") : `Pull back anywhere, let go to throw. ${touch ? "Tap a second finger" : "Right click"} while pulling for a bullet.${!touch && typeof __pkRun === "function" ? ` Move with WASD.${$game.mode === "vs" && typeof __ruTake === "function" ? " W runs past the line." : ""}` : ""}` }, "slhelp");
 }
 
 // ---- mouse and touch

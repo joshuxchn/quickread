@@ -338,6 +338,7 @@ function __moShare(t) {
   return e(t / __mo.out) - e((t - __mo.out - __mo.hold) / __mo.back);
 }
 function __moStep(P) {
+  if (P.ruCall && !__moAll(P)?.fresh && typeof __ruJet === "function") return __ruJet(P);   // a jet sweep (runbook.mjs)
   if (typeof __ruSettle === "function") __ruSettle();   // players still walking to their spots after an audible
   if ($game.mt < .0125 && $game.mode === "vs" && typeof __vs !== "undefined" && __vs.across && !__moAll(P)?.fresh) { __moPick(); P = $game.P; }   // the first step
   const all = __moAll(P); if (all && all.fresh) return __moStride(P, all, $game.mt);
@@ -371,7 +372,7 @@ if (typeof window !== "undefined") window.addEventListener("keydown", (e) => {
 const __moCol = { man: "#ffd400", zone: "#7fe3ff", hot: "#ff5a4e" };
 function __moShow(P) {
   const G = $game;
-  if (!P || !["motion", "pre"].includes(G.phase) || __moCpuBall()) return null;
+  if (!P || !["motion", "pre"].includes(G.phase) || P.ruCall || __moCpuBall()) return null;
   if (G.phase === "motion") return G.mt > .45 ? __moRead(P) : null;   // give your eyes a moment first
   return __moKnown(P);
 }
