@@ -25,7 +25,7 @@ Press it as often as you like. Each press gives something else that fits your pl
 - **Nobody bumps into anybody:** every path is checked first. Men who cross pass in front of or behind each other, and around the quarterback.
 - **Too early?** Snap, Hand off, Audible or Protection pressed while they move happens as soon as they are set.
 - **Audibles** keep the new spots if they fit the new play. If not, everybody lines up the normal way.
-- **The computer** sends somebody on about 6 in 10 of its passes and then reads the defense from the new spots.
+- **The computer** sends somebody on about half of its passes and then reads the defense from the new spots.
 - The daily five keeps the old motion: one man across and back.
 
 | What you see | What it means |

@@ -103,6 +103,9 @@ function __moMan(e, d, defs) {
     if (id === "X" && e.cv === "dbl") for (const f of defs) if (f.id === "FS" && f.role.z) f.role.z = [d.X[0] - 2.5 * __moSide(d.X[0]), f.role.z[1]];
   }
   // Nobody stands on top of anybody.
+  __moApart(defs);
+}
+function __moApart(defs) {
   for (let n = 0; n < 4; n++) for (const a of defs) if (a.moved) for (const c of defs) if (c !== a && c.lab !== "DL" && Math.hypot(a.pre[0] - c.pre[0], a.pre[1] - c.pre[1]) < 1.6) a.pre = [a.pre[0] + (Math.sign(a.pre[0] - c.pre[0]) || __moSide(a.pre[0])) * .5, a.pre[1] + (a.pre[1] < 7.5 ? .4 : 0)];
 }
 // Called before the game gives a back out wide his own man (movement.mjs). In zone nobody goes with him, out or back in.
@@ -180,6 +183,7 @@ function __moPick(cpu) {
 
 // The man who was over the back out wide comes in with him.
 function __moSame(was, P) {
+  if (P.rbw && P.rbc && !P.rbc.moved) { P.rbc.moved = 1; __moApart(P.defs); P.rbc.p = [...P.rbc.pre]; }
   if (P.sn.mo?.rb || !was.rbw || !was.rbc || P.rbw || !P.defs.some((d) => /^[XHYZ]$/.test(d.role.m ?? ""))) return;
   const c = P.defs.find((d) => d.id === was.rbc.id); if (c && !c.role.m && c.lab !== "DL") P.rbc = c;
 }
@@ -244,12 +248,17 @@ function __moDefs(P, at, men, T) {
 }
 // How far he swings out behind the linebackers: all the way over the middle, not at all near where he starts and stops.
 function __moBend(x, from, to) { const w = Math.min(1, Math.max(0, (11 - Math.abs(x - __moMid)) / 5), Math.abs(x - from) / 4, from === to ? 1 : Math.abs(x - to) / 4); return w * w * (3 - 2 * w); }
-// Defenders have legs too: a top speed, and they step around each other.
+// Defenders have legs too: a top speed, and they go around each other. Whether in front or behind is decided once for each pair, so nobody dithers.
 function __moDefGo(P, want) {
-  for (const [d, w] of want) {
-    let [x, y] = w; const far = Math.hypot(w[0] - d.pre[0], w[1] - d.pre[1]);
-    if (far > .8) for (const c of P.defs) if (c !== d && c.lab !== "DL") { const a = d.p[0] - c.p[0], b = d.p[1] - c.p[1], l = Math.hypot(a, b); if (l < 2.2) { const k = (2.2 - l) * 1.6, s = Math.sign(a * (w[0] - d.p[0])) < 0 ? 1 : .3; x += a / (l || 1) * k * .3; y += (b < -.3 ? -1 : 1) * k * s; } }
-    const l = Math.hypot(x - d.p[0], y - d.p[1]), k = Math.min(1, 9.2 / 120 / (l || 1)); d.p = [d.p[0] + (x - d.p[0]) * k, d.p[1] + (y - d.p[1]) * k];
+  const G = $game, sides = G.mt < .02 || !G.moSides ? (G.moSides = new Map()) : G.moSides;
+  for (const [d, w, from] of want) {
+    let y = w[1]; const ends = Math.min(1, Math.abs(w[0] - from[0]) / 1.6, Math.abs(w[0] - d.pre[0]) / 1.6 + (from === d.pre ? 1 : 0));
+    if (ends > 0) for (const c of P.defs) if (c !== d && c.lab !== "DL") {
+      const dx = Math.abs(d.p[0] - c.p[0]), k = Math.min(1, Math.max(0, (4 - dx) / 2.2)); if (!k) continue;
+      const key = d.id + c.id; if (!sides.has(key)) { const back = sides.get(c.id + d.id); sides.set(key, back ? -back : w[1] >= c.p[1] - .8 ? 1 : -1); }
+      const s = sides.get(key), gap = s > 0 ? c.p[1] + 1.9 - y : y - (c.p[1] - 1.9); if (gap > 0) y += s * gap * k * ends;
+    }
+    y = Math.max(Math.min(1.9, w[1]), y); const l = Math.hypot(w[0] - d.p[0], y - d.p[1]), k = Math.min(1, 9.2 / 120 / (l || 1)); d.p = [d.p[0] + (w[0] - d.p[0]) * k, d.p[1] + (y - d.p[1]) * k];
   }
 }
 function __moDefAt(q, t, T, P) {
@@ -266,10 +275,10 @@ function __moStride(P, A, t) {
     const d = q.d, w = __moDefAt(q, t, A.T, P);
     if (d === k.nb && k.blitz) w[1] -= Math.min(1.8, Math.max(0, w[1] - 1.6)) * bump;                                  // blitzing: creeps up
     else if (!k.man && !d.role.r) w[0] += dir * (d.lab === "LB" ? 1.8 : d.lab === "CB" ? 0 : 1.2) * bump;             // zone: slides over, holds his spot
-    want.push([d, w]);
+    want.push([d, w, q.a]);
   }
   __moDefGo(P, want);
-  if (t < A.T + ($game.moQ && A.set < 1 ? .05 : A.set) || t < A.T + 1.5 && A.defs.some((q) => Math.hypot(q.d.p[0] - q.b[0], q.d.p[1] - q.b[1]) > .25)) return;
+  if (t < A.T + ($game.moQ && A.set < 1 ? .05 : A.set) || t < A.T + 1.5 && A.defs.some((q) => Math.hypot(q.d.p[0] - q.b[0], q.d.p[1] - q.b[1]) > .05)) return;
   for (const m of A.men) m.e.p = [m.b[0], m.b[1]]; for (const q of A.defs) q.d.p = [q.b[0], q.b[1]];
   __moDone(P, k);
 }
@@ -333,7 +342,7 @@ function __moStep(P) {
   for (const d of P.defs) {
     if (d.lab === "DL") continue;
     const [x, y] = d.pre, w = x + (x0 + dir * far - x) * late;
-    if (d === k.on) want.push([d, [w, y < 7 && G.mode === "vs" ? y + (7.4 - y) * __moBend(w, x, x) : y]]);          // his man: goes with him, behind the linebackers
+    if (d === k.on) want.push([d, [w, y < 7 && G.mode === "vs" ? y + (7.4 - y) * __moBend(w, x, x) : y], d.pre]);          // his man: goes with him, behind the linebackers
     else if (d === k.nb && k.blitz) d.p = [x + dir * .6 * late, y - Math.min(1.8, Math.max(0, y - 1.6)) * late];   // blitzing: creeps up
     else if (!k.man && !d.role.r) d.p = [x + dir * (d.lab === "LB" ? 1.8 : d.lab === "CB" ? 0 : 1.2) * late, y];   // zone: slides over, holds his spot
   }
