@@ -57,6 +57,8 @@ body{background:$page!important;color:$ink;font-family:var(--sans)}
 #root .vs-seg button[aria-pressed=true]{background:$ink!important;color:$page!important}
 #root .gm.vs .vs-wx{flex:none;padding:0;color:$quiet!important}
 #root .gm.vs .vs-go .btn{flex:1 1 140px;min-height:48px}
+/* the start button stays in view while you go through the choices above it */
+@media (min-height:481px){#root .gm.vs>.vs-go{position:sticky;bottom:0;z-index:2;background:$page;padding:8px 0;margin:-8px 0}}
 
 /* game */
 #root .game{gap:32px;padding-top:4px;max-width:1360px}#root div:has(>.game)>.top{max-width:1360px}#root div:has(>.game)>.foot,#root .game~.foot{display:none}

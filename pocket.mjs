@@ -103,7 +103,7 @@ function __pkStuck(P, r, t) { const L = __pkLine(P); return !!L && t < (L.free.g
 function __pkAfter(P) { const L = P.pkL; if (L && !P.ru && $game.mode === "vs") for (const [o, p] of L.ol) o.p = p; }   // after the play his line stays where it was
 // Keeps the blocked men blocked, and their blockers between them and him.
 function __pkBlock(P, t, live) {
-  const L = __pkLine(P); if (!L || !P.ol) return; const c = __pk, q = P.qb.p, dt = 1 / 120, used = new Set();
+  const L = __pkLine(P); if (!L || !P.ol || P.ru || P.ruCall) return; const c = __pk, q = P.qb.p, dt = 1 / 120, used = new Set();
   if (t < L.t) { L.ol.clear(); L.spot.clear(); } L.t = t;
   const step = (p, to, v) => { const x = to[0] - p[0], y = to[1] - p[1], l = Math.hypot(x, y), g = v * dt; return l <= g ? [to[0], to[1]] : [p[0] + x / l * g, p[1] + y / l * g]; };
   const near = (r) => { const o = P.ol.filter((o) => !used.has(o)).sort((a, b) => Math.abs(a.x0 - r.pre[0]) - Math.abs(b.x0 - r.pre[0]))[0]; used.add(o); return o; };
