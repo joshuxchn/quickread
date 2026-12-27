@@ -179,6 +179,8 @@ export function bodies(sp) {
       if (m.back) { b.lean = [2, -14, -34, -60][n]; b.L = [[2, -1.8, .4], [3, -1.8, .6], [4, -1.8, .8], [5, -1.8, .8]][n]; b.R = [[1, 1.8, 0], [2.4, 1.8, .2], [3.6, 1.8, .4], [5, 1.7, .4]][n]; }   // driven over backward
       if (m.carry) b.ball = "tr"; if (m.both) { b.la = [2.4, 1.8, -2.4]; b.ball = "tr"; }
     },
+    // The quarterback gives himself up: feet first, one leg out, the other folded, leaning back on one hand, ball tight.
+    feetfirst(b, n) { b.z = [4.6, 2.9, 1.5, 1.4][n]; b.lean = [-10, -26, -42, -36][n]; b.L = [[3, -1.6, .6], [5, -1.5, 1], [6, -1.5, .6], [6, -1.5, .2]][n]; b.R = [[.4, 1.8, 0], [2, 2, .2], [2.8, 2.2, .2], [2.8, 2.2, .1]][n]; tuck(b, 1); b.la = [[1, -2, -3], [-.6, -2.4, -3.4], [-1.6, -2, -3.8], [-1.6, -2, -4]][n]; },
     // Wrapping him up: short chop steps, arms around his thighs, head across, legs still driving, then sliding down him.
     wrap(b, n) { stride(b, .1 + n * .3, .3, { wide: 2.2, low: [.9, 1.5, 2.4, 3.2][n] }); b.lean = [24, 40, 56, 72][n]; b.la = [4.6, [-1.6, .8, 1.8, 1.8][n], [-1.4, -1.6, -1.8, -1.4][n]]; b.ra = [4.6, [1.6, -.8, -1.8, -1.8][n], [-1.4, -1.6, -1.8, -1.4][n]]; b.sh = b.hip = 0; if (n > 1) { b.L[0] -= 1.6 * (n - 1); b.R[0] -= 1.6 * (n - 1); } },
     // Getting up: hands under him, one knee through, up with his back still bent.
@@ -407,8 +409,10 @@ function __bdPlay(e, P, s, T, wall, pose, n, hold, ball, pre, over) {
   } else if (def && G.qbDown && !P.ru && (s.sacker ??= __bdFoe(P.qb, P)[0] === e)) {   // the man who got the quarterback goes down with him
     const x = T - (G.tA ?? T); if (x < .42) { p = "wrap"; f = x < .06 ? 0 : x < .16 ? 1 : x < .28 ? 2 : 3; face = s.hitA ??= __bdNear(q, e.p) > .2 ? toQb : 180; if (f > 2) face = __bdLie(s, face); } else lying(s.hitA ?? 180);
     quick = 900;
+  } else if (pose === "fall" && P.ru?.slide && P.ru.who === e) {
+    s.fallW ??= T - P.ru.done.t > 1.5 ? wall - 9 : wall; p = "feetfirst"; f = Math.min(3, Math.floor((wall - s.fallW) / .11)); face = s.yaw ?? go;
   } else if (pose === "fall") {
-    const sack = qb, start = sack ? G.tA ?? T : G.car?.run?.t1 ?? T; if (s.fallW == null) { s.fallW = T - start > 1.5 ? wall - 9 : wall; const [who, d] = __bdFoe(e, P); s.fallB = P.ru?.slide && P.ru.who === e ? 1 : who && d < 2.5 && Math.abs(__bdDiff(at(who.p), s.yaw ?? go)) < 60 && (sack || s.v < 3) ? 1 : 0; }
+    const sack = qb, start = sack ? G.tA ?? T : G.car?.run?.t1 ?? T; if (s.fallW == null) { s.fallW = T - start > 1.5 ? wall - 9 : wall; const [who, d] = __bdFoe(e, P); s.fallB = who && d < 2.5 && Math.abs(__bdDiff(at(who.p), s.yaw ?? go)) < 60 && (sack || s.v < 3) ? 1 : 0; }
     const x = wall - s.fallW;
     if (x < .5) { p = "crumple"; f = Math.min(3, Math.floor(x / .125)); face = f > 2 ? __bdLie(s, s.yaw ?? go) : s.yaw ?? go; quick = f > 2 ? 420 : 60; if (s.fallB) m.back = 1; if (ball) m[qb ? "both" : "carry"] = 1; }
     else { if (s.fallB && !s.over) { s.over = 1; s.lie = null; s.yaw = (s.yaw ?? go) + 180; exact = 1; } lying(); }
@@ -490,7 +494,7 @@ function __bdPlay(e, P, s, T, wall, pose, n, hold, ball, pre, over) {
 
   s.jp = pose;
   // Back on his feet after being on the ground: hands, a knee, up.
-  if (["down", "dive", "crumple"].includes(p) || p === "wrap" && f > 2) { s.downW = wall; if (p !== "crumple" && p !== "wrap") s.low = 1; }
+  if (["down", "dive", "crumple", "feetfirst"].includes(p) || p === "wrap" && f > 2) { s.downW = wall; if (p !== "crumple" && p !== "wrap") s.low = 1; }
   else if (s.downW != null && p !== "rise") { const x = wall - s.downW; if (s.low && x < .9 && s.v < 2.2) { p = "rise"; f = Math.min(3, Math.floor(x / .225)); m = ball ? { carry: s.car?.side || 1 } : {}; face = s.yaw; } else { s.downW = s.lie = null; s.low = s.over = 0; } }
   // The ball goes into the arm nearest the sideline: both hands first, eyes on it, then tucked.
   if (ball && !qb) {

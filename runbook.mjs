@@ -335,7 +335,7 @@ function __ruKeep(P, k, t) {
 // Before a jet sweep the receiver runs across; the ball is snapped as he gets to the tackle.
 function __ruJet(P) {
   const G = $game, c = P.ruCall, dt = 1 / 120, s = c.s, U = (p) => (p[0] - 26.65) * s, o = __rkRunner(P, s), z = P.jet ??= { v: [0, 0], w: new Map() }; if (!o) { G.phase = "pre"; return $hike(); }
-  const y = __bfS(P.sn) === "g" ? -3.7 : __bfS(P.sn) === "p" ? -2.95 : -3.2; __ruMove(o, z, [26.65 + s * 2, y + (U(o.p) < -7 ? .3 : 0)], 7.2, dt, 14);
+  const y = __bfS(P.sn) === "g" ? -3.7 : __bfS(P.sn) === "p" ? -2.95 : -3.2; const off = y - o.p[1]; __ruMove(o, z, [o.p[0] + s * (Math.abs(off) > .15 ? 2.4 : 6), y + off * .4], 7.2, dt, 14);   // back behind the line first, then flat across
   for (const d of P.defs) {
     if (d.lab === "DL" || d.role.r) continue; const m = z.w.get(d) ?? { v: [0, 0] }; z.w.set(d, m); if (G.mt < .16) continue;
     if (d.role.m === o.id) __ruMove(d, m, [o.p[0] - s * .8, Math.max(d.pre[1], 4.6)], 7, dt, 14); else if (!P.defs.some((x) => x.role.m === o.id)) __ruMove(d, m, [d.pre[0] + s * (d.lab === "LB" ? 1.3 : d.lab === "CB" ? 0 : 1), d.pre[1]], 2.4, dt);
