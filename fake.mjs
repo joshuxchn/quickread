@@ -121,8 +121,9 @@ function __paJobs(P) {
     const z = d.role.z, lb = d.lab === "LB", cb = d.lab === "CB", low = d.pre[1] < 9, j = c.job;
     const w = d === back ? j.back : d.role.m ? (lb ? j.manLB : cb ? 0 : d.id === "NB" ? j.slot : low ? j.manS : 0) : !z ? 0 : z[1] > 14 ? (cb ? 0 : lb ? j.tampa : low ? j.box : j.deep) : lb ? j.hook : cb ? j.corner : j.edge;
     const q = P.pa.k * w; if (q < .15) continue;   // he does not believe it at all and just plays the pass
-    const y = Math.min(c.bite * q * f, d.pre[1] - 1.3), t0 = c.read[d.lab] ?? c.read.S; if (y <= 0) continue;
-    d.bite = { y, t0, t1: t0 + (c.pull + c.turn * slow - t0) * Math.min(1, .1 + 1.1 * q), to: [d.pre[0] - S * Math.min(1.4, y * c.side), d.pre[1] - y] };
+    // A man already up at the line cannot step up. He stays there instead of dropping, so he is late getting back all the same.
+    const y = c.bite * q * f, up = Math.max(0, Math.min(y, d.pre[1] - 1.3)), t0 = c.read[d.lab] ?? c.read.S;
+    d.bite = { y, t0, t1: t0 + (c.pull + c.turn * slow - t0) * Math.min(1, .1 + 1.1 * q), to: [d.pre[0] - S * Math.min(1.4, y * c.side), d.pre[1] - up] };
   }
 }
 // He reads run, comes up, sees the ball come out, then has to stop, turn and run back at his own pace.
@@ -186,7 +187,7 @@ function __paMeasure(P, raw, sn, clock) {
 
 // ---- playing it
 function __paHold(w) {
-  const G = $game, P = G.P; if (!P?.pa || P.ru || G.phase !== "live" || G.t >= (w.dump ? __pa.out : __pa.ready)) return false;
+  const G = $game, P = G.P; if (!P?.pa || P.ru || w.dump && !P.ck || G.phase !== "live" || G.t >= (w.dump ? __pa.out : __pa.ready)) return false;
   P.paWait = w; G.aim = null; $say(w.dump ? "The back is coming out" : "Faking, then the throw"); return true;
 }
 function __paTick(t) {
@@ -219,7 +220,9 @@ function __paSay(P, e, cpu) {
   if (e.kind === "sack") return `${start}${them} linebackers bit, but ${blitz ? "the blitz got there first" : "it took too long"}.`;
   const got = e.kind === "comp" || e.kind === "check", b = P.recs.findIndex((r) => r.g === "B");
   if (e.kind === "comp" && open(i)) return `${start}${them} linebackers bit. That opened ${place(t)}${place(t) === "deep" ? " throws" : ""}.`;
-  if (t && !got && open(i)) return `${start}${them} linebackers bit and there was room, but the throw did not get there.`;
+  if (t && !got && e.kind !== "int" && open(i)) return `${start}${them} linebackers bit and there was room, but the throw did not get there.`;
+  const missed = e.kind === "int" ? "the pass was picked off" : e.off === "Dropped" ? "he dropped it" : e.off && e.off !== "Covered" ? "the throw missed" : "";
+  if (missed) return `${start}${them} linebackers bit, but ${missed}.`;
   if (!cpu && b >= 0 && b !== i && open(b)) return `The linebackers bit. ${__grCap($who(P.recs[b].id, P.lab))} was open behind them.`;
   return `${start}${them} linebackers bit, but ${cpu || got ? "that was not where the ball went" : "your man was covered anyway"}.`;
 }

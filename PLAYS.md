@@ -43,21 +43,22 @@ Press **Q** or the button for up to four other plays with the same players on th
 
 - Press **G** or **Play fake** before the snap. The button turns dark while it is on. It is off again for the next play, and it stays on through an audible, motion or max protect. Not possible with an empty backfield.
 - The quarterback holds the ball out, puts it in the back's belly, pulls it out at 0.70 s and is set again at 1.04 s. Before that he cannot throw. A tap or a pull during the fake waits for it. The back runs into the line as if he had it, then blocks (max protect) or slips out; he can catch from 1.5 s.
-- Linebackers step up most, up to about 4 yards. Safeties near the line and flat defenders step up less, deep safeties a step or two. The man covering the back follows him. Blitzers keep coming. Then they turn and have to run back at their own speed.
+- Linebackers step up most, up to about 4 yards. Safeties near the line and flat defenders step up less, deep safeties a step or two. The man covering the back follows him. A linebacker already up at the line stays there instead of dropping. Blitzers keep coming. Then they turn and have to run back at their own speed.
 - They believe it most on early downs and in short yardage, a bit more if you have run lately, and less against two deep safeties. Hardly at all with more than 6 to go on third or fourth down, or far behind late. Macdonald's defense steps up about a third less.
 - If their front buys it you get a little more time. If not, or against a blitz, you get less.
 - The play is worked out twice, with and without the fake. The odds, the best read, the trap man, the grade and the QBR use what the fake really opened. After the play one line says who bit.
 - The computer fakes too: about 3 in 10 passes on early downs, less on second and long and third and short, never on third and long. Your defense follows the same rules: one deep safety or a blitz call steps up more, two deep less.
 
-Measured with a test player, the same snaps with and without the fake. Yards per throw, long gains counted as 25 and an interception as minus 20:
+Measured with a test player, the same snaps with and without the fake, 7,600 pairs. Plain yards per throw. In brackets: long gains counted as 25 and an interception as minus 20.
 
-| | Pro | Macdonald |
-| --- | --- | --- |
-| First and second down, up to 10 to go, no blitz | +1.7 | +2.5 |
-| Same, against a blitz | -1.6 | -1.7 |
-| Third and fourth down, 7 or more to go | -0.8 | -2.7 |
+| | Rookie | Pro | Macdonald |
+| --- | --- | --- | --- |
+| First and second down, up to 10 to go, no blitz | +2.0 (+1.2) | +2.6 (+1.6) | +3.5 (+2.5) |
+| Same, against a blitz | +1.1 (-0.6) | +0.6 (-0.8) | -0.3 (-1.7) |
+| All of these downs | +1.6 (+0.4) | +1.6 (+0.4) | +2.4 (+1.2) |
+| Third and fourth down, 7 or more to go | +0.1 (-0.2) | -1.2 (-0.8) | -2.3 (-2.1) |
 
-Faking on every pass scores within about 0.4 points a drive of faking only when it makes sense.
+Against a blitz he is sacked on 9 to 25 of 100 throws with the fake, and on almost none without it. The odd long gain is why plain yards there still look fine on the easier levels. Faking on every pass scores within about 0.4 points a drive of faking only when it makes sense.
 
 All numbers are at the top of `fake.mjs`. The poses are in `bodies.mjs`.
 
