@@ -120,7 +120,14 @@ export function versus(G) {
       for (const [k, c] of spare) { if (list.length >= 4) break; if (names.has(G.book[k].n)) continue; try { if (!G.build(c).ok) continue; } catch { continue; } names.add(G.book[k].n); list.push({ ck: k, sn: c }); }
       aud = { list };
     }
-    return aud.list.map((x) => ({ ck: x.ck, n: G.book[x.ck].n, on: x.sn === sn, t: fits(x.ck).length ? `Best against ${fits(x.ck).join(", ")}` : "No clear favorite" }));
+    return aud.list.map((x) => ({ ck: x.ck, n: G.book[x.ck].n, on: x.sn === sn, art: x.art ??= routes(x.sn), t: fits(x.ck).length ? `Best against ${fits(x.ck).join(", ")}` : "No clear favorite" }));
+  }
+  // The routes, for a small drawing: every man's path as he will run it, in yards from the left sideline and the ball.
+  function routes(sn) {
+    try {
+      const P = G.build(sn), cut = (p) => { const o = []; for (const q of p) { if (q[1] > 24) { const a = o[o.length - 1]; if (a && a[1] < 24) { const u = (24 - a[1]) / (q[1] - a[1]); o.push([a[0] + (q[0] - a[0]) * u, 24]); } break; } o.push([q[0], q[1]]); } return o; };
+      return { recs: P.recs.map((r) => ({ at: [r.path[0][0], r.path[0][1]], path: r.blk ? null : cut(r.path) })), rb: P.rb ? { at: [P.rb.p[0], P.rb.p[1]], path: P.ck?.path ? cut(P.ck.path) : null } : null };
+    } catch { return null; }
   }
   function audible(i) {
     const x = aud?.list[i], old = h.snaps[h.i]; if (!x || x.sn === old || h.phase !== "pre") return false;
@@ -131,7 +138,7 @@ export function versus(G) {
   // Motion all the way across: the same play with the slot on the other side, if it still works from there.
   function across() {
     const old = h.snaps[h.i]; let sn;
-    try { sn = G.flags([{ ...old, mo: 1 }], 1e3)[0]; const q = grade(sn); if (q == null || q > 1) return false; } catch { return false; }
+    try { sn = G.flags([{ ...old, mo: old.mo ? 0 : 1 }], 1e3)[0]; const q = grade(sn); if (q == null || q > 1) return false; } catch { return false; }
     const prot = h.prot, chip = h.chip; h.snaps[h.i] = sn; h.prot = ""; G.prot(prot || "base"); if (!h.prot) { h.prot = " "; G.prot("base"); }
     h.chip = chip; return true;
   }
@@ -262,6 +269,7 @@ export function versus(G) {
     const s = v.st[v.poss], a = P.recs[e.ri];
     if (v.poss === "you") { v.runs = [...(v.runs ?? []), e.run ? 1 : 0].slice(-6); }
     if (e.run) { s.r = (s.r || 0) + 1; s.ry = (s.ry || 0) + yds; if (e.td) s.rtd = (s.rtd || 0) + 1; h.reveal = 0; return; }
+    if (typeof __grValue === "function") { s.q = (s.q ?? 0) + __grValue(P, e); s.qn = (s.qn ?? 0) + 1; }
     if (e.kind === "sack") s.s++;
     else { s.a++; if (e.kind === "comp" || e.kind === "check") { s.c++; s.y += yds; if (e.td) s.td++; } if (e.kind === "int") s.i++; }
     if (v.poss === "you") {
@@ -377,12 +385,12 @@ export function versus(G) {
     while (v.poss === "cpu" && v.stage !== "over" && n++ < 40) {
       const d = v.d, q0 = v.q;
       if (d.down === 4 && cpuFourth()) break;
-      const r = rnd(), hit = .52 + L.read * .22, s = v.st.cpu; let used = 32, over = false; v.drv.n++; v.msg = "";
-      if (r < .065) { s.s++; d.g += 7; d.togo += 7; v.drv.y -= 7; d.down++; }
-      else if (r < .065 + .024) { s.a++; s.i++; turnover(clamp(100 - d.g + 12, 20, 99), "Intercepted."); over = true; used = 6; }
-      else if (r < .089 + (1 - .089) * (1 - hit)) { s.a++; d.down++; used = 6; }
+      const r = rnd(), hit = .52 + L.read * .22, s = v.st.cpu, was = { ...d }, rate = (kind, y) => { if (typeof __grAdd === "function") { s.q = (s.q ?? 0) + __grAdd(was.g, Math.min(4, was.down), was.togo, kind, y, y * .6, kind === "comp" && y >= was.g); s.qn = (s.qn ?? 0) + 1; } }; let used = 32, over = false; v.drv.n++; v.msg = "";
+      if (r < .065) { s.s++; rate("sack", -7); d.g += 7; d.togo += 7; v.drv.y -= 7; d.down++; }
+      else if (r < .065 + .024) { s.a++; s.i++; rate("int", 12); turnover(clamp(100 - d.g + 12, 20, 99), "Intercepted."); over = true; used = 6; }
+      else if (r < .089 + (1 - .089) * (1 - hit)) { s.a++; rate("pbu", 0); d.down++; used = 6; }
       else {
-        const y = Math.min(d.g, Math.round(2 + 4 * -Math.log(1 - rnd()) * 2.1)); s.a++; s.c++; s.y += y; v.drv.y += y; d.g -= y;
+        const y = Math.min(d.g, Math.round(2 + 4 * -Math.log(1 - rnd()) * 2.1)); s.a++; s.c++; s.y += y; rate("comp", y); v.drv.y += y; d.g -= y;
         if (d.g <= 0) { s.td++; score("cpu", 7, `Touchdown, ${v.drv.n} plays, ${v.drv.y} yards`); turnover(70, "Touchdown, computer."); over = true; }
         else if (y >= d.togo) { d.down = 1; d.togo = Math.min(10, d.g); } else { d.togo -= y; d.down++; }
       }
@@ -439,20 +447,22 @@ export function versus(G) {
   function bar(J) {
     if (!v) return null;
     const d = v.d;
+    const rate = (k) => { const q = qbr(k); return q != null && J.jsx("small", { title: "QBR: 0 to 100, 50 is average", children: `QBR ${q.toFixed(1)}` }); };
     return J.jsxs("div", { className: "vs-bar", children: [
-      J.jsxs("div", { className: v.stage !== "over" && v.poss === "you" ? "tm on" : "tm", children: [J.jsx("span", { children: "You" }), J.jsx("b", { children: v.you })] }),
-      J.jsxs("div", { className: v.stage !== "over" && v.poss === "cpu" ? "tm on" : "tm", children: [J.jsx("span", { children: "CPU" }), J.jsx("b", { children: v.cpu })] }),
+      J.jsxs("div", { className: v.stage !== "over" && v.poss === "you" ? "tm on" : "tm", children: [J.jsx("span", { children: "You" }), J.jsx("b", { children: v.you }), rate("you")] }),
+      J.jsxs("div", { className: v.stage !== "over" && v.poss === "cpu" ? "tm on" : "tm", children: [J.jsx("span", { children: "CPU" }), J.jsx("b", { children: v.cpu }), rate("cpu")] }),
       J.jsxs("div", { className: "st", children: [J.jsx("b", { children: v.stage === "over" ? "Final" : v.q > 4 ? "Overtime" : `Q${v.q} ${mmss(Math.max(0, v.clk))}` }),
         v.stage !== "over" && J.jsx("span", { children: `${nth(d.down)} & ${d.togo >= d.g ? "goal" : d.togo}, ${spotOf(d.g)}` })] }),
       J.jsxs("div", { className: "ac", children: [J.jsx("span", { className: v.level === "mac" ? "lv mac" : "lv", children: levels[v.level].n }), wxButton(J), J.jsx("button", { type: "button", onClick: leave, children: "Leave" })] }),
     ] }, "vsbar");
   }
+  const qbr = (k) => { const x = v.st[k]; return typeof __grQbr === "function" ? __grQbr(x.q ?? 0, x.qn ?? 0) : null; };
   function panel(J) {
     if (!v) return null;
     const box = (...c) => J.jsx("div", { className: "vs-panel", "aria-live": "polite", children: J.jsx("div", { children: c.map((x, i) => J.jsx(J.Fragment, { children: x }, i)) }) }, "vspanel");
     const nextBtn = J.jsxs("button", { type: "button", className: "btn hot", onClick: (e) => { e.currentTarget.blur(); early() || next(); }, children: [nextLabel(), " ", J.jsx("kbd", { children: "Space" })] });
     if (v.stage === "over") {
-      const s = (k) => { const x = v.st[k]; return `${x.c}/${x.a}, ${x.y} yards, ${x.td} TD, ${x.i} INT, sacked ${x.s}${x.r ? `. ${x.r} run${x.r === 1 ? "" : "s"}, ${x.ry} yards${x.rtd ? `, ${x.rtd} TD` : ""}` : ""}`; };
+      const s = (k) => { const x = v.st[k], q = qbr(k), r = typeof __grRate === "function" ? __grRate(x) : null; return `${q != null ? `QBR ${q.toFixed(1)}. ` : ""}${r != null ? `Passer rating ${r.toFixed(1)}. ` : ""}${x.c}/${x.a}, ${x.y} yards, ${x.td} TD, ${x.i} INT, sacked ${x.s}${x.r ? `. ${x.r} run${x.r === 1 ? "" : "s"}, ${x.ry} yards${x.rtd ? `, ${x.rtd} TD` : ""}` : ""}`; };
       return box(J.jsx("h3", { children: v.you > v.cpu ? `You win, ${v.you}–${v.cpu}` : `The computer wins, ${v.cpu}–${v.you}` }),
         J.jsxs("div", { className: "vs-go", children: [J.jsx("button", { type: "button", className: "btn hot", onClick: () => { set.level = v.level; set.len = v.len; open(); }, children: "Play again" }), J.jsx("button", { type: "button", className: "btn ghost", onClick: leave, children: "Home" })] }),
         J.jsxs("dl", { children: [J.jsx("dt", { children: "You" }), J.jsx("dd", { children: s("you") }), J.jsx("dt", { children: "Computer" }), J.jsx("dd", { children: s("cpu") })] }),
@@ -466,7 +476,7 @@ export function versus(G) {
     }
     if (v.stage === "call") return box(J.jsx("p", { className: "vs-msg", children: `${v.msg ? v.msg + " " : ""}Computer’s ball. Call your defense.` }),
       J.jsx("div", { className: "vs-opts", children: Object.entries(myCalls).map(([k, c], i) => J.jsxs("button", { type: "button", onClick: () => early() || call(k), children: [J.jsxs("b", { children: [c.n, " ", J.jsx("kbd", { children: i + 1 })] }), J.jsx("small", { children: c.t })] }, k)) }),
-      J.jsxs("button", { type: "button", className: "vs-skip", onClick: skip, children: ["Skip this drive ", J.jsx("kbd", { children: "S" })] }));
+      J.jsxs("button", { type: "button", className: "vs-skip", onClick: skip, children: ["Skip this drive", J.jsx("kbd", { children: "S" })] }));
     if (v.stage === "cpu") return box(J.jsx("p", { className: "vs-msg", children: `Your call: ${h.P.pk.name}.` }));
     if (h.phase === "dead" && (v.lastPlay || v.msg)) {
       return box(J.jsxs("p", { className: "vs-msg", children: [v.msg && J.jsxs("b", { children: [v.msg, " "] }), v.lastPlay] }), watching() && nextBtn);
@@ -490,12 +500,12 @@ export const versusCss = `
 .vs-go{display:flex;flex-wrap:wrap;gap:8px}.vs-go .btn,.vs-panel .btn{padding-left:22px;padding-right:22px}.gm.vs .btn.hot{background:#ffd84d;color:#0a1a30}.gm.vs .btn.ghost{color:#fff;border-color:rgba(255,255,255,.4);background:none}
 .vs-bar{display:flex;align-items:center;gap:8px 14px;flex-wrap:wrap;background:#0a1a30;color:#fff;border-radius:12px;padding:8px 12px;margin-bottom:8px;font-size:14px}
 .vs-bar .tm{display:flex;align-items:baseline;gap:7px;opacity:.7;padding-left:12px;position:relative}.vs-bar .tm.on{opacity:1}.vs-bar .tm.on:before{content:"";position:absolute;left:0;top:50%;width:7px;height:7px;margin-top:-3px;border-radius:9px;background:#ffd84d}
-.vs-bar .tm b{font-size:21px;font-variant-numeric:tabular-nums}.vs-bar .st{display:flex;gap:9px;align-items:baseline;font-variant-numeric:tabular-nums}
+.vs-bar .tm small{font-size:12px;opacity:.75;white-space:nowrap}.vs-bar .tm b{font-size:21px;font-variant-numeric:tabular-nums}.vs-bar .st{display:flex;gap:9px;align-items:baseline;font-variant-numeric:tabular-nums}
 .vs-bar .ac{margin-left:auto;display:flex;gap:7px;align-items:center}.vs-bar .ac button{padding:7px 9px;font-size:12px}.vs-bar .lv{font-size:12px;opacity:.8}.vs-bar .lv.mac{color:#9fe05a;opacity:1}
 .vs-panel>div{background:#0a1a30;color:#fff;border-radius:12px;padding:12px 14px;margin:8px 0;display:grid;gap:10px;font-size:14px}
 .vs-panel p{margin:0}.vs-panel h3{margin:0;font-size:22px;color:#fff}.vs-panel dl{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;margin:0}.vs-panel dt{opacity:.7}.vs-panel dd{margin:0}.vs-panel ol{margin:0;padding-left:18px;display:grid;gap:3px;color:#c9d6e6}
-.vs-opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px}
-.vs-opts button{text-align:left;display:grid;gap:4px;padding:11px 12px;border-radius:10px;border:1px solid rgba(255,255,255,.22);background:rgba(255,255,255,.08);color:#fff;font-family:inherit;font-size:14px;cursor:pointer}
+.vs-opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px}
+.vs-opts button{text-align:left;display:grid;align-content:start;gap:4px;padding:11px 12px;border-radius:10px;border:1px solid rgba(255,255,255,.22);background:rgba(255,255,255,.08);color:#fff;font-family:inherit;font-size:14px;cursor:pointer}
 .vs-opts button:hover:not(:disabled){background:rgba(255,255,255,.17)}.vs-opts button:disabled{opacity:.45;cursor:default}.vs-opts small{color:#c9d6e6;font-size:12px;line-height:1.35}
 .vs-panel .vs-skip{justify-self:start;background:none;border:0;color:#c9d6e6;text-decoration:underline;font:inherit;font-size:13px;cursor:pointer;padding:4px 0}
 .vs-panel .btn{justify-self:start}.vs-panel .btn.ghost{color:#fff;border-color:rgba(255,255,255,.4);background:none}
@@ -505,6 +515,6 @@ html.vs-cpu .ctrl,html.vs-cpu .side,html.vs-cpu .stage .hint,html.vs-cpu .howthr
 html.vs-cpu .screen canvas{pointer-events:none}
 @media (max-width:600px){html.vs .top .exit,html.vs .howthrow,html.vs .stage .hint,html.vs .ctlrow[aria-label="How you throw"]{display:none!important}
 .vs-bar{flex-wrap:nowrap;font-size:13px;gap:8px;padding:6px 9px}.vs-bar>*{flex:none}.vs-bar .tm{gap:5px;padding-left:10px}.vs-bar .tm b{font-size:18px}.vs-bar .lv{display:none}.vs-bar .st{flex-direction:column;gap:1px}.vs-bar .st span{font-size:11px;white-space:nowrap}.vs-bar .ac{gap:5px}.vs-bar .ac button{min-height:32px;padding:6px 7px;font-size:11px}
-.vs-opts{grid-template-columns:1fr 1fr}.vs-opts button{padding:9px 10px}.vs-panel kbd{display:none}}
+.vs-opts{grid-template-columns:1fr 1fr}.vs-opts:has(>:nth-child(3):last-child){grid-template-columns:repeat(3,1fr)}.vs-opts button{padding:9px 10px}.vs-panel kbd{display:none}}
 @media (max-width:374px){.vs-bar .vs-wx{display:none}}
 `;

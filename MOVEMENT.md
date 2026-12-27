@@ -23,6 +23,12 @@ Everybody has a top speed (under 10 yards a second), has to build up to it, and 
 - **After the catch:** the receiver keeps his speed and defenders chase him. You can steer with A and D. In the end zone he slows down the way he was already going.
 - **The computer** throws by the same rules, with small misses that shrink on higher levels. Your own defense reacts slower on higher levels, so the computer scores more there.
 
+## Normal ball or bullet
+- **Normal** is slower and higher. It leads a moving receiver about 7 yards (a bullet about 4), and he catches it without slowing down. A defender he has already beaten can not reach over him for it.
+- **Bullet** gets there in about 60% of the time, nearer to him, and beats a defender who is closing in. It is harder to catch on a long throw to a man running away, and a runner loses some speed catching it.
+- The game suggests normal for go, seam, fade, sluggo, wheel, corner, post, sail, deep over, shallow and quick stop routes, and bullet for the rest. That comes to about half and half.
+- This is for Player vs Computer and for pulling back. Tapping in the daily keeps the site's rules.
+
 ## Seeing depth
 - A dark spot under the ball and a dotted line up to it.
 - A yellow ring where it lands. It closes as the ball comes down.

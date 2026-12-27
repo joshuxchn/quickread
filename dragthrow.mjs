@@ -7,9 +7,10 @@ export const rules = {
   cocked: 85,        // the arm only goes back past this
   strength: 10,      // quarterback's arm, 1 to 10
   skill: 10,         // quarterback's accuracy, 1 to 10: how much of the aim line you see
-  power: .08, perStrength: .004,
-  loft: .35,         // upward speed, as a share of forward speed
-  bulletSpeed: 1.2, bulletLoft: .5,
+  // Ours: the normal ball gets a little more air and a little less speed (Retro Bowl: .08, .004, .35, 1.2, .5). Distances and the bullet are the same.
+  power: .0748, perStrength: .00374,
+  loft: .4,          // upward speed, as a share of forward speed
+  bulletSpeed: 1.283, bulletLoft: .4375,
   drag: .986, gravity: .08,
   height: 14,        // height the ball leaves the hand
   land: 12,          // height at which it counts as arriving
@@ -376,12 +377,7 @@ function __slStreak() {
   C.restore(); return true;
 }
 // The ball leaves from his hand and joins its path over the first few steps. Drawing only.
-function __slHand(T) {
-  const P = $game.P, b = P?.sl, k = b ? 1 - (T - b.t0) * 60 / 10 : 0;
-  if (!(k > 0) || k > 1) return [0, 0];
-  const foot = $proj(b.from[0], b.from[1], .1), o = $proj(b.from[0], b.from[1], 2.2 + __rbLift), u = __rbPx(foot[2]) / $dpr, up = P.slCock != null;
-  return [(foot[0] + (up ? 7 : 4.5) * u - o[0]) * k, (foot[1] - (up ? 19 : 9.5) * u - o[1]) * k];
-}
+function __slHand(T) { return $game.P?.sl ? __bdHand(T) : [0, 0]; }
 function __slHelp(J) {
   const touch = matchMedia("(pointer:coarse)").matches;
   return J.jsx("p", { className: "sl-help", children: $game.P?.ru ? (touch ? "Drag left or right to steer him." : "Steer him with A and D.") : `Pull back anywhere, let go to throw. ${touch ? "Tap a second finger" : "Right click"} while pulling for a bullet.${!touch && typeof __pkRun === "function" ? " Move with WASD." : ""}` }, "slhelp");

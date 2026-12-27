@@ -37,4 +37,4 @@ All numbers are at the top of `runs.mjs`.
 
 ## Audibles (Player vs Computer)
 
-Press **Q** or the button for up to four other plays with the same players on the field, and what each is best against. Pick one with **1** to **5** or a click. The defense keeps its call (it may flip it to match your formation), so what motion told you stays true. You can keep switching until the snap.
+Press **Q** or the button for up to four other plays with the same players on the field, and what each is best against. Pick one with **1** to **5** or a click. Each one shows a small drawing of its routes. The list sits between the field and the buttons (under the buttons on a phone) and the field makes room, so no player is covered. The dark one is the play you have; picking it closes the list. The defense keeps its call (it may flip it to match your formation), so what motion told you stays true. You can keep switching until the snap.

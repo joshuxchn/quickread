@@ -5,13 +5,17 @@ export const movement = {
   rec: { top: 9.5, te: 8.9, rb: 8.6, a: 15, react: .12 },                    // yards a second, yards a second squared, seconds
   def: { top: { DL: 6, LB: 8.4, S: 9.4, CB: 9.4 }, a: { DL: 11, LB: 13.5, S: 15, CB: 15.5 }, react: { DL: .4, LB: .27, S: .3, CB: .24 } },
   level: { rookie: 1.4, pro: 1, allpro: .92, mac: .86 },                     // reaction times are multiplied by this
-  hard: { rookie: -.12, pro: -.07, allpro: -.04, mac: -.02 },                    // added to a defender's part in a contested catch
-  yours: { react: { rookie: 1.1, pro: 1.25, allpro: 1.45, mac: 1.65 }, chase: { rookie: .98, pro: .96, allpro: .94, mac: .92 }, hard: { rookie: 0, pro: -.08, allpro: -.16, mac: -.2 } },   // your defense, when the computer has the ball
+  hard: { rookie: -.08, pro: -.03, allpro: 0, mac: .02 },                    // added to a defender's part in a contested catch
+  yours: { react: { rookie: 1.1, pro: 1.25, allpro: 1.45, mac: 1.65 }, chase: { rookie: .98, pro: .96, allpro: .94, mac: .92 }, hard: { rookie: .06, pro: 0, allpro: -.06, mac: -.1 } },   // your defense, when the computer has the ball
   body: .6,                                                                  // two men cannot stand on the same spot: a defender plays the ball from this far off
-  deep: .2,                                                                  // deep men read a high, long ball this much later
+  deep: .28,                                                                 // deep men read a high, long ball this much later
   man: { top: 9.4, a: 21, pull: .2 },                                        // running with his man before the throw
   stand: 1.05, dive: 2.05, diveSlow: 1.5,                                    // how far from his body he can catch it: on his feet, diving at speed, diving from a slow run
   touch: 1.3,                                                                // a defender this close to the ball can do something about it
+  // The kind of ball. A normal one has air: it comes down over a man underneath and is easy to catch on the run.
+  // A bullet beats everybody to the spot, but it is hard to catch up close or running away from it, and he has to gather it in.
+  air: { over: .65, from: 9, full: 20, late: [2, 6.5] },                        // how much less a man underneath, still running to catch up, can do about a normal ball; the throws (yards) where that starts and is full; his speed
+  hot: { away: .38, from: 14, full: 28, near: .07, close: 15, gather: .55 },   // bullet: missed catches running away on a long one, missed catches up close, and the share of his speed he keeps
   look: { wait: .25, ease: .45, share: .36, middle: 5.5, half: 3.4, hook: 2.5 },   // deep men lean toward the quarterback's eyes: delay, smoothing, how much, and at most how far (yards)
   back: { wait: .5, off: 3.2, waitShort: .08, offShort: 1.3 },               // the man on the running back: when he picks him up and how close he plays, normally and in short yardage
   view: { tall: -6, normal: -5, wide: -2 },                                  // the camera stands this many yards farther back, by the shape of the picture, with Retro Bowl style throwing, so there is room to pull
@@ -40,6 +44,7 @@ export function addMovement(js) {
   edit("new play", `(${N}\\.oy=)0(,${N}\\.far=Math\\.min\\(30,${N}\\.g\\+11\\),${N}\\(\\),)(?=${h}\\.mode==="tutorial")`, (m) => `${m[1]}${H}.camT=__slView()${m[2]}__mvWide(),`);
   edit("rebuilt play", `(${h}\\.phase!=="pre"\\|\\|${h}\\.prot===e.{0,160}?${h}\\.P\\.sep=${N}\\(t,e\\),)`, (m) => `${m[0]}__mvWide(),`);
   edit("camera speed", `(${N}\\.oy\\+=\\(${h}\\.camT-${N}\\.oy\\)\\*Math\\.min\\(1,${N}\\*)3\\.2(?=\\))`, (m) => `${m[1]}__mvEase()`);
+  edit("right ball", `((${N})\\.tch=)(${N}\\(\\2\\.route\\)\\?"bullet":${N}\\(\\2\\.key,(${N})\\.cov,!!\\4\\.fc\\))`, (m) => `${m[1]}__mvKind(${m[2]},${m[4]})??(${m[3]})`);
   const code = `\nconst __mg2={get follow(){return ${follow}}};\nconst __mv=${JSON.stringify(movement)};\n${helpers.toString().replace(/^function helpers\(\) \{\n|\n\}$/g, "").replace(/\$follow\b/g, "__mg2.follow").replace(/\$cheer\b/g, "__rr.cheer").replace(/\$(game|safety|duel|proj|ctx|draw|say|route|engine|who)\b/g, "__sg.$1")}\n`;
   const end = js.lastIndexOf("export{");
   return js.slice(0, end) + code + js.slice(end);
@@ -116,7 +121,9 @@ function __mvBackRun(e, t, P) {
   e.p = s.p; return 1;
 }
 // Where the quarterback is looking: the spot he aims at, or the receiver he has picked. Smoothed, so a quick flick does nothing.
+function __mvEyesLater(t) { __grLook(t); }
 function __mvLook(t) {
+  if (typeof __grLook === "function") __mvEyesLater(t);
   const G = $game, P = G.P, c = __mv.look; if (G.phase !== "live" || !P || !__mvOn()) return;
   if (!P.pkMove && !P.ru) G.camT = __slView();
   let to = null; const a = typeof __slAim !== "undefined" && __slAim && __slActive() ? __slGood(P) : null;
@@ -134,6 +141,11 @@ function __mvLean(e, to, P) {
 }
 
 // ---- the throw
+// The right ball for a route: normal when he runs away from you or into space, a bullet when he stops or breaks across your face. Measured route by route.
+function __mvKind(r, sn) {
+  if (!__hwOn || !(sn.hz || (__slOn && !/^(tutorial|mesh)$/.test($game.mode)))) return null;
+  return /^(go|seam|fade|sluggo|outup|wheel|corner|post|deepover|shallow|shallow6|hotseam|hothitch|sail)$/.test(r.route) ? "lob" : "bullet";
+}
 function __mvRec(P, o) { const c = __mv.rec; return { top: o === P.rb ? c.rb : o.id === "Y" ? c.te : c.top, a: c.a, at: o === P.rb ? (t) => $route(P.ck, t - P.ck.t0) : (t) => $route(o, t) }; }
 // Plays the flight ahead for one receiver: his path to the spot, and how far from it he ends up.
 function __mvCatch(P, o, to, t0, T) {
@@ -159,7 +171,7 @@ function __mvFlight(P, to, t0, T, goal) {
     const lab = __mvLab(d), v = d.lp ? [(d.p[0] - d.lp[0]) / __mvK, (d.p[1] - d.lp[1]) / __mvK] : [0, 0], sp = Math.hypot(...v), mine = d.role.m === goal.o.id || (d === P.rbc && goal.o === P.rb);
     const far = Math.hypot(d.p[0] - to[0], d.p[1] - to[1]), high = (d.role.z?.[1] ?? 0) > 13 ? __mv.deep * Math.min(1, Math.max(0, (T - t0 - .8) / .4)) : 0;
     const wait = d.lurk != null && P.recs[d.lurk] === goal.o ? .05 : Math.max(.12, (high + c.react[lab] + .05 * __mvLuck(P, d.pre[0])) * lv * (far < 5 ? .75 : 1) - (P.lk && P.lk.w > .4 && Math.abs(P.lk.x - to[0]) < 7 ? .06 : 0) - (P.hitch || P.hw0 != null ? .03 : 0));
-    return { d, lab, mine, wait, v: sp > 9.4 ? v.map((x) => x * 9.4 / sp) : v, man: d.role.m ? P.rec[d.role.m] : d === P.rbc ? P.rb : null, far };
+    return { d, lab, mine, wait, v: sp > 9.4 ? v.map((x) => x * 9.4 / sp) : v, man: d.role.m ? P.rec[d.role.m] : d === P.rbc ? P.rb : null, far, sep: Math.hypot(d.p[0] - goal.o.p[0], d.p[1] - goal.o.p[1]) };
   });
   const run = (k, spot, keep) => {
     const s = { p: [k.d.p[0], k.d.p[1]], v: k.v }, out = [], top = c.top[k.lab], a = c.a[k.lab], mate = k.man && paths.get(k.man), off = k.man ? [k.d.p[0] - k.man.p[0], k.d.p[1] - k.man.p[1]] : null;
@@ -195,7 +207,7 @@ function __mvFlight(P, to, t0, T, goal) {
     for (let i = 1; i <= n; i++) { const x = q[0] - s.p[0], y = q[1] - s.p[1], m = Math.hypot(x, y) || 1, w = m > 1.4 ? 2.4 : 0; __mvGo(s, x / m * w, y / m * w, 6.5, 16); a.push(s.p); }
     paths.set(d, a); end.set(d, { p: s.p, v: s.v });
   }
-  return { from: P.defs.map((d) => [d, [d.p[0], d.p[1]]]), t0, T, n, paths, end, defs: list.sort((a, b) => a.gap - b.gap), fwd };
+  return { from: P.defs.map((d) => [d, [d.p[0], d.p[1]]]), t0, T, n, paths, end, defs: list.sort((a, b) => a.gap - b.gap), fwd, far: l };
 }
 // Who gets it. Everything here is measured from where they are when the ball comes down.
 function __mvResult(P, f, rec, to, type, out) {
@@ -205,13 +217,16 @@ function __mvResult(P, f, rec, to, type, out) {
   if (!can) { res.kind = !out && d && d.gap <= .8 && luck(1) < .42 + hard ? "int" : "pbu"; if (res.kind === "pbu" && !(d && d.gap <= .8)) res.d = null; return res; }
   let p = dive ? .82 - .45 * (rec.gap - c.stand) / (lim - c.stand) : rec.gap < .6 ? .975 : .93;
   if (P.sn.wx) p -= .03;
+  const lob = type === "lob", b = c.hot, away = Math.max(0, rec.v[0] * f.fwd[0] + rec.v[1] * f.fwd[1]), ramp = (x, a, z) => Math.min(1, Math.max(0, (x - a) / (z - a)));
+  if (!lob) p *= 1 - b.away * ramp(away, 2, 7) * ramp(f.far, b.from, b.full) - b.near * ramp(b.close - f.far, 0, 6);
+  const under = lob && d ? (front ? 1 : .5) * c.air.over * ramp(f.far, c.air.from, c.air.full) * ramp(d.sep, 1.2, 3) * ramp(Math.hypot(d.v[0], d.v[1]), ...c.air.late) : 0;   // he was beaten at the throw and is still running when it comes down
   if (d) {
     const tight = (c.touch - d.gap) / c.touch, first = Math.max(-1, Math.min(1, rec.gap - d.gap));   // above 0: the defender is closer to it
-    p *= Math.max(.03, 1 - Math.min(1, tight * 1.1) * ((lurk ? .95 : front ? .82 : .7) + .15 * first + hard) - (near[1] ? .12 : 0));
+    p *= Math.max(.03, 1 - Math.min(1, tight * 1.1) * ((lurk ? .95 : front ? .82 : .7) * (1 - under) + .15 * first + hard) - (near[1] ? .12 : 0));
   }
   if (luck(2) < p) return Object.assign(res, { kind: "comp" });
   if (!d) return Object.assign(res, { kind: "pbu", off: dive ? "" : "Dropped" });
-  return Object.assign(res, { kind: d.gap <= .8 && luck(3) < (lurk ? .7 : front ? .16 : .07) + (type === "lob" ? .05 : 0) + hard ? "int" : "pbu", off: "Covered" });
+  return Object.assign(res, { kind: d.gap <= .8 && luck(3) < (lurk ? .7 : (front ? .16 : .07) * (1 - under)) + (lob ? .03 : 0) + hard ? "int" : "pbu", off: "Covered" });
 }
 function __mvThrow(P, o) {
   const G = $game, r = G.t, T = r + o.f, q = [P.qb.p[0], P.qb.p[1]], c = __mv, gap = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]);
@@ -224,14 +239,14 @@ function __mvThrow(P, o) {
   if (back && res.kind === "pbu") { const x = P.recs.map((e, i) => ({ e, i })).filter((x) => !x.e.blk).sort((a, b) => gap(a.e.p, o.to) - gap(b.e.p, o.to))[0]; res.ri = x.i; }
   const ri = back ? res.ri ?? 0 : P.recs.indexOf(rec.o), R = P.recs[ri], nat = __mvRec(P, rec.o).at(T), off = [o.to[0] - nat[0], o.to[1] - nat[1]];
   const along = off[0] * f.fwd[0] + off[1] * f.fwd[1], side = Math.sqrt(Math.max(0, off[0] ** 2 + off[1] ** 2 - along ** 2));
-  const was = o.drag ? T - $engine(q, R, r, R.tch === "lob", P.g, !!P.sn.fc, 0, !!P.sn.rz)[1] : r, judged = o.drag ? Math.min(Math.max(r, was), Math.max(Math.min(r, was), R.ideal)) : r;
+  const was = o.drag ? T - $engine(q, R, r, R.tch === "lob", P.g, !!P.sn.fc, 0, !!P.sn.rz)[1] : r, judged = o.drag ? (r + was) / 2 : r;   // a faster ball than usual gives him a little more time: halfway between when it left and when a usual ball would have left to arrive then
   const miss = o.out ? "Out of bounds" : side > Math.abs(along) ? "Off target" : along > 0 ? "Overthrown" : "Underthrown";
   // On his feet the ball ends in his hands. A diver reaches out to it.
   const to = res.kind === "comp" && !res.dive ? [rec.p[0] + (o.to[0] - rec.p[0]) * .3, rec.p[1] + (o.to[1] - rec.p[1]) * .3]
     : res.kind === "comp" ? [rec.p[0] + (o.to[0] - rec.p[0]) * Math.min(1, .55 / rec.gap), rec.p[1] + (o.to[1] - rec.p[1]) * Math.min(1, .55 / rec.gap)] : o.to;
   const e = G.ev = {
     kind: res.kind, ri, tRel: judged, at: r, to, tc: o.type, right: !!o.drag || o.type === R.tch, clean: res.kind === "comp" && !res.contest && !res.dive, eyeT: 0, lock: 0, lookoff: false, readers: false, needLO: false, auto: 1,
-    hw: !o.drag && P.hw0 != null ? r - P.hw0 : 0, sep: Math.round((f.defs.length ? Math.min(...f.defs.map((k) => gap(k.p, rec.p))) : 99) * 10) / 10, mv: 1, by: Math.max(1, Math.round(rec.gap)),
+    hw: !o.drag && P.hw0 != null ? r - P.hw0 : 0, sep: Math.round((f.defs.length ? Math.min(...f.defs.map((k) => gap(k.p, rec.p))) : 99) * 10) / 10, sep0: Math.min(99, ...f.defs.map((k) => k.sep)), spot: o.to, mv: 1, by: Math.max(1, Math.round(rec.gap)),
     ...(o.drag ? { drag: 1, ran: o.ran } : {}), ...(judged < R.o - .25 ? { early: 1 } : judged > R.o + R.w ? { late: 1 } : {}),
   };
   if (res.kind === "comp" && res.contest) { e.contest = 1; if (d.gap < .8) e.won = 1; }
@@ -252,17 +267,22 @@ function __mvThrow(P, o) {
   }
   if (back && res.kind !== "pbu" && res.kind !== "int") Object.assign(e, { kind: "check", ri: undefined, tRel: r, dv: null, off: undefined, pm: undefined });
   P.lead = undefined; for (const k of P.defs) if (!k.role.r) { k.pl = k.shad = k.brk = null; }
-  P.mv = { ...f, rec, who: rec.o, i: 0, st: null, dive: res.dive || dv.rec === "layout" || dv.rec === "scoop" };
+  P.mv = { ...f, rec, q, type: o.type, who: rec.o, i: 0, st: null, dive: res.dive || dv.rec === "layout" || dv.rec === "scoop" };
   Object.assign(G, { sel: ri, aim: null, call: null, brk: null, slo: null, thr: { t0: r, t1: T }, phase: "flight" });
   const far = gap(q, to); G.ball = { from: q, to, z0: 2.2, z1: 1.2, h: o.type === "lob" ? .9 + Math.max(0, to[1] - q[1]) * .22 : .35 + far * .05, t0: r, t1: T };
   if (o.fly) { Object.assign(G.ball, { sl: o.fly, up: null, z1: 2, h: 0 }); P.sl = { ...G.ball }; }
   $say(o.fly ? (o.fly.bullet ? "Bullet" : "Ball’s out") : o.type === "lob" ? "Lob’s up" : "Ball’s out"); $draw();
 }
+// Seconds in the air for a tapped throw: between the site's own ball and the one you pull back for.
+function __mvAir(q, to, type, wx) {
+  const far = Math.hypot(to[0] - q[0], to[1] - q[1]); return type === "lob" ? (.24 + far / 20.5) * (wx === 1 ? 1.12 : 1) : (.14 + far / 29) * (wx === 2 ? 1.1 : 1);
+}
 // The game's own throw (tapping a receiver, or the computer), in Player vs Computer.
 function __mvPass(i, type, auto) {
   const G = $game, P = G.P, o = P?.recs[i]; if (G.mode !== "vs" || !__mvOn() || !o || o.blk) return false;
-  type = type || o.tch; const q = P.qb.p, [at, f] = $engine(q, o, G.t, type === "lob", P.g, !!P.sn.fc, P.sn.wx, !!P.sn.rz), to = [at[0], at[1]];
-  if (__vs.v?.poss === "cpu") { const far = Math.hypot(to[0] - q[0], to[1] - q[1]), m = ({ rookie: 1.5, pro: .85, allpro: .7, mac: .6 }[__mvLevel()] ?? 1) * (.35 + .045 * far) * Math.sqrt(-2 * Math.log(1 - .98 * __mvLuck(P, 11))) * .75, a = __mvLuck(P, 13) * 6.283; to[0] += m * Math.cos(a); to[1] += m * Math.sin(a); }
+  type = type || o.tch; const q = P.qb.p, [at, f0] = $engine(q, o, G.t, type === "lob", P.g, !!P.sn.fc, P.sn.wx, !!P.sn.rz), to = [at[0], at[1]], was = $route(o, G.t + f0); let f = f0;
+  for (let n = 0; n < 3; n++) { f = __mvAir(q, to, type, P.sn.wx); const now = $route(o, G.t + f); to[0] = Math.min(52.3, Math.max(1, at[0] + now[0] - was[0])); to[1] = Math.min(P.g + 9, at[1] + now[1] - was[1]); }
+  if (__vs.v?.poss === "cpu") { const far = Math.hypot(to[0] - q[0], to[1] - q[1]), m = ({ rookie: 2.1, pro: 1.5, allpro: 1.2, mac: 1 }[__mvLevel()] ?? 1) * (.35 + .045 * far) * Math.sqrt(-2 * Math.log(1 - .98 * __mvLuck(P, 11))) * .75, a = __mvLuck(P, 13) * 6.283; to[0] += m * Math.cos(a); to[1] += m * Math.sin(a); }
   __mvThrow(P, { to, f, type, ri: i, out: to[0] < .3 || to[0] > 53 || to[1] > P.g + 9.7 }); return true;
 }
 
@@ -319,7 +339,7 @@ function __mvArrive(t) {
   if (e.kind !== "comp" && e.kind !== "check") return false;
   const b = m.who, s = m.st.get(b), g = P.g, c = __ru; G.phase = "after"; G.tA = t; G.whistle = 1e9; G.car = b;
   let r = (P.sn.seed || 1) % 2147483646 + Math.round(t * 120) + 1; for (let i = 0; i < 5; i++) r = (r * 16807) % 2147483647;
-  const k = m.k = { rnd: () => (r = (r * 16807) % 2147483647) / 2147483647, who: b, t0: t, top: __mvRec(P, b).top / __mv.rec.top * __mv.yac, st: new Map(), tries: 0, steer: 0, cut: -9, aim: s.p[0], v: s.v, dir: null, pass: 1, slow: t + .12 };
+  const k = m.k = { rnd: () => (r = (r * 16807) % 2147483647) / 2147483647, who: b, t0: t, top: __mvRec(P, b).top / __mv.rec.top * __mv.yac, st: new Map(), tries: 0, steer: 0, cut: -9, aim: s.p[0], v: m.type === "bullet" ? s.v.map((x) => x * __mv.hot.gather) : s.v, dir: null, pass: 1, slow: t + .12 };
   const lv = (c.levels[__mvLevel()] ?? [1])[0];
   for (const d of P.defs) { const q = m.st.get(d); if (!q) continue; const lab = c.def[d.lab] ? d.lab : "S"; k.st.set(d, { lab, wait: 0, man: null, v: q.v, sp: __mv.chase[lab] * (__mvCpu() ? __mv.yours.chase[__mvLevel()] ?? .97 : lv), miss: -9, tried: t + .1 }); }
   b.run = { a: [b.p[0], b.p[1]], b: [b.p[0], b.p[1] + 2], t0: t, t1: 1e9 };

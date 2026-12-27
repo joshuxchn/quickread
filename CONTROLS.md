@@ -40,10 +40,11 @@ So a bullet is the same motion with a different ball: a little faster, half as h
 
 ## What is the same here
 
-Speeds, times, curve shape, pull limits, aim dots, landing mark, poses, spin and streak. The quarterback has a top arm and top accuracy (10 and 10).
+Bullet and normal distances, pull limits, aim dots, landing mark, poses, spin and streak. The quarterback has a top arm and top accuracy (10 and 10).
 
 ## What is different, and why
 
+- **Normal ball.** A little slower and a little higher than Retro Bowl's (speed .0748 instead of .08, height .4 instead of .35), so it leads him farther. The bullet is unchanged.
 - **Distance x 1.65.** Retro Bowl's field is squashed and its longest throw is 33 yards. QB Dimes has deeper routes. Now it is 54 yards (bullet 49).
 - **Camera.** We look from behind the quarterback, so the ball flies away from you and the art has our own angles.
 - **Wind-up.** Retro Bowl has none. Here it runs while you pull, so the ball normally leaves at once. A quick flick deep waits for the rest of it. Throws past 22 yards always end with a short hitch step.
@@ -51,8 +52,9 @@ Speeds, times, curve shape, pull limits, aim dots, landing mark, poses, spin and
 - **Moving.** In Retro Bowl a cancelled throw makes the quarterback run upfield. Here you move him behind the line with W A S D, see [POCKET.md](POCKET.md).
 - **Catches.** How far a receiver can go for the ball depends on its time in the air: up to 6 yards on a slow ball, less on a bullet. If he has to stretch, you lose the ball points. Then QB Dimes decides as usual if he was open. If nobody can get there it is incomplete, or picked off if a defender can.
 - **What the bullet is good for.** It can fit into a tight window (caught a bit over 1 in 3 times instead of 1 in 5), saves a late throw, and gives defenders less time. But you must aim it better. We have no extra drop for low bullets.
-- **Either ball can be right.** There is no "wrong ball" penalty, like in Retro Bowl. The ball arrives sooner than a usual QB Dimes pass, so it is on time if either the throw or the catch is.
-- **A miss scores half the read points** and nothing else.
+- **Which ball.** Each route has a better ball. Normal: deep routes, short crossers, quick stops and seams, where he runs onto it. Bullet: digs, slants, outs and comebacks, where it has to get there first. The other ball still works, but costs some ball points. About half of all open throws want the normal ball.
+- **Timing.** A ball that flies faster than a usual pass gives him a little more time, so the grade uses the point halfway between your throw and its arrival.
+- **A miss** still gets some points for the right man and good timing, fewer the farther off it was. See GRADES.md.
 
 ## Files
 

@@ -2,6 +2,8 @@
 
 Press Motion before the snap. The slot runs across. Watch the man over him.
 
+Press it as often as you like: first the slot, then each outside man, then the tight end, then the slot again. Changing the play or the protection in between does not break the order, and a man who stays in to block is skipped. Everybody is back on his spot before you can snap, and the message always speaks about the man who just ran. A blitz from the slot stays in the note once you have seen it.
+
 - **Across and back:** he waits a moment and returns to his spot.
 - **All the way across** (Player vs Computer, on about 4 in 10 snaps): he lines up on the other side and runs his route from there, mirrored. In man his defender goes with him. In zone the defenders keep their spots. The defense keeps its call, and the best receiver is worked out again. If the play would not work from there, or that side is full, he comes back instead. Audibles keep him on the new side.
 

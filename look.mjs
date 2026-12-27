@@ -33,8 +33,8 @@ body{background:$page!important;color:$ink;font-family:var(--sans)}
 @media (hover:hover){#root .btn:hover:not(:disabled),#root .tg-go:hover{background:$quiet!important;color:$page!important}}
 #root .tg-go:focus-visible{outline:0!important;border:0!important}
 #root button:disabled{opacity:.4}
-#root .btn kbd,#root .vs-opts kbd,#root .vs-skip kbd,#root .prot kbd{display:none}
-#root kbd{background:$block;border:0;color:$ink;font-size:12px;padding:3px 6px;min-width:0}
+#root kbd{display:inline-block;background:none;border:1px solid currentColor;color:inherit;font-size:11px;line-height:1;padding:3px 5px;min-width:0;margin-left:5px;opacity:.7;vertical-align:1px}
+@media (hover:none) and (pointer:coarse){#root kbd{display:none}}
 
 /* top of the page */
 #root .top{padding-top:14px;padding-bottom:10px;max-width:1240px}
@@ -61,7 +61,7 @@ body{background:$page!important;color:$ink;font-family:var(--sans)}
 /* game */
 #root .game{gap:32px;padding-top:4px;max-width:1360px}#root div:has(>.game)>.top{max-width:1360px}#root div:has(>.game)>.foot,#root .game~.foot{display:none}
 @media (min-width:961px){#root .game{grid-template-columns:minmax(0,1fr) 290px}}
-@media (min-width:641px){#root .game .screen{width:100%;max-height:calc(100vh - 236px);min-height:280px}#root .game .stage:has(.vs-opts,.ctrl .coach,.vs-panel .vs-go) .screen{max-height:calc(100vh - 330px);min-height:240px}html.qfs #root .game .stage .screen{max-height:none;min-height:0}}
+@media (min-width:641px){#root .game .screen{width:100%;max-height:calc(100vh - 236px);min-height:280px}#root .game .stage:has(.vs-opts,.ctrl .coach,.vs-panel .vs-go) .screen{max-height:calc(100vh - 344px);min-height:240px}html.qfs #root .game .stage .screen{max-height:none;min-height:0}}
 
 #root .screen .banner>div{background:$page!important;color:$ink!important;border:0!important}#root .screen .banner *{color:$ink!important}#root .screen .clock i{background:$quiet!important}#root .screen .clock{background:$rule}
 html.vs #root .ctlrow{display:none!important}
@@ -102,7 +102,7 @@ html.vs #root .top .exit,html.vs #root .top .tally{display:none!important}
 #root .res .tag{background:none!important;color:$quiet!important;padding:0;font-size:14px;border:0}
 #root .res .big{font-size:44px!important;line-height:1.1;color:$ink}#root .res .big small{font-size:14px;color:$quiet}
 #root .res .meters li{font-size:14px}#root .res .meters .mb{height:10px;background:$block}#root .res .meters .mb b{background:$ink!important}#root .res .meters .full .mb b{background:$moss!important}#root .res .meters .mc{font-size:13px;color:$quiet}#root .res .meters *{font-size:14px}
-#root .p200{background:none!important;border:0!important;padding:14px 0!important}#root .p200 *{color:$ink;font-size:14px}#root .p200 *{opacity:1}#root .p200 span,#root .p200 small{color:$quiet}
+#root .gr-q{margin:10px 0 0;font-size:14px;color:$quiet}#root .p200{background:none!important;border:0!important;padding:14px 0!important}#root .p200 *{color:$ink;font-size:14px}#root .p200 *{opacity:1}#root .p200 span,#root .p200 small{color:$quiet}
 #root .fold svg,#root .fold canvas{filter:$chart}#root .opt{border:0!important;background:none!important;padding:10px 0}#root .opt em,#root .opt .rt u{border:0!important;padding:0!important;background:none!important;color:$quiet!important}#root .opt .bd{gap:4px 14px}#root .opt i{filter:saturate(.45)}#root .opt>b.long{font-size:14px!important}#root .fold{border-color:$rule;background:none}#root .fold summary{font-size:15px}#root .fold summary span{display:none}
 #root .side .res>.row{display:none}
 #root .whistle .wtag{background:none!important;color:$quiet!important;padding:0}#root .whistle .wsum b{font-size:22px}
@@ -127,7 +127,8 @@ html.vs #root .top .exit,html.vs #root .top .tally{display:none!important}
 #root .throws b{font-size:17px!important}#root .throws b sup{margin-left:1px}
 #root .screen .frz{right:54px!important;top:8px!important}#root .top{padding:10px 14px 6px}#root .top .brand h1{font-size:20px}
 #root .today{padding-inline:14px}#root .vs-seg div{flex-wrap:nowrap}#root .vs-seg button{font-size:12px;padding:0 3px}#root .vs-seg button.mac{white-space:normal;line-height:1.1}
-#root .vs-bar{padding:4px 0 8px;gap:6px 12px}#root .vs-bar .ac button{font-size:13px;padding:0 4px}#root .vs-bar .vs-wx{display:none}#root .vs-bar .tm{padding-left:12px}#root .vs-bar .st span{font-size:12px}
+#root .vs-bar{padding:4px 0 8px;gap:6px 12px}#root .vs-bar .tm{display:grid;grid-template-columns:auto auto;gap:0 5px}#root .vs-bar .tm small{grid-column:1/-1;font-size:11px;line-height:1}#root .vs-bar .ac button{font-size:13px;padding:0 4px}#root .vs-bar .vs-wx{display:none}#root .vs-bar .tm{padding-left:12px}#root .vs-bar .st span{font-size:12px}
 #root .ctlrow button{font-size:12px!important;padding:0 4px!important;flex:1 1 auto!important}#root .prot button{flex:1 1 0}#root .ctrl{gap:8px}
 #root .side{margin-top:12px}}
+@media (max-width:374px){#root .vs-bar{gap:4px 6px}#root .vs-bar .tm{padding-left:9px;gap:0 3px}#root .vs-bar .st span{font-size:11px}#root .vs-bar .ac button{font-size:12px;padding:0}}
 `;

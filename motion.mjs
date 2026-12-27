@@ -33,8 +33,11 @@ export function addMotion(js) {
   edit("odds", `(${N}=)t\\.pr\\.map\\(\\(o,a\\)=>\\[${N}\\[(${N})\\[a\\]\\],o\\]\\)`, (m) => m[0].replace("t.pr.map", `__moOdds(e,${m[2]}).map`));
   edit("odds label", `"Their coverage here"`, (m) => `__moLabel(e)||${m[0]}`);
   edit("how to play", `" shows man or zone: if a defender follows your slot across, it’s man\\. Reading it is up to you\\."`,
-    () => `" sends your slot across. Sometimes he comes back, sometimes he stays on the other side and runs his route from there. If a defender follows him, it’s man. If they slide over and hold their spots, it’s zone. If the man over him creeps up instead, that defender is blitzing. It’s free, once a snap, and the answer stays up until you snap."`);
+    () => `" sends your slot across. Sometimes he comes back, sometimes he stays on the other side and runs his route from there. If a defender follows him, it’s man. If they slide over and hold their spots, it’s zone. If the man over him creeps up instead, that defender is blitzing. It’s free. Press it again to send the next man; the answer stays up until you snap."`);
 
+  // As many as you like: each press sends the next man.
+  edit("more than one", `(${h}\\.phase!=="pre"\\|\\|)${h}\\.motionUsed(\\|\\|${h}\\.mode==="hard"\\|\\|\\()(${h}\\.motionUsed=1)`, (m) => `${m[1]}${H}.motionUsed&&${H}.mode==="tutorial"${m[2]}__moNext(),${m[3]}`);
+  edit("motion button", `disabled:!!e\\.motionUsed\\|\\|(e\\.phase==="motion")`, (m) => `disabled:${m[1]}`);
   const at = js.lastIndexOf("export{");
   if (at < 0) throw new Error("motion: no end of file found");
   const alias = `const __mg={get game(){return ${H}},get ctx(){return ${ctx}},get dpr(){return ${dpr}},proj:(...a)=>${proj}(...a),draw:()=>${render}()};`;
@@ -44,9 +47,18 @@ export function addMotion(js) {
 
 const RUNTIME = String.raw`
 // What the defense is really in. Man: somebody (or a hole left by a blitz) for each receiver. Zone: spots.
+// Whose turn it is: the slot first, then the men outside him, then the slot again.
+function __moNext() {
+  const G = $game, P = G.P, key = P.sn.seed + "|" + G.i; if (G.moKey !== key) { G.moKey = key; G.moN = -1; G.moR = null; }
+  // The next man after the last one, so an audible or a protection change in between never skips or repeats anybody.
+  const ids = ["H", "Z", "X", "Y"], at = ids.indexOf(G.moR); G.moN++;
+  G.moR = [1, 2, 3, 4].map((k) => ids[(at + k) % 4]).find((id) => P.rec[id] && !P.rec[id].blk) ?? "H";
+}
+function __moWho(P) { return P === $game.P && $game.moR && P.rec[$game.moR] ? $game.moR : "H"; }
 function __moRead(P) {
-  const nb = P.defs.find((d) => d.id === "NB") ?? null, on = P.defs.find((d) => d.role.m === "H") ?? null;
-  return { man: P.defs.some((d) => /^[XHYZ]$/.test(d.role.m ?? "")), on, nb: on ?? nb, blitz: !on && !!nb?.role.r, slot: !P.lab?.H || /slot/i.test(P.lab.H) ? "slot" : P.lab.H === "TE2" ? "second tight end" : P.lab.H };
+  const id = __moWho(P), me = P.rec[id].path[0], on = P.defs.find((d) => d.role.m === id) ?? null, man = P.defs.some((d) => /^[XHYZ]$/.test(d.role.m ?? ""));
+  const nb = (id === "H" && P.defs.find((d) => d.id === "NB")) || P.defs.filter((d) => d.lab !== "DL").sort((a, b) => Math.hypot(a.pre[0] - me[0], a.pre[1] - me[1]) - Math.hypot(b.pre[0] - me[0], b.pre[1] - me[1]))[0] || null;
+  return { man, on, nb: on ?? nb, blitz: !on && !!nb?.role.r, slot: id !== "H" ? (/^TE/.test(P.lab?.[id] ?? "") ? "tight end" : "outside receiver") : !P.lab?.H || /slot/i.test(P.lab.H) ? "slot" : P.lab.H === "TE2" ? "second tight end" : P.lab.H };
 }
 // The answer, once this snap's motion has been run.
 function __moKnown(P) { const G = $game; return P && G.mo && G.mo === G.snaps?.[G.i] && G.motionUsed && G.phase !== "motion" ? __moRead(P) : null; }
@@ -66,18 +78,21 @@ function __moDef(e, d, id, g) { return id !== "H" || d.h0 == null || (["c0", "c1
 // Some snaps he keeps going. Decided when you press Motion, and only if the play still works from the other side.
 function __moAcross() {
   const G = $game, sn = G.snaps?.[G.i]; G.moA = null;
-  if (G.mode !== "vs" || sn.mo || typeof __vs === "undefined" || !__vs.across || (Math.abs(Math.sin((sn.seed || 1) * 12.9898) * 43758.5453) % 1) >= __mo.across) return;
+  const home = !!sn.mo, turn = (G.moN || 0) * 7.7;   // already on the far side: he comes back
+  if (G.mode !== "vs" || __moWho(G.P) !== "H" || typeof __vs === "undefined" || !__vs.across || !home && (Math.abs(Math.sin((sn.seed || 1) * 12.9898 + turn) * 43758.5453) % 1) >= __mo.across) return;
   const from = new Map(G.P.ents.map((e, i) => [i, [e.p[0], e.p[1]]]));
   G.phase = "pre"; const ok = __vs.across(); G.phase = "motion"; if (!ok) return;
   const P = G.P, at = new Map(P.ents.map((e, i) => [e, from.get(i)])), r = P.rec.H, len = Math.abs(r.path[0][0] - at.get(r)[0]);
   if (len < 3) return;   // no room on that side
-  G.moA = { sn: G.snaps[G.i], at, T: Math.max(1.4, len / __mo.speed) };
+  G.moA = { fresh: 1, sn: G.snaps[G.i], at, T: Math.max(1.4, len / __mo.speed) };
   for (const [e, p] of at) e.p = [p[0], p[1]];
 }
-function __moAll(P) { const A = $game.moA; return A && P === $game.P && A.sn === $game.snaps?.[$game.i] && P.sn.mo ? A : null; }
+function __moAll(P) { const A = $game.moA; return A && P === $game.P && A.sn === $game.snaps?.[$game.i] ? A : null; }
+function __moChip(t) { return (t || "").replace(/^(?:Man|Zone)(?:,(?: nickel)? blitz)?(?:\. |$)/, ""); }   // without the last answer
 function __moDone(P, k) {
-  const G = $game; G.mo = G.snaps[G.i]; G.phase = "pre";
-  G.chip = (k.man ? "Man" : "Zone") + (k.blitz ? ", nickel blitz" : "") + (G.chip ? ". " + G.chip : ""); $draw();
+  const G = $game; if (G.moA) G.moA.fresh = 0; G.mo = G.snaps[G.i]; G.phase = "pre";
+  const key = P.sn.seed + "|" + G.i; if (k.blitz && __moWho(P) === "H") G.moHot = key;   // once seen it stays in the note
+  G.chip = (k.man ? "Man" : "Zone") + (G.moHot === key ? ", nickel blitz" : k.blitz ? ", blitz" : "") + (__moChip(G.chip) ? ". " + __moChip(G.chip) : ""); $draw();
 }
 // All the way across: he runs to his new spot at an even speed and sets there.
 function __moRun(P, A, t) {
@@ -98,8 +113,8 @@ function __moRun(P, A, t) {
 function __moStep(P) {
   if (typeof __ruSettle === "function") __ruSettle();   // players still walking to their spots after an audible
   if ($game.mt < .0125) { __moAcross(); P = $game.P; }   // the first step
-  const all = __moAll(P); if (all) return __moRun(P, all, $game.mt);
-  const G = $game, t = G.mt, r = P.rec.H, x0 = r.path[0][0], y0 = r.path[0][1], dir = __moIn(x0), far = Math.min(__mo.max, Math.max(__mo.min, Math.abs(x0 - 26.65) + 3.5));
+  const all = __moWho(P) === "H" ? __moAll(P) : null; if (all && all.fresh) return __moRun(P, all, $game.mt);
+  const G = $game, t = G.mt, r = P.rec[__moWho(P)], x0 = r.path[0][0], y0 = r.path[0][1], dir = __moIn(x0), far = Math.min(__mo.max, Math.max(__mo.min, Math.abs(x0 - 26.65) + 3.5));
   const o = __moShare(t), late = __moShare(t - __mo.lag), k = __moRead(P);
   r.p = [x0 + dir * far * o, y0 - 1.6 * Math.min(1, o * 3)];
   for (const d of P.defs) {
@@ -129,7 +144,7 @@ function __moGround(P) {
   const line = (a, b, col, w, dash) => { const p = $proj(a[0], a[1]), q = $proj(b[0], b[1]); if (p[3] < 1 || q[3] < 1) return; C.setLineDash(dash || []); C.strokeStyle = col; C.lineWidth = w; C.beginPath(); C.moveTo(p[0], p[1]); C.lineTo(q[0], q[1]); C.stroke(); };
   const ring = (d, yd, col, fill) => { const p = $proj(d[0], d[1]), e = $proj(d[0] + yd, d[1]), f = $proj(d[0], d[1] + yd); if (p[3] < 1) return; C.setLineDash([]); C.beginPath(); C.ellipse(p[0], p[1], Math.abs(e[0] - p[0]), Math.abs(f[1] - p[1]), 0, 0, 7); if (fill) { C.fillStyle = fill; C.fill(); } C.strokeStyle = col; C.lineWidth = 2; C.stroke(); };
   C.save();
-  const r = P.rec.H, A = __moAll(P);
+  const r = P.rec[__moWho(P)], A = __moWho(P) === "H" ? __moAll(P) : null;
   if ($game.phase === "motion") line(A ? A.at.get(r) : r.path[0], r.p, "rgba(255,255,255,.75)", 2, [3, 6]);
   if (k.on) {
     if ($game.phase === "motion") line(A ? A.at.get(k.on) : k.on.pre, k.on.p, "rgba(255,212,0,.6)", 2, [3, 6]);
@@ -157,13 +172,13 @@ function __moTags() {
 // ---- beside the field
 function __moWords(k) {
   if (k.man && k.blitz) return ["hot", "Man coverage, and a blitz", "Nobody went with your " + k.slot + ". The man over him is rushing you instead.", "Your " + k.slot + " has nobody on him. Look there first and throw it early."];
-  if (k.man) return ["man", "Man coverage", "Their nickel back ran the whole way with your " + k.slot + ".", "Each receiver has his own defender. Find the one who shakes his man: sharp cuts and crossing routes do it best."];
+  if (k.man) return ["man", "Man coverage", "Their " + ({ CB: "corner", S: "safety", LB: "linebacker" }[k.on?.lab] ?? "nickel back") + " ran the whole way with your " + k.slot + ".", "Each receiver has his own defender. Find the one who shakes his man: sharp cuts and crossing routes do it best."];
   if (k.blitz) return ["hot", "Zone coverage, and a blitz", "Nobody went with your " + k.slot + ", and the man over him is rushing you.", "You have less time. Look for whoever comes open early."];
   return ["zone", "Zone coverage", "Nobody went with your " + k.slot + ". They slid over and held their spots.", "Defenders guard areas, not men. Throw into the gaps between them."];
 }
 function __moCard(J) {
   const k = $game.phase === "pre" ? __moKnown($game.P) : null; if (!k) return null;
-  const [c, a, b, d] = __moWords(k), P = $game.P, all = P.sn.mo && $game.moA;
+  const [c, a, b, d] = __moWords(k), P = $game.P, all = P.sn.mo && $game.moA && __moWho(P) === "H";
   return J.jsxs("div", { className: "mo-card mo-" + c, role: "status", children: [J.jsx("b", { children: a }), J.jsx("p", { children: all ? b + " Your " + k.slot + " stays on that side now and runs his route from there." : b }), J.jsx("p", { className: "do", children: d })] });
 }
 // Their tendencies, minus everything motion has ruled out.

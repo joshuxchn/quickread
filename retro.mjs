@@ -1,6 +1,7 @@
 // Pixel-art look for the daily game: draws our own animated players, ball and field (see sprites.mjs, RETRO.md).
 // Only the drawing changes. Plays, timing and scoring are untouched.
 import { sprites } from "./sprites.mjs";
+import { bodies, bodyHelpers } from "./bodies.mjs";
 
 export const RETRO = {
   size: 0.18,      // size of one art pixel, in yards of field (bigger = larger players)
@@ -53,8 +54,8 @@ export function addRetro(js, cfg = RETRO) {
   js = js.replaceAll(`"#245d3b"`, `"#2f7534"`).replace(`="#1b4c32"`, `="#24602c"`);
 
   const code = `
-const __rb=(${sprites.toString()})(),__rbCfg=${JSON.stringify(cfg)},__rbPics=new Map(),__rbSeen=new WeakMap();
-${helpers.toString().replace(/^function helpers\(\) \{\n|\n\}$/g, "")
+const __rb=(${sprites.toString()})(),__bd=(${bodies.toString()})(__rb),__rbCfg=${JSON.stringify(cfg)},__rbPics=new Map(),__rbSeen=new WeakMap();
+${(helpers.toString().replace(/^function helpers\(\) \{\n|\n\}$/g, "") + "\n" + bodyHelpers.toString().replace(/^function bodyHelpers\(\) \{\n|\n\}$/g, ""))
     .replaceAll("$game", () => G).replaceAll("$ctx", () => ctx).replaceAll("$dpr", () => dpr)
     .replaceAll("$proj", () => proj).replaceAll("$sty", () => STY).replaceAll("$navy", () => NAVY)}
 `;
@@ -75,13 +76,23 @@ function __rbShade(c, k) {
   const m = /^#(\w\w)(\w\w)(\w\w)$/.exec(c);
   return m ? "#" + m.slice(1).map((x) => Math.round(parseInt(x, 16) * k).toString(16).padStart(2, "0")).join("") : c;
 }
+const __rbInk = new Map();
+function __rbRgb(c) {
+  let v = __rbInk.get(c);
+  if (!v) { const a = /^rgba?\(([^)]*)\)$/.exec(c)?.[1].split(",").map(Number), f = c.length === 4 ? c.replace(/\w/g, "$&$&") : c; __rbInk.set(c, v = a ? [a[0], a[1], a[2], Math.round((a[3] ?? 1) * 255)] : [1, 3, 5].map((i) => parseInt(f.slice(i, i + 2), 16)).concat(255)); }
+  return v;
+}
 function __rbPic(key, w, h, make, pal) {
   let c = __rbPics.get(key);
   if (!c) {
-    if (__rbPics.size > 6000) __rbPics.clear();
+    if (__rbPics.size > 4000) { let i = 0; for (const k of __rbPics.keys()) { __rbPics.delete(k); if (++i > 600) break; } }   // the oldest go first
     c = document.createElement("canvas"); c.width = w; c.height = h;
     const x = c.getContext("2d");
-    make().forEach((p, i) => { if (p) { x.fillStyle = pal[p] || "#f0f"; x.fillRect(i % w, i / w | 0, 1, 1); } });
+    const art = make(); c.hand = art.hand;
+    // All pixels in one go: much quicker than a rectangle each.
+    const pix = x.createImageData(w, h), d = pix.data;
+    for (let i = 0; i < art.length; i++) if (art[i]) { const c = __rbRgb(pal[art[i]] || "#ff00ff"); d[i * 4] = c[0]; d[i * 4 + 1] = c[1]; d[i * 4 + 2] = c[2]; d[i * 4 + 3] = c[3]; }
+    x.putImageData(pix, 0, 0);
     __rbPics.set(key, c);
   }
   return c;
@@ -104,7 +115,7 @@ function __rbShadow(x, y, px, w) {
   $ctx.fillRect(-w + 1, -1, 2 * w - 2, 1); $ctx.fillRect(-w, 0, 2 * w, 1); $ctx.fillRect(-w + 1, 1, 2 * w - 2, 1);
   $ctx.restore();
 }
-const __rbLift = 1.7, __rbFlat = new Set(["dive", "layout", "tip"]);
+const __rbLift = 1.7;
 function __rbTop(e) { if (typeof __dvTop === "function" && __dvTop(e)) return 2; return $game.car === e && ["dead", "done"].includes($game.phase) ? 1 : 0; }
 function __rbNow() { return $game.phase === "replay" ? $game.rt : $game.t; }
 
@@ -154,7 +165,7 @@ function __rbPose(e, P, s, T, wall) {
     return T < catchAt + .12 && s.jump ? ["jump", 4] : run();
   }
   if (target && T > catchAt - .32 && T < catchAt + .1) {
-    s.jump = s.v < 4 || ev.tc === "lob" || ev.kind === "pbu";
+    if (s.jumpFor !== ev) { s.jumpFor = ev; s.jump = s.v < 4 || ev.tc === "lob" || ev.kind === "pbu"; }   // decided once, or he would change his mind as he speeds up
     return s.jump ? ["jump", at("jump", T - catchAt + .32)] : run("reach");
   }
   if (ev?.pm === e && T > catchAt - .3 && T < catchAt + .3) return ["jump", at("jump", T - catchAt + .3)];
@@ -174,38 +185,24 @@ function __rbPlayer(e, P, foot, tint, hat, x, y) {
   let s = __rbSeen.get(e);
   if (!s) {
     const id = P.ents.indexOf(e);
-    __rbSeen.set(e, s = { id, x, y, T, ph: id * 1.7 % 6, v: 0, vx: 0, vy: 0, view: off ? "b" : "f", flip: false });
+    __rbSeen.set(e, s = { id, x, y, T, ph: id * 1.7 % 6, v: 0, vx: 0, vy: 0 });
   }
   // Speed and direction, from how far he moved since the last frame.
   const dt = T - s.T;
-  if (dt < -.01 || dt > .3 || G.phase !== s.phase && (G.phase === "motion" || s.phase === "motion")) { s.x = x; s.y = y; s.T = T; s.v = 0; s.jump = false; }
+  if (dt < -.01 || dt > .3 || G.phase !== s.phase && (G.phase === "motion" || s.phase === "motion")) { s.x = x; s.y = y; s.T = T; s.v = 0; s.jump = false; s.jumpFor = null; }
   else if (dt > .004) {
     const k = 1 - Math.exp(-dt / .07);
     s.vx += ((x - s.x) / dt - s.vx) * k; s.vy += ((y - s.y) / dt - s.vy) * k;
     s.v = Math.hypot(s.vx, s.vy); s.x = x; s.y = y; s.T = T;
   }
   s.phase = G.phase;
-  // Facing: the way he runs. Defenders keep their eyes on the quarterback until they have to turn and run.
-  let fx = 0, fy = off ? 1 : -1;
-  const free = !["pre", "intro"].includes(G.phase) && e.k !== "ol" && e.lab !== "DL" && e.k !== "qb";
-  if (free && s.v > .9 && (off || s.v > 4.6 || s.vy < 0 || G.ev)) { fx = s.vx; fy = s.vy; }
-  if (e.k === "qb" && s.v > (P.pkMove ? 1.4 : 3) && T < (P.sl?.t0 ?? 1e9) && Math.abs(s.vx) > Math.abs(s.vy)) { fx = s.vx; fy = s.vy; }
-  const bias = s.view === "s" ? .85 : 1.25, sideOn = Math.abs(fx) > Math.abs(fy) * bias;
-  const view = sideOn ? "s" : fy > 0 ? "b" : "f";
-  if (view !== s.view && (!s.turn || wall - s.turn > .1)) { s.view = view; s.turn = wall; }
-  if (sideOn) s.flip = fx < 0;
-  const back = (s.view === "b" && s.vy < -.5) || (s.view === "f" && s.vy > .5) ? -1 : 1;
-  if (dt > 0 && dt < .3 && G.phase !== "done") s.ph = (s.ph + back * dt * __rb.FPS.run * Math.min(1, .35 + .65 * s.v / __rbCfg.sprint) + 6) % 6;
+  if (["dead", "done"].includes(G.phase)) s.v *= Math.exp(-Math.min(.1, wall - (s.bw ?? wall)) / .16);   // play over: he pulls up instead of freezing in full stride
+  if (dt > 0 && dt < .3 && G.phase !== "done") s.bp = ((s.bp ?? s.id * 2.3) + __bdStep(s, dt * s.v)) % 8;
+  if (dt > 0 && dt < .3 && G.phase !== "done") s.ph = (s.ph + dt * __rb.FPS.run * Math.min(1, .35 + .65 * s.v / __rbCfg.sprint) + 6) % 6;
 
-  let [pose, n, hold] = __rbPose(e, P, s, T, wall);
-  let v = s.view, flip = s.flip;
-  const flat = __rbFlat.has(pose);
-  if (flat || pose === "fall") { if (!s.fell) { s.fell = 1; s.fallFlip = Math.abs(s.vx) > .4 ? s.vx < 0 : s.id % 2 === 1; } flip = s.fallFlip; } else s.fell = 0;
-  if (["td", "point"].includes(pose)) v = "f";
-  if (pose === "toe") { v = "s"; flip = x < 26.65; }
-  if (v !== "s" && !flat && pose !== "toe" && !(pose === "fall" && n)) flip = false;
+  const [pose, n, hold] = __rbPose(e, P, s, T, wall), line = e.k === "ol" || e.lab === "DL";
   const after = G.ev && G.ev.kind !== "sack" && !["live", "flight"].includes(G.phase) && T >= (G.tA ?? 1e9);
-  const ball = (after && G.car === e && G.ev.kind !== "pbu" && !["td", "point"].includes(pose)) || !!hold || (e.k === "qb" && !!G.qbDown && !P.ru);
+  const ball = (after && G.car === e && G.ev.kind !== "pbu" && (!P.ru || P.ru.pass || T >= __ru.mesh) && pose !== "point" && !(pose === "td" && s.v <= 2)) || !!hold || (e.k === "qb" && !!G.qbDown && !P.ru);
 
   const w = G.sty || $sty[0], skin = [["#c98a5b", "#a06a40"], ["#8d5a3a", "#6c4229"], ["#6b4128", "#4d2d1b"], ["#e0ad82", "#b98457"]][(s.id * 7 + (P.sn?.seed || 0)) % 4];
   const jer = off ? tint || w.jer : $navy, hel = off ? w.hel : "#24345a", num = off ? (tint ? "#ffffff" : w.ink || "#4b5550") : "#ffffff";
@@ -215,11 +212,15 @@ function __rbPlayer(e, P, foot, tint, hat, x, y) {
     H: hel, h: __rbShade(hel, .8), S: trim, J: jer, j: __rbShade(jer, .78), N: num, P: pants, p: __rbShade(pants, .8), K: skin[0], k: skin[1],
     C: sock, c: __rbShade(sock, .78), B: "#17191d", M: "#a4abb4", E: "#121212", F: "#8a4a22", f: "#5f2f12", L: "#ffffff", o: "rgba(12,28,16,.8)", R: "#d42a2f", w: "#ffffff",
   };
-  const key = [pose, n, v, +ball, +hat, lab, jer, hel, num, trim, sock, skin[0]].join();
-  const pic = __rbPic(key, __rb.W, __rb.HT, () => __rb.raster(pose, v, n, { num: lab, ball, hat }), pal);
-  const px = s.px = __rbPx($proj(x, y, 0)[2], s.px), u = px / $dpr, low = flat || (pose === "fall" && n);
+  const pre = ["pre", "intro", "motion"].includes(G.phase) || (G.phase === "replay" && T < .03), over = !pre && !["live", "flight"].includes(G.phase) && (G.phase !== "replay" || T >= (G.tA ?? 1e9));
+  const body = __bdPlay(e, P, s, T, wall, pose, n, hold, ball, pre, over); s.now = body;
+  const look = [+hat, lab, jer, hel, num, trim, sock, skin[0]].join();
+  const big = line ? 1 : 0, pic = __rbPic(["bd", body.p, body.n, body.yaw, body.eyes, JSON.stringify(body.m), +ball, big, look].join(), __rb.W, __rb.HT, () => __bd.raster(body.p, body.n, body.yaw, body.eyes, { num: lab, hat, big, ball: e.k === "qb" || ball }, body.m), pal);
+  if (body.p === "throw" && body.n > 2) s.hand = pic.hand;
+  s.palm = body.p === "grab" && body.n < 2 || body.m.reach || body.p === "dive" ? pic.hand : null;
+  const px = s.px = __rbPx($proj(x, y, 0)[2], s.px), u = px / $dpr, low = body.p === "down" || body.p === "dive" && body.n > 1;
   __rbShadow(foot[0], foot[1], px, low ? 10 : 6);
-  __rbBlit(pic, foot[0], foot[1], px, __rb.CX, __rb.FOOT, flip);
+  __rbBlit(pic, foot[0], foot[1], px, __rb.CX, __rb.FOOT, false);
   // Middle, width, helmet height and size: the game places its name tags with these.
   return [foot[0], 12 * u, foot[1] - (low ? 5 : 16) * u, 4 * u];
 }
@@ -232,7 +233,8 @@ function __rbBall(b) {
   const drop = G.ev && G.ev.kind === "pbu" && after ? Math.min(1, (T - G.tA) / .7) : 0;
   const p = $proj(b[0], b[1], b[2] + __rbLift * (1 - drop)), g = $proj(b[0], b[1], 0);
   if (p[3] < 1) return;
-  if (typeof __slHand === "function" && G.P?.sl) { const o = __slHand(T); p[0] += o[0]; p[1] += o[1]; }
+  if (__bdInHand(T)) return;   // still in his hand
+  for (const o of [__bdHand(T), __bdMeet(T)]) { p[0] += o[0]; p[1] += o[1]; }
   const px = __rbPx(p[2]), was = __rbBall.p, dx = was ? p[0] - was[0] : 0, dy = was ? p[1] - was[1] : 0;
   if (Math.hypot(dx, dy) > .5 && Math.hypot(dx, dy) < 60) __rbBall.a = Math.atan2(dy, dx);
   if (!was || Math.hypot(dx, dy) > .5) __rbBall.p = p;

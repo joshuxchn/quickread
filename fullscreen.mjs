@@ -29,7 +29,7 @@ export function addFullScreen(js) {
 }
 
 const CSS = `
-.qfs-b{position:absolute;left:8px;bottom:8px;z-index:6;width:38px;height:38px;padding:0;border:0;border-radius:9px;background:rgba(10,20,15,.72);color:#fff;display:grid;place-items:center;cursor:pointer}
+.qfs-b{position:absolute;left:8px;bottom:8px;z-index:6;min-width:32px;height:32px;padding:0 8px;border:0;border-radius:9px;background:rgba(10,20,15,.72);color:#fff;display:flex;align-items:center;justify-content:center;gap:7px;cursor:pointer}.qfs-b svg{flex:none;width:16px;height:16px}#root .qfs-b kbd{margin:0}@media (hover:none) and (pointer:coarse){.qfs-b{width:40px;height:40px;padding:0}.qfs-b svg{width:20px;height:20px}}
 .qfs-b:hover{background:rgba(10,20,15,.95)}.qfs-b:focus-visible{outline:2px solid #ffd84d;outline-offset:2px}
 html.qfs,html.qfs body{overflow:hidden}
 html.qfs #root .game{position:fixed;inset:0;z-index:45;max-width:none;margin:0;padding:0;display:block;background:var(--bg)}
@@ -57,12 +57,18 @@ html.qfs #root .stage{--strip:112px}html.qfs #root .stage>.ctrl{padding:6px 10px
 html.qfs[data-ph=dead] #root .side{display:none}
 html.qfs #root .ctrl .mo-card{font-size:13px}html.qfs #root .ctrl .mo-card .do{display:none}}
 @media (max-width:760px){html.qfs #root .vs-opts small{display:none}}
-@media (max-width:760px) and (min-height:481px){html.qfs.vs-cpu #root .stage:has(.vs-opts){--strip:216px}}
-@media (max-height:480px) and (max-width:760px){html.qfs #root .whistle .wbtn{flex-basis:206px!important}html.qfs #root .whistle .wbtn .btn{font-size:13px!important}html.qfs #root .whistle .wsum,html.qfs #root .whistle .wsum .lnk{font-size:12px}}
-@media (max-height:480px){html.qfs[data-ph=dead] #root .side,html.qfs[data-ph=dead]:not(.vs-cpu) #root .stage>.vs-panel:not(:has(.vs-opts,.vs-go)){display:none}.qfs-b{left:auto;bottom:auto;right:8px;top:8px}html.qfs #root .screen .chip{right:54px!important}
-html.qfs #root .whistle{display:flex!important;flex-flow:row nowrap;align-items:center;gap:4px 14px;margin:0;padding:0;width:100%}html.qfs #root .whistle>*{margin:0!important}html.qfs #root .whistle .wsum{flex:none;display:flex;flex-wrap:nowrap;align-items:center;gap:8px;white-space:nowrap}html.qfs #root .whistle .wcoach{flex:1 1 0;min-width:0;font-size:12px;line-height:1.2;max-height:44px;overflow:hidden}html.qfs #root .whistle .wbtn{flex:0 0 270px;display:flex;gap:6px}html.qfs #root .whistle .wbtn .btn{flex:1 1 0;min-width:0;padding:0 6px;white-space:nowrap}
-html.qfs #root .ctrl .mo-card{left:10px;top:48px;width:calc(100% - 400px);padding:5px 10px;font-size:12px;line-height:1.25}html.qfs #root .ctrl .mo-card *{font-size:12px;line-height:1.25;margin:0}html.qfs #root .ctrl .mo-card .do{display:none}html.qfs #root .stage .coach{left:10px;right:10px;top:46px;max-width:none;padding:5px 10px!important;font-size:12px;line-height:1.25}html.qfs #root .stage .coach *{font-size:12px;line-height:1.25;margin:0}html.qfs #root .vs-opts small{display:none}html.qfs #root .vs-opts{grid-template-columns:repeat(auto-fit,minmax(90px,1fr))}html.qfs.vs-cpu #root .stage>.vs-panel>div{padding:6px 12px;gap:6px}
-html.qfs #root .stage{--strip:56px}html.qfs #root .stage>.ctrl{padding:4px 10px;flex-wrap:nowrap}html.qfs #root .stage>.ctrl .prot>span,html.qfs #root .stage>.ctrl .prot small{display:none}html.qfs #root .stage>.ctrl .prot{flex:1 1 200px}html.qfs #root .stage>.ctrl .pre{flex:1 1 200px}html.qfs #root .stage>.vs-bar{padding-top:3px;padding-bottom:3px}}
+@media (max-width:760px) and (min-height:481px){html.qfs.vs-cpu #root .stage:has(.vs-opts){--strip:216px}html.qfs[data-ph=dead]:not(.vs-cpu) #root .stage{--strip:164px}}
+@media (max-height:480px) and (max-width:760px){#root .whistle .wbtn{flex-basis:206px!important}#root .whistle .wbtn .btn{font-size:13px!important}#root .whistle .wsum,#root .whistle .wsum .lnk{font-size:12px}}
+@media (max-height:480px){html.qfs[data-ph=dead] #root .side,html.qfs[data-ph=dead]:not(.vs-cpu) #root .stage>.vs-panel:not(:has(.vs-opts,.vs-go)){display:none}.qfs-b{left:auto;bottom:auto;right:8px;top:8px}#root .screen .chip{right:54px!important}
+#root .whistle{display:flex!important;flex-flow:row nowrap;align-items:center;gap:4px 14px;margin:0;padding:0;width:100%}#root .whistle>*{margin:0!important}#root .whistle .wsum{flex:none;display:flex;flex-wrap:nowrap;align-items:center;gap:8px;white-space:nowrap}#root .whistle .wcoach{flex:1 1 0;min-width:0;font-size:12px;line-height:1.2;max-height:44px;overflow:hidden}#root .whistle .wbtn{flex:0 0 270px;display:flex;gap:6px}#root .whistle .wbtn .btn{flex:1 1 0;min-width:0;padding:0 6px;white-space:nowrap}
+html.qfs #root .ctrl .mo-card{left:10px;top:48px;width:calc(100% - 400px);padding:5px 10px;font-size:12px;line-height:1.25}html.qfs #root .ctrl .mo-card *{font-size:12px;line-height:1.25;margin:0}html.qfs #root .ctrl .mo-card .do{display:none}html.qfs #root .stage .coach{left:10px;right:10px;top:46px;max-width:none;padding:5px 10px!important;font-size:12px;line-height:1.25}html.qfs #root .stage .coach *{font-size:12px;line-height:1.25;margin:0}#root .vs-opts small{display:none}#root .vs-opts{grid-template-columns:repeat(auto-fit,minmax(90px,1fr))}#root .stage>.vs-panel>div:has(.vs-opts){padding:6px 12px;gap:6px;grid-template-columns:1fr auto;align-items:center}#root .stage>.vs-panel .vs-opts{grid-column:1/-1;grid-row:2}#root .stage>.vs-panel .vs-opts button{padding:10px 12px}#root .stage>.vs-panel .vs-skip{min-height:30px}
+html.qfs #root .stage{--strip:56px}html.qfs.vs-cpu #root .stage:has(.vs-opts){--strip:120px}html.qfs #root .stage>.ctrl{padding:4px 10px;flex-wrap:nowrap}html.qfs #root .stage>.ctrl .prot>span,html.qfs #root .stage>.ctrl .prot small{display:none}html.qfs #root .stage>.ctrl .prot{flex:1 1 200px}html.qfs #root .stage>.ctrl .pre{flex:1 1 200px}html.qfs #root .stage>.vs-bar{padding-top:3px;padding-bottom:3px}}
+html.qfs #root .game .stage .screen{min-height:0!important;max-height:none!important}
+@media (min-width:641px){#root .stage>.vs-panel>div:has(.vs-opts){grid-template-columns:1fr auto;align-items:center}#root .stage>.vs-panel .vs-opts{grid-column:1/-1;grid-row:2}}
+@media (min-width:761px) and (min-height:481px){html.qfs.vs-cpu #root .stage:has(.vs-opts){--strip:206px}}
+@media (max-width:374px) and (min-height:481px){html.qfs.vs-cpu #root .game .stage:has(.vs-opts){--strip:236px}}
+@media (max-height:480px) and (min-width:641px){#root div:has(>.game)>.top{padding-top:0;padding-bottom:0}html:not(.qfs) #root .game .stage .screen,html:not(.qfs) #root .game .stage:has(.vs-opts,.ctrl .coach,.vs-panel .vs-go) .screen{max-height:calc(100vh - 156px);min-height:170px}html:not(.qfs) #root .game .stage:has(.vs-opts,.ctrl .ru-menu,.vs-panel .vs-go) .screen{max-height:calc(100vh - 190px);min-height:150px}html:not(.qfs) #root .stage>.vs-panel>div:has(.vs-opts){padding:0;margin-bottom:0}html:not(.qfs) #root .ctrl{margin-top:6px}html:not(.qfs) #root .vs-bar{padding-top:0;padding-bottom:4px}}
+@media (max-height:480px) and (max-width:760px){#root .vs-bar .lv,#root .vs-bar .vs-wx{display:none}html.qfs.vs-cpu #root .game .stage:has(.vs-opts){--strip:136px}}
 `;
 
 const RUNTIME = String.raw`
@@ -86,7 +92,7 @@ function __fsSet(on) {
 }
 function __fsButton(J) {
   const name = __fsOn ? "Leave full screen" : "Full screen";
-  return J.jsx("button", { type: "button", className: "qfs-b", "aria-label": name, title: name + " (F)", onClick: (e) => { e.currentTarget.blur(); __fsSet(!__fsOn); }, children: J.jsx("svg", { width: 20, height: 20, viewBox: "0 0 20 20", fill: "none", stroke: "currentColor", strokeWidth: 2.4, "aria-hidden": "true", children: J.jsx("path", { d: __fsOn ? "M7 2v5H2M13 2v5h5M7 18v-5H2M13 18v-5h5" : "M2 7V2h5M18 7V2h-5M2 13v5h5M18 13v5h-5" }) }) }, "qfs");
+  return J.jsx("button", { type: "button", className: "qfs-b", "aria-keyshortcuts": "F", "aria-label": name, title: name + " (F)", onClick: (e) => { e.currentTarget.blur(); __fsSet(!__fsOn); }, children: [J.jsx("svg", { width: 20, height: 20, viewBox: "0 0 20 20", fill: "none", stroke: "currentColor", strokeWidth: 2.4, "aria-hidden": "true", children: J.jsx("path", { d: __fsOn ? "M7 2v5H2M13 2v5h5M7 18v-5H2M13 18v-5h5" : "M2 7V2h5M18 7V2h-5M2 13v5h5M18 13v5h-5" }) }, "i"), J.jsx("kbd", { "aria-hidden": "true", children: "F" }, "k")] }, "qfs");
 }
 if (typeof document !== "undefined" && document.head) {
   const css = document.createElement("style"); css.textContent = $css; document.head.append(css);

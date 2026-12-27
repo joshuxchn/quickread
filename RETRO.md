@@ -24,15 +24,15 @@ Measured from the official web version (Poki, December 2026). It is a GameMaker 
 
 ## What we did differently
 
-- Three views instead of one: back, front and side, because our camera sits behind the quarterback.
+- Players are small jointed figures that can be posed and turned to 16 directions, so they move like real players: see [BODIES.md](BODIES.md).
 - Farther players are smaller, but art pixels always cover whole screen pixels, so they stay crisp.
 - Dives and break-ups in different styles: see [PLAYS.md](PLAYS.md).
-- Added poses: a three-frame wind-up (tied to `hitch.mjs`), a lineman's stance, a running catch and a touchdown celebration.
 - The field, crowd and ball are pixelated to match.
 
 ## Files
 
-- `sprites.mjs`: the drawings, made in code.
+- `bodies.mjs`: the players: every pose, and who does what when.
+- `sprites.mjs`: sizes, letters and the ball.
 - `retro.mjs`: adds them to the game. Settings are at the top (player size, field pixel size, hidden modes).
 
 Only drawing changes. Plays, timing and scoring are the same.
