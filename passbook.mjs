@@ -37,7 +37,7 @@ export const passRoutes = {
   boxcross: { n: "Crosser", key: "DIG", p: [[-.5, 3], [-6, 8], [-22, 11.5]], ov: 2, oe: .75, w: .48, v: 8, open: { c0: [.45, .85], c1: [.5, .9], c2: [.45, .8], c2m: [.5, .9], c3: [.5, .9], c4: [.4, .8] },
     why: { c1: "he runs all the way across, and nobody can stay with a man going away from him", c3: "the short men came up for the run, and he crossed behind them" } },
   chipflat: { n: "Chip, then flat", key: "QOUT", p: [[.5, .3], [1.4, 1], [8, 2.8]], ov: 2, oe: .3, w: .46, v: 7.8, hold: [1, .4], open: { c0: [.45, .85], c1: [.45, .85], c2: [.12, .4], c2m: [.45, .85], c3: [.35, .7], c4: [.45, .85] } },
-  slide: { n: "Slide", key: "QOUT", p: [[-1, -2.2], [-7, -3], [-14, -1.6], [-22, 2]], ov: 3, oe: .2, w: .5, v: 7.8, open: { c0: [.55, .95], c1: [.5, .9], c2: [.2, .5], c2m: [.5, .9], c3: [.4, .75], c4: [.5, .9] },
+  slide: { n: "Slide", key: "QOUT", p: [[-.3, -2.2], [-2.6, -4.2], [-6.2, -4.6], [-8.6, -5.3], [-12.2, -3.8], [-14.8, -1.6], [-22, 2]], ov: 5, oe: .25, w: .5, v: 7.8, open: { c0: [.55, .95], c1: [.5, .9], c2: [.2, .5], c2m: [.5, .9], c3: [.4, .75], c4: [.5, .9] },
     why: { c1: "he started the other way, slipped behind the line, and his man got lost in the traffic" } },
   banana: { n: "Round corner", key: "CORNER", p: [[-.2, 5], [1.2, 8.6], [6.5, 15]], ov: 2, oe: .2, w: .44, v: 7.9, open: { c0: [.45, .85], c1: [.4, .8], c2: [.5, .88], c2m: [.35, .7], c3: [.3, .6], c4: [.3, .65] },
     why: { c1: "his man looked at the run, and he ran past him to the corner" } },
@@ -46,10 +46,10 @@ export const passRoutes = {
     why: { c3: "the linebackers came up for the run, and he ran into the hole behind them", c2: "the linebackers came up for the run, and he ran into the hole behind them" } },
   snagsit: { n: "Snag", key: "HITCH", p: [[-1.6, 2.4], [-4.6, 5.4]], ov: 2, oe: .02, w: .44, stop: 1, open: { c0: [.55, .95], c1: [.5, .9], c2: [.4, .75], c2m: [.5, .9], c3: [.5, .9], c4: [.5, .9] } },
   // From the backfield (split backs): these start 5 yards behind the line, so 5 here is the line.
-  bkflat: { n: "Flat", key: "QOUT", p: [[3, 3.8], [6, 5.8], [14, 7.8]], ov: 2, oe: .3, w: .46, v: 7.8, open: { c0: [.45, .85], c1: [.4, .8], c2: [.1, .38], c2m: [.4, .8], c3: [.35, .7], c4: [.45, .85] } },
-  angle: { n: "Angle", key: "SLANT", p: [[2.8, 4], [4.4, 7.2], [-3.2, 12]], ov: 2, oe: .25, w: .44, v: 7.9, fake: [2, 1.6, .4, .4], open: { c0: [.55, .95], c1: [.5, .92], c2: [.5, .9], c2m: [.5, .9], c3: [.35, .7], c4: [.4, .8] },
+  bkflat: { n: "Flat", key: "QOUT", p: [[3.3, 2.2], [6.4, 5.4], [14, 7.8]], ov: 2, oe: .3, w: .46, v: 7.8, open: { c0: [.45, .85], c1: [.4, .8], c2: [.1, .38], c2m: [.4, .8], c3: [.35, .7], c4: [.45, .85] } },
+  angle: { n: "Angle", key: "SLANT", p: [[3.3, 2.2], [4.9, 6.8], [-3.2, 12]], ov: 2, oe: .25, w: .44, v: 7.9, fake: [2, 1.6, .4, .4], open: { c0: [.55, .95], c1: [.5, .92], c2: [.5, .9], c2m: [.5, .9], c3: [.35, .7], c4: [.4, .8] },
     why: { c1: "his man ran to the flat with him, and he cut back inside", c2: "the tight end took the middle man away, and he cut into that space" } },
-  bkwheel: { n: "Wheel", key: "WHEEL", p: [[3, 3.8], [9, 6], [12.4, 9.5], [13, 34]], od: 13, w: .44, v: 8, open: { c0: [.5, .9], c1: [.5, .9], c2: [.2, .55], c2m: [.3, .7], c3: [.35, .7], c4: [.25, .6] },
+  bkwheel: { n: "Wheel", key: "WHEEL", p: [[3.3, 2.2], [9, 5.6], [12.4, 9.5], [13, 34]], od: 13, w: .44, v: 8, open: { c0: [.5, .9], c1: [.5, .9], c2: [.2, .55], c2m: [.3, .7], c3: [.35, .7], c4: [.25, .6] },
     why: { c1: "a linebacker had to run with him all the way up the sideline", c3: "the corner ran inside with the other receiver, and nobody took him" } },
   // Near the goal line: everything is shorter, because the back line is another defender.
   cornerg: { n: "Corner", key: "CORNER", p: [[-.3, 4.6], [4.6, 8.8]], ov: 1, oe: .3, w: .42, open: { c0: [.45, .85], c1: [.4, .8], c2: [.45, .8], c2m: [.35, .7], c3: [.3, .65], c4: [.3, .65] } },
@@ -82,7 +82,7 @@ export const passPlays = {
   tescreen: ["Tight End Screen", "D", ["dig", "seam", "teback", "go"], 2, "Beats a blitz and man", { in: "e0", scr: "Y", ln: 2 }],
   bubble: ["Bubble Screen", "T", ["slant", "bubble", "block", "block"], 1, "Beats loose corners and a blitz", { scr: "H" }],
   tunnel: ["Tunnel Screen", "B", ["slant", "block", "block", "tunnel"], 3, "Beats a blitz and man", { scr: "Z" }],
-  slip: ["Slip Screen", "D", ["tunnel", "block", "stick", "slant"], 0, "Beats a blitz and man", { in: "eh0", scr: "X", ln: 1, w: .5 }],
+  slip: ["Slip Screen", "D", ["tunnel", "block", "stick", "slant"], 0, "Beats a blitz and man", { in: "eh0", scr: "X", ln: 1, w: .5, bk: "flat", bs: 1 }],
   // ---- two tight ends (left tight end is the second name in the list, right tight end the third)
   h_flats: ["Slants and Flats", "D", ["slant", "flat", "flat", "slant"], 0, "Fast. Beats man", { fam: "quick", in: "eh", on: "sm", red: 1, bk: "check" }],
   h_curls: ["Curls and Flat", "H", ["curl", "hook", "flat", "curl"], 3, "Beats three deep", { fam: "quick", in: "h", on: "1l", red: 1, bk: "flat", bs: -1 }],
@@ -104,7 +104,7 @@ export const passPlays = {
   h_spider: ["Flat and Corner", "W", ["shallow", "flat", "banana", "go"], 1, "Beats man. Good near the goal line", { fam: "pa", in: "h", on: "s", red: 1, goal: 1, pa: 1, uc: "i", bk: "stay", bs: 1 }],
   h_goal: ["Goal Line Corner", "W", ["backcross", "flat", "cornerg", "go"], 1, "For the last few yards", { fam: "pa", in: "h", on: "s", only: 10, red: 1, goal: 1, pa: 1, uc: "i", bk: "stay", bs: 1 }],
   h_high: ["Goal Line Cross", "H", ["backcross", "drag", "flat", "cornerg"], 1, "Beats man near the goal line", { fam: "quick", in: "h", on: "sm", only: 12, red: 1, goal: 1, bk: "flat", bs: -1 }],
-  h_screen: ["Tight End Screen", "H", ["go", "protect", "teback", "go"], 2, "Beats a blitz and man", { in: "h", scr: "Y", ln: 2, max: 2, bk: "flat", bs: -1 }],
+  h_screen: ["Tight End Screen", "H", ["go", "protect", "teback", "go"], 2, "Beats a blitz and man", { in: "h", scr: "Y", ln: 2, max: 2, bk: "stay", bs: -1 }],
   h_rsail: ["Corner off the Fake", "H", ["backcross", "protect", "cornerg", "go"], 2, "Good near the goal line, after runs", { fam: "pa", in: "h", on: "1sm", only: 20, red: 1, goal: 1, pa: 1, uc: "u", bk: "flat", bs: -1 }],
   h_pop: ["Tight End Pop", "H", ["slant", "protect", "hook", "cornerg"], 2, "Fast. Good near the goal line, after runs", { fam: "pa", in: "h", on: "1sm", only: 20, red: 1, goal: 1, pa: 1, bk: "flat", bs: -1 }],
   h_rboot: ["Goal Line Boot", "H", ["backcross", "slide", "cornerg", "go"], 1, "Roll out, one short, one in the corner", { fam: "boot", in: "h", on: "1sm", only: 12, red: 1, goal: 1, pa: 1, uc: "u", boot: 1, bk: "stay", bs: 1 }],
@@ -154,6 +154,7 @@ export const passFix = {
   flat7: [["corner", "flat", "hook", "go"], 0, { bk: "flat", bs: 1 }],
   hoss: [["hitch", "seam", "hook", "hitch"], 1, { bk: "check" }],
   bench: [["sail", "flat", "drag", "curl"], 0, { bk: "flat", bs: 1 }],
+  bench_b: [["sail", "curl", "drag", "flat"], 0, { bk: "flat", bs: -1 }],
   hank: [["curl", "flat", "hook", "curl"], 2, { bk: "flat", bs: 1 }],
   curlflat: [["curl", "flat", "drag", "comeback"], 0, { bk: "flat", bs: 1 }],
   slantwheel: [["slant", "wheel", "hook", "dig"], 1, { bk: "flat", bs: 1 }],
@@ -169,10 +170,10 @@ export const passFix = {
   tosser: [["dig", "slant", "flat", "slant"], 1, { bk: "hook", bs: -1 }],
   tyankee: [["post", "shallow", "chipflat", "deepover"], 3, { pa: 1, bk: "flat", bs: 1 }],
   toutup: [["dig", "out", "hook", "outup"], 3, { bk: "flat", bs: -1 }],
-  tsluggo: [["dig", "shallow", "flat", "sluggo"], 3, { bk: "flat", bs: -1 }],
+  tsluggo: [["comeback", "shallow", "tedig", "sluggo"], 3, { bk: "flat", bs: -1 }],
   twheel: 0,
   curlsail: 0,
-  spacing: [["slant", "flat", "hook", "hitch"], 3, { bk: "flat", bs: -1 }],
+  spacing: [["slant", "hitch", "hook", "flat"], 1, { bk: "flat", bs: -1 }],
   ncaa: [["dig", "post", "shallow", "corner"], 1, { bk: "flat", bs: -1 }],
   bflood: [["dig", "sail", "drag", "go"], 1, { bk: "flat", bs: -1 }],
   dagger_b: 0,
@@ -369,7 +370,7 @@ export function addPassbook(js) {
   edit("second formation", `c=n==="eleven"\\?a\\.f:`, () => `c=n==="eleven"||a.f==="W"?a.f:`);
   edit("no hot seam", `(M==="Y"&&g\\.rush\\.includes\\("SS"\\))\\?"hotseam"`, (m) => `${m[1]}&&!(a.fresh&&n==="heavy")?"hotseam"`);
   edit("back's side", `\\(e\\.mir\\?-1:1\\)\\*d\\.rb`, () => `(e.mir?-1:1)*(d.rbAt?d.rb:a.bs??d.rb)`);
-  edit("back's job", `s\\?null:(${N}\\(e,_e,ee\\))`, (m) => `s||a.bk==="stay"&&n!=="empty"?null:__pbBack(a,_e,ee,${m[1]},n)`);
+  edit("back's job", `s\\?null:(${N}\\(e,_e,ee\\))`, (m) => `s||a.bk==="stay"&&n!=="empty"?null:__pbBack(a,_e,ee,${m[1]},n,e.mir)`);
   edit("more time", `\\+\\(e\\.xt\\?\\?0\\)`, (m) => `${m[0]}+__pbStay(a)`);
   // A man who starts in the backfield: his depth counts from the line.
   edit("drawn depth", `(depth0:Math\\.round\\(Math\\.max\\(\\.\\.\\.${N}\\.map\\((${N})=>\\2\\[1\\]\\)\\)-)(${N})\\)`, (m) => `${m[1]}Math.max(${m[3]},-1.6))`);
@@ -461,10 +462,13 @@ function __pbOdds(list, sit, v, set) {
 // A man who blocks or chips first is never the quick answer to a blitz.
 function __pbBusy(a, id) { const r = id && __pbT.routes[a.r["XHYZ".indexOf(id)]]; return !!r && !!(r.blk || r.hold) || a.f === "P" && id === "H"; }
 function __pbStay(a) { return a.scr ? 0 : a.r.filter((r) => __pbT.routes[r].blk).length * .2; }
-// The back's job. x is toward his side of the ball; on a play made for a run fake he ends up on the other side.
-function __pbBack(a, s, wide, ck, fm) {
-  const J = { check: [.6, [[4.7, -2.6], [4.9, .8], [2, 4.4]]], flat: [.1, [[5.6, -2.4], [8, .4], [15, 2.8]]], hook: [.1, [[5.4, -1.6], [5.6, 2], [3.6, 5.2]]], angle: [.1, [[5.6, -2.2], [7.6, 1.4], [8.2, 2.4], [.6, 6.4]]] }[a.bk]; if (!J || wide || fm === "empty") return ck;
-  const to = a.pa ? -s : s, path = [ck.path[0], ...J[1].map(([x, y]) => [26.65 + to * x, y])]; return { ...ck, t0: J[0], path, ...__pbT.walk(path, 7.6) };
+// The back's job. x is toward the side he runs to; on a play made for a run fake that is the side he did not start on. He goes around his own tackle,
+// who steps back to about 4.6 wide and 2.6 deep, and wider still when a tight end blocks there.
+function __pbBack(a, s, wide, ck, fm, mir) {
+  const J = { check: [.6, [[5.8, -2.5], [5.7, .6], [2, 4.6]]], flat: [.1, [[5.9, -2.6], [8.2, .2], [15, 2.8]]], hook: [.1, [[5.8, -2.4], [5.9, 1.6], [3.6, 5.2]]], angle: [.1, [[5.9, -2.4], [7.8, 1.4], [8.3, 2.4], [.6, 6.4]]] }[a.bk]; if (!J || wide || fm === "empty") return ck;
+  const to = a.pa ? -s : s, right = to * (mir ? -1 : 1) > 0, tight = __pbT.routes[a.r[right ? 2 : 1]].blk && (right || fm === "heavy"), p = J[1].map((q) => [...q]);
+  if (tight) p.splice(0, 1, [7.6, -3.2], [7.9, -.6]); if (a.pa) p.unshift([3, -4.3]);
+  const path = [ck.path[0], ...p.map(([x, y]) => [26.65 + to * x, y])]; return { ...ck, t0: J[0], path, ...__pbT.walk(path, 7.6) };
 }
 const __pbK = 1 / 120;
 // The hesitation: he slows down, stands for a beat and goes again. Later parts of the route move back by that much.
