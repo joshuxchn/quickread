@@ -45,3 +45,7 @@ A full throw takes about two thirds of the old pull, and less if you start near 
 
 ## Based on
 Published player tracking numbers (top speeds, build-up, reaction times, separation, catch reach). Madden's own code is not public, so nothing here is copied from it.
+
+## The checkdown on every snap
+
+A checkdown now and then costs nothing. From the second one in your last five plays the man on the back plays him closer, and after three he sometimes goes for the ball and knocks it away (`seen` and `jump` under `back` in `movement.mjs`). Without this, checking down every time scored more than ordinary play. The card then says they were waiting for it. Player vs Computer only.

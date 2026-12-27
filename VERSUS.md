@@ -49,9 +49,19 @@ His corners stand at the same depth in nearly every call, so the look before the
 
 In 8 simulated games per level, a player who makes the right read 60% of the time scored about 21 a game against Macdonald and 28 against Pro. That is a small sample.
 
-After the new pass book, the blitzes and the defenders' eyes came together, Macdonald and All-Pro had become much harder than any one of them made them (1.1 to 1.6 points a drive for Macdonald). Both were eased: slower reactions (`level` in `movement.mjs` and `eyes.mjs`) and a bit more time and longer openings (`xt` and `hk` in `versus-game.mjs`). Points a drive for a simulated player who mixes runs and passes: Pro 2.9 (197 drives), All-Pro 2.0 (146), Macdonald 1.8 (197). Before the parts were joined: Pro 3.2 to 3.8, All-Pro 2.2 to 2.4, Macdonald 2.2 to 2.4. Give or take 0.3.
+### Balance, counted on the final version
 
-Counted again with a fresh simulator, which waits for the signs of a fake and makes the computer's motion. Ordinary player (60% right man, about 28% runs, throws mostly on time), points a drive: Rookie 5.2 (246 drives), Pro 3.9 (251), All-Pro 3.6 (330), Macdonald 2.8 (183). All-Pro had come out as hard as Macdonald (2.9), so its secondary got a little easier (`skill.allpro` and `level` in `movement.mjs`). The computer against random calls: 1.7, 2.3, 3.1 and 3.8 (about 155 drives each). One standard error is about 0.2 to 0.3. The simulated player is on time, so he is sacked only about 3% of the time; a slower player is sacked more.
+Points a drive, about 240 to 380 drives each, one standard error about 0.2:
+
+| | Rookie | Pro | All-Pro | Macdonald |
+|---|---|---|---|---|
+| Ordinary player (60% right man, 28% runs, mostly on time) | 4.8 | 3.8 | 3.5 | 3.1 |
+| Computer against random calls | 1.2 | 2.4 | 3.2 | 4.4 |
+
+- Always the right man, on time: 6.4, 5.9, 5.1 and 4.2 (35 to 101 drives).
+- One habit on every snap does worse than reading the field. Checkdown: Pro 1.8, Macdonald 1.2. Bubble screen: 2.4 and 1.1. The same after rolling out or only running.
+- The simulated player is on time, so he is sacked only about 3% of the time. A slower player is sacked more.
+- To make a level easier or harder: reactions (`level` in `movement.mjs` and `eyes.mjs`), the secondary (`skill` in `movement.mjs`), time and openings (`xt` and `hk` in `versus-game.mjs`).
 
 ## The buttons before the snap
 
@@ -59,4 +69,5 @@ Counted again with a fresh simulator, which waits for the signs of a fake and ma
 - Max protect (P) is one button. Dark means it is on, and a second press takes it off. In the other modes the site's own two buttons stay.
 - After an audible, a fake or Max protect everybody walks to his new spot, half a second for most. A snap, a run or motion pressed meanwhile waits until they are there.
 - On phones Next snap comes first after a play and the words are below it.
+- On a phone on its side the play list covers the buttons, so it has a Close at the bottom left.
 - How to play has a part about these buttons. It is open during a game.

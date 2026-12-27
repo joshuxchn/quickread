@@ -116,14 +116,14 @@ Press **Q** or the button for other plays with the same players on the field, in
 - Real blockers go out in front: linemen let go of the rush after a moment, or receivers block for the man next to them. Each takes the nearest defender who can hurt the play, holds him a moment, then loses him.
 - A blitz leaves few men to stop it. Men in a short zone see it and come up, and deep men with nobody to cover come down too. After a screen or two in your last five plays, everybody expects the next one.
 - Every screen has another receiver to throw to when it is not there.
-- Average yards when it is thrown every time, on Pro: Back Screen 9 against a blitz and 3 to 6 against zones. Tight End Screen 9 and 2 to 5. Slip Screen 9 and 4 to 9. Tunnel Screen 9 and 4 to 7. Bubble Screen 9 and 6 to 9.
+- Average yards on Pro when they have not seen one lately: Slip Screen 9, Tunnel Screen 9, Tight End Screen 7, Bubble Screen 7, Back Screen about 8 (few counted). Blitzes give up the most, except to the bubble.
 - When the throw is dropped or broken up, the blockers pull up where they are. Their name tags go away at the snap, so you can see the man with the ball.
 - Sources: [a slow screen takes 3 to 4 seconds and linemen let go on about a two count](https://coachesinsider.com/football/detachment-screens-article/) (ours is quicker, because the rush is), [good against a blitz](https://youthfootballonline.com/?p=25829). We found no source for how tunnel and bubble screens do against each coverage; that part is our own design.
 
 **The rest:** Stack Slants, Stick Cross (quick), Slot Fade, Switch Verticals, and three made to follow a run fake (`pa: 1`): Flood Cross, Tight End Leak, Double Post.
 - Sources: [flood is good against Cover 3 and quarters](https://cfbtrack.com/football-plays/pass-concepts), [switch releases](https://breakdownsports.blogspot.com/2014/11/football-fundamentals-switch-route-concepts.html).
 
-If you call the same play again and again, its first look is covered better each time. After three screens in your last five plays the defense also stays in front of the next one and gets off the blocks sooner (`sit` and `seen` in `passbook.mjs`): a bubble screen every time went from about 9 yards to 5, so it no longer beats reading the field. The best man, the odds, the grades and the coach's words use the same numbers for these plays as for all others. `passWorks` says how often each play has a clear answer against each coverage; it is measured, not guessed.
+If you call the same play again and again, its first look is covered better each time. After three screens in your last five plays the defense also stays in front of the next one and gets off the blocks sooner (`sit` and `seen` in `passbook.mjs`): thrown every time, a bubble or slip screen gains about 3 to 5 yards, so it does not beat reading the field. The best man, the odds, the grades and the coach's words use the same numbers for these plays as for all others. `passWorks` says how often each play has a clear answer against each coverage; it is measured, not guessed.
 
 ## Play action (Player vs Computer)
 

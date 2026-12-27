@@ -263,6 +263,7 @@ function __mvThrow(P, o) {
   let rec = list[0]; for (const x of list) if (x.gap <= rec.gap + .4 && x.gap <= c.stand && gap(__mvRec(P, x.o).at(T), o.to) < gap(__mvRec(P, rec.o).at(T), o.to)) rec = x;
   if (rec.o === P.rb && rec.gap > c.diveSlow && list[1]) rec = list.find((x) => x.o !== P.rb);
   const f = __mvFlight(P, o.to, r, T, rec), back = rec.o === P.rb, res = __mvResult(P, f, rec, o.to, o.type, o.out), d = res.d;
+  if (o.say && res.kind === "int" && __mvLuck(P, 22) > .35) Object.assign(res, { kind: "pbu", off: "Covered" });   // a jumped checkdown is mostly knocked down, not picked
   if (back && res.kind === "pbu") { const x = P.recs.map((e, i) => ({ e, i })).filter((x) => !x.e.blk).sort((a, b) => gap(a.e.p, o.to) - gap(b.e.p, o.to))[0]; res.ri = x.i; res.back = o.say ? 2 : 1; }
   const ri = back ? res.ri ?? 0 : P.recs.indexOf(rec.o), R = P.recs[ri], nat = __mvRec(P, rec.o).at(T), off = [o.to[0] - nat[0], o.to[1] - nat[1]];
   const along = off[0] * f.fwd[0] + off[1] * f.fwd[1], side = Math.sqrt(Math.max(0, off[0] ** 2 + off[1] ** 2 - along ** 2));
