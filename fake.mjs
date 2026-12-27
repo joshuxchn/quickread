@@ -1,4 +1,4 @@
-// Play action in Player vs Computer: fake the handoff, then throw. Goes on after grades.mjs. Written up in PLAYS.md.
+// Play action in Player vs Computer: fake the handoff, then throw. Goes on after grades.mjs, and after stars.mjs if that is on. Written up in PLAYS.md.
 // The play is built twice, with and without the fake, and played ahead both times. What the fake really opened goes into the odds, the best read and the grade.
 export const fake = {
   mesh: .4, pull: .7, ready: 1.04,           // seconds: ball in the back's belly, pulled out, feet set again and free to throw
@@ -9,9 +9,11 @@ export const fake = {
   job: { back: 1.1, hook: 1, edge: .8, corner: .4, manLB: .6, manS: .5, slot: .15, tampa: .8, box: .5, deep: .4 },   // share of that, by what a man has to do
   read: { LB: .2, S: .26, CB: .3 }, turn: .5, // seconds before he sees "run", and before he believes the ball came out
   down: { short: 1.2, normal: 1, long: .75, third: [1.1, .7, .4, .1] },   // first and second down with 3 or less, up to 10, more; third and fourth with up to 2, 4, 6, more
+  star: { back: 1.15, lb: .65, two: 0 },     // with star players: your star back sells it better, a star linebacker bites less, and the second man on your star receiver never does
+  often: [.25, .6],                           // faking this much more often than you run is free; past that they bite less and less
   late: .2, runs: [.92, .3],                  // far behind late; no runs lately, and how much more they step up if you have run a lot
-  deepLook: { two: .9, one: 1.05, blitz: 1.1 }, level: { rookie: 1.1, pro: 1, allpro: .9, mac: .65 }, yours: { rookie: .85, pro: .95, allpro: 1.05, mac: 1.1 },
-  cpu: { early: .3, long: .12, short: .25 },  // how often the computer fakes: early downs, second and long, third and short
+  deepLook: { two: .9, one: 1.05, blitz: 1.1 }, level: { rookie: 1.1, pro: 1, allpro: .9, mac: .65 }, yours: { rookie: .7, pro: .75, allpro: .9, mac: 1 },
+  cpu: { early: .25, long: .1, short: .2 },  // how often the computer fakes: early downs, second and long, third and short
 };
 
 const N = "[\\w$]+";
@@ -32,7 +34,7 @@ export function addFake(js) {
   // ---- building the play
   const build = edit("build", `function (${N})\\(e,t="base"\\)\\{(?=if\\(e\\.wx&&)`, (m) => `${m[0]}if(e.pa&&!__paBusy)return __paBuild(e,t);`)[1];
   const x = find("worth of a throw", `(${N})=\\((${N}),(${N})\\)=>\\{${N}\\(\\2,\\3\\),${N}&&\\(\\2\\.V=\\2\\.conv\\+`)[1];
-  edit("built play", `return\\{(?=ok:${N},prot:${N}\\?"max":"base")`, (m) => `${m[0]}...(e.pa?{paX:${x}}:{}),`);
+  edit("built play", `return(?: __stDone\\()?\\{(?=ok:${N},prot:${N}\\?"max":"base")`, (m) => `${m[0]}...(e.pa?{paX:${x}}:{}),`);
   const prot = find("protection", `function (${N})\\(e\\)\\{if\\(${h}\\.phase!=="pre"\\|\\|${h}\\.prot===e`)[1];
   // ---- one step of the play
   const step = find("step", `function (${N})\\(e,t,n\\)\\{n\\|\\|\\(e\\.qb\\.p=`)[1];
@@ -40,13 +42,14 @@ export function addFake(js) {
   edit("line", `(e\\.ol\\.forEach\\((${N})=>\\2\\.p=\\[\\2\\.x0,)(-1-[^\\]]*)\\]\\)(?=,e\\.rb\\.p)`, (m) => `${m[1]}e.pa?__paLine(${m[3]},t):${m[3]}])`);
   edit("back", `e\\.rb\\.p=e\\.ck\\?`, () => `e.rb.p=e.pa&&!e.ck?__paBack(e,t):e.ck?`);
   edit("defenders", `e\\.claim=\\{\\},(e\\.defs\\.forEach\\((${N})=>(${N})\\(\\2,t,e\\)\\))`, (m) => `e.claim={},e.pa&&__paSwap(e,1),${m[1]},e.pa&&__paSwap(e,0)`);
-  const move = edit("defender", `function (${N})\\(e,t,n\\)\\{const s=e\\.p,r=e\\.lp;(?=if\\(__mvLive)`, (m) => `${m[0]}if(n.pa&&__paDef(e,t,n))return void(e.lp=s);`)[1];
+  const move = edit("defender", `function (${N})\\(e,t,n\\)\\{const s=e\\.p,r=e\\.lp;(?=if\\((?:__stDouble\\(e,t,n\\)\\|\\|)?__mvLive)`, (m) => `${m[0]}if(n.pa&&__paDef(e,t,n))return void(e.lp=s);`)[1];
   edit("back's label", `(${N})\\.ck&&${h}\\.t>=\\1\\.ck\\.t0(?=\\))`, (m) => `${m[1]}.ck&&${H}.t>=(${m[1]}.pa?__pa.out-.15:${m[1]}.ck.t0)`);
   // ---- nothing leaves his hand before the fake is over; it waits instead
   edit("easy throw", `function ${N}\\(\\)\\{(?=if\\(!${N}\\(\\)\\)return;const e=${h}\\.P,t=e\\.ck,n=${h}\\.t)`, (m) => `${m[0]}if(__paHold({dump:1}))return;`);
   swap("wind-up", "if(P.hitch)return true;", "if(P.hitch)return true;if(__paHold({i,type,auto}))return true;");
   edit("clock", `__hitchTick\\(t\\);`, (m) => `__paTick(t);${m[0]}`);
-  swap("release", "const at = Math.max(.3, run < .3 ? a.t + w : 0, k ? G.t +", "const now = P.pa ? Math.max(G.t, __pa.ready) : G.t, at = Math.max(P.pa ? __pa.ready : .3, run < .3 ? (P.pa ? Math.max(a.t, __pa.ready - .2) : a.t) + w : 0, k ? now +");
+  // With stars on, this line also carries the star quarterback's quicker arm.
+  edit("release", `const at = (G\\.t \\+ \\()?Math\\.max\\(\\.3, run < \\.3 \\? a\\.t \\+ w : 0, k \\? G\\.t \\+([^\\n]*;)`, (m) => `const now = P.pa ? Math.max(G.t, __pa.ready) : G.t, at = ${m[1] ? "now + (" : ""}Math.max(P.pa ? __pa.ready : .3, run < .3 ? (P.pa ? Math.max(a.t, __pa.ready - .2) : a.t) + w : 0, k ? now +${m[1] ? m[2].replace("- G.t) * __stArm", "- now) * __stArm") : m[2]}`);
   swap("hop", "if (k) P.hop = [G.t, at];", "if (k) P.hop = [now, at];");
   swap("wait", "P.hitch = { sl: 1, i: 0, k, type, t0: G.t, t1: 1e9, w: at - G.t,", "P.hitch = { sl: 1, i: 0, k, type, t0: now, t1: 1e9, w: Math.max(.01, at - now),");
   swap("feet", "if (live && !P.hitch && t > .1 && __pkCan())", "if (live && !P.hitch && t > (P.pa ? __pa.ready : .1) && __pkCan())");
@@ -62,7 +65,7 @@ export function addFake(js) {
   swap("across", "sn = G.flags([{ ...old, mo: old.mo ? 0 : 1 }], 1e3)[0];", "sn = G.flags([{ ...old, pa: undefined, mo: old.mo ? 0 : 1 }], 1e3)[0];");
   swap("across play", "h.chip; h.snaps[h.i] = sn; h.prot", "h.chip; __paKeep(old, sn); h.snaps[h.i] = sn; h.prot");
   swap("computer", "const sn = b.sn ?? b.any;\n", "const sn = b.sn ?? b.any; __paCpu(sn);\n");
-  swap("last play", "let used = 6, over = false; v.msg = \"\";", "if (P.pa) v.lastPlay += ` ${__paSay(P, e, p === \"cpu\")}`; let used = 6, over = false; v.msg = \"\";");
+  swap("last play", "let used = 6, over = false; v.msg = \"\";", "if (p === \"you\") v.fakes = [...(v.fakes ?? []), P.pa ? 1 : 0].slice(-6); if (P.pa) v.lastPlay += ` ${__paSay(P, e, p === \"cpu\")}`; let used = 6, over = false; v.msg = \"\";");
 
   const code = `\nlet __paBusy=0;const __pn={get build(){return ${build}},get step(){return ${step}},get move(){return ${move}},get prot(){return ${prot}}};\nconst __pa=${JSON.stringify(fake)};\n${helpers.toString().replace(/^function helpers\(\) \{\n|\n\}$/g, "").replace(/\$(build|step|move|prot)\b/g, "__pn.$1").replace(/\$clock\b/g, "__pg.clock").replace(/\$(game|draw|say|pass|dump|who)\b/g, "__sg.$1")}\n`;
   const end = js.lastIndexOf("export{");
@@ -80,7 +83,9 @@ function __paNew(sn, cpu) {
   if (s.q >= 4 && s.sd < 0 && (s.hs <= 75 || s.sd <= -9 && s.hs <= 180)) { k *= c.late; why = "late"; }
   const runs = cpu ? [] : (v?.runs ?? []).slice(-6), share = runs.reduce((a, b) => a + b, 0) / Math.max(4, runs.length);
   k *= cpu ? 1 : c.runs[0] + c.runs[1] * Math.min(1, share / .5);
+  const fk = cpu ? [] : (v?.fakes ?? []).slice(-6); if (fk.length) k *= 1 - c.often[1] * Math.max(0, (fk.reduce((a, b) => a + b, 0) - runs.reduce((a, b) => a + b, 0)) / Math.max(4, fk.length) - c.often[0]);
   k *= sn.cov === "c0" || sn.pz === "show" || sn.pz === "late" ? c.deepLook.blitz : ["c2", "c2m", "c4"].includes(sn.cov) ? c.deepLook.two : c.deepLook.one;
+  if (sn.st?.o?.k === "rb") k *= c.star.back;
   return { k: k * ((cpu ? c.yours : c.level)[level] ?? 1), why, mac: !cpu && level === "mac" ? 1 : 0, memo: {} };
 }
 function __paKeep(was, sn) { sn.pa = was.pa ? __paNew(sn) : undefined; }
@@ -120,7 +125,7 @@ function __paJobs(P) {
     d.bite = null; const f = .85 + .3 * rnd(); if (d.lab === "DL" || d.role.r) continue;
     const z = d.role.z, lb = d.lab === "LB", cb = d.lab === "CB", low = d.pre[1] < 9, j = c.job;
     const w = d === back ? j.back : d.role.m ? (lb ? j.manLB : cb ? 0 : d.id === "NB" ? j.slot : low ? j.manS : 0) : !z ? 0 : z[1] > 14 ? (cb ? 0 : lb ? j.tampa : low ? j.box : j.deep) : lb ? j.hook : cb ? j.corner : j.edge;
-    const q = P.pa.k * w; if (q < .15) continue;   // he does not believe it at all and just plays the pass
+    const q = P.pa.k * w * (d.star === "lb" ? c.star.lb : d === P.two ? c.star.two : 1); if (q < .15) continue;   // he does not believe it at all and just plays the pass
     // A man already up at the line cannot step up. He stays there instead of dropping, so he is late getting back all the same.
     const y = c.bite * q * f, up = Math.max(0, Math.min(y, d.pre[1] - 1.3)), t0 = c.read[d.lab] ?? c.read.S;
     d.bite = { y, t0, t1: t0 + (c.pull + c.turn * slow - t0) * Math.min(1, .1 + 1.1 * q), to: [d.pre[0] - S * Math.min(1.4, y * c.side), d.pre[1] - up] };
@@ -219,13 +224,16 @@ function __paSay(P, e, cpu) {
   }
   if (e.kind === "sack") return `${start}${them} linebackers bit, but ${blitz ? "the blitz got there first" : "it took too long"}.`;
   const got = e.kind === "comp" || e.kind === "check", b = P.recs.findIndex((r) => r.g === "B");
-  if (e.kind === "comp" && open(i)) return `${start}${them} linebackers bit. That opened ${place(t)}${place(t) === "deep" ? " throws" : ""}.`;
+  const shut = (e.sep ?? 9) < 1.5;   // somebody was on him when the ball came down, whatever the fake opened
+  if (e.kind === "comp" && open(i) && !(shut && (e.sep0 ?? 9) < 1.8)) return `${start}${them} linebackers bit. That opened ${place(t)}${place(t) === "deep" ? " throws" : ""}.`;
+  if (t && !got && e.kind !== "int" && open(i) && shut && (!e.off || e.off === "Covered")) return `${start}${them} linebackers bit, but a defender got back in time.`;
   if (t && !got && e.kind !== "int" && open(i)) return `${start}${them} linebackers bit and there was room, but the throw did not get there.`;
   const missed = e.kind === "int" ? "the pass was picked off" : e.off === "Dropped" ? "he dropped it" : e.off && e.off !== "Covered" ? "the throw missed" : "";
   if (missed) return `${start}${them} linebackers bit, but ${missed}.`;
   if (!cpu && b >= 0 && b !== i && open(b)) return `The linebackers bit. ${__grCap($who(P.recs[b].id, P.lab))} was open behind them.`;
-  return `${start}${them} linebackers bit, but ${cpu || got ? "that was not where the ball went" : "your man was covered anyway"}.`;
+  return `${start}${them} linebackers bit, but ${e.kind === "check" ? "the ball went to the back" : !got && e.sep0 >= 2.5 && shut ? "a defender got there in time" : !got ? (cpu ? "their man was covered anyway" : "your man was covered anyway") : shut ? "he still had a man close" : "this throw was there without the fake"}.`;
 }
+if (typeof __stT !== "undefined") { __stT.off.rb.w = "Breaks tackles. The defense bites more on his fakes."; __stT.def.lb.w = "Tackles, covers the middle, and bites less on fakes."; }
 if (typeof document !== "undefined" && document.head) {
   const css = document.createElement("style");
   css.textContent = "#root .ctrl .pre>.pa-b[aria-pressed=true]{background:var(--ink)!important;color:var(--bg)!important;border-color:var(--ink)!important}#root .ctrl .pre>.pa-b[aria-pressed=true] kbd{color:inherit;border-color:currentColor}#root .ctrl .pre:has(.pa-b)>.btn{flex:1 1 auto;padding-left:8px;padding-right:8px;white-space:nowrap}#root .ctrl .pre:has(.pa-b)>.btn.hot{flex-grow:3}"

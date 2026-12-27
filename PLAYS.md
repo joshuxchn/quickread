@@ -47,9 +47,11 @@ Press **Q** or the button for up to four other plays with the same players on th
 - They believe it most on early downs and in short yardage, a bit more if you have run lately, and less against two deep safeties. Hardly at all with more than 6 to go on third or fourth down, or far behind late. Macdonald's defense steps up about a third less.
 - If their front buys it you get a little more time. If not, or against a blitz, you get less.
 - The play is worked out twice, with and without the fake. The odds, the best read, the trap man, the grade and the QBR use what the fake really opened. After the play one line says who bit.
-- The computer fakes too: about 3 in 10 passes on early downs, less on second and long and third and short, never on third and long. Your defense follows the same rules: one deep safety or a blitz call steps up more, two deep less.
+- Faking much more often than you run makes them bite less and less. Faking up to a quarter of your plays more than you run costs nothing.
+- With star players: your star back's fake draws about 15% more. A star linebacker bites about a third less. The second man on a star receiver does not bite at all.
+- The computer fakes too: about 1 in 4 passes on early downs, less on second and long and third and short, never on third and long. Your defense follows the same rules: one deep safety or a blitz call steps up more, two deep less.
 
-Measured with a test player, the same snaps with and without the fake, 7,600 pairs. Plain yards per throw. In brackets: long gains counted as 25 and an interception as minus 20.
+Measured with a test player, the same snaps with and without the fake, 7,600 pairs, before star players were added and before the rule about faking too often. Plain yards per throw. In brackets: long gains counted as 25 and an interception as minus 20.
 
 | | Rookie | Pro | Macdonald |
 | --- | --- | --- | --- |
@@ -58,13 +60,21 @@ Measured with a test player, the same snaps with and without the fake, 7,600 pai
 | All of these downs | +1.6 (+0.4) | +1.6 (+0.4) | +2.4 (+1.2) |
 | Third and fourth down, 7 or more to go | +0.1 (-0.2) | -1.2 (-0.8) | -2.3 (-2.1) |
 
-Against a blitz he is sacked on 9 to 25 of 100 throws with the fake, and on almost none without it. The odd long gain is why plain yards there still look fine on the easier levels. Faking on every pass scores within about 0.4 points a drive of faking only when it makes sense.
+Against a blitz he is sacked on 9 to 25 of 100 throws with the fake, and on almost none without it. The odd long gain is why plain yards there still look fine on the easier levels.
+
+Points a drive with stars on both sides, 98 to 458 drives each, so differences under about 0.4 are mostly noise:
+
+| | Never fake | Sometimes | On every pass |
+| --- | --- | --- | --- |
+| Rookie | 5.51 | 5.64 | 5.38 |
+| Pro | 4.43 | 4.54 | 4.32 |
+| Macdonald | 3.36 | 3.52 | 3.17 |
 
 All numbers are at the top of `fake.mjs`. The poses are in `bodies.mjs`.
 
 Where it comes from:
 
-- Teams gained 1.39 yards more per throw with play action from 2005 to 2018, no matter how often they used it, and linebackers bit as hard the 11th time as the first: [FiveThirtyEight](https://fivethirtyeight.com/features/can-nfl-coaches-overuse-play-action-they-havent-yet) (read as a summary). So faking always works here, and running only adds a little.
+- Teams gained 1.39 yards more per throw with play action from 2005 to 2018, no matter how often they used it, and linebackers bit as hard the 11th time as the first: [FiveThirtyEight](https://fivethirtyeight.com/features/can-nfl-coaches-overuse-play-action-they-havent-yet) (read as a summary). So faking mostly works here even without running. Our own choice: faking far more often than you run makes it weaker, so always faking is not the best plan.
 - How well a team runs barely matters: [PFF](https://www.pff.com/news/fantasy-football-metrics-that-matter-quarterbacks-on-play-action) (read as a summary).
 - How far a man bites depends most on his job and where he stands, then on down and distance: [PFF paper for the MIT Sloan conference](https://global-uploads.webflow.com/5f1af76ed86d6771ad48324b/62277108aa6418d7ad034bb3_Using%20Tracking%20and%20Charting%20Data%20to%20Better%20Evaluate%20NFL%20Players_A%20Review%202.pdf).
 - Linebackers also go sideways with the back: [Lateral bite distance](https://josephferraiola.substack.com/p/lateral-bite-distance-the-second).
