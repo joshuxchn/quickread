@@ -1,10 +1,10 @@
 # Moving in the pocket
 
-Hold **W A S D** (or the arrow keys) after the snap. Works with every way of throwing. Keyboard only, so not on a phone.
+Hold **W A S D** (or the arrow keys) after the snap. Works with every way of throwing. Keyboard only. On a phone there is just the Run button, see below.
 
 - **Stand still** and nothing changes: the rush arrives when it always did.
 - **Move** and the rush has to chase you. A sack now needs them to reach you, so moving away buys time and running into them costs it. They get faster every moment after the pocket breaks, so you cannot run forever.
-- You cannot run past the line of scrimmage or through your own blockers.
+- You cannot run through your own blockers. In the daily you cannot cross the line of scrimmage.
 - A sack costs the yards from where you were caught (Player vs Computer).
 
 ## Throwing on the run
@@ -15,6 +15,16 @@ Hold **W A S D** (or the arrow keys) after the snap. Works with every way of thr
 | Best man caught (near-perfect aim, Pro) | 88% | 60% to 72% | 30% to 47% |
 
 He is right-handed. Running left puts every throw partly across his body. Running left and throwing back right is the worst of all. The aim line shrinks to show it. The penalty fades over just under half a second once you stop, so set your feet first.
+
+## Running with it (Player vs Computer)
+
+Hold **W** and find a gap. Once he is over the line he is a runner: no more throwing, you steer him all the way, **S** slides. He slides by himself when he has the first down and somebody is on him. He never fumbles. On a phone, tap **Run**: he finds the gap himself, then you drag to steer.
+
+- Defenders in man coverage have their backs turned and notice late. Men in zones watch him and come up at once.
+- Going every time gains about 5 yards on Pro, less if you keep doing it, and about half of what throwing to the open man gains.
+- It counts as a run and is not graded. The computer's quarterback does it now and then instead of taking a sack.
+
+Real quarterbacks also gain more against man than against zone (8.8 and 6.9 yards a run since 2015, PFF).
 
 ## The hitch
 

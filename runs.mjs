@@ -232,7 +232,7 @@ function __ruArt(J, art) {
     }
     out.push(J.jsx("circle", { cx: m.at[0], cy: 25 - m.at[1], r: art.blocks ? .7 : 1.1, fill: "currentColor" }, "m" + i));
   });
-  return J.jsxs("svg", { viewBox: art.blocks ? "11.65 13.4 30 18.6" : "0 0 53.3 33", className: "ru-art", fill: "none", stroke: "currentColor", strokeWidth: art.blocks ? .6 : 1, "aria-hidden": "true", children: [J.jsx("path", { d: "M0 25H53.3", strokeWidth: .4, opacity: .5 }, "los"), ...[-2, -1, 0, 1, 2].map((k) => J.jsx("rect", { x: 26.65 + k * 2.2 - .6, y: 25.4, width: 1.2, height: 1.2, fill: "currentColor", stroke: "none", opacity: .5 }, "l" + k)), ...out] });
+  return J.jsxs("svg", { viewBox: art.blocks ? "10.65 14.4 32 19.8" : "0 0 53.3 33", className: "ru-art", fill: "none", stroke: "currentColor", strokeWidth: art.blocks ? .6 : 1, "aria-hidden": "true", children: [J.jsx("path", { d: "M0 25H53.3", strokeWidth: .4, opacity: .5 }, "los"), ...[-2, -1, 0, 1, 2].map((k) => J.jsx("rect", { x: 26.65 + k * 2.2 - .6, y: 25.4, width: 1.2, height: 1.2, fill: "currentColor", stroke: "none", opacity: .5 }, "l" + k)), ...out] });
 }
 // Phones: one tap and the quarterback runs. After that you drag to steer him.
 function __ruTake(J) {
