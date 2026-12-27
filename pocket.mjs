@@ -101,17 +101,19 @@ function __pkLine(P) {
 // Is this lineman still blocked?
 function __pkStuck(P, r, t) { const L = __pkLine(P); return !!L && t < (L.free.get(r) ?? 0); }
 function __pkAfter(P) { const L = P.pkL; if (L && !P.ru && $game.mode === "vs") for (const [o, p] of L.ol) o.p = p; }   // after the play his line stays where it was
+// How much deeper than from the shotgun he sets up: the ends turn the corner that much deeper.
+function __pkDeep(P) { const d = typeof __bfDrop === "function" ? __bfDrop(P)?.[1] : 0; return d ? Math.min(1.5, Math.max(-1.2, d - 6.6)) : 0; }
 // Keeps the blocked men blocked, and their blockers between them and him.
 function __pkBlock(P, t, live) {
   const L = __pkLine(P); if (!L || !P.ol || P.ru || P.ruCall) return; const c = __pk, q = P.qb.p, dt = 1 / 120, used = new Set();
   if (t < L.t) { L.ol.clear(); L.spot.clear(); } L.t = t;
   const step = (p, to, v) => { const x = to[0] - p[0], y = to[1] - p[1], l = Math.hypot(x, y), g = v * dt; return l <= g ? [to[0], to[1]] : [p[0] + x / l * g, p[1] + y / l * g]; };
   const near = (r) => { const o = P.ol.filter((o) => !used.has(o)).sort((a, b) => Math.abs(a.x0 - r.pre[0]) - Math.abs(b.x0 - r.pre[0]))[0]; used.add(o); return o; };
-  const clock = $clock(P);
+  const clock = $clock(P), deep = __pkDeep(P);
   for (const r of [...L.free.keys()].sort((a, b) => a.pre[0] - b.pre[0])) {
     const edge = L.edge.get(r), o = L.free.get(r) || edge ? near(r) : null; if (!o || t < .3) continue;
     if (edge && !L.free.get(r)) {   // he wins around the corner: out, past the tackle, then flat to the quarterback, there when the pocket is gone
-      const u = Math.min(1, Math.max(0, (t - .3) / (clock - .3))) ** 1.15, a = L.from ??= [r.p[0], r.p[1]], m = [26.65 + edge * c.arc[0], -c.arc[1]], z = [26.65 + edge * .8, -6.7], w = 1 - u;
+      const u = Math.min(1, Math.max(0, (t - .3) / (clock - .3))) ** 1.15, a = L.from ??= [r.p[0], r.p[1]], m = [26.65 + edge * c.arc[0], -c.arc[1]], z = [26.65 + edge * .8, -6.7 - deep], w = 1 - u;
       r.p = [w * w * a[0] + 2 * w * u * m[0] + u * u * z[0], w * w * a[1] + 2 * w * u * m[1] + u * u * z[1]];
       const at = L.ol.get(o) ?? [o.p[0], o.p[1]], to = u < .8 ? [r.p[0] - edge * .95, r.p[1] - .25] : at; L.ol.set(o, live ? step(at, to, u < .55 ? 4 : 2.2) : at); o.p = L.ol.get(o); continue;   // the tackle chases him and comes up short
     }
@@ -119,7 +121,7 @@ function __pkBlock(P, t, live) {
     if (t < L.free.get(r)) {
       // He leans on his blocker and gives a little ground toward the quarterback, more when the quarterback moves.
       let s = L.spot.get(r) ?? [r.p[0], r.p[1]];
-      if (live && edge) { const z = [q[0] + edge * c.ride[0], -c.ride[1]], w = s[1] < -3 ? z : [26.65 + edge * 5.4, -3.6]; s = step(s, w, 2.7); }
+      if (live && edge) { const z = [q[0] + edge * c.ride[0], -c.ride[1] - deep], w = s[1] < -3 ? z : [26.65 + edge * 5.4, -3.6]; s = step(s, w, 2.7); }
       else if (live) { const x = q[0] - s[0], y = q[1] - s[1], l = Math.hypot(x, y) || 1, v = P.pkMove ? c.push : .75; if (l > 2.6) s = [s[0] + x / l * v * dt, s[1] + y / l * v * .7 * dt]; }
       L.spot.set(r, s); r.p = [s[0] + .06 * Math.sin(t * 7 + r.pre[0]), s[1]];
       const x = q[0] - s[0], y = q[1] - s[1], l = Math.hypot(x, y) || 1; L.ol.set(o, live ? step(at, [s[0] + x / l * .95 - side * .25, s[1] + y / l * .95 + (edge ? .2 : 0)], c.slide) : at);
