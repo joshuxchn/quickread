@@ -49,7 +49,7 @@ export const passRoutes = {
   bkflat: { n: "Flat", key: "QOUT", p: [[3, 3.8], [6, 5.8], [14, 7.8]], ov: 2, oe: .3, w: .46, v: 7.8, open: { c0: [.45, .85], c1: [.4, .8], c2: [.1, .38], c2m: [.4, .8], c3: [.35, .7], c4: [.45, .85] } },
   angle: { n: "Angle", key: "SLANT", p: [[2.8, 4], [4.4, 7.2], [-3.2, 12]], ov: 2, oe: .25, w: .44, v: 7.9, fake: [2, 1.6, .4, .4], open: { c0: [.55, .95], c1: [.5, .92], c2: [.5, .9], c2m: [.5, .9], c3: [.35, .7], c4: [.4, .8] },
     why: { c1: "his man ran to the flat with him, and he cut back inside", c2: "the tight end took the middle man away, and he cut into that space" } },
-  bkwheel: { n: "Wheel", key: "WHEEL", p: [[3, 3.8], [9, 6], [12.4, 9.5], [13, 34]], od: 17, w: .44, v: 8, open: { c0: [.5, .9], c1: [.5, .9], c2: [.2, .55], c2m: [.3, .7], c3: [.35, .7], c4: [.25, .6] },
+  bkwheel: { n: "Wheel", key: "WHEEL", p: [[3, 3.8], [9, 6], [12.4, 9.5], [13, 34]], od: 13, w: .44, v: 8, open: { c0: [.5, .9], c1: [.5, .9], c2: [.2, .55], c2m: [.3, .7], c3: [.35, .7], c4: [.25, .6] },
     why: { c1: "a linebacker had to run with him all the way up the sideline", c3: "the corner ran inside with the other receiver, and nobody took him" } },
   // Near the goal line: everything is shorter, because the back line is another defender.
   cornerg: { n: "Corner", key: "CORNER", p: [[-.3, 4.6], [4.6, 8.8]], ov: 1, oe: .3, w: .42, open: { c0: [.45, .85], c1: [.4, .8], c2: [.45, .8], c2m: [.35, .7], c3: [.3, .65], c4: [.3, .65] } },
@@ -61,19 +61,19 @@ export const passForms = {
   P: { n: "Split backs", X: [5.5, 0, -1], H: [23.75, -5, -1], Y: [32.85, -.4, 1], Z: [47.8, -1, 1], rb: 1, t: "Two backs beside the quarterback. Either one can block or slip out for a short throw." },
   W: { n: "Wing", X: [5.5, 0, -1], H: [36, -1.6, 1], Y: [32.85, -.4, 1], Z: [47.8, -1, 1], rb: -1, t: "Both tight ends on the same side. Good for the run, so the fake works, and one can go short while the other goes deeper." },
 };
-// name, formation, routes of X, slot, tight end and Z, first look, what it beats, and: deep, red (fine near the goal line), scr (a screen), ln (how many linemen go out in front, if not the usual number), pa (made to follow a run fake), dbl (a double move), o (by coverage: which man, how open from, to, when this play gets him more open than his route alone)
+// name, formation, routes of X, slot, tight end and Z, first look, what it beats, and: deep, red (fine near the goal line), scr (a screen), ln (how many linemen go out in front, if not the usual number), w (picked this much as often), pa (made to follow a run fake), dbl (a double move), o (by coverage: which man, how open from, to, when this play gets him more open than his route alone)
 export const passPlays = {
   hitchgo: ["Hitch and Go", "D", ["hitchgo", "in5", "dig", "comeback"], 0, "Beats tight man. Needs time", { deep: 1, dbl: 1 }],
   postcorner: ["Post Corner", "D", ["dig", "stick", "shallow", "postcorner"], 3, "Beats man and two deep. Needs time", { deep: 1, dbl: 1, o: { c2: [[3, .62, .92], [0, .12, .35]] } }],
   chair: ["Chair", "T", ["comeback", "chairgo", "stick", "hitch"], 1, "Beats man. Needs time", { deep: 1, dbl: 1, o: { c1: [[1, .6, .92], [0, .12, .35]] } }],
-  cornerpost: ["Corner Post", "S", ["comeback", "out", "dig", "cornerpost"], 3, "Beats two deep. Needs time", { deep: 1, dbl: 1, o: { c2: [[3, .62, .92], [0, .12, .35], [2, .12, .4]], c4: [[3, .55, .88], [0, .12, .35]] } }],
+  cornerpost: ["Corner Post", "S", ["comeback", "out", "dig", "cornerpost"], 3, "Beats two deep. Needs time", { deep: 1, dbl: 1, bk: "hook", bs: -1, o: { c2: [[3, .62, .92], [0, .12, .35], [2, .12, .4]], c4: [[3, .55, .88], [0, .12, .35]] } }],
   bubblego: ["Bubble and Go", "T", ["dig", "bubble", "hook", "blockgo"], 3, "Beats corners who come up", { deep: 1, dbl: 1 }],
   stacksluggo: ["Stack Sluggo", "K", ["sluggo", "out", "dig", "curl"], 0, "Beats tight man. Needs time", { deep: 1, dbl: 1, o: { c1: [[0, .62, .95]] } }],
   stackslant: ["Stack Slants", "K", ["slant", "flat", "drag", "curl"], 0, "Beats man and a blitz", { red: 1, o: { c1: [[0, .25, .6]], c2: [[0, .08, .3]], c3: [[0, .15, .4]], c4: [[0, .15, .45]] } }],
   whip: ["Bunch Whip", "B", ["slant", "whip", "drag", "corner"], 1, "Beats man, good near the goal line", { red: 1, dbl: 1, o: { c1: [[1, .6, .92], [0, .12, .35], [2, .1, .35], [3, .1, .35]], c2m: [[1, .6, .92], [0, .12, .35], [2, .1, .35], [3, .1, .35]] } }],
   whips: ["Whip Slants", "S", ["whip", "seam", "stick", "slant"], 0, "Beats man and quarters", { red: 1, dbl: 1 }],
   slotfade: ["Slot Fade", "D", ["hitch", "slotgo", "stick", "hitch"], 1, "Beats man and three deep", {}],
-  stickcross: ["Stick Cross", "S", ["hitch", "shallow", "stick", "slant"], 2, "Fast, good against a blitz", { red: 1 }],
+  stickcross: ["Stick Cross", "S", ["hitch", "shallow", "stick", "slant"], 2, "Fast, good against a blitz", { red: 1, w: .7 }],
   floodcross: ["Flood Cross", "D", ["post", "xcross", "flat", "sail"], 3, "Beats three deep. Good after runs", { pa: 1, boot: 1, uc: "u", bk: "stay", bs: 1, o: { c3: [[3, .6, .9], [1, .12, .35]] } }],
   leak: ["Tight End Leak", "D", ["go", "shallow", "leak", "comeback"], 2, "Beats man. Good after runs", { deep: 1, pa: 1, boot: 1, max: 2, uc: "u", bk: "stay", bs: 1 }],
   switchv: ["Switch Verticals", "K", ["seamin", "wheel", "drag", "comeback"], 1, "Beats man and three deep", { deep: 1 }],
@@ -82,7 +82,7 @@ export const passPlays = {
   tescreen: ["Tight End Screen", "D", ["dig", "seam", "teback", "go"], 2, "Beats a blitz and man", { in: "e0", scr: "Y", ln: 2 }],
   bubble: ["Bubble Screen", "T", ["slant", "bubble", "block", "block"], 1, "Beats loose corners and a blitz", { scr: "H" }],
   tunnel: ["Tunnel Screen", "B", ["slant", "block", "block", "tunnel"], 3, "Beats a blitz and man", { scr: "Z" }],
-  slip: ["Slip Screen", "D", ["tunnel", "block", "stick", "slant"], 0, "Beats a blitz and man", { in: "eh0", scr: "X", ln: 1 }],
+  slip: ["Slip Screen", "D", ["tunnel", "block", "stick", "slant"], 0, "Beats a blitz and man", { in: "eh0", scr: "X", ln: 1, w: .5 }],
   // ---- two tight ends (left tight end is the second name in the list, right tight end the third)
   h_flats: ["Slants and Flats", "D", ["slant", "flat", "flat", "slant"], 0, "Fast. Beats man", { fam: "quick", in: "eh", on: "sm", red: 1, bk: "check" }],
   h_curls: ["Curls and Flat", "H", ["curl", "hook", "flat", "curl"], 3, "Beats three deep", { fam: "quick", in: "h", on: "1l", red: 1, bk: "flat", bs: -1 }],
@@ -90,7 +90,7 @@ export const passPlays = {
   h_drive: ["Tight End Drive", "H", ["comeback", "shallow", "tedig", "go"], 1, "Beats man and zone", { fam: "mid", in: "h", on: "1ml", red: 1, bk: "flat", bs: -1 }],
   h_outs: ["Tight End Out", "H", ["go", "out", "hook", "curl"], 1, "Fast. Beats man", { fam: "quick", in: "h", on: "1m", red: 1, bk: "flat", bs: 1 }],
   h_corner: ["Tight End Corner", "H", ["dig", "drag", "corner", "hitch"], 2, "Beats two deep", { fam: "mid", in: "h", on: "ml", red: 1, bk: "flat", bs: -1 }],
-  h_dig: ["Tight End Dig", "H", ["post", "flat", "tedig", "comeback"], 2, "Beats zone", { fam: "mid", in: "h", on: "1ml", bk: "flat", bs: 1 }],
+  h_dig: ["Tight End Dig", "H", ["post", "flat", "tedig", "comeback"], 2, "Beats zone", { fam: "mid", in: "h", on: "1ml", bk: "hook", bs: 1 }],
   h_sucker: ["Seam and Hook", "H", ["dig", "hook", "teseam", "comeback"], 2, "Beats two deep. Good after runs", { fam: "pa", in: "h", on: "1ml", pa: 1, bk: "flat", bs: -1 }],
   h_mills: ["Post over Dig", "H", ["comeback", "chipflat", "dig", "post"], 3, "Beats quarters. Good after runs", { fam: "pa", in: "h", on: "1s", pa: 1, deep: 1, bk: "check", bs: -1 }],
   h_drift: ["Drift", "H", ["drift", "protect", "chipflat", "go"], 0, "Beats zone. Good after runs", { fam: "pa", in: "h", on: "1s", pa: 1, uc: "u", bk: "check", bs: 1 }],
@@ -113,7 +113,7 @@ export const passPlays = {
   p_wheel: ["Back Wheel", "P", ["post", "bkwheel", "hook", "comeback"], 1, "Beats man. Needs time", { fam: "deep", in: "e", on: "1s", deep: 1, bk: "flat", bs: 1 }],
   p_flats: ["Two Back Flats", "P", ["curl", "bkflat", "hook", "curl"], 0, "Beats three deep", { fam: "quick", in: "e", on: "1m", red: 1, bk: "flat", bs: 1 }],
   p_slant: ["Slant and Back Flat", "P", ["slant", "bkflat", "hook", "comeback"], 0, "Fast. Beats man", { fam: "quick", in: "e", on: "sm", red: 1, bk: "flat", bs: 1 }],
-  p_dig: ["Two Back Dig", "P", ["post", "bkflat", "tedig", "curl"], 2, "Beats zone", { fam: "mid", in: "e", on: "1ml", bk: "flat", bs: 1 }],
+  p_dig: ["Two Back Dig", "P", ["post", "bkflat", "tedig", "curl"], 2, "Beats zone", { fam: "mid", in: "e", on: "1ml", bk: "hook", bs: 1 }],
   p_cross: ["Two Back Over", "P", ["go", "bkflat", "xcross", "comeback"], 2, "Beats man and three deep. Good after runs", { fam: "pa", in: "e", on: "1sm", pa: 1, uc: "i", bk: "stay", bs: 1 }],
   p_goal: ["Goal Line Slant", "P", ["slant", "bkflat", "cornerg", "go"], 0, "Good near the goal line, after runs", { fam: "pa", in: "e", on: "1sm", only: 20, red: 1, goal: 1, pa: 1, uc: "i", bk: "stay", bs: 1 }],
   // ---- one tight end
@@ -133,9 +133,9 @@ export const passPlays = {
 export const passFix = {
   // the site's plays: [new routes, first look, extra], or 0 to leave the play out. Copies (Spread, Trips, Bunch ...) follow by themselves.
   smash: [["hitch", "corner", "hook", "hitch"], 1, { bk: "check" }],
-  flood: [["dig", "sail", "flat", "go"], 1, { bk: "flat", bs: -1 }],
+  flood: [["dig", "sail", "flat", "go"], 1, { bk: "check", bs: -1 }],
   dagger: [["dig", "seam", "drag", "comeback"], 0, { bk: "flat", bs: 1 }],
-  ycross: [["go", "flat", "xcross", "curl"], 2, { bk: "flat", bs: 1 }],
+  ycross: [["go", "flat", "xcross", "curl"], 2, { bk: "hook", bs: 1 }],
   mills: [["post", "dig", "hook", "comeback"], 0, { bk: "flat", bs: 1 }],
   slants: [["slant", "seam", "flat", "slant"], 0, { bk: "check" }],
   levels: [["dig", "in5", "teseam", "go"], 0, { bk: "flat", bs: 1 }],
@@ -144,9 +144,12 @@ export const passFix = {
   pwheel: [["dig", "wheel", "hook", "post"], 1, { deep: 1, bk: "flat", bs: -1 }],
   outup: [["outup", "dig", "flat", "comeback"], 0, { bk: "check" }],
   verts: 0,
+  postout: [["comeback", "seam", "stick", "post"], 3, { bk: "hook", bs: -1 }],
+  slantflat: [["slant", "seam", "dig", "curl"], 0, { bk: "angle", bs: 1 }],
+  smashdig: [["hitch", "corner", "dig", "comeback"], 1, { bk: "check", bs: -1 }],
   scissors: [["corner", "post", "drag", "comeback"], 1, { bk: "flat", bs: 1 }],
   snag: [["comeback", "snagsit", "flat", "corner"], 1, { bk: "flat", bs: -1 }],
-  sucker: [["dig", "hook", "teseam", "comeback"], 0, { bk: "flat", bs: -1 }],
+  sucker: [["dig", "hook", "teseam", "comeback"], 0, { bk: "angle", bs: 1 }],
   pin: [["curl", "flat", "dig", "post"], 3, { bk: "check" }],
   flat7: [["corner", "flat", "hook", "go"], 0, { bk: "flat", bs: 1 }],
   hoss: [["hitch", "seam", "hook", "hitch"], 1, { bk: "check" }],
@@ -161,9 +164,9 @@ export const passFix = {
   pwheel_s: [["post", "wheel", "hook", "comeback"], 1, { deep: 1, bk: "flat", bs: 1 }],
   curlcorner: [["curl", "corner", "hook", "comeback"], 1, { bk: "flat", bs: 1 }],
   postcurl: [["post", "curl", "flat", "curl"], 0, { bk: "check" }],
-  smashdiv: [["dig", "corner", "teseam", "hitch"], 1, { bk: "flat", bs: -1 }],
+  smashdiv: [["dig", "corner", "teseam", "hitch"], 1, { bk: "angle", bs: -1 }],
   tverts: [["comeback", "seam", "deepover", "go"], 1, { vert: 1, bk: "hook", bs: 1 }],
-  tosser: [["dig", "slant", "flat", "slant"], 1, { bk: "flat", bs: -1 }],
+  tosser: [["dig", "slant", "flat", "slant"], 1, { bk: "hook", bs: -1 }],
   tyankee: [["post", "shallow", "chipflat", "deepover"], 3, { pa: 1, bk: "flat", bs: 1 }],
   toutup: [["dig", "out", "hook", "outup"], 3, { bk: "flat", bs: -1 }],
   tsluggo: [["dig", "shallow", "flat", "sluggo"], 3, { bk: "flat", bs: -1 }],
@@ -182,7 +185,7 @@ export const passbook = {
   sets: { first: [62, 25, 6, 7], short: [56, 30, 8, 6], mid: [70, 16, 5, 9], long: [74, 13, 3, 10], third1: [62, 20, 6, 12], third4: [78, 6, 3, 13], third8: [82, 3, 2, 13], red: [64, 22, 5, 9], goal: [50, 34, 9, 7] },
   // What kind of pass, in %: quick, middle, deep, run fake, boot, screen.
   kinds: { first: [22, 26, 9, 26, 9, 8], short: [22, 18, 14, 28, 12, 6], mid: [28, 30, 8, 18, 7, 9], long: [22, 36, 11, 12, 4, 15], third1: [48, 30, 6, 6, 5, 5], third4: [35, 47, 9, 0, 0, 9], third8: [14, 52, 20, 0, 0, 14], red: [36, 36, 9, 11, 5, 3], goal: [54, 16, 0, 20, 8, 2] },
-  again: { play: 12, look: 3, lookW: .4, form: [.7, .4], kind: .55 },   // plays kept out of the last this many; same first look in the last 3 snaps; same lineup once or twice running; same kind twice running
+  vary: { play: 12, look: 3, lookW: .4, form: [.7, .4], kind: .55 },   // plays kept out of the last this many; same first look in the last 3 snaps; same lineup once or twice running; same kind twice running
 
   // How often a screen is there, by coverage, and how far it goes when it is caught (average yards).
   screen: { blitz: [.86, 1], sim: [.45, .8], back: { c0: [.8, 1], c1: [.25, .55], c2: [.1, .35], c2m: [.35, .65], c3: [.2, .5], c4: [.3, .65] }, teback: { c0: [.75, 1], c1: [.45, .8], c2: [.1, .35], c2m: [.45, .8], c3: [.2, .5], c4: [.2, .5] }, bubble: { c0: [.6, .95], c1: [.45, .8], c2: [.35, .7], c2m: [.3, .6], c3: [.12, .4], c4: [.35, .7] }, slip: { c0: [.7, 1], c1: [.5, .9], c2: [.4, .7], c2m: [.1, .3], c3: [.2, .5], c4: [.2, .5] }, tunnel: { c0: [.75, 1], c1: [.5, .9], c2: [.15, .45], c2m: [.5, .85], c3: [.2, .5], c4: [.35, .7] } },
@@ -195,26 +198,150 @@ export const passbook = {
 };
 // How often each play has a clear answer, by coverage (for a screen, how often it is there). Measured, like the site's own table: see PLAYS.md.
 export const passWorks = {
-  hitchgo: { c0: 1, c1: 1, c2: .2, c2m: .63, c3: .23, c4: .8 },
-  postcorner: { c0: .3, c1: 1, c2: 1, c2m: .97, c3: 0, c4: .47 },
-  chair: { c0: .5, c1: 1, c2: 1, c2m: .2, c3: 1, c4: .33 },
-  cornerpost: { c0: 1, c1: 0, c2: 1, c2m: .13, c3: 0, c4: .83 },
-  bubblego: { c0: .6, c1: .97, c2: .5, c2m: .1, c3: 1, c4: .07 },
-  stacksluggo: { c0: .87, c1: 1, c2: 0, c2m: .73, c3: 0, c4: .1 },
-  stackslant: { c0: 0, c1: 1, c2: .13, c2m: 1, c3: .1, c4: .27 },
-  whip: { c0: .5, c1: 1, c2: .6, c2m: 1, c3: .73, c4: .6 },
-  whips: { c0: 1, c1: 1, c2: .77, c2m: 1, c3: 1, c4: 1 },
+  hitchgo: { c0: 1, c1: 1, c2: .07, c2m: .63, c3: .27, c4: .67 },
+  postcorner: { c0: .43, c1: 1, c2: 1, c2m: .93, c3: 0, c4: .4 },
+  chair: { c0: .5, c1: 1, c2: 1, c2m: .23, c3: 1, c4: .5 },
+  cornerpost: { c0: 1, c1: 0, c2: 1, c2m: .13, c3: 0, c4: .9 },
+  bubblego: { c0: .2, c1: 1, c2: .2, c2m: .33, c3: 0, c4: .4 },
+  stacksluggo: { c0: .8, c1: 1, c2: 0, c2m: .73, c3: 0, c4: .1 },
+  stackslant: { c0: 0, c1: 1, c2: .23, c2m: 1, c3: .03, c4: .23 },
+  whip: { c0: .4, c1: 1, c2: .67, c2m: 1, c3: .7, c4: .43 },
+  whips: { c0: 1, c1: 1, c2: .73, c2m: 1, c3: 1, c4: 1 },
   slotfade: { c0: .5, c1: 1, c2: 1, c2m: 1, c3: 1, c4: 1 },
-  stickcross: { c0: .5, c1: 1, c2: .4, c2m: 1, c3: 1, c4: 1 },
-  floodcross: { c0: .9, c1: 0, c2: 1, c2m: .8, c3: 1, c4: .2 },
-  leak: { c0: 0, c1: .5, c2: 1, c2m: .6, c3: 1, c4: 1 },
-  switchv: { c0: 1, c1: .97, c2: .23, c2m: 1, c3: .93, c4: .6 },
-  dpost: { c0: 1, c1: .6, c2: 0, c2m: .73, c3: 1, c4: 1 },
+  stickcross: { c0: .5, c1: 1, c2: .5, c2m: 1, c3: 1, c4: 1 },
+  floodcross: { c0: .83, c1: .03, c2: .97, c2m: .87, c3: 1, c4: .27 },
+  leak: { c0: 0, c1: .43, c2: 1, c2m: .77, c3: 1, c4: 1 },
+  switchv: { c0: 1, c1: .93, c2: .23, c2m: .7, c3: 1, c4: 1 },
+  dpost: { c0: 1, c1: .47, c2: 0, c2m: .73, c3: 1, c4: 1 },
   backscreen: { c0: .9, c1: .4, c2: .22, c2m: .5, c3: .35, c4: .47 },
   tescreen: { c0: .88, c1: .63, c2: .22, c2m: .63, c3: .35, c4: .35 },
   bubble: { c0: .77, c1: .63, c2: .52, c2m: .45, c3: .26, c4: .52 },
   tunnel: { c0: .88, c1: .7, c2: .3, c2m: .68, c3: .35, c4: .52 },
   slip: { c0: .85, c1: .7, c2: .55, c2m: .2, c3: .35, c4: .35 },
+  p_angle: { c0: .43, c1: .5, c2: .6, c2m: .6, c3: .73, c4: .43 },
+  p_slant: { c0: .5, c1: .67, c2: .5, c2m: .13, c3: .77, c4: .8 },
+  p_goal: { c0: 1, c1: .73, c2: 0, c2m: .2, c3: .37, c4: .23 },
+  dslants: { c0: .17, c1: .47, c2: .43, c2m: .6, c3: .6, c4: .6 },
+  scissors3: { c0: .93, c1: .7, c2: 1, c2m: .37, c3: 1, c4: .47 },
+  redrub: { c0: .5, c1: .1, c2: .33, c2m: .23, c3: 0, c4: 0 },
+  dagger_v: { c0: .73, c1: .57, c2: .03, c2m: .5, c3: 1, c4: 1 },
+  slants_v: { c0: 1, c1: 1, c2: .83, c2m: .9, c3: .7, c4: .23 },
+  sluggo_v: { c0: 0, c1: .97, c2: 1, c2m: 1, c3: 0, c4: .3 },
+  scissors_v: { c0: .93, c1: .47, c2: 1, c2m: .7, c3: 1, c4: 1 },
+  pin_v: { c0: .97, c1: .33, c2: .4, c2m: .63, c3: 0, c4: .8 },
+  hoss_v: { c0: 1, c1: 1, c2: 1, c2m: 1, c3: 1, c4: 1 },
+  curlflat_v: { c0: 0, c1: .9, c2: 0, c2m: .57, c3: .1, c4: .27 },
+  postdig_v: { c0: .87, c1: .07, c2: .07, c2m: .13, c3: 0, c4: .57 },
+  pwheel_d_v: { c0: 1, c1: .73, c2: 1, c2m: .6, c3: 1, c4: 1 },
+  smashdiv_v: { c0: .33, c1: .63, c2: 1, c2m: .4, c3: .13, c4: .53 },
+  tyankee_v: { c0: 1, c1: .7, c2: 1, c2m: .63, c3: 0, c4: .4 },
+  spacing_v: { c0: .5, c1: 1, c2: .2, c2m: 1, c3: 1, c4: 1 },
+  dagger_s_v: { c0: .77, c1: .47, c2: .13, c2m: .53, c3: 0, c4: .9 },
+  mills_s_v: { c0: 1, c1: .03, c2: 1, c2m: .63, c3: 0, c4: .63 },
+  yankee_s_v: { c0: 1, c1: .3, c2: 1, c2m: .4, c3: 0, c4: .77 },
+  scissors_t_v: { c0: 1, c1: .33, c2: 1, c2m: .8, c3: 1, c4: 1 },
+  bench_s_v: { c0: 1, c1: 1, c2: 1, c2m: .8, c3: 1, c4: .67 },
+  curlcorner_s_v: { c0: .4, c1: .23, c2: 1, c2m: .13, c3: 1, c4: .5 },
+  postcurl_t_v: { c0: .9, c1: .1, c2: .5, c2m: .13, c3: .5, c4: .5 },
+  pin_s_v: { c0: .97, c1: .3, c2: .37, c2m: .1, c3: 0, c4: .8 },
+  postout_t_v: { c0: .33, c1: 0, c2: 1, c2m: .2, c3: 1, c4: .77 },
+  hank_s_v: { c0: .37, c1: .73, c2: .6, c2m: .7, c3: 1, c4: .97 },
+  curlflat_t_v: { c0: 0, c1: .97, c2: .13, c2m: .77, c3: 1, c4: .2 },
+  postdig_s_v: { c0: .9, c1: .03, c2: .13, c2m: .07, c3: 1, c4: .9 },
+  smashdig_t_v: { c0: .9, c1: .17, c2: .3, c2m: .4, c3: 0, c4: .63 },
+  smashdiv_b_v: { c0: .4, c1: .57, c2: 1, c2m: .4, c3: .03, c4: .43 },
+  hoss_b_v: { c0: 1, c1: 1, c2: 1, c2m: 1, c3: 1, c4: 1 },
+  h_stick: { c0: .5, c1: 1, c2: 1, c2m: 1, c3: 1, c4: 1 },
+  h_corner: { c0: .37, c1: .83, c2: .27, c2m: .93, c3: .4, c4: .47 },
+  h_mills: { c0: 1, c1: .07, c2: .93, c2m: .33, c3: .4, c4: .8 },
+  h_cross: { c0: .6, c1: .13, c2: 1, c2m: .8, c3: 0, c4: .6 },
+  h_boot: { c0: 1, c1: 0, c2: 1, c2m: .1, c3: 1, c4: 1 },
+  h_spider: { c0: .47, c1: 1, c2: .2, c2m: 1, c3: .97, c4: .83 },
+  h_screen: { c0: .88, c1: .63, c2: .22, c2m: .63, c3: .35, c4: .35 },
+  h_rboot: { c0: .27, c1: .17, c2: 0, c2m: 0, c3: 0, c4: 0 },
+  p_wheel: { c0: 1, c1: .87, c2: 1, c2m: .5, c3: 1, c4: 1 },
+  p_dig: { c0: .87, c1: .13, c2: 0, c2m: .1, c3: 0, c4: .03 },
+  rslant: { c0: 1, c1: .67, c2: .2, c2m: .1, c3: .23, c4: .6 },
+  inscorner: { c0: 1, c1: 1, c2: 1, c2m: 1, c3: 1, c4: 1 },
+  bootflood3: { c0: 1, c1: .77, c2: .93, c2m: .23, c3: .7, c4: .43 },
+  smash_v: { c0: .5, c1: 1, c2: 1, c2m: 1, c3: 1, c4: 1 },
+  ycross_v: { c0: .17, c1: .83, c2: 1, c2m: 1, c3: 1, c4: 0 },
+  levels_v: { c0: .53, c1: .73, c2: .2, c2m: .53, c3: 1, c4: .53 },
+  pwheel_v: { c0: .93, c1: 1, c2: .03, c2m: .7, c3: .93, c4: .5 },
+  snag_v: { c0: .47, c1: .27, c2: 1, c2m: .33, c3: 1, c4: .67 },
+  postout_v: { c0: 1, c1: .27, c2: 1, c2m: .27, c3: 1, c4: .63 },
+  bench_v: { c0: 0, c1: .8, c2: .27, c2m: .57, c3: .57, c4: .8 },
+  slantwheel_v: { c0: 1, c1: 1, c2: .4, c2m: .77, c3: .5, c4: .97 },
+  smashdig_v: { c0: .7, c1: .27, c2: .23, c2m: .37, c3: 0, c4: .77 },
+  curlcorner_v: { c0: .43, c1: .23, c2: 1, c2m: .2, c3: 1, c4: .53 },
+  tverts_v: { c0: 1, c1: .03, c2: 1, c2m: 0, c3: .17, c4: .37 },
+  toutup_v: { c0: .3, c1: .6, c2: .03, c2m: .2, c3: 0, c4: .3 },
+  ncaa_v: { c0: .9, c1: .8, c2: 1, c2m: .7, c3: 1, c4: .77 },
+  ycross_s_v: { c0: .93, c1: .2, c2: .1, c2m: 1, c3: 0, c4: .07 },
+  mills_t_v: { c0: .97, c1: .07, c2: 1, c2m: .33, c3: 0, c4: .47 },
+  outup_s_v: { c0: 1, c1: .1, c2: .17, c2m: .33, c3: 0, c4: .1 },
+  pwheel_s_v: { c0: 1, c1: .77, c2: 1, c2m: .53, c3: 1, c4: .9 },
+  bench_t_v: { c0: 0, c1: .57, c2: .37, c2m: .57, c3: .3, c4: .67 },
+  curlcorner_t_v: { c0: .4, c1: .23, c2: 1, c2m: .27, c3: 1, c4: .47 },
+  sucker_s_v: { c0: .5, c1: .17, c2: .17, c2m: .23, c3: 1, c4: .5 },
+  pin_t_v: { c0: .97, c1: .2, c2: 1, c2m: .57, c3: 0, c4: .67 },
+  flat7_s_v: { c0: .33, c1: .6, c2: 1, c2m: .97, c3: 1, c4: 1 },
+  hank_t_v: { c0: .47, c1: .7, c2: .23, c2m: .8, c3: .8, c4: .9 },
+  slantwheel_s_v: { c0: 1, c1: .9, c2: .2, c2m: .8, c3: .93, c4: .7 },
+  postdig_t_v: { c0: .83, c1: .13, c2: .1, c2m: .23, c3: 0, c4: .57 },
+  yover_s_v: { c0: 1, c1: 0, c2: 1, c2m: .63, c3: 1, c4: .17 },
+  hoss_s_v: { c0: 1, c1: 1, c2: 1, c2m: 1, c3: 1, c4: 1 },
+  fadestick_v: { c0: .5, c1: .97, c2: 1, c2m: 1, c3: 1, c4: 1 },
+  h_drive: { c0: 0, c1: .57, c2: .2, c2m: .5, c3: .97, c4: .67 },
+  h_dig: { c0: .9, c1: .03, c2: .03, c2m: .13, c3: 0, c4: .3 },
+  h_drift: { c0: .63, c1: .33, c2: .3, c2m: .37, c3: 0, c4: .13 },
+  h_sail: { c0: .8, c1: .77, c2: 1, c2m: .83, c3: 1, c4: .47 },
+  h_slide: { c0: 0, c1: .03, c2: 1, c2m: .2, c3: .33, c4: .33 },
+  h_goal: { c0: .37, c1: .23, c2: 0, c2m: .1, c3: .13, c4: 0 },
+  h_rsail: { c0: .53, c1: .07, c2: .13, c2m: .13, c3: .1, c4: .17 },
+  e_stick: { c0: .5, c1: .77, c2: .57, c2m: .87, c3: .7, c4: 1 },
+  h_flats: { c0: .5, c1: 1, c2: .63, c2m: .73, c3: 1, c4: .77 },
+  p_flats: { c0: .27, c1: .47, c2: 1, c2m: .6, c3: 1, c4: .77 },
+  p_cross: { c0: .07, c1: .2, c2: 1, c2m: .87, c3: 0, c4: .3 },
+  rboot: { c0: 1, c1: .17, c2: 0, c2m: .07, c3: .03, c4: 0 },
+  benders: { c0: 1, c1: 0, c2: .27, c2m: 0, c3: .33, c4: 0 },
+  redsnag: { c0: .7, c1: .1, c2: .13, c2m: 0, c3: .13, c4: .2 },
+  flood_v: { c0: .6, c1: 1, c2: .8, c2m: .4, c3: .17, c4: .47 },
+  mills_v: { c0: .87, c1: .07, c2: .07, c2m: .1, c3: 0, c4: .8 },
+  yankee_v: { c0: 1, c1: .5, c2: 1, c2m: .3, c3: 0, c4: .83 },
+  outup_v: { c0: 0, c1: .03, c2: 0, c2m: .17, c3: 0, c4: .27 },
+  sucker_v: { c0: .3, c1: .2, c2: .13, c2m: .07, c3: 1, c4: .47 },
+  flat7_v: { c0: .33, c1: .63, c2: 1, c2m: 1, c3: 1, c4: 1 },
+  hank_v: { c0: .33, c1: .7, c2: .5, c2m: .57, c3: 1, c4: .93 },
+  slantflat_v: { c0: .9, c1: .4, c2: .97, c2m: .73, c3: 0, c4: .33 },
+  yover_v: { c0: 1, c1: .63, c2: 1, c2m: .8, c3: 1, c4: .97 },
+  postcurl_v: { c0: .8, c1: .23, c2: .03, c2m: .03, c3: 0, c4: .57 },
+  tosser_v: { c0: .07, c1: .4, c2: .2, c2m: .3, c3: .23, c4: .67 },
+  tsluggo_v: { c0: 0, c1: .9, c2: 0, c2m: .87, c3: 0, c4: .27 },
+  bflood_v: { c0: 0, c1: .6, c2: .9, c2m: .67, c3: .1, c4: .43 },
+  ycross_t_v: { c0: .1, c1: .87, c2: .83, c2m: .97, c3: 1, c4: .23 },
+  levels_s_v: { c0: .5, c1: .7, c2: .17, c2m: .47, c3: 1, c4: .6 },
+  scissors_s_v: { c0: .93, c1: .4, c2: 1, c2m: .73, c3: .9, c4: .37 },
+  snag_b_v: { c0: .43, c1: .27, c2: 1, c2m: .27, c3: 1, c4: .5 },
+  bench_b_v: { c0: 0, c1: .7, c2: .5, c2m: .63, c3: .3, c4: .6 },
+  postcurl_s_v: { c0: .9, c1: .13, c2: .83, c2m: .13, c3: 1, c4: .6 },
+  sucker_t_v: { c0: .43, c1: .03, c2: .1, c2m: .23, c3: .03, c4: .6 },
+  postout_s_v: { c0: 1, c1: .1, c2: 1, c2m: .17, c3: 1, c4: .63 },
+  flat7_t_v: { c0: .4, c1: .6, c2: 1, c2m: .97, c3: 1, c4: 1 },
+  curlflat_s_v: { c0: 0, c1: .83, c2: .23, c2m: .77, c3: .43, c4: .3 },
+  slantflat_s_v: { c0: .97, c1: .53, c2: .07, c2m: .03, c3: 0, c4: .2 },
+  smashdig_s_v: { c0: .83, c1: .17, c2: .33, c2m: .1, c3: 0, c4: .77 },
+  yover_t_v: { c0: 1, c1: .67, c2: 1, c2m: .6, c3: 1, c4: 1 },
+  hoss_t_v: { c0: 1, c1: 1, c2: 1, c2m: 1, c3: 1, c4: 1 },
+  h_curls: { c0: .17, c1: .63, c2: .03, c2m: .63, c3: .07, c4: .57 },
+  h_outs: { c0: .43, c1: .83, c2: 1, c2m: .9, c3: 1, c4: .9 },
+  h_sucker: { c0: .9, c1: .13, c2: .17, c2m: .1, c3: .1, c4: .53 },
+  h_yankee: { c0: 1, c1: .23, c2: 1, c2m: .3, c3: 0, c4: .23 },
+  h_shot: { c0: .7, c1: 0, c2: .03, c2m: 0, c3: 0, c4: 0 },
+  h_leak: { c0: 0, c1: .17, c2: 1, c2m: .77, c3: 0, c4: .37 },
+  h_high: { c0: .43, c1: .33, c2: .27, c2m: .47, c3: 0, c4: .07 },
+  h_pop: { c0: .8, c1: .63, c2: .1, c2m: .27, c3: 0, c4: 0 },
+  e_levels: { c0: 1, c1: .13, c2: .73, c2m: .2, c3: .1, c4: .43 },
 };
 
 const N = "[\\w$]+";
@@ -311,7 +438,7 @@ function __pbSet(sit, mac) {
 function __pbPlan(sit, mac) { return { set: __pbSet(sit, mac), scr: Math.random() * 100 < __pb.kinds[__pbSit(sit)][5] }; }
 // How well a play suits the down: letters 1 (first down), s (3 or less), m (4 to 7), l (8 or more).
 function __pbFit(ck, sit) {
-  const b = __pbT.book[ck]; let w = 1;
+  const b = __pbT.book[ck]; let w = b.w ?? 1;
   if (b.on) w *= b.on.includes(sit.togo <= 3 ? "s" : sit.down === 1 ? "1" : sit.togo <= 7 ? "m" : "l") ? 1.5 : .5;
   if (b.goal) w *= sit.g <= 10 ? 2.5 : .5; if (b.dbl) w *= .7; if (b.scr && sit.g <= 6) w *= .2;
   if (b.deep && __vs.v?.poss === "cpu") w *= __pb.cpu;
@@ -319,13 +446,13 @@ function __pbFit(ck, sit) {
 }
 // Nothing you ran lately: not the same play, and not the same four routes under another name.
 function __pbNew(list, v) {
-  const T = __pbT, last = v.used.slice(-__pb.again.play).filter((k) => T.book[k]), sig = (k) => T.book[k].r.join(), seen = new Set(last.map(sig)), names = new Set(last.map((k) => T.book[k].b ?? k)), out = [], own = new Set();
+  const T = __pbT, last = v.used.slice(-__pb.vary.play).filter((k) => T.book[k]), sig = (k) => T.book[k].r.join(), seen = new Set(last.map(sig)), names = new Set(last.map((k) => T.book[k].b ?? k)), out = [], own = new Set();
   for (const k of list) { const b = T.book[k], s = sig(k) + b.f; if (seen.has(sig(k)) || names.has(b.b ?? k) || own.has(s) || (v.pbN?.[k] ?? 0) >= (b.max ?? 99)) continue; own.add(s); out.push(k); }
   return out.length > 3 ? out : list;
 }
 // The odds of each play in the list: first the share of its kind, then how well it fits, then what you just ran.
 function __pbOdds(list, sit, v, set) {
-  const T = __pbT, c = __pb.again, share = __pb.kinds[__pbSit(sit)], last = v.used.filter((k) => T.book[k]), look = (k) => { const i = (T.first[k] ?? [0])[0]; return i + T.book[k].r[i]; };
+  const T = __pbT, c = __pb.vary, share = __pb.kinds[__pbSit(sit)], last = v.used.filter((k) => T.book[k]), look = (k) => { const i = (T.first[k] ?? [0])[0]; return i + T.book[k].r[i]; };
   const recent = last.slice(-c.look).map(look), f1 = last.at(-1) && T.book[last.at(-1)].f, f2 = last.at(-2) && T.book[last.at(-2)].f, k1 = last.at(-1) && __pbFam(last.at(-1)), k2 = last.at(-2) && __pbFam(last.at(-2));
   const w = list.map((k) => __pbFit(k, sit) * (recent.includes(look(k)) ? c.lookW : 1) * (T.book[k].f === f1 ? (f1 === f2 ? c.form[1] : c.form[0]) : 1)), sum = {}, fam = list.map(__pbFam);
   fam.forEach((f, i) => (sum[f] = (sum[f] ?? 0) + w[i]));
@@ -336,7 +463,7 @@ function __pbBusy(a, id) { const r = id && __pbT.routes[a.r["XHYZ".indexOf(id)]]
 function __pbStay(a) { return a.scr ? 0 : a.r.filter((r) => __pbT.routes[r].blk).length * .2; }
 // The back's job. x is toward his side of the ball; on a play made for a run fake he ends up on the other side.
 function __pbBack(a, s, wide, ck, fm) {
-  const J = { check: [.75, [[3.3, -2.4], [3.4, 1], [1.4, 4.4]]], flat: [.1, [[5.6, -2.4], [8, .4], [15, 2.8]]], hook: [.1, [[5.4, -1.6], [5.6, 2], [3.6, 5.2]]] }[a.bk]; if (!J || wide || fm === "empty") return ck;
+  const J = { check: [.6, [[4.7, -2.6], [4.9, .8], [2, 4.4]]], flat: [.1, [[5.6, -2.4], [8, .4], [15, 2.8]]], hook: [.1, [[5.4, -1.6], [5.6, 2], [3.6, 5.2]]], angle: [.1, [[5.6, -2.2], [7.6, 1.4], [8.2, 2.4], [.6, 6.4]]] }[a.bk]; if (!J || wide || fm === "empty") return ck;
   const to = a.pa ? -s : s, path = [ck.path[0], ...J[1].map(([x, y]) => [26.65 + to * x, y])]; return { ...ck, t0: J[0], path, ...__pbT.walk(path, 7.6) };
 }
 const __pbK = 1 / 120;
