@@ -128,7 +128,7 @@ export function versus(G) {
         try { const c = G.flags([{ ...sn, ck: k }], 1e3)[0]; c.relax = G.book[k].scr ? 1 : undefined; const q = grade(c); if (q == null) { spare.push([k, c]); continue; } names.add(G.book[k].n); list.push(c); } catch {}
       }
       // Plays with nobody well open are still real choices; use them only to fill the list.
-      for (const [k, c] of spare) { if (list.length >= 4) break; if (names.has(G.book[k].n)) continue; try { if (!G.build(c).ok) continue; } catch { continue; } names.add(G.book[k].n); list.push(c); }
+      for (const [k, c] of spare) { if (list.length >= 4) break; if (names.has(G.book[k].n)) continue; try { if (!G.build(c).ok && !G.book[k].scr) continue; } catch { continue; } names.add(G.book[k].n); list.push(c); }
       aud.by[g] = list;
     }
     return aud.by[g].map((x) => ({ ck: x.ck, n: G.book[x.ck].n, on: x === sn, art: (aud.art ??= new Map()).get(x) ?? aud.art.set(x, routes(x)).get(x), t: G.book[x.ck].t ?? (fits(x.ck).length ? `Best against ${fits(x.ck).join(", ")}` : "No clear favorite") }));
@@ -279,7 +279,7 @@ export function versus(G) {
   // ---- after the whistle
   function record(e, P, yds) {
     const s = v.st[v.poss], a = P.recs[e.ri];
-    if (v.poss === "you") { v.runs = [...(v.runs ?? []), e.run ? 1 : 0].slice(-6); }
+    if (v.poss === "you") { v.runs = [...(v.runs ?? []), e.run ? 1 : 0].slice(-6); v.pl = [...(v.pl ?? []), e.run ? "run" : P.sn.ck].slice(-5); }
     if (e.run) { s.r = (s.r || 0) + 1; s.ry = (s.ry || 0) + yds; if (e.td) s.rtd = (s.rtd || 0) + 1; h.reveal = 0; return; }
     if (typeof __grValue === "function") { s.q = (s.q ?? 0) + __grValue(P, e); s.qn = (s.qn ?? 0) + 1; }
     if (e.kind === "sack") s.s++;
