@@ -106,7 +106,7 @@ function __ruCarry(P, k, t, dt) {
   if (b.p[0] < .4 || b.p[0] > 52.9) return __ruStop(P, k, t, null, "out");
   // Anybody close enough gets one try.
   for (const [d, m] of k.st) {
-    if (t < m.miss || t < m.tried || Math.hypot(d.p[0] - b.p[0], d.p[1] - b.p[1]) > (m.held ? .72 : c.reach)) continue;
+    if (t < m.miss || t < m.tried || Math.hypot(d.p[0] - b.p[0], d.p[1] - b.p[1]) > (m.held ? .95 : c.reach)) continue;
     const p = (c.tackle[m.lab] + c.second * k.tries - (t - k.cut < .35 ? c.juke : 0)) * (m.held ? .25 : 1); k.tries += m.held ? 0 : 1; m.tried = t + .5;
     if (k.rnd() < p) return __ruStop(P, k, t, d);
     if (m.held) continue;
