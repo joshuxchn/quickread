@@ -64,7 +64,7 @@ export const passbook = {
   run: { ol: 6, rec: 6.8, a: 13 }, reach: 1.1, hold: [.35, .6], long: 3.2, seen: .55, look: 9, zone: [.3, .7],   // blockers: speed; how close is locked up; seconds a block lasts, at least and up to that much more, how much longer for a running back, and how much of it is lost against a defense that has just seen a screen or two; how far from the runner they look for somebody; zone: men in a zone face the throw, so a block on them lasts this much of the time, and they still move at this much of their speed
   read: [.2, 16, 6.8, .6, 1.1],   // a zone: seconds until they see the screen, from how far they come, and how fast; seconds until a deep man with nobody to cover comes down; and how much later against a running back, who blocks first
   again: .22,   // how much less open a play's first look is each time you repeat it
-  often: { fresh: 2.2, dbl: 1.3, scr: 2.2 },                                 // how much more often the new plays come up
+  often: { fresh: 2.2, dbl: 1.3, scr: 2.2, cpu: .5 },                            // how much more often the new plays come up
 };
 // How often each play has a clear answer, by coverage (for a screen, how often it is there). Measured, like the site's own table: see PLAYS.md.
 export const passWorks = {
@@ -152,6 +152,7 @@ function __pbKind(ck) {
 function __pbFit(ck, sit) {
   const b = __pbT.book[ck], c = __pb.often, long = sit.togo >= 7, short = sit.togo <= 3; let w = b.fresh ? c.fresh : 1;
   if (b.scr) return c.scr * (short ? .4 : sit.down >= 3 && sit.togo > 12 ? .5 : 1) * (sit.g <= 6 ? .2 : 1);
+  if (b.fresh && b.deep && __vs.v?.poss === "cpu") w *= c.cpu;   // slow plays: the computer cannot see a blitz coming and check out of them
   if (b.dbl) w *= c.dbl * (b.deep && short && sit.down >= 3 ? .4 : 1);
   if (b.pa) w *= sit.down <= 2 && !(sit.down === 2 && sit.togo > 10) ? 1.3 : .4;
   const quick = __pbKind(ck) === "quick"; return w * (short && quick || long && sit.down >= 3 && !quick ? 1.4 : 1);
