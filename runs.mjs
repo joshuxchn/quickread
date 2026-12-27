@@ -259,9 +259,11 @@ function __ruPick(i) {
   __ruOpen = null;   // the list covers the players
   go(); $draw();
 }
+// Groups in the menu: Quick, Deep, Screen and, once there is a run book, Run.
+function __ruTab(x) { const l = __vs.groups(), i = l.findIndex((g) => g.k === __vs.group); __vs.audibles(typeof x === "string" ? x : l[(i + x + l.length) % l.length].k); $draw(); }
 function __ruArt(J, art) {
   if (!art) return null;
-  const pt = (q) => `${q[0].toFixed(1)},${(25 - q[1]).toFixed(1)}`, men = [...art.recs, ...(art.rb ? [art.rb] : [])], out = [];
+  const pt = (q) => `${q[0].toFixed(1)},${(25 - q[1]).toFixed(1)}`, men = [...art.recs, ...(art.rb ? [art.rb] : []), ...[art.qb, ...(art.pull ?? [])].filter(Boolean).map((path) => ({ path }))], out = [];
   // A curl or comeback turns back only a little. Drawn that small it is a blot, so open the hook up.
   const hook = (p) => {
     let k = 0; p.forEach((q, i) => { if (q[1] > p[k][1]) k = i; });
@@ -274,7 +276,7 @@ function __ruArt(J, art) {
       const p = hook(m.path), z = p[p.length - 1], y = p.slice(0, -1).reverse().find((q) => Math.hypot(q[0] - z[0], q[1] - z[1]) > 1) ?? p[0], a = Math.atan2(z[1] - y[1], z[0] - y[0]), w = (d) => pt([z[0] - 2.2 * Math.cos(a + d), z[1] - 2.2 * Math.sin(a + d)]);
       out.push(J.jsx("polyline", { points: p.map(pt).join(" ") }, "r" + i), J.jsx("polyline", { points: `${w(.6)} ${pt(z)} ${w(-.6)}` }, "a" + i));
     }
-    out.push(J.jsx("circle", { cx: m.at[0], cy: 25 - m.at[1], r: 1.1, fill: "currentColor" }, "m" + i));
+    if (m.at) out.push(J.jsx("circle", { cx: m.at[0], cy: 25 - m.at[1], r: 1.1, fill: "currentColor" }, "m" + i));
   });
   return J.jsxs("svg", { viewBox: "0 0 53.3 33", className: "ru-art", fill: "none", stroke: "currentColor", strokeWidth: 1, "aria-hidden": "true", children: [J.jsx("path", { d: "M0 25H53.3", strokeWidth: .4, opacity: .5 }, "los"), ...[-2, -1, 0, 1, 2].map((k) => J.jsx("rect", { x: 26.65 + k * 1.9 - .6, y: 25.4, width: 1.2, height: 1.2, fill: "currentColor", stroke: "none", opacity: .5 }, "l" + k)), ...out] });
 }
@@ -284,19 +286,19 @@ function __ruButtons(J) {
   return J.jsxs(J.Fragment, { children: [
     J.jsxs("button", { type: "button", className: "btn ghost ru-hand", disabled: off, title: $game.P?.look === "empty" ? "No running back next to you on this play" : void 0, "aria-keyshortcuts": "H", onClick: (e) => { e.currentTarget.blur(); __ruGo(); }, children: ["Hand off ", kbd("H")] }),
     J.jsxs("button", { type: "button", className: "btn ghost ru-aud", disabled: $game.phase !== "pre", "aria-expanded": __ruShown(), "aria-keyshortcuts": "Q", onClick: (e) => { e.currentTarget.blur(); __ruAudible(); }, children: ["Audible ", kbd("Q")] }),
-    list && J.jsx("div", { className: "ru-menu", role: "group", "aria-label": "Change the play", children: list.map((x, i) => J.jsxs("button", { type: "button", "aria-pressed": x.on, className: x.on ? "on" : "", onClick: (e) => { if (e.detail) e.currentTarget.blur(); __ruPick(i); }, children: [__ruArt(J, x.art), J.jsxs("b", { children: [J.jsx("span", { children: x.n }), kbd(i + 1)] }), J.jsx("small", { children: x.t })] }, x.ck)) }),
+    list && J.jsx("div", { className: "ru-menu", role: "group", "aria-label": "Change the play", children: [J.jsxs("div", { className: "ru-tabs", role: "tablist", "aria-label": "Kind of play", children: [...__vs.groups().map((g) => J.jsx("button", { type: "button", role: "tab", "aria-selected": g.k === __vs.group, onClick: (e) => { if (e.detail) e.currentTarget.blur(); __ruTab(g.k); }, children: g.n }, g.k)), kbd("E")] }, "tabs"), ...list.map((x, i) => J.jsxs("button", { type: "button", "aria-pressed": x.on, className: x.on ? "on" : "", onClick: (e) => { if (e.detail) e.currentTarget.blur(); __ruPick(i); }, children: [__ruArt(J, x.art), J.jsxs("b", { children: [J.jsx("span", { children: x.n }), kbd(i + 1)] }), J.jsx("small", { children: x.t })] }, x.ck))] }),
   ] });
 }
 // The list sits between the field and the buttons and the field makes room, so it never covers a player. On a phone held upright it opens under the buttons.
-const __ruCss = "#root .ctrl .pre{flex-wrap:wrap}.ru-menu{flex:1 1 100%;order:-1;box-sizing:border-box;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:0 6px}.ru-menu button{display:grid;grid-row:span 3;grid-template-rows:auto auto 1fr;grid-template-rows:subgrid;gap:4px;align-items:start;text-align:left;font:inherit;border:0;border-radius:0;padding:8px 10px;cursor:pointer;background:var(--soft);color:var(--ink)}.ru-menu b{display:flex;justify-content:space-between;gap:4px;font-size:13px;line-height:1.25}.ru-menu kbd{flex:none;align-self:start;margin:0!important}.ru-menu small{font-size:12px;line-height:1.2}.ru-art{width:100%;height:auto;max-height:92px;display:block}.ru-menu button.on{background:var(--ink);color:var(--bg)}"
-  + "@media (hover:hover){.ru-menu button:not(.on):hover{outline:2px solid var(--ink);outline-offset:-2px}}"
+const __ruCss = "#root .ctrl .pre{flex-wrap:wrap}.ru-menu{flex:1 1 100%;order:-1;box-sizing:border-box;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:0 6px}.ru-menu>button{display:grid;grid-row:span 3;grid-template-rows:auto auto 1fr;grid-template-rows:subgrid;gap:4px;align-items:start;text-align:left;font:inherit;border:0;border-radius:0;padding:8px 10px;cursor:pointer;background:var(--soft);color:var(--ink)}.ru-menu b{display:flex;justify-content:space-between;gap:4px;font-size:13px;line-height:1.25}.ru-menu kbd{flex:none;align-self:start;margin:0!important}.ru-menu small{font-size:12px;line-height:1.2}.ru-art{width:100%;height:auto;max-height:92px;display:block}.ru-menu>button.on{background:var(--ink);color:var(--bg)}.ru-tabs{grid-column:1/-1;display:flex;align-items:center;gap:4px;padding-bottom:6px}.ru-tabs button{font:inherit;font-size:13px;line-height:1;border:0;border-radius:0;padding:8px 12px;min-height:32px;cursor:pointer;background:none;color:var(--ink);opacity:.65}.ru-tabs button[aria-selected=true]{background:var(--soft);opacity:1;box-shadow:inset 0 -2px var(--ink)}.ru-tabs kbd{align-self:center}"
+  + "@media (hover:hover){.ru-menu>button:not(.on):hover{outline:2px solid var(--ink);outline-offset:-2px}}"
   + "@media (min-width:641px) and (min-height:521px){html:not(.qfs) #root .game .stage:has(.ru-menu) .screen{max-height:calc(100vh - 432px);min-height:160px}}"
   + "@media (min-width:761px) and (min-height:481px){html.qfs #root .stage:has(.ru-menu){--strip:268px}html.qfs #root .stage>.ctrl .pre:has(.ru-menu){flex:1 1 100%;max-width:900px}html.qfs #root .stage>.ctrl:has(.ru-menu){align-items:flex-end}}"
   + "@media (min-width:761px) and (max-width:1100px) and (min-height:481px){html.qfs #root .stage:has(.ru-menu){--strip:312px}}"
-  + "@media (max-width:640px){#root .ctrl .pre{gap:6px}#root .ctrl .pre>.btn{padding-left:4px;padding-right:4px;font-size:clamp(12px,3.6vw,15px)!important;white-space:nowrap;flex:1 1 auto!important}.ru-menu{order:9;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px 6px}.ru-menu button{padding:6px 6px 8px;gap:3px}.ru-menu b,.ru-menu small{font-size:12px}.ru-menu kbd{display:none}html:not(.qfs) #root .stage:has(.ru-menu) .screen{width:calc(100% + 28px);max-height:max(170px,calc(100vh - 516px))}#root .stage:has(.ru-menu) .prot{display:none}}"
-  + "@media (max-width:640px) and (max-height:700px){.ru-menu small,#root .vs-opts small{display:none}.ru-menu .ru-art{height:46px}.ru-menu button{padding:4px 6px}html.qfs #root .game .stage:has(.ru-menu){--strip:276px}}"
+  + "@media (max-width:640px){#root .ctrl .pre{gap:6px}#root .ctrl .pre>.btn{padding-left:4px;padding-right:4px;font-size:clamp(12px,3.6vw,15px)!important;white-space:nowrap;flex:1 1 auto!important}.ru-menu{order:9;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px 6px}.ru-menu>button{padding:6px 6px 8px;gap:3px}.ru-menu b,.ru-menu small{font-size:12px}.ru-menu kbd{display:none}html:not(.qfs) #root .stage:has(.ru-menu) .screen{width:calc(100% + 28px);max-height:max(170px,calc(100vh - 516px))}#root .stage:has(.ru-menu) .prot{display:none}}"
+  + "@media (max-width:640px) and (max-height:700px){.ru-menu small,#root .vs-opts small{display:none}.ru-menu .ru-art{height:46px}.ru-menu>button{padding:4px 6px}html.qfs #root .game .stage:has(.ru-menu){--strip:276px}}"
   + "@media (max-width:760px) and (min-height:481px){html.qfs #root .stage:has(.ru-menu){--strip:370px}html.qfs #root .stage>.ctrl:has(.ru-menu){max-height:none}html.qfs .ru-menu{order:9}}"
-  + "@media (max-height:480px){#root .ctrl .pre>.btn{padding-left:4px;padding-right:4px;font-size:14px;white-space:nowrap;min-width:max-content}.ru-menu{order:9}.ru-menu button{padding:4px 8px}.ru-menu small{display:none}.ru-menu b{font-size:12px}.ru-menu .ru-art{height:62px}html.qfs #root .stage:has(.ru-menu){--strip:122px}html.qfs #root .stage>.ctrl:has(.ru-menu){flex-wrap:wrap;max-height:none}html.qfs #root .stage>.ctrl .pre:has(.ru-menu){flex:1 1 100%;max-width:none;order:-2}#root .stage>.ctrl:has(.ru-menu) .prot,#root .ctrl .pre:has(.ru-menu)>.btn{display:none}}"
+  + "@media (max-height:480px){#root .ctrl .pre>.btn{padding-left:4px;padding-right:4px;font-size:14px;white-space:nowrap;min-width:max-content}.ru-menu{order:9}.ru-menu>button{padding:4px 8px}.ru-menu small{display:none}.ru-menu b{font-size:12px}.ru-menu .ru-art{height:62px}html.qfs #root .stage:has(.ru-menu){--strip:122px}html.qfs #root .stage>.ctrl:has(.ru-menu){flex-wrap:wrap;max-height:none}html.qfs #root .stage>.ctrl .pre:has(.ru-menu){flex:1 1 100%;max-width:none;order:-2}#root .stage>.ctrl:has(.ru-menu) .prot,#root .ctrl .pre:has(.ru-menu)>.btn{display:none}}"
 if (typeof document !== "undefined" && document.head) {
   const css = document.createElement("style");
   css.textContent = __ruCss;
@@ -305,6 +307,7 @@ if (typeof document !== "undefined" && document.head) {
     if (e.repeat || e.metaKey || e.ctrlKey || e.altKey || !__ruMine() || e.target?.closest?.("input,textarea,select") || document.querySelector("[role=dialog],.modal")) return;
     const k = e.key.toLowerCase(), eat = () => { e.preventDefault(); e.stopImmediatePropagation(); };
     if (k === "h") { eat(); __ruGo(); } else if (k === "q") { eat(); __ruAudible(); }
+    else if (k === "e" && __ruShown()) { eat(); __ruTab(1); }
     else if (__ruShown() && /^[1-5]$/.test(k)) { eat(); __ruPick(+k - 1); } else if (__ruShown() && k === "escape") { eat(); __ruOpen = null; $draw(); }
   }, true);
   // Phone or mouse: drag left or right to steer the runner.

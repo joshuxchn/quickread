@@ -58,22 +58,25 @@ export function versus(G) {
     for (const [k, x] of Object.entries(w)) { const c = D.calls[k]; all += x; pr[COV.indexOf(c.cov)] += x; pm[c.fam === "blitz" ? 1 : c.fam === "sim" ? 3 : 0] += x; }
     return [pr.map((x) => x / all), pm.map((x) => x / all)];
   }
+  // Plays from passbook.mjs. Kept out of the site's own lists, so the daily five never sees them.
+  const extra = { plays: [], red: [], fits: [] };
+  const pool = (sit, fm) => (sit.g <= 20 ? [...G.redPlays, ...extra.red].filter((k) => fm === "eleven" || "DS".includes(G.book[k].f)) : fm === "eleven" ? [...G.plays, ...extra.plays] : [...G.fits[fm], ...extra.fits]);
   // One attempt at a snap. o: { sit, call (a Macdonald call), pr, pm, ck, fm, mir }
   function sketch(o) {
     const { sit } = o, L = levels[v.level], fm = o.fm ?? (o.call ? pickOf(G.fms, G.fmOdds(sit).map((x, i) => (i === 2 ? x * .5 : x))) : pickOf(G.fms, G.fmOdds(sit)));
     const npr = G.covOdds(sit, fm), c = o.call && D.calls[o.call], cov = c ? c.cov : COV[+pick(npr)];
     const pz = c ? (c.fam === "sim" ? "sim" : c.fam === "blitz" ? "show" : "none") : PZ[+pick(G.pzOdds(sit, cov, fm))];
-    let list = o.ck ? [o.ck] : sit.g <= 20 ? G.redPlays.filter((k) => fm === "eleven" || "DS".includes(G.book[k].f)) : fm === "eleven" ? G.plays : G.fits[fm];
+    let list = o.ck ? [o.ck] : pool(sit, fm);
     if (!o.ck) {
-      const recent = v.used.slice(-8);
+      const recent = v.used.slice(-12);
       list = list.filter((k) => !recent.includes(G.baseOf(k)) && !(sit.g < 14 && G.book[k].deep) && !(k === "verts" && (cov !== "c2" || sit.down === 4)));
       if (sit.g > 20) { const ok = list.filter((k) => (G.works[k]?.[cov] ?? .3) >= .05); if (ok.length) list = ok; }
     }
-    const ck = list[Math.floor(rnd() * list.length)], pr = o.pr ?? npr;
+    const ck = typeof __pbFit === "function" ? pickOf(list, list.map((k) => __pbFit(k, sit))) : list[Math.floor(rnd() * list.length)], pr = o.pr ?? npr;
     return G.flags([{
       i: 0, fm, sit: { ...sit }, cov, pr, pz: cov === "c0" && pz === "sim" && !c ? "show" : pz, force: pz !== "none" ? 1 : 0, pm: o.pm ?? G.pmOdds(sit, npr, fm), ck,
       diff: L.diff, disg: c ? !!c.rot : rnd() < L.disg, mir: o.mir ?? rnd() < .5, seed: Math.floor(rnd() * 1e9), v: 8, xt: L.xt, fc: 1, sq: 1, sh: 1, vy: 1, cr: 1, rz: 1, bt: 1,
-      hz: 1, hk: L.hk, hr: L.hr,
+      hz: 1, hk: L.hk, hr: L.hr, ...(G.book[ck].scr ? { relax: 1 } : {}),
       ...(c ? { dc: o.call, ...(c.cv ? { cv: c.cv } : {}), ...(c.press ? { bz: o.call } : {}), ...(c.rot ? { rt: o.call, lr: .45 + rnd() * .2 } : {}) } : {}),
       ...(["c0", "c1", "c2m"].includes(cov) && rnd() < (c ? .7 : .4) ? { cb: 1 } : {}),
     }], 1e3)[0];
@@ -88,6 +91,7 @@ export function versus(G) {
     const b = P.recs.find((r) => r.g === "B");
     if (want && (b.depth < want[0] || b.depth > want[1])) return null;
     if (G.sackAt(P) - b.ideal - b.hw < .19 || b.ideal - b.hw < .45) return null;   // the wind-up has to fit
+    if (G.book[sn.ck].scr) return 1;   // a screen is short on purpose
     const bad = G.check(sn);
     return !bad.length ? 0 : bad.some((x) => /^(best|crowded|lands|waits|gain|trap)/.test(x)) ? 2 : 1;
   }
@@ -105,22 +109,29 @@ export function versus(G) {
   // ---- changing the play at the line. The defense keeps its call; only your play changes.
   let aud = null;
   const fits = (k) => { const w = G.works[k] ?? {}, n = { c0: "Cover 0", c1: "Cover 1", c2: "Cover 2", c2m: "2-Man", c3: "Cover 3", c4: "Quarters" }; return Object.keys(n).filter((c) => w[c] >= .2).sort((a, b) => w[b] - w[a]).slice(0, 2).map((c) => n[c]); };
-  function audibles() {
+  const kind = (k) => (typeof __pbKind === "function" ? __pbKind(k) : "quick"), GROUPS = { quick: "Quick", deep: "Deep", screen: "Screen", run: "Run" };
+  // The Run tab shows what runs.mjs offers: __vs.runList() gives { id, s, n, t, art }, best first, and __vs.runPick(id, s) chooses the one you hand off on.
+  const runBook = () => { try { return __vs.runList && h.P && h.P.look !== "empty" ? __vs.runList().slice(0, 5) : []; } catch { return []; } };
+  const groups = () => Object.entries(GROUPS).filter(([k]) => k !== "run" || runBook().length).map(([k, n]) => ({ k, n }));
+  // One group of the menu, up to five plays that suit the down. The play you have comes first in its own group.
+  function audibles(group) {
     const sn = h.snaps[h.i];
-    if (!aud || !aud.list.some((x) => x.sn === sn)) {
-      const fm = sn.fm ?? "eleven", g = sn.sit.g, form = G.book[sn.ck].f, list = [{ ck: sn.ck, sn }], names = new Set([G.book[sn.ck].n]), end = performance.now() + 260;
-      const all = (g <= 20 ? G.redPlays.filter((k) => fm === "eleven" || "DS".includes(G.book[k].f)) : fm === "eleven" ? G.plays : G.fits[fm]).filter((k) => k !== sn.ck && !(g < 14 && G.book[k].deep)).map((k) => [k, rnd() + (G.book[k].f === form ? .35 : 0)]).sort((a, b) => b[1] - a[1]).map((x) => x[0]);
+    if (!aud || !Object.values(aud.by).flat().includes(sn) && aud.sn !== sn) aud = { sn, by: {}, all: [], g: null };
+    aud.sn = sn; const g = (aud.g = group ?? aud.g ?? kind(sn.ck)); if (g === "run") { const now = __vs.runNow?.(); return (aud.runs ??= runBook()).map((x) => ({ ck: "run" + x.id + x.s, n: x.n, t: x.t, art: x.art, on: now?.id === x.id && now.s === x.s })); }
+    if (!aud.by[g]) {
+      const fm = sn.fm ?? "eleven", at = sn.sit.g, form = G.book[sn.ck].f, list = kind(sn.ck) === g ? [sn] : [], names = new Set([G.book[sn.ck].n]), end = performance.now() + 200, recent = v.used.slice(-8);
+      const all = pool(sn.sit, fm).filter((k) => k !== sn.ck && kind(k) === g && !(at < 14 && G.book[k].deep)).map((k) => [k, rnd() ** (1 / (typeof __pbFit === "function" ? __pbFit(k, sn.sit) : 1)) + (G.book[k].f === form ? .2 : 0) - (recent.includes(G.baseOf(k)) ? .8 : 0)]).sort((a, b) => b[1] - a[1]).map((x) => x[0]);
       const spare = [];
       for (const k of all) {
         if (list.length >= 5 || performance.now() > end) break;
         if (names.has(G.book[k].n)) continue;
-        try { const c = G.flags([{ ...sn, ck: k }], 1e3)[0], q = grade(c); if (q == null) { spare.push([k, c]); continue; } names.add(G.book[k].n); list.push({ ck: k, sn: c }); } catch {}
+        try { const c = G.flags([{ ...sn, ck: k }], 1e3)[0]; c.relax = G.book[k].scr ? 1 : undefined; const q = grade(c); if (q == null) { spare.push([k, c]); continue; } names.add(G.book[k].n); list.push(c); } catch {}
       }
       // Plays with nobody well open are still real choices; use them only to fill the list.
-      for (const [k, c] of spare) { if (list.length >= 4) break; if (names.has(G.book[k].n)) continue; try { if (!G.build(c).ok) continue; } catch { continue; } names.add(G.book[k].n); list.push({ ck: k, sn: c }); }
-      aud = { list };
+      for (const [k, c] of spare) { if (list.length >= 4) break; if (names.has(G.book[k].n)) continue; try { if (!G.build(c).ok) continue; } catch { continue; } names.add(G.book[k].n); list.push(c); }
+      aud.by[g] = list;
     }
-    return aud.list.map((x) => ({ ck: x.ck, n: G.book[x.ck].n, on: x.sn === sn, art: x.art ??= routes(x.sn), t: fits(x.ck).length ? `Best against ${fits(x.ck).join(", ")}` : "No clear favorite" }));
+    return aud.by[g].map((x) => ({ ck: x.ck, n: G.book[x.ck].n, on: x === sn, art: (aud.art ??= new Map()).get(x) ?? aud.art.set(x, routes(x)).get(x), t: G.book[x.ck].t ?? (fits(x.ck).length ? `Best against ${fits(x.ck).join(", ")}` : "No clear favorite") }));
   }
   // The routes, for a small drawing: every man's path as he will run it, in yards from the left sideline and the ball.
   function routes(sn) {
@@ -130,7 +141,8 @@ export function versus(G) {
     } catch { return null; }
   }
   function audible(i) {
-    const x = aud?.list[i], old = h.snaps[h.i]; if (!x || x.sn === old || h.phase !== "pre") return false;
+    if (aud?.g === "run") { const r = aud.runs?.[i]; if (!r || h.phase !== "pre") return false; __vs.runPick(r.id, r.s); return true; }
+    const x = { sn: aud?.by[aud.g]?.[i] }, old = h.snaps[h.i]; if (!x.sn || x.sn === old || h.phase !== "pre") return false;
     const prot = h.prot, chip = h.chip, seen = h.mo === old;
     h.snaps[h.i] = x.sn; h.prot = ""; G.prot(prot || "base"); if (!h.prot) { h.prot = " "; G.prot("base"); }
     if (seen) h.mo = x.sn; h.chip = chip; G.render(); return true;
@@ -158,7 +170,7 @@ export function versus(G) {
   }
   function show(sn, side) {
     v.shown = side;
-    v.used.push(G.baseOf(sn.ck)); if (v.used.length > 12) v.used.shift();
+    v.used.push(G.baseOf(sn.ck)); if (v.used.length > 16) v.used.shift();
     Object.assign(h, { mode: "vs", tut: null, coach: null, summary: null, i: 0, res: [], picks: [], snaps: [sn], diff: sn.diff, screen: "game" });
     G.setup(); G.render();
   }
@@ -486,7 +498,7 @@ export function versus(G) {
 
   weather(set.weather, 1);
   try { if (new URLSearchParams(location.search).get("play") === "vs") setTimeout(() => (v && v.stage !== "over" ? resume() : open()), 300); } catch {}
-  return { audibles, audible, across, card, bar, panel, next, nextLabel, dead, open, call, fourth, skip, leave, weather, draw, get v() { return v; }, set v(x) { v = x; }, get ai() { return ai; }, levels, situation };
+  return { audibles, audible, groups, extra, get group() { return aud?.g; }, probe: { sketch, grade, routes, kind, build: G.build, check: G.check }, across, card, bar, panel, next, nextLabel, dead, open, call, fourth, skip, leave, weather, draw, get v() { return v; }, set v(x) { v = x; }, get ai() { return ai; }, levels, situation };
 }
 
 export const versusCss = `
