@@ -19,17 +19,17 @@ export const backfield = {
 //   pull: who leaves his spot (PT PG C BG BT, from the play side to the back side) and whether he leads or kicks out.
 //   slow: extra seconds before a lineman, linebacker, safety or corner sees it. fool: they first go the wrong way for this long.
 export const runBook = {
-  iz: { n: "Inside zone", t: "Steady. Best with few men up close", from: "gpui", aim: 1.5, read: [-3.6, 3.2], block: "zone", slow: { LB: -.12, S: -.25 }, w: 24 },
-  oz: { n: "Outside zone", t: "Stretches them. Best against man", from: "gpui", aim: 5.4, read: [-4.8, 4.6], via: [[2.6, -4.3]], block: "reach", w: 20 },
-  power: { n: "Power", t: "A guard pulls. Best with many men up close", from: "gpui", aim: 4, read: [-2.2, 2.4], block: "gap", pull: { BG: "lead" }, slow: { DL: .15, LB: .42, S: .15 }, w: 15 },
-  counter: { n: "Counter", t: "Fakes one way. Best when they chase", from: "gpui", aim: 4.4, read: [-2, 2.2], block: "gap", pull: { BG: "kick", BT: "lead" }, step: 1, slow: { DL: .25, LB: .6, S: .4 }, fool: .55, w: 12 },
-  trap: { n: "Trap", t: "Quick up the middle. Best against a hard rush", from: "gpui", aim: .9, read: [-1.2, 1.4], block: "gap", pull: { BG: "trap" }, slow: { DL: .3, LB: .2 }, w: 7 },
-  toss: { n: "Toss", t: "Wide and fast. Best with no safety up close", from: "pui", aim: 8.6, read: [-2.6, 3.6], via: [[6.4, -5.2]], block: "reach", pull: { PT: "lead", PG: "lead" }, crack: 1, slow: { LB: -.08, S: -.25, CB: -.4 }, w: 9 },
-  draw: { n: "Draw", t: "Looks like a pass. Best against a blitz", from: "gp", aim: .8, read: [-2.8, 2.8], block: "pass", slow: { DL: .8, LB: .75, S: .5, CB: .2 }, w: 3 },
-  jet: { n: "Jet sweep", t: "A receiver at full speed. Best with a crowded middle", from: "gpui", aim: 8.6, read: [-3, 4], via: [[5, -3.4]], block: "reach", who: "jet", slow: { S: -.15, CB: -.2 }, w: 7 },
-  around: { n: "End around", t: "Fakes one way, comes back. Best when they chase", from: "gpui", aim: 8.8, read: [-3, 4], via: [[5, -5]], block: "away", pull: { PG: "lead" }, who: "around", slow: { DL: .3, LB: .15, S: .15 }, fool: .75, w: 3 },
-  sneak: { n: "QB sneak", t: "For one yard", from: "ui", aim: .7, read: [-.8, .8], block: "wedge", who: "qb", w: 0 },
-  qdraw: { n: "QB draw", t: "You keep it. Best when they drop back", from: "g", aim: .8, read: [-2.8, 2.8], block: "pass", who: "qb", slow: { DL: .7, LB: .5, S: .4, CB: .2 }, w: 2 },
+  iz: { n: "Inside zone", t: "Best against few up front", from: "gpui", aim: 1.5, read: [-3.6, 3.2], block: "zone", slow: { LB: -.12, S: -.25 }, w: 24 },
+  oz: { n: "Outside zone", t: "Best against man coverage", from: "gpui", aim: 5.4, read: [-4.8, 4.6], via: [[2.6, -4.3]], block: "reach", w: 20 },
+  power: { n: "Power", t: "Best against a loaded front", from: "gpui", aim: 4, read: [-2.2, 2.4], block: "gap", pull: { BG: "lead" }, slow: { DL: .15, LB: .42, S: .15 }, w: 15 },
+  counter: { n: "Counter", t: "Best when they chase", from: "gpui", aim: 4.4, read: [-2, 2.2], block: "gap", pull: { BG: "kick", BT: "lead" }, step: 1, slow: { DL: .25, LB: .6, S: .4 }, fool: .55, w: 12 },
+  trap: { n: "Trap", t: "Best against a hard rush", from: "gpui", aim: .9, read: [-1.2, 1.4], block: "gap", pull: { BG: "trap" }, slow: { DL: .3, LB: .2 }, w: 7 },
+  toss: { n: "Toss", t: "Best with safeties deep", from: "pui", aim: 8.6, read: [-2.6, 3.6], via: [[6.4, -5.2]], block: "reach", pull: { PT: "lead", PG: "lead" }, crack: 1, slow: { LB: -.08, S: -.25, CB: -.4 }, w: 9 },
+  draw: { n: "Draw", t: "Best when they drop deep", from: "gp", aim: .8, read: [-2.8, 2.8], block: "pass", slow: { DL: .8, LB: .75, S: .5, CB: .2 }, w: 3 },
+  jet: { n: "Jet sweep", t: "Best against a packed middle", from: "gpui", aim: 8.6, read: [-3, 4], via: [[5, -3.4]], block: "reach", who: "jet", slow: { S: -.15, CB: -.2 }, w: 7 },
+  around: { n: "End around", t: "Best when they chase", from: "gpui", aim: 8.8, read: [-3, 4], via: [[5, -5]], block: "away", pull: { PG: "lead" }, who: "around", slow: { DL: .3, LB: .15, S: .15 }, fool: .75, w: 3 },
+  sneak: { n: "QB sneak", t: "Best for one yard", from: "ui", aim: .7, read: [-.8, .8], block: "wedge", who: "qb", w: 0 },
+  qdraw: { n: "QB draw", t: "Best when they drop deep", from: "g", aim: .8, read: [-2.8, 2.8], block: "pass", who: "qb", slow: { DL: .7, LB: .5, S: .4, CB: .2 }, w: 2 },
 };
 
 /* eslint-disable */
@@ -138,8 +138,8 @@ function __ruPlan(P, level, share, call, past = []) {
   const mid = 26.65, near = P.defs.filter((d) => d.p[1] < 9 && Math.abs(d.p[0] - mid) < 10), front = near.filter((d) => d.lab === "DL" || d.p[1] < 3.4 && Math.abs(d.p[0] - mid) < 8.8).sort((a, z) => U(z.p) - U(a.p)), second = near.filter((d) => !front.includes(d));
   k.box = __rkBox(P); k.have = 5 + P.recs.filter((o) => Math.abs(o.path[0][0] - mid) < 7.5).length;
   for (const d of P.defs) {
-    const lab = c.def[d.lab] ? d.lab : "S", mine = /^[XHYZ]$/.test(d.role.m ?? ""), it = mine ? P.recs.find((o) => o.id === d.role.m) : null, slow = (b.slow?.[lab] ?? 0) * (1 - seen);
-    let wait = d.role.r ? (lab === "DL" ? .05 : k.mesh * .75) : (c.wait[lab] + (mine ? c.man : 0)) * (1 - c.keyed * Math.max(0, share - .35) / .65) * (1 - .3 * seen) * (.85 + .3 * k.rnd()) - (b.pull && lab === "LB" ? .06 : 0) + slow;
+    const lab = c.def[d.lab] ? d.lab : "S", mine = /^[XHYZ]$/.test(d.role.m ?? ""), it = mine ? P.recs.find((o) => o.id === d.role.m) : null, late = b.slow?.[lab] ?? 0, slow = late > 0 ? late * (1 - seen) : late;
+    let wait = d.role.r ? (lab === "DL" ? .05 : k.mesh * .75) : (c.wait[lab] + (mine ? c.man : 0)) * (1 - c.keyed * Math.max(0, share - .35) / .65) * (1 - .5 * seen) * (.85 + .3 * k.rnd()) - (b.pull && lab === "LB" ? .06 : 0) + slow;
     if (it && it === man) wait = b.who === "jet" ? .1 : Math.min(wait, .5);
     k.st.set(d, { lab, wait, man: it, v: [0, 0], sp: c.def[lab] * lv[0] * (.96 + .08 * k.rnd()), miss: -9, tried: -9 });
   }
@@ -174,7 +174,7 @@ function __ruPlan(P, level, share, call, past = []) {
   for (const o of P.recs) if (!busy.has(o) && o !== k.who) { const d = P.defs.filter((x) => !used.has(x) && x.lab !== "DL" && Math.hypot(x.p[0] - o.p[0], x.p[1] - o.p[1]) < 9.5).sort((a, z) => Math.hypot(a.p[0] - o.p[0], a.p[1] - o.p[1]) - Math.hypot(z.p[0] - o.p[0], z.p[1] - o.p[1]))[0]; add(o, d ?? null, { sp: 5.8, deep: 1, t0: pass ? .5 : 0, set: pass ? 2 : 0 }); }
   // Nobody blocks the man on the back side: he has to make sure the passer has not kept it.
   if (!pass) for (const d of front) if (!used.has(d) && U(d.p) < -4) k.st.get(d).wait += .45 * (1 - k.seen);
-  if (b.who === "around") for (const x of k.blk) x.long = (x.long ?? 0) + .9;
+  if (b.who === "around") for (const x of k.blk) x.long = (x.long ?? 0) + .9 * (1 - k.seen);
   // The back without the ball sells the fake or leads.
   if (k.who !== P.rb) { const f = b.who === "qb" ? s : -s, u = b.who === "around" ? 3 : 1; add(P.rb, b.who === "qb" ? closest(b.aim, 4, free()) : null, { sp: 5.6, via: [[f * s * u, -3.2], [f * s * (u + .6), .4]], deep: 1, t0: b.who === "qb" ? .3 : b.who === "jet" ? k.mesh + .25 : .05, set: 3, fake: 1 }); }
   return k;
