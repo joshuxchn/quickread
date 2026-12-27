@@ -14,7 +14,7 @@ export function bodies(sp) {
     fs: ["..HHSH.", ".HHHHSH", "HHHHHHH", "HHhKEKE", "HhhMMMM", ".hhKMKM"],
     f: ["..HSH..", ".HHSHH.", "HHHSHHh", "HKEKEKh", "hMMMMMh", ".MKMKM."],
   };
-  const STAR = ["...y...", "..yYy..", "yyYYYyy", "yYYYYYy", ".yYYYy.", ".yYyYy.", "..y.y.."];   // on top of a star player's helmet
+  const STAR = ["..Y..", "YYYYY", ".YYY.", "YY.YY"];   // on top of a star player's helmet
   const HATS = ["...RRR..", "..RRRRR.", ".RRRRRRw", "wwwwwww."];
 
   // Everything about one pose. Feet are measured from the spot under his hips, hands from the shoulder they hang on.
@@ -288,7 +288,7 @@ export function bodies(sp) {
     }
     for (const [hd, s] of [[b.la, -1], [b.ra, 1]]) {
       const a = joint(chest, s * 4, shA, -.6 - s * 3.6 * roll), q = turn(hd[0], hd[1], shA), out = turn(-1, s * .15, shA), [el, end] = bend(a, [a[0] + q[0], a[1] + q[1], a[2] + hd[2]], UPPER * (s > 0 ? b.far ?? 1 : 1), FORE * (s > 0 ? b.far ?? 1 : 1), hd[2] > 1.5 ? [...turn(-.5, s * .9, shA), -.1] : [out[0], out[1], -.3]);
-      parts.push({ y: (el[1] + end[1]) / 2, a, el, end, s });
+      parts.push({ y: (el[1] + end[1]) / 2, a, el, end, s, in: o.back && !flat && hd[0] > 1 && Math.cos(shA * RAD) > .45 && Math.abs(end[0] - chest[0]) < 2.8 });   // in: his hands are in front of him and we see his back
     }
     const [l, r, la, ra] = parts, mid = (hips[1] + chest[1]) / 2, face = Math.cos(shA * RAD), wide = Math.abs(face);
     const leg = (p, dark) => {
@@ -322,7 +322,7 @@ export function bodies(sp) {
       x = Math.round(x); y = Math.round(y); art(HEAD[v], x, y, flip); hat = [x, y, flip];
     };
     const legs = [l, r].sort((p, q) => q.y - p.y); leg(legs[0], 1);
-    const behind = [la, ra].filter((p) => p.y > mid + .5).sort((p, q) => q.y - p.y), front = [la, ra].filter((p) => !behind.includes(p)).sort((p, q) => q.y - p.y), hand = hold === "tl" || hold === "l" ? la : ra;
+    const hid = (p) => p.in && !(hold && p === (hold === "tl" || hold === "l" ? la : ra)) && p.end[2] < chest[2]; const behind = [la, ra].filter((p) => p.y > mid + .5 || hid(p)).sort((p, q) => q.y - p.y), front = [la, ra].filter((p) => !behind.includes(p)).sort((p, q) => q.y - p.y), hand = hold === "tl" || hold === "l" ? la : ra;
     leg(legs[1], 0);
     const lifted = (p) => p.end[2] > chest[2] + (p.y < mid - 1 && !flat ? .2 : 1.5);
     for (const p of behind) { arm(p, 1); if (hold && p === hand) ball(); }
@@ -333,7 +333,7 @@ export function bodies(sp) {
     for (const p of front) if (lifted(p)) { arm(p, 0); if (hold && p === hand) ball(); }
     if (hold && behind.includes(hand) && lifted(hand)) ball();
     if (o.hat && hat) art(HATS, hat[0] + (hat[2] ? -1 : 0), hat[1] - 2, hat[2]);
-    if (o.star && hat) art(STAR, hat[0], hat[1] - (o.hat ? 5 : 4), 0);
+    if (o.star && hat) art(STAR, hat[0] + 1, hat[1] - (o.hat ? 5 : 3), 0);
     const edge = g.map((c, i) => c ? "" : (i % W && g[i - 1]) || (i % W < W - 1 && g[i + 1]) || g[i - W] || g[i + W] ? "o" : ""), h = at(ra.end), t = at(chest);
     const out = g.map((c, i) => c || edge[i]); out.hand = [h[0] - CX, h[1] - FOOT]; out.top = t[1] - 6 - FOOT; return out;
   }
@@ -597,7 +597,7 @@ function __bdPlay(e, P, s, T, wall, pose, n, hold, ball, pre, over) {
   if (face == null) face = s.yaw ?? (def ? 180 : 0);
   const fresh = s.yaw == null || pre && s.v < .3 || dt === 0 && s.bph !== G.phase || s.bph !== G.phase && G.phase === "replay"; s.bph = G.phase;
   if (fresh) s.yaw = face; else { const d = __bdDiff(face, s.yaw), st = quick * dt; s.yaw += Math.abs(d) <= st ? d : Math.sign(d) * st; }
-  const to = look && !["down", "wave", "rise"].includes(p) ? at(look) : p === "throw" || p === "set" || p === "drop" || p === "slide" ? face : s.yaw;
+  const to = m.sell ? s.yaw : look && !["down", "wave", "rise"].includes(p) ? at(look) : p === "throw" || p === "set" || p === "drop" || p === "slide" ? face : s.yaw;
   if (fresh || s.eyes == null) s.eyes = to; else { const d = __bdDiff(to, s.eyes), st = 700 * dt; s.eyes += Math.abs(d) <= st ? d : Math.sign(d) * st; }   // the head gets there before the body
   // Drawn in steps, and a step is only taken once he is clearly past it.
   const off = s.yq == null ? 0 : __bdDiff(s.yaw, s.yq);
