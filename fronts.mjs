@@ -256,7 +256,7 @@ function __blSeen(P) {
   return [deep ? `${deep} safet${deep === 1 ? "y" : "ies"} deep` : "No safety deep", ...out.slice(0, 2)].join(", ");
 }
 function __blCount(P) { return P.defs.filter((d) => d.role.r).length - (P.rbc?.role.r && P.ck ? 1 : 0); }
-function __blHow(P) { const n = __blCount(P), deep = P.defs.some((d) => (d.role.z?.[1] ?? 0) > 14); return `${__blN[n] ?? n} rushed. ${deep ? "" : "Nobody deep. "}`; }
+function __blHow(P) { const n = __blCount(P), deep = P.defs.some((d) => (d.role.z?.[1] ?? 0) > 14); return `${__blN[n] ?? n} rushed${P.rbc?.role.r && P.ck ? ", one more turned back for the running back" : ""}. ${deep ? "" : "Nobody deep. "}`; }
 function __blStunt(P) {
   const F = P.fr; if (!F?.free) return "";
   return { TE: "Their tackle and end crossed. The end looped inside and nobody picked him up.", ET: "Their end crashed inside and the tackle looped around him. Nobody picked him up.", TT: "Their two tackles crossed. The second one came through the middle and nobody picked him up.", LONG: "Their end looped all the way to the middle and nobody picked him up." }[F.k];
@@ -268,8 +268,9 @@ function __blSack(P, hot) {
   return "";
 }
 // One line under the play, only when it mattered.
-function __blLine(P, e) {
-  if (!P.fr || e.run) return ""; const sack = e.kind === "sack";
+function __blLine(P, e, mine) {
+  if (!P.fr || e.run || (mine && e.kind === "sack")) return "";   // your own sack is explained right below already
+  const sack = e.kind === "sack";
   if (P.pk.fam === "blitz" && (sack || __blCount(P) >= 6 || P.pk.rush.some((r) => /^C/.test(r)))) return ` ${__blHow(P)}${P.pk.rush.some((r) => /^C/.test(r)) ? "A corner was one of them." : ""}`.trimEnd();
   return sack && __blStunt(P) ? ` ${__blStunt(P)}` : "";
 }
@@ -281,7 +282,7 @@ function __blSlant(P, k, t, dt) {
 function __blHeld(P, d, t) { const F = P.fr; return !!(F?.k || (F?.in && (d === F.in || d === F.in2))) && d.lab === "DL" && t < .34 && Math.abs((d.gap ?? 0) - (d.pre[0] - __blM)) > 1; }
 function __blRunSay(P) {
   const F = P.fr, k = P.ru; if (F?.k !== "SLANT" || !k?.aim || Math.abs(k.aim - __blM) < 1) return "";
-  return Math.sign(k.aim - __blM) === F.s ? " Their line slanted right into it." : " Their line slanted the other way.";
+  return Math.sign(k.aim - __blM) === F.s ? " Their line slanted straight into it." : " Their line slanted the other way.";
 }
 }
 export const frontsCode = (H, sack, pos) => helpers.toString().replace(/^function helpers\(\) \{\n|\n\}$/g, "").replace(/\$game\b/g, H).replace(/\$sack\b/g, sack).replace(/\$pos\b/g, pos);
