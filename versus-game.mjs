@@ -369,6 +369,7 @@ export function versus(G) {
     let yds = sack ? -(e.loss ?? 7) : e.kind === "comp" || e.kind === "check" ? Math.round(e.yds ?? 0) : 0;
     if (e.td) yds = d.g;
     record(e, P, yds);
+    if (p === "you" && typeof __grTrue === "function") __grTrue(P, v.level);
     v.drv.n++; v.drv.y += yds;
     const name = `${P.con.n} against ${P.pk.name || coverName(P)}`;
     v.lastPlay = e.run ? `${p === "you" ? "You" : "They"} ran ${e.scr ? "with the quarterback" : (e.play ?? "it")} against ${P.pk.name || coverName(P)}.` : `${p === "you" ? "You ran" : "They ran"} ${name}.${__blLine(P, e, p === "you")}`;

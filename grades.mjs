@@ -1,5 +1,19 @@
 // Finer grades: every part of a throw is measured, not all or nothing. Goes on after movement.mjs. Written up in GRADES.md.
 // The five parts and their sizes are the site's: read 80, timing 40, ball 20, eyes 20, first down 40.
+// Player vs Computer: how often a decent throw on time really works, counted from about 15,000 simulated throws. The site's own odds are for tapping, where a covered man is hardly ever caught;
+// here the players decide it, and a short or crossing route often finds room anyway. Only the numbers shown after a play use this. The best read, the grades and the plays you get do not.
+export const odds = {
+  // Caught: a covered man, an open man, the trap. By kind of route: 17 yards or deeper, breaking across at 9 or more, stopping, everything shorter.
+  cat: {
+    rookie: { deep: [.48, .75, .35], cross: [.77, .79, .7], stop: [.51, .78, .4], short: [.75, .79, .55] },
+    pro: { deep: [.33, .67, .32], cross: [.74, .74, .74], stop: [.47, .76, .36], short: [.74, .8, .62] },
+    allpro: { deep: [.26, .54, .2], cross: [.6, .6, .6], stop: [.4, .74, .25], short: [.7, .74, .5] },
+    mac: { deep: [.25, .55, .12], cross: [.63, .63, .47], stop: [.35, .68, .2], short: [.65, .67, .45] },
+  },
+  pick: { deep: [.42, .8], cross: [.15, .15], stop: [.42, .85], short: [.15, .4] },      // share of the site's number: anybody, the trap
+  first: { deep: 0, cross: .05, stop: .7, short: .87 },                                  // caught but short of the first down, share of the site's number
+  big: { deep: [.75, .25], cross: [0, 1], stop: [0, 1.2], short: [0, 1.1] },               // 20 yards or more once he has it: a fixed share, plus this much of the site's number
+};
 const N = "[\\w$]+";
 
 export function addGrades(js) {
@@ -38,7 +52,7 @@ export function addGrades(js) {
   edit("loaded throw", `tag:e\\.g,dime:!!e\\.d,`, (m) => `...(e.qv?{qv:e.qv[0]}:{}),${m[0]}`);
   edit("day's throws", `kd:(${N}\\.picks\\[d\\])\\?\\.kd,`, (m) => `${m[0]}...(${m[1]}?.qv?{qv:${m[1]}.qv}:{}),`);
   edit("day's rating", `(${N})\\.jsxs\\("p",\\{className:"fin-rating"`, (m) => `__grDay(${m[1]},e)??${m[0]}`);
-  const code = `\nlet __grBusy=0;\n${helpers.toString().replace(/^function helpers\(\) \{\n|\n\}$/g, "").replace(/\$(game|route|who)\b/g, "__sg.$1")}\n`;
+  const code = `\nlet __grBusy=0;const __grOdds=${JSON.stringify(odds)};\n${helpers.toString().replace(/^function helpers\(\) \{\n|\n\}$/g, "").replace(/\$(game|route|who)\b/g, "__sg.$1")}\n`;
   const end = js.lastIndexOf("export{");
   return js.slice(0, end) + code + js.slice(end);
 }
@@ -47,6 +61,18 @@ export function addGrades(js) {
 function helpers() {
 function __grWord(k) { return k === "lob" && __slOn ? "normal ball" : k; }
 function __grCap(s) { return s ? s[0].toUpperCase() + s.slice(1) : s; }
+
+// The odds on the card, after a play in Player vs Computer (see `odds` at the top). A man who was not the read is never shown with a better chance of the first down than the read.
+function __grTrue(P, level) {
+  const T = __grOdds.cat[level]; if (!T || !P?.recs || P.odds2) return; P.odds2 = 1;
+  for (const r of P.recs) {
+    if (r.blk || !(r.cat > 0)) continue;
+    const k = r.depth >= 17 ? "deep" : /^(curl|hitch|comeback|hook|stick|snagsit|sit|teback)$/.test(r.route) ? "stop" : r.depth >= 9 ? "cross" : "short", c = T[k], trap = r.g === "T" && !r.free ? 1 : 0, u = Math.min(1, Math.max(0, (r.cat - .13) / .76)), o = __grOdds;
+    const first = Math.min(1, r.conv / r.cat), big = Math.min(1, r.big / r.cat); r.cat = trap ? c[2] : c[0] + (c[1] - c[0]) * u; r.pick *= o.pick[k][trap];
+    r.conv = r.cat * (1 - (1 - first) * o.first[k]); r.big = Math.min(r.conv, r.cat * Math.min(1, o.big[k][0] * (big > 0 ? 1 : 0) + big * o.big[k][1]));
+  }
+  const b = P.recs.find((r) => r.g === "B"); if (b) for (const r of P.recs) if (r.g === "C" || r.g === "T") r.conv = Math.min(r.conv, b.conv);
+}
 
 // ---- QBR, 0 to 100 with 50 as average, in the spirit of ESPN's (its exact formula is not public).
 // Worth of a spot: the points a team can expect from here, by yards to go, down and distance.

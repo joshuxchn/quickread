@@ -24,7 +24,7 @@ export const movement = {
   back: { wait: .5, off: 3.2, waitShort: .08, offShort: 1.3 },               // the man on the running back: when he picks him up and how close he plays, normally and in short yardage
   view: { tall: -6, normal: -5, wide: -2 },                                  // the camera stands this many yards farther back, by the shape of the picture, with Retro Bowl style throwing, so there is room to pull
   // Taking back an interception (Player vs Computer). top: his speed; tackle: chance that a man who gets there brings him down; who chases, how fast; react: seconds until they turn into tacklers.
-  ret: { top: 8.7, tackle: .87, reach: 1.25, chase: { rec: 9.2, rb: 8.6, qb: 6.8, ol: 5.8 }, react: [.15, .3], block: 7.4, hold: [.3, .5] },
+  ret: { top: 8.4, tackle: .87, reach: 1.25, chase: { rec: 9.2, rb: 8.6, qb: 6.8, ol: 5.8 }, react: [.15, .3], block: 7.4, hold: [.3, .5] },
   yac: 8.7, chase: { DL: 5.8, LB: 8.2, S: 9.1, CB: 9.2 },                    // after the catch: top speed with the ball, and of the men after him
 };
 
