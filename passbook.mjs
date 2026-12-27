@@ -192,7 +192,7 @@ export const passbook = {
   screen: { blitz: [.86, 1], sim: [.45, .8], back: { c0: [.8, 1], c1: [.25, .55], c2: [.1, .35], c2m: [.35, .65], c3: [.2, .5], c4: [.3, .65] }, teback: { c0: [.75, 1], c1: [.45, .8], c2: [.1, .35], c2m: [.45, .8], c3: [.2, .5], c4: [.2, .5] }, bubble: { c0: [.6, .95], c1: [.45, .8], c2: [.35, .7], c2m: [.3, .6], c3: [.12, .4], c4: [.35, .7] }, slip: { c0: [.7, 1], c1: [.5, .9], c2: [.4, .7], c2m: [.1, .3], c3: [.2, .5], c4: [.2, .5] }, tunnel: { c0: [.75, 1], c1: [.5, .9], c2: [.15, .45], c2m: [.5, .85], c3: [.2, .5], c4: [.35, .7] } },
   gain: { good: 7.5, bad: 3.5 }, wild: .008,
   line: { back: [3, .95], teback: [3, .95], bubble: [1, .5], tunnel: [3, .55] },   // how many linemen go out in front, and when they let go of the rush
-  run: { ol: 6, rec: 6.8, a: 13 }, reach: 1.1, hold: [.35, .6], long: 3.2, seen: .55, look: 9, zone: [.3, .7],   // blockers: speed; how close is locked up; seconds a block lasts, at least and up to that much more, how much longer for a running back, and how much of it is lost against a defense that has just seen a screen or two; how far from the runner they look for somebody; zone: men in a zone face the throw, so a block on them lasts this much of the time, and they still move at this much of their speed
+  run: { ol: 6, rec: 6.8, a: 13 }, reach: 1.1, hold: [.35, .6], long: 3.2, seen: .9, sit: [2.6, 2.5, 3.2, 5, 3, .6], look: 9, zone: [.3, .7],   // blockers: speed; how close is locked up; seconds a block lasts, at least and up to that much more, how much longer for a running back, and how much of it is lost against a defense that has just seen screen after screen; sit: what screen after screen teaches them: how much closer and faster (yards, yards a second) his man jumps it, how far in front of him the men in a zone stay, from how much farther over a deep man comes down, how fast he comes off a block, and the share of his speed he keeps in one before the catch; how far from the runner they look for somebody; zone: men in a zone face the throw, so a block on them lasts this much of the time, and they still move at this much of their speed
   read: [.2, 16, 6.8, .6, 1.1],   // a zone: seconds until they see the screen, from how far they come, and how fast; seconds until a deep man with nobody to cover comes down; and how much later against a running back, who blocks first
   again: .22,   // how much less open a play's first look is each time you repeat it
   cpu: 1,   // how often the computer calls slow deep plays, against how often you get them
@@ -506,14 +506,14 @@ function __pbGo(e, to, left, top, a) {
 }
 function __pbDef(e, t, P) {
   if (e.role.r) return 0;
-  const c = P.con, scr = c?.scr && !P.ru ? P.rec[c.scr] : null, seen = scr ? __pbSeen(P) : 0, m = e.role.m ? P.rec[e.role.m] : null;
+  const c = P.con, scr = c?.scr && !P.ru ? P.rec[c.scr] : null, seen = scr ? __pbSeen(P) : 0, sat = seen * seen, m = e.role.m ? P.rec[e.role.m] : null;
   if (scr && m) {   // he cannot run through the line after a back, and a man who blocks him is not a route
-    if (m === scr) return __pbGo(e, [m.p[0] + (Math.sign(26.65 - m.p[0]) || 1) * .8, Math.min(e.pre[1] + 1, Math.max(2 - seen, m.p[1] + 4 - 2 * seen))], 0, 7, 16);
+    if (m === scr) return __pbGo(e, [m.p[0] + (Math.sign(26.65 - m.p[0]) || 1) * .8, Math.min(e.pre[1] + 1, Math.max(2 - seen, m.p[1] + 4 - __pb.sit[0] * seen))], 0, 7 + __pb.sit[1] * seen * seen, 16);
     if (m.blk) return __pbGo(e, [e.pre[0] + (m.p[0] - e.pre[0]) * .5, Math.max(Math.min(e.pre[1], 2.6), e.pre[1] - Math.max(0, t - .4) * 1.6)], 0, 4, 12);
   }
   // Men in a zone watch the ball, so the near ones come up as soon as the blocks give the screen away.
-  if (scr && e.role.z && e.role.z[1] < 14 && t > __pb.read[0] + (scr.route.endsWith("back") ? __pb.read[4] : 0)) { const x = scr.p[0] - e.p[0], y = scr.p[1] - e.p[1], l = Math.hypot(x, y); if (l < __pb.read[1]) return __pbGo(e, l < 2 ? e.p : [scr.p[0] - x / l * 1.6, scr.p[1] - y / l * 1.6], 0, __pb.read[2], 18); }
-  if (scr && e.role.z && t > __pb.read[3] + (scr.route.endsWith("back") ? __pb.read[4] : 0) - .4 * seen && Math.abs(scr.p[0] - e.p[0]) < (/half/.test(e.role.zl) ? 14 : 11) && !/middle/.test(e.role.zl) && !P.recs.some((r) => r !== scr && !r.blk && r.p[1] > 4 && Math.abs(r.p[0] - e.p[0]) < 9)) return __pbGo(e, [scr.p[0] + Math.sign(e.p[0] - scr.p[0]) * 2, Math.max(4.5, scr.p[1] + 6)], 0, 5.5 + 2 * seen, 14);   // nobody to cover deep, so he squeezes down
+  if (scr && e.role.z && e.role.z[1] < 14 && t > __pb.read[0] + (scr.route.endsWith("back") ? __pb.read[4] : 0)) { const x = scr.p[0] - e.p[0], y = scr.p[1] - e.p[1], l = Math.hypot(x, y); if (l < __pb.read[1]) { const q = [scr.p[0] - x / l * 1.6, Math.max(scr.p[1] - y / l * 1.6, sat > .4 ? scr.p[1] + __pb.sit[2] * sat : -99)]; return __pbGo(e, (sat > .4 ? Math.hypot(q[0] - e.p[0], q[1] - e.p[1]) < .5 : l < 2) ? e.p : q, 0, __pb.read[2] + __pb.sit[1] * .8 * sat, 18); } }
+  if (scr && e.role.z && t > __pb.read[3] + (scr.route.endsWith("back") ? __pb.read[4] : 0) - .4 * seen && Math.abs(scr.p[0] - e.p[0]) < (/half/.test(e.role.zl) ? 14 : 11) + __pb.sit[3] * sat && !/middle/.test(e.role.zl) && !P.recs.some((r) => sat < .9 && r !== scr && !r.blk && r.p[1] > 4 && Math.abs(r.p[0] - e.p[0]) < 9)) return __pbGo(e, [scr.p[0] + Math.sign(e.p[0] - scr.p[0]) * 2, Math.max(4.5, scr.p[1] + 6)], 0, 5.5 + 2 * seen, 14);   // nobody to cover deep, so he squeezes down
   for (const r of P.recs) {
     if (r.blk || r.a < .55) continue; const w = __pbWhen(r); if (!w) continue;
     const [i, dx, dy, len] = w.f, q = r.path[i]; const near = Math.hypot(e.p[0] - r.p[0], e.p[1] - r.p[1]), z = e.role.z; if (t < w.at - .12 || t > w.at - .12 + len * (z?.[1] > 14 ? 2.4 : 1)) continue;
@@ -562,7 +562,7 @@ function __pbStep(P, t) {
 }
 function __pbSlow(P, d) {
   const C = P.pbC; if (!C) return 1; let k = 1;
-  for (const m of C.men) if (m.d === d && m.p) { const l = Math.hypot(m.p[0] - d.p[0], m.p[1] - d.p[1]); k = Math.min(k, m.held ? (d.role.z ? __pb.zone[1] : .22) : l < 2.5 ? .5 : l < 4 ? .75 : 1); }
+  for (const m of C.men) if (m.d === d && m.p) { const l = Math.hypot(m.p[0] - d.p[0], m.p[1] - d.p[1]); k = Math.min(k, m.held ? Math.max(d.role.z ? __pb.zone[1] : .22, __pb.sit[5] * __pbSeen(P) ** 2) : l < 2.5 ? .5 : l < 4 ? .75 : 1); }
   return k;
 }
 function __pbAfter(t) {
@@ -573,13 +573,13 @@ function __pbAfter(t) {
     for (const m of C.men) { if (m.held) __pbLock(m, 0, t); if (!m.p) continue; m.v = [m.v[0] * .97, m.v[1] * .97]; m.p = [m.p[0] + m.v[0] * __pbK, m.p[1] + m.v[1] * __pbK]; m.e.p = m.p; }
     return;
   }
-  const b = M.who.p, c = __pb; if (!C.after) { C.after = 1; C.next = 0; if (M.who === C.S) k.aim = b[0] + C.side * 3; for (const m of C.men) m.until = t + c.hold[0] + c.hold[1] * k.rnd(); }
+  const b = M.who.p, c = __pb; if (!C.after) { C.after = 1; C.next = 0; if (M.who === C.S) k.aim = b[0] + C.side * 3; for (const m of C.men) m.until = t + (c.hold[0] + c.hold[1] * k.rnd()) * (1 - c.seen * __pbSeen(P) ** 2); }
   __pbMove(P, C, b, t, (d) => !k.st.has(d) || k.st.get(d).pbDone > t);
   for (const m of C.men) {
     const d = m.d, q = d && k.st.get(d); if (!d || !q || t < m.off) continue;
     if (!m.held && Math.hypot(d.p[0] - m.p[0], d.p[1] - m.p[1]) < c.reach && !k.done) { __pbLock(m, 1, t); m.until = t + (c.hold[0] + c.hold[1] * k.rnd()) * (C.kind.endsWith("back") ? c.long : 1) * (1 - c.seen * __pbSeen(P)) * (__ru.levels[__mvLevel()]?.[1] ?? 1) * (d.role.z ? c.zone[0] : 1); }
     if (!m.held) continue;
-    if (k.done || t >= m.until || Math.hypot(d.p[0] - m.p[0], d.p[1] - m.p[1]) > 2) { q.held = null; q.pbDone = t + .8; __pbLock(m, 0, t); m.off = t + .5; m.d = null; continue; }
+    if (k.done || t >= m.until || Math.hypot(d.p[0] - m.p[0], d.p[1] - m.p[1]) > 2) { q.held = null; q.pbDone = t + .8; { const w = c.sit[4] * __pbSeen(P) ** 2, x = b[0] - d.p[0], y = b[1] - d.p[1], l = Math.hypot(x, y) || 1; q.v = [x / l * w, y / l * w]; } __pbLock(m, 0, t); m.off = t + .5; m.d = null; continue; }
     q.held = m; q.v = [0, 0]; const x = d.p[0] - b[0], y = d.p[1] - b[1], l = Math.hypot(x, y) || 1, s = [d.p[0] + x / l * .7 * __pbK, d.p[1] + y / l * .7 * __pbK]; d.p = s; const e = M.st.get(d); if (e) e.p = s;
   }
 }
