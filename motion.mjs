@@ -111,6 +111,7 @@ function __moRun(P, A, t) {
   __moDone(P, k);
 }
 function __moStep(P) {
+  if (P.ruCall && typeof __ruJet === "function") return __ruJet(P);   // a jet sweep (runbook.mjs)
   if (typeof __ruSettle === "function") __ruSettle();   // players still walking to their spots after an audible
   if ($game.mt < .0125) { __moAcross(); P = $game.P; }   // the first step
   const all = __moWho(P) === "H" ? __moAll(P) : null; if (all && all.fresh) return __moRun(P, all, $game.mt);
@@ -134,7 +135,7 @@ function __moStep(P) {
 const __moCol = { man: "#ffd400", zone: "#7fe3ff", hot: "#ff5a4e" };
 function __moShow(P) {
   const G = $game;
-  if (!P || !["motion", "pre"].includes(G.phase)) return null;
+  if (!P || P.ruCall || !["motion", "pre"].includes(G.phase)) return null;
   if (G.phase === "motion") return G.mt > .45 ? __moRead(P) : null;   // give your eyes a moment first
   return __moKnown(P);
 }

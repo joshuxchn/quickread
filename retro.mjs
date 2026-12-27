@@ -202,7 +202,7 @@ function __rbPlayer(e, P, foot, tint, hat, x, y) {
 
   const [pose, n, hold] = __rbPose(e, P, s, T, wall), line = e.k === "ol" || e.lab === "DL";
   const after = G.ev && G.ev.kind !== "sack" && !["live", "flight"].includes(G.phase) && T >= (G.tA ?? 1e9);
-  const ball = (after && G.car === e && G.ev.kind !== "pbu" && (!P.ru || P.ru.pass || T >= __ru.mesh) && pose !== "point" && !(pose === "td" && s.v <= 2)) || !!hold || (e.k === "qb" && !!G.qbDown && !P.ru);
+  const ball = (after && G.car === e && G.ev.kind !== "pbu" && (!P.ru || P.ru.pass || T >= P.ru.mesh) && pose !== "point" && !(pose === "td" && s.v <= 2)) || !!hold || (e.k === "qb" && !!G.qbDown && !P.ru);
 
   const w = G.sty || $sty[0], skin = [["#c98a5b", "#a06a40"], ["#8d5a3a", "#6c4229"], ["#6b4128", "#4d2d1b"], ["#e0ad82", "#b98457"]][(s.id * 7 + (P.sn?.seed || 0)) % 4];
   const jer = off ? tint || w.jer : $navy, hel = off ? w.hel : "#24345a", num = off ? (tint ? "#ffffff" : w.ink || "#4b5550") : "#ffffff";
