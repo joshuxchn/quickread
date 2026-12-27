@@ -170,6 +170,11 @@ function __grFine(P, e, hint, g) {
     const fix = { time: `You threw it ${sec(Math.abs(d))} too ${d < 0 ? "early" : "late"}.`, kind: t.tch === "lob" ? `A ${__grWord("lob")} was better here: more air, and he runs onto it.` : "A bullet was better here: it gets there before the defender does.", aim: `The ball was ${lost ? "too far away" : spot}.`, eyes: "You looked at him too long, and the defense saw it." }[bad];
     coach = done ? [other, poor ? "It worked this time." : "", fix ?? (first ? "" : "Short of the first down.")] : [other, e.kind === "int" ? "The defender got to the ball first." : e.off === "Dropped" ? "The ball was there and he dropped it." : e.off && e.off !== "Covered" ? (typeof __slWhy === "function" ? __slWhy(P, e).replace(/^Incomplete\. /, "") : "The ball missed him.") : "The defender got there with the ball.", e.kind !== "int" && e.off && !/^(Covered|Dropped)$/.test(e.off) ? "" : fix ?? ""];
     coach = coach.filter(Boolean).join(" ");
+    if (e.back && !done && G.mode === "vs") {   // it was for the running back, not for the receiver next to him
+      const wide = e.off && !/^(Covered|Dropped)$/.test(e.off), what = e.kind === "int" ? "picked off" : e.off === "Dropped" ? "dropped" : wide ? "off target" : "broken up"; poor = false; rank = "the safe throw"; title = `Checkdown, ${what}`;
+      say.read = "running back, the safe throw"; say.timing = "quick"; say.ball = what; say.eyes = "short throw, matters less"; read = Math.min(read, 14); timing = Math.min(timing, 10); ball = Math.min(ball, 6); eyes = Math.min(eyes, 6);
+      coach = e.back > 1 ? "You keep throwing it to the back, and they were waiting for it. Look downfield first." : e.kind === "int" ? "The defender got there first." : e.off === "Dropped" ? "The ball was there and he dropped it." : wide ? "The ball missed the back." : "The man on the back got there with the ball.";
+    }
     base = { ...g, timing: Math.abs(d) < .12 ? 40 : Math.round(40 * time) };
     if (e.kind === "int") {   // A pick always hurts. Throwing it to a covered man hurts the most.
       const pts = -Math.round(20 + 38 * (1 - q));

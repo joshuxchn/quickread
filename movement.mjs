@@ -21,7 +21,7 @@ export const movement = {
   air: { over: .65, from: 9, full: 20, late: [2, 6.5] },                        // how much less a man underneath, still running to catch up, can do about a normal ball; the throws (yards) where that starts and is full; his speed
   hot: { away: .38, from: 14, full: 28, near: .07, close: 15, gather: .55 },   // bullet: missed catches running away on a long one, missed catches up close, and the share of his speed he keeps
   look: { wait: .25, ease: .45, share: .36, middle: 5.5, half: 3.4, hook: 2.5 },   // deep men lean toward the quarterback's eyes: delay, smoothing, how much, and at most how far (yards)
-  back: { wait: .5, off: 3.2, waitShort: .08, offShort: 1.3 },               // the man on the running back: when he picks him up and how close he plays, normally and in short yardage
+  back: { wait: .5, off: 3.2, waitShort: .08, offShort: 1.3, seen: 3, jump: .2 },      // the man on the running back: when he picks him up and how close he plays, normally and in short yardage; after this many checkdowns in your last five plays he always plays him that close, and this often goes for the ball
   view: { tall: -6, normal: -5, wide: -2 },                                  // the camera stands this many yards farther back, by the shape of the picture, with Retro Bowl style throwing, so there is room to pull
   // Taking back an interception (Player vs Computer). top: his speed; tackle: chance that a man who gets there brings him down; who chases, how fast; react: seconds until they turn into tacklers.
   ret: { top: 8.4, tackle: .87, reach: 1.25, chase: { rec: 9.2, rb: 8.6, qb: 6.8, ol: 5.8 }, react: [.15, .3], block: 7.4, hold: [.3, .5] },
@@ -47,6 +47,7 @@ export function addMovement(js) {
   edit("camera", `(camT=${N}\\()(${h}\\.bp\\[1\\])(?=-15,0,)`, (m) => `${m[1]}__mvFar(${m[2]})`);
   edit("clock", `__slTick\\(t\\);`, (m) => `${m[0]}__mvLook(t);`);
   edit("throw", `(function ${N}\\(e,t,n=!1\\)\\{if\\(${h}\\.phase!=="live"\\)return;if\\([^)]*__hitchStart\\(e,t,n\\)\\)return;)`, (m) => `${m[1]}if(__mvPass(e,t,n))return;`);
+  edit("checkdown again", `,(${h}\\.aim=null,${h}\\.ev=\\{kind:"check",tRel:${N},to:(${N})\\},${h}\\.call=null,${h}\\.brk=null,${h}\\.thr=\\{t0:(${N}),t1:\\3\\+(${N})\\})`, (m) => `;if(__mvSit(${m[2]},${m[4]}))return;${m[1]}`);
   edit("pick six title", `,(${N})="Intercepted";else if\\((${N})\\.kind==="pbu"`, (m) => `,${m[1]}=${m[2]}.six?"Pick six":"Intercepted";else if(${m[2]}.kind==="pbu"`);
   edit("camera on the run back", `(${h}\\.camT=${N}\\()${h}\\.car\\.p\\[1\\]-12,0,(?=Math\\.max\\(0,${N}\\.g-12\\)\\))`, (m) => `${m[1]}...__mvHome(),`);
   edit("new play", `(${N}\\.oy=)0(,${N}\\.far=Math\\.min\\(30,${N}\\.g\\+11\\),${N}\\(\\),)(?=${h}\\.mode==="tutorial")`, (m) => `${m[1]}${H}.camT=__slView()${m[2]}__mvWide(),`);
@@ -83,7 +84,7 @@ function __mvTo(s, to, left, top, a) {
 // A man defender chases the spot he wants to be in. He has to turn and speed up, so he loses ground on cuts instead of floating off.
 function __mvLive(e, t, P) {
   if (!__mvOn() || e.shad || e.pl) return 0;
-  if (__mvBack(P) === e && t > (P.rbw || e.rbFar ? 0 : P.rbn ? __mv.back.waitShort : __mv.back.wait) && P.rb) return __mvBackRun(e, t, P);
+  if (__mvBack(P) === e && t > (P.rbw || e.rbFar ? 0 : P.rbn ? __mv.back.waitShort : __mv.back.wait + (__mv.back.waitShort - __mv.back.wait) * __mvAgain()) && P.rb) return __mvBackRun(e, t, P);
   if (!e.role.m || e.role.r || (e.hold && t < P.hold)) return 0;
   const r = P.rec[e.role.m]; if (!r || r.blk) return 0;
   if (P.sn.sh && e.pre[1] - r.path[0][1] >= 3.5 && (t - Math.max(.25, r.o - .9)) / .33 < 1) { e.mt = null; return 0; }
@@ -123,8 +124,12 @@ function __mvWide() {
   P.rbc = e; P.rbw = 1; const deep = P.rbn ? 2.6 : 4.5;
   if (Math.abs(e.pre[0] - x) > 3 || e.pre[1] > deep + 2) { e.pre = [x + s * .8, deep]; e.p = [e.pre[0], e.pre[1]]; }
 }
+// The checkdown again and again: how much closer his man plays him, 0 to 1. One in five plays costs nothing.
+function __mvAgain() { const v = $game.mode === "vs" && __vs.v; return v && v.poss === "you" ? Math.min(1, Math.max(0, (v.chk ?? []).reduce((a, x) => a + x, 0) - 1) / (__mv.back.seen - 1)) : 0; }
+// The checkdown button, seen too often: his man goes for the ball, and who gets there first decides, as on any other throw.
+function __mvSit(to, f) { const P = $game.P, a = __mvOn() ? __mvAgain() : 0; if (!a || __mvLuck(P, 21) > a * __mv.back.jump) return false; __mvThrow(P, { to: [to[0], to[1]], f, type: "lob", say: "Checkdown" }); return true; }
 function __mvBackRun(e, t, P) {
-  const c = __mv.back, b = P.rb, tight = P.rbn || P.rbw || e.role.r, off = tight ? c.offShort : c.off, z = e.role.z, mix = tight || !z ? 1 : .72;
+  const c = __mv.back, b = P.rb, tight = P.rbn || P.rbw || e.role.r, u = tight ? 1 : __mvAgain(), off = c.off + (c.offShort - c.off) * u, z = e.role.z, mix = z ? .72 + .28 * u : 1;
   const x = b.p[0] + (Math.sign(26.65 - b.p[0]) || 1) * .5, to = [z ? z[0] + (x - z[0]) * mix : x, Math.max(b.p[1] + off, tight ? .6 : 2.6)];
   const s = { p: e.p, v: e.lp ? [(e.p[0] - e.lp[0]) / __mvK, (e.p[1] - e.lp[1]) / __mvK] : [0, 0] };
   const vx = b.lp2 ? (b.p[0] - b.lp2[0]) / __mvK : 0; b.lp2 = [b.p[0], b.p[1]];
@@ -258,7 +263,7 @@ function __mvThrow(P, o) {
   let rec = list[0]; for (const x of list) if (x.gap <= rec.gap + .4 && x.gap <= c.stand && gap(__mvRec(P, x.o).at(T), o.to) < gap(__mvRec(P, rec.o).at(T), o.to)) rec = x;
   if (rec.o === P.rb && rec.gap > c.diveSlow && list[1]) rec = list.find((x) => x.o !== P.rb);
   const f = __mvFlight(P, o.to, r, T, rec), back = rec.o === P.rb, res = __mvResult(P, f, rec, o.to, o.type, o.out), d = res.d;
-  if (back && res.kind === "pbu") { const x = P.recs.map((e, i) => ({ e, i })).filter((x) => !x.e.blk).sort((a, b) => gap(a.e.p, o.to) - gap(b.e.p, o.to))[0]; res.ri = x.i; }
+  if (back && res.kind === "pbu") { const x = P.recs.map((e, i) => ({ e, i })).filter((x) => !x.e.blk).sort((a, b) => gap(a.e.p, o.to) - gap(b.e.p, o.to))[0]; res.ri = x.i; res.back = o.say ? 2 : 1; }
   const ri = back ? res.ri ?? 0 : P.recs.indexOf(rec.o), R = P.recs[ri], nat = __mvRec(P, rec.o).at(T), off = [o.to[0] - nat[0], o.to[1] - nat[1]];
   const along = off[0] * f.fwd[0] + off[1] * f.fwd[1], side = Math.sqrt(Math.max(0, off[0] ** 2 + off[1] ** 2 - along ** 2));
   const was = o.drag ? T - $engine(q, R, r, R.tch === "lob", P.g, !!P.sn.fc, 0, !!P.sn.rz)[1] : r, judged = o.drag ? (r + was) / 2 : r;   // a faster ball than usual gives him a little more time: halfway between when it left and when a usual ball would have left to arrive then
@@ -269,6 +274,7 @@ function __mvThrow(P, o) {
   const e = G.ev = {
     kind: res.kind, ri, tRel: judged, at: r, to, tc: o.type, right: !!o.drag || o.type === R.tch, clean: res.kind === "comp" && !res.contest && !res.dive, eyeT: 0, lock: 0, lookoff: false, readers: false, needLO: false, auto: 1,
     hw: !o.drag && P.hw0 != null ? r - P.hw0 : 0, sep: Math.round((f.defs.length ? Math.min(...f.defs.map((k) => gap(k.p, rec.p))) : 99) * 10) / 10, sep0: Math.min(99, ...f.defs.map((k) => k.sep)), spot: o.to, mv: 1, by: Math.max(1, Math.round(rec.gap)),
+    ...(res.back ? { back: res.back } : {}),
     ...(o.drag ? { drag: 1, ran: o.ran, ...(o.ran && typeof __pkAcross === "function" && __pkAcross(P, [(o.to[0] - q[0]) / (gap(o.to, q) || 1), 0]) > .45 ? { across: 1 } : {}) } : {}), ...(R.scr && r > R.scr ? { drill: 1 } : judged < R.o - .25 ? { early: 1 } : judged > R.o + R.w ? { late: 1 } : {}),
   };
   if (res.kind === "comp" && res.contest) { e.contest = 1; if (d.gap < .8) e.won = 1; }
@@ -287,13 +293,13 @@ function __mvThrow(P, o) {
     if (res.kind === "int") dv.def = x < .5 ? "cut" : null;
     else if (d) dv.def = res.lay || (__mvSkill() && d.gap > .7) ? "lay" : res.two ? "swat" : d.gap > .95 ? "tip" : e.pmh === "top" ? (x < .55 && !dv.rec ? "hit" : "swat") : e.pmh === "under" ? (x < .5 ? "tip" : "swat") : x < .55 ? "rip" : "swat";
   }
-  if (back && res.kind !== "pbu" && res.kind !== "int") Object.assign(e, { kind: "check", ri: undefined, tRel: r, dv: null, off: undefined, pm: undefined });
+  if (back && res.kind !== "pbu" && res.kind !== "int") Object.assign(e, { kind: "check", ri: undefined, tRel: r, right: true, dv: null, off: undefined, pm: undefined });
   P.lead = undefined; for (const k of P.defs) if (!k.role.r) { k.pl = k.shad = k.brk = null; }
   P.mv = { ...f, rec, q, type: o.type, who: rec.o, i: 0, st: null, dive: res.dive || dv.rec === "layout" || dv.rec === "scoop" };
   Object.assign(G, { sel: ri, aim: null, call: null, brk: null, slo: null, thr: { t0: r, t1: T }, phase: "flight" });
   const far = gap(q, to); G.ball = { from: q, to, z0: 2.2, z1: 1.2, h: o.type === "lob" ? .9 + Math.max(0, to[1] - q[1]) * .22 : .35 + far * .05, t0: r, t1: T };
   if (o.fly) { Object.assign(G.ball, { sl: o.fly, up: null, z1: 2, h: 0 }); P.sl = { ...G.ball }; }
-  $say(o.fly ? (o.fly.bullet ? "Bullet" : "Ball’s out") : o.type === "lob" ? "Lob’s up" : "Ball’s out"); $draw();
+  $say(o.say ? o.say : o.fly ? (o.fly.bullet ? "Bullet" : "Ball’s out") : o.type === "lob" ? "Lob’s up" : "Ball’s out"); $draw();
 }
 // Seconds in the air for a tapped throw: between the site's own ball and the one you pull back for.
 function __mvAir(q, to, type, wx) {

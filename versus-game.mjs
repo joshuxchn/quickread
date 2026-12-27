@@ -324,7 +324,7 @@ export function versus(G) {
   // ---- after the whistle
   function record(e, P, yds) {
     const s = v.st[v.poss], a = P.recs[e.ri];
-    if (v.poss === "you") { v.runs = [...(v.runs ?? []), e.run && !e.scr ? 1 : 0].slice(-6); v.qr = [...(v.qr ?? []), e.scr ? 1 : 0].slice(-6); v.pl = [...(v.pl ?? []), e.run ? "run" : P.sn.ck].slice(-5); if (e.id) v.rl = [...(v.rl ?? []), e.id].slice(-8); }
+    if (v.poss === "you") { v.runs = [...(v.runs ?? []), e.run && !e.scr ? 1 : 0].slice(-6); v.qr = [...(v.qr ?? []), e.scr ? 1 : 0].slice(-6); v.chk = [...(v.chk ?? []), e.kind === "check" ? 1 : 0].slice(-5); v.pl = [...(v.pl ?? []), e.run ? "run" : P.sn.ck].slice(-5); if (e.id) v.rl = [...(v.rl ?? []), e.id].slice(-8); }
     else { v.crn = [...(v.crn ?? []), e.run && !e.scr ? 1 : 0].slice(-6); if (e.id) v.crl = [...(v.crl ?? []), e.id].slice(-8); }
     if (v.stars && hasStars()) __stCount(v, e, P, yds);
     if (e.run) { s.r = (s.r || 0) + 1; s.ry = (s.ry || 0) + yds; if (e.td) s.rtd = (s.rtd || 0) + 1; h.reveal = 0; return; }
