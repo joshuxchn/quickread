@@ -407,7 +407,7 @@ function __hiProud(P, H, s, y) {
   return x < .4 ? { ...a, p: "flex", f: Math.floor(y / .15) % 8 < 4 ? Math.floor(y / .15) % 4 : 3 } : x < .65 ? { ...a, p: "wide", f: Math.floor(y * 4) % 2 } : x < .85 ? { ...a, p: "pump", f: __hiStep(y % .8, __hiWhen.pump) } : { ...a, p: "sway", f: Math.floor(y * 5) % 4 };
 }
 function __hiTwo(P, H, s, C) {
-  const x = C - H.t, up = __hi.up.second; if (x < .06) return null;
+  const x = C - H.t, up = __hi.up.second;
   if (x < up) return { p: "pile", f: __hiStep(x - .06, __hiWhen.pile), face: __hiTurn(H.twoFace, H.twoEnd, (x - .16) / .3), exact: 1, low: x > .5 ? 1 : 0 };
   if (x < up + .8) return { p: "rise", f: Math.min(3, Math.floor((x - up) / .2)), face: H.twoEnd, quick: 420 };
   return { p: "stand", f: 0, m: {}, face: s.yaw, quick: 300 };
