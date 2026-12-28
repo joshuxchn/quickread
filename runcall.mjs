@@ -92,10 +92,10 @@ function __rcTags(list) {
 }
 // The run in big letters in the corner of the field, until the snap.
 function __rcBanner() {
-  __scoWords();
-  const c = __rcMine() && __rcPre() ? __rcCall() : null; if (!c) return;
+  const c = __rcMine() && __rcPre() ? __rcCall() : null; if (!c) return __scoWords();
   // The tip of the arrow once more, on top of the players, so nobody hides which way it goes.
   if (performance.now() - $game.drawT0 > 700) { const p = __rcCurve(__rcPlan($game.P, c).path), z = p.at(-1), y = p.slice(0, -1).reverse().find((q) => Math.hypot(q[0] - z[0], q[1] - z[1]) > .4) ?? p[0], q = [y, z]; __rcHead(q, 1.75, __rcDark); __rcHead(q, 1.5, __rcGold); }
+  if (__scoWatch()) return __scoWords();   // options.mjs: his name and what to watch
   const C = $ctx, W = C.canvas.width / $dpr, small = W < 560, a = small ? 19 : 27, b = small ? 12 : 14.5, one = __rcName(c), two = __rcWho($game.P, c); C.save(); C.setLineDash([]); C.globalAlpha = 1; C.shadowBlur = 0; C.textAlign = "left"; C.textBaseline = "alphabetic";
   C.font = `700 ${a}px "Departure Mono",sans-serif`; const w1 = C.measureText(one).width; C.font = `600 ${b}px "Departure Mono",sans-serif`; const w = Math.max(w1, C.measureText(two).width) + (small ? 18 : 26), x = small ? 6 : 10, y = small ? 6 : 10, h2 = a + b + (small ? 17 : 23);
   C.fillStyle = "rgba(20,26,24,.88)"; C.fillRect(x, y, w, h2); C.fillStyle = __rcGold; C.fillRect(c.s > 0 ? x + w - 5 : x, y, 5, h2);

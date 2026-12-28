@@ -11,7 +11,7 @@ export const options = {
   fool: { LB: [.6, .3], S: [.9, .4], CB: [.4, .2], DL: [.3, .2] },   // the others follow the back this long (from, plus up to) when the passer keeps it
   keep: { aim: 6.6, via: [[5.4, -3]], read: [-2.2, 2.6], top: 7.4 },
   // Run or pass. step: how often the man you watch goes to the run, changed by what you did lately like above. away: how much later he turns to the run when he stayed for the pass. cpu: how often the computer decides right, and how often it calls one on early downs.
-  step: { start: .5, ran: .08, threw: .1, most: .75, least: .25 }, away: .45, late: { LB: .25, S: .6, CB: .6, DL: 1 }, down: .85,
+  step: { start: .5, ran: .08, threw: .1, most: .75, least: .25 }, away: .7, late: { LB: .25, S: .6, CB: .6, DL: 1 }, down: .85,
   cpu: { right: { rookie: .74, pro: .82, allpro: .88, mac: .92 }, often: .1 },
 };
 // More runs, as in runbook.mjs. opt: the man on the back side is left alone and the passer reads him.
@@ -84,8 +84,13 @@ function __scoStart(P, t) {
   const later = new Map(); for (const x of k.blk) if (x.d && !front(x.d)) { later.set(x, x.d); x.d = null; }
   P.scro = { k, st, rest: blk.filter((x) => !tight(x.e)), later, man, go, pos: new Map(), was: new Map(), right: __scoLuck(P, 7) < q.cpu.right[__scoLevel()] };
   const to = __scoTo(P), y = man.pre[1], S = c.s, x0 = to.path[0][0], in2 = Math.sign(26.65 - x0);
-  if (!man.role.r) man.bite = go ? { y: 3, t0: .2, t1: k.mesh + .3, to: [26.65 + S * 1.5 + (man.pre[0] - 26.65 - S * 1.5) * .35, Math.max(1.6, y - 3)] } : { y: 0, t0: .15, t1: k.mesh + .25, to: P.con.ro === "ro_bub" ? [x0 - in2 * .6, Math.min(y, 4.2)] : P.con.ro === "ro_stick" ? [x0 + in2 * .4, 4.6] : [x0 + in2 * 7.2, 4.6] };
-  to.a = go ? Math.max(to.a, .85) : Math.min(to.a, .35);
+  if (!man.role.r) man.bite = go ? { y: 3, t0: .2, t1: k.mesh + .3, to: [26.65 + S * 1.5 + (man.pre[0] - 26.65 - S * 1.5) * .3, Math.max(1.6, y - 3.4)] } : { y: 0, t0: .15, t1: k.mesh + .25, to: P.con.ro === "ro_bub" ? [x0 - in2 * .6, Math.min(y, 4.2)] : P.con.ro === "ro_stick" ? [x0 + in2 * .4, 4.6] : [x0 + in2 * 6, 6.2] };
+  to.a = go ? P.con.ro === "ro_bub" ? Math.max(to.a, .92) : __scoLim(to.a, .5, .58) : Math.min(to.a, .36);
+  if (go && P.con.ro === "ro_bub") { const x = to.path.at(-1)[0], d = P.defs.filter((e) => e !== man && e.lab === "CB" && !e.role.r).sort((a, b) => Math.abs(a.pre[0] - x) - Math.abs(b.pre[0] - x))[0]; if (d) d.bite = { y: 0, t0: .1, t1: k.mesh + .5, to: [d.pre[0], d.pre[1] + 2.2] }; }   // the corner backs off, so there is room outside
+  if (go && P.con.ro === "ro_slant") {   // the nearest safety comes down behind him, so a slant is a good gain and not a long run
+    const at = [x0 + in2 * 8, 8.5], d = P.defs.filter((e) => e !== man && e.lab === "S" && !e.role.r).sort((a, b) => Math.hypot(a.pre[0] - at[0], a.pre[1] - at[1]) - Math.hypot(b.pre[0] - at[0], b.pre[1] - at[1]))[0];
+    if (d) { const l = Math.hypot(at[0] - d.pre[0], at[1] - d.pre[1]) || 1, f = Math.min(1, 4.5 / l); d.bite = { y: 0, t0: .35, t1: k.mesh + .5, to: [d.pre[0] + (at[0] - d.pre[0]) * f, d.pre[1] + (at[1] - d.pre[1]) * f] }; }
+  }
 }
 // He has begun a throw, or has it in his hand.
 function __scoThrow(P) { const G = $game; return G.phase !== "live" || !!(P.hitch || P.paWait || P.slWait || P.tk || P.goRun); }
@@ -123,7 +128,8 @@ function __scoPull(P, o, t) {
 // He hands it off: the plan that has moved the line all along takes over, from where everybody is.
 function __scoGive(P, o, t, cover) {
   const k = o.k, st = k.st; for (const [d, m] of o.st) if (!st.has(d)) { st.set(d, m); m.v = __scoVel(o, d); const l = Math.hypot(...m.v); if (l > 9) m.v = m.v.map((x) => x * 9 / l); if (d === o.man) m.wait = o.go ? t : t + __so.away; else if (!m.eye) m.wait = t + m.wait * __so.late[m.lab]; }
-  for (const x of o.rest) { x.v = __scoVel(o, x.e); k.blk.push(x); } for (const [x, d] of o.later) if (!x.d && !x.off) x.d = d;
+  for (const x of o.rest) { x.v = __scoVel(o, x.e); k.blk.push(x); } for (const [x, d] of o.later) if (!x.d && !x.off && !(o.go && d === o.man)) x.d = d;   // nobody has time to pick up the man who came down
+
   for (const d of P.defs) d.bite = null;
   const z = [k.U(P.qb.p), P.qb.p[1]]; k.mesh = t; k.v0 = k.v; k.qb = [[t - .01, ...z], [t, ...z]]; k.ro = { man: o.man, go: o.go }; P.scro = null; P.eye = null; P.ru = k;
 }
@@ -144,14 +150,20 @@ function __scoField() {
   const G = $game, P = G.P; if (!P || G.mode !== "vs") return; if (!P.con?.ro || __rcCall(P) || !["pre", "intro", "motion"].includes(G.phase) || !__rcMine()) { if (!__rcCall(P)) __scoRing(); return; }
   const c = __scoRun(P); if (!c) return; const s = $proj(26.65, 8, 0)[2], p = __rcPart(__rcCurve(__rcPlan(P, c).path), Math.min(1, (performance.now() - G.drawT0) / 700)), b = Math.max(4, .42 * s); $ctx.save(); __rcStroke(p, b + 4, __rcDark); __rcHead(p, 1.75, __rcDark); __rcStroke(p, b, __rcGold); __rcHead(p, 1.5, __rcGold); $ctx.restore(); __scoRing();
 }
-// A few words in the corner: what to look for. While the ball is in both hands only the shortest version.
+// The corner where a run has its name: what to look for, in two lines. After the snap only the two lines stay, and a small pointer over his head.
 function __scoWords() {
-  const G = $game, P = G.P, d = __scoWatch(); if (!d) return; const pre = ["pre", "intro", "motion"].includes(G.phase), run = P.ru || __rcCall(P), touch = matchMedia("(pointer:coarse)").matches;
-  const C = $ctx, W = C.canvas.width / $dpr, small = W < 560, b = small ? 12.5 : 16, l = run ? [`He chases: keep it${touch ? "" : " (E)"}`, "He waits: do nothing"] : [`He steps ${P.con.ro === "ro_bub" ? "in" : "up"}: throw`, "He stays: do nothing"];
-  C.save(); C.setLineDash([]); C.globalAlpha = 1; C.shadowBlur = 0; C.textBaseline = "alphabetic"; C.font = `700 ${b}px "Departure Mono",sans-serif`;
-  const z = $proj(d.p[0], d.p[1], 0), u = __rbPx(z[2]) / $dpr, t = "Watch him", w0 = C.measureText(t).width + 10, tx = __scoLim(z[0], w0 / 2 + 2, W - w0 / 2 - 2), ty = z[1] - 19 * u;
-  if (z[3] >= 1 && pre) { C.fillStyle = "#fff"; C.fillRect(tx - w0 / 2, ty - b, w0, b + 6); C.fillStyle = "#1b2320"; C.textAlign = "center"; C.fillText(t, tx, ty + 1); }
-  const w = Math.max(...l.map((q) => C.measureText(q).width)) + (small ? 14 : 20), x = W - w - (small ? 6 : 10), y = small ? 6 : 10; C.textAlign = "left"; C.fillStyle = "rgba(20,26,24,.88)"; C.fillRect(x, y, w, 2 * b + (small ? 18 : 24)); l.forEach((q, i) => { C.fillStyle = i ? "#fff" : __rcGold; C.fillText(q, x + (small ? 7 : 10), y + (i + 1) * (b + (small ? 5 : 7))); }); C.restore();
+  const G = $game, P = G.P, d = __scoWatch(); if (!d) return; const pre = ["pre", "intro", "motion"].includes(G.phase), c = P.ru || __rcCall(P), touch = matchMedia("(pointer:coarse)").matches;
+  const C = $ctx, W = C.canvas.width / $dpr, small = W < 560, a = small ? 19 : 27, b = small ? 13 : 16, x = small ? 6 : 10, y = x, pad = small ? 9 : 13, l = c ? [`He chases: keep it${touch ? "" : " (E)"}`, "He waits: do nothing"] : [`He steps ${P.con.ro === "ro_bub" ? "in" : "up"}: throw`, "He stays: do nothing"];
+  C.save(); C.setLineDash([]); C.globalAlpha = 1; C.shadowBlur = 0; C.textBaseline = "alphabetic"; C.textAlign = "left"; const big = `700 ${a}px "Departure Mono",sans-serif`, low = `600 ${b}px "Departure Mono",sans-serif`, name = pre ? (c ? __rcName(c) : P.con.n) : "";
+  C.font = big; const w1 = name ? C.measureText(name).width : 0; C.font = low; const w = Math.max(w1, ...l.map((q) => C.measureText(q).width)) + 2 * pad, top = name ? a + (small ? 3 : 5) : 0, h2 = top + 2 * (b + 5) + (small ? 9 : 12);
+  C.fillStyle = "rgba(20,26,24,.88)"; C.fillRect(x, y, w, h2); C.fillStyle = __rcGold; if (name) { C.font = big; C.fillText(name, x + pad, y + a + (small ? 2 : 4)); C.font = low; }
+  C.fillStyle = "#fff"; l.forEach((q, i) => C.fillText(q, x + pad, y + top + (i + 1) * (b + 5) + (small ? 2 : 3)));
+  const z = $proj(d.p[0], d.p[1], 0), u = __rbPx(z[2]) / $dpr, t = "Watch him"; if (z[3] >= 1) {
+    const s = small ? 5 : 7; let tx = z[0], ty = z[1] - 21 * u; if (tx - s < x + w && ty - s < y + h2) ty = Math.min(z[1] - 8 * u, y + h2 + s * 2 + 2);
+    for (const [q, col] of [[2, "#1b2320"], [0, "#fff"]]) { C.fillStyle = col; C.beginPath(); C.moveTo(tx - s - q * 1.6, ty - s - q); C.lineTo(tx + s + q * 1.6, ty - s - q); C.lineTo(tx, ty + 2 + q * 1.4); C.fill(); }
+    if (pre) { const w0 = C.measureText(t).width + 10; tx = __scoLim(tx, w0 / 2 + 2, W - w0 / 2 - 2); let by = ty - s - 1; if (by - b - 6 < y + h2 && tx - w0 / 2 < x + w) { tx = Math.max(tx, x + w + w0 / 2 + 3); if (tx + w0 / 2 > W) tx = z[0], by = y + h2 + b + 8; } C.fillStyle = "#fff"; C.fillRect(tx - w0 / 2, by - b - 6, w0, b + 6); C.fillStyle = "#1b2320"; C.textAlign = "center"; C.fillText(t, tx, by - 5); }
+  }
+  C.restore();
 }
 function __scoButton(J) {
   const G = $game, k = G.P?.ru; if (!k?.read || k.keep || k.kept != null || __scoTheirs() || G.mode !== "vs") return null;
