@@ -15,14 +15,14 @@ export const schemes = {
 
 // More runs, in the same form as in runbook.mjs.
 export const moreRuns = {
-  sz: { n: "Split zone", fam: "in", t: "Best when they chase", from: "gpui", aim: 1.2, read: [-4.6, 2.4], block: "zone", cross: { job: "kick" }, long: .35, slow: { LB: .22, S: .15 }, risk: .06, w: 13 },
-  duo: { n: "Double teams", fam: "down", t: "Best with few men up close", from: "gpui", aim: 2.4, read: [-2.6, 5], block: "duo", hold: 1.15, slow: { LB: .1, S: -.1 }, risk: .03, w: 14 },
-  pin: { n: "Pin and pull", fam: "wide", t: "Best when the edge is thin", from: "gpui", aim: 7.6, read: [-2.8, 3.2], via: [[4.6, -4.6]], block: "pin", pin: 1, te: 1, seal: 1, long: .2, slow: { DL: .15, LB: .45, CB: -.1, S: .25 }, risk: .05, w: 9 },
-  wham: { n: "Tight end trap", fam: "trap", t: "Best against a hard rush", from: "gpui", aim: .9, read: [-1.4, 1.8], block: "gap", cross: { job: "trap" }, slow: { DL: .3, LB: .4 }, risk: .03, w: 5 },
-  lead: { n: "Lead", fam: "down", t: "Best for a yard or two", from: "gpui", aim: 1.7, read: [-1.8, 2.2], block: "duo", cross: { job: "insert" }, slow: { LB: -.05, S: -.15 }, risk: .06, w: 9 },
-  ctr2: { n: "Tight end counter", fam: "back", t: "Best when they chase", from: "gpui", aim: 4.2, read: [-2, 3.4], block: "gap", pull: { BG: "kick" }, cross: { job: "wrap", from: -1 }, step: 1, long: .8, slow: { DL: .35, LB: 1.05, S: .6 }, fool: .65, w: 8 },
-  ctoss: { n: "Crack toss", fam: "wide", t: "Best against man coverage", from: "pui", aim: 9, read: [-3, 3.6], via: [[6.6, -5.2]], block: "reach", pull: { PT: "lead" }, crack: "edge", seal: 1, toss: 1, slow: { DL: .05, LB: -.12, S: -.3, CB: -.45 }, risk: .16, w: 7 },
-  jetin: { n: "Sweep fake", fam: "in", t: "Best after a jet sweep", from: "gpui", aim: 1.4, read: [-2.8, 2.8], block: "zone", mo: "jet", long: .2, slow: { LB: .36, NB: .8, S: .4 }, risk: .03, w: 6 },
+  sz: { n: "Split zone", fam: "in", t: "Best when they chase", from: "gpui", aim: 1.2, read: [-4.6, 2.4], block: "zone", cross: { job: "kick" }, long: .35, slow: { LB: .22, S: .15 }, risk: .06, w: 14 },
+  duo: { n: "Double teams", fam: "down", t: "Best with few men up close", from: "gpui", aim: 2.4, read: [-2.6, 5], block: "duo", hold: 1.15, slow: { LB: .1, S: -.1 }, risk: .03, w: 16 },
+  pin: { n: "Pin and pull", fam: "wide", t: "Best when the edge is thin", from: "gpui", aim: 7.6, read: [-2.8, 3.2], via: [[4.6, -4.6]], block: "pin", pin: 1, te: 1, seal: 1, long: .2, slow: { DL: .15, LB: .45, CB: -.1, S: .25 }, risk: .05, w: 5 },
+  wham: { n: "Tight end trap", fam: "trap", t: "Best against a hard rush", from: "gpui", aim: .9, read: [-1.4, 1.8], block: "gap", cross: { job: "trap" }, slow: { DL: .3, LB: .4 }, risk: .03, w: 2 },
+  lead: { n: "Lead", fam: "down", t: "Best for a yard or two", from: "gpui", aim: 1.7, read: [-1.8, 2.2], block: "duo", cross: { job: "insert" }, slow: { LB: -.05, S: -.15 }, risk: .06, w: 8 },
+  ctr2: { n: "Tight end counter", fam: "back", t: "Best when they chase", from: "gpui", aim: 4.2, read: [-2, 3.4], block: "gap", pull: { BG: "kick" }, cross: { job: "wrap", from: -1 }, step: 1, long: .8, slow: { DL: .35, LB: 1.05, S: .6 }, fool: .65, w: 4 },
+  ctoss: { n: "Crack toss", fam: "wide", t: "Best against man coverage", from: "pui", aim: 9, read: [-3, 3.6], via: [[6.6, -5.2]], block: "reach", pull: { PT: "lead" }, crack: "edge", seal: 1, toss: 1, slow: { DL: .05, LB: -.12, S: -.3, CB: -.45 }, risk: .16, w: 4 },
+  jetin: { n: "Sweep fake", fam: "in", t: "Best after a jet sweep", from: "gpui", aim: 1.4, read: [-2.8, 2.8], block: "zone", mo: "jet", long: .2, slow: { LB: .36, NB: .8, S: .4 }, risk: .03, w: 4 },
 };
 
 /* eslint-disable */
