@@ -167,7 +167,7 @@ What the sources say, and what they do not:
 
 ## Options (Player vs Computer, `options.mjs`)
 
-Plays where you decide after the snap. They sit in their own group in the menu, Option. One man has a white ring under him: watch him.
+Plays where you decide after the snap. They sit in their own group in the menu, Option. One man has a white ring under him: watch him. After the play the teach tape stops at that moment and says what he did. If the quarterback keeps the ball, the gold name tag moves to him.
 
 | Play | You see | You do |
 | --- | --- | --- |

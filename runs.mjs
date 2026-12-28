@@ -233,7 +233,7 @@ function __ruPick(i) {
 function __ruAt() { const P = $game.P; return [...P.recs, ...P.defs, P.rb, P.qb].map((e) => e && [e.p[0], e.p[1]]); }
 // o: max milliseconds, and bend(man, from, to), which gives his way around the others.
 function __ruWalk(at, o = {}) {
-  const P = $game.P, set = [...P.recs, ...P.defs, P.rb, P.qb].map((e, n) => [e, at[n], e && [e.p[0], e.p[1]]]).filter(([e, a]) => e && a), id = ++__ruSlide, t0 = performance.now();
+  const P = $game.P, set = [...P.recs, ...P.defs, P.rb, P.qb].map((e, n) => [e, at[n], e && [e.p[0], e.p[1]]]).filter(([e, a]) => e && a), id = ++__ruSlide; let seen = performance.now(), gone = 0;
   if (!set.some(([, a, b]) => Math.hypot(a[0] - b[0], a[1] - b[1]) > .03)) { const f = __ruSet?.then; __ruSet = null; f && f(); return; } __ruSet = { P, set, then: __ruSet?.then };
   let ms = Math.min(o.max ?? 2000, Math.max(500, (o.pace ?? 70) * Math.max(...set.map(([, a, b]) => Math.hypot(a[0] - b[0], a[1] - b[1])))));   // a long way takes longer
   if (o.bend) for (const x of set) x[3] = o.bend(x[0], x[1], x[2]);
@@ -242,7 +242,7 @@ function __ruWalk(at, o = {}) {
   for (const x of set) for (let i = 0, p = spot(x, 0); i < 40; i++) { const q = spot(x, (i + 1) / 40); far = Math.max(far, Math.hypot(q[0] - p[0], q[1] - p[1])); p = q; } ms = Math.min(4300, Math.max(ms, far * 40 / __ru.walkTop * 1e3));
   const go = () => {
     if (id !== __ruSlide) return; if ($game.P !== P || !["pre", "motion"].includes($game.phase)) { __ruSet = null; return; }
-    const u = Math.min(1, (performance.now() - t0) / ms), w = u * u * (3 - 2 * u);
+    const n = performance.now(); gone += Math.min(34, n - seen); seen = n; const u = Math.min(1, gone / ms), w = u * u * (3 - 2 * u);   // a slow picture never makes anybody jump
     for (const [e, a, b, f] of set) { const x = a[0] + (b[0] - a[0]) * w, y = a[1] + (b[1] - a[1]) * w, k = f ? f(w, x, y) : [0, 0]; e.p = [x + k[0], y + k[1]]; }
     if (u < 1) return void requestAnimationFrame(go); const then = __ruSet?.then; __ruSet = null; then && then();
   };
