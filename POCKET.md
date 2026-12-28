@@ -35,7 +35,21 @@ When you leave the pocket, or keep moving after it is gone, your receivers leave
 | Longest pull kept | all | about three quarters | about two thirds |
 | Best man caught (near-perfect aim, Pro) | 88% | 60% to 72% | 30% to 47% |
 
-He is right-handed. Running left puts every throw partly across his body. Running left and throwing back right is the worst of all. The aim line shrinks to show it. The penalty fades over just under half a second once you stop, so set your feet first.
+He is right-handed. Running left puts every throw partly across his body. The aim line shrinks to show it.
+
+Longest throw, and how far a 25-yard throw usually lands off, by how long ago he stopped (worked out from the rules, Player vs Computer):
+
+| He was going | Still running | 0.15 s after | 0.3 s after | Feet set after |
+|---|---|---|---|---|
+| right | 35 yd, off by 2.9 | 40 yd, 1.9 | 46 yd, 1.0 | 0.45 s |
+| left | 31 yd, 4.6 | 36 yd, 3.3 | 42 yd, 2.0 | 0.54 s |
+| straight back | 25 yd, 4.6 | 32 yd, 3.3 | 40 yd, 2.0 | 0.52 s |
+| left, throwing back right | 27 yd, 6.3 | 33 yd, 4.6 | 40 yd, 2.8 | 0.54 s |
+
+- **Feet not set yet.** Until those seconds are over it still counts as part of a throw on the run: distance, accuracy, wait and the way he looks are all mixed by the same number (`__orPart`). After a short drift there is less to undo, so it is over sooner. A throw with set feet is the same as before.
+- The read, the odds and the grade words use that number too: "feet not set yet", "throwing across your body", "falling away" or "on the run". A man who is out of reach on the run is not called the right read.
+- The ball never arrives sooner than the same throw with set feet.
+- The computer's passer follows the same rule on his rollouts. The daily and the tutorial keep their old numbers.
 
 ## Running with it (Player vs Computer)
 
@@ -58,27 +72,28 @@ Real quarterbacks also gain more against man than against zone (8.8 and 6.9 yard
 
 ## The hitch
 
-With his feet set, any throw past 14 yards ends with a hitch: a dip, a hop with both feet, then a long step into the throw. It takes 0.2 to 0.36 seconds, longer for deeper throws, so let go a touch earlier. On the run there is no hitch. His feet settle first, up to 0.16 seconds at full speed, and then the ball goes, weaker.
+With his feet set, any throw past 14 yards ends with a hitch: a dip, a hop with both feet, then a long step into the throw. It takes 0.2 to 0.36 seconds, longer for deeper throws, so let go a touch earlier. On the run there is no hitch. His feet gather for 0.16 seconds and then the ball goes, weaker. Just after a stop it is in between.
 
 ## How a throw on the move looks
 
-Drawing only: the release, the flight and the odds are the same as before. What it shows is decided once, when you let go (`__slWay` in `dragthrow.mjs`), so the replay shows the same.
+Which throw it is gets decided once, when you let go (`__slWay` in `dragthrow.mjs`), so the replay shows the same.
 
 | He is | You see |
 |---|---|
-| running right | shoulders come round, off the right foot, both feet clearly off the grass, ball goes at the top, lands and runs on |
-| running left | hard stamp on the left foot, wide and low, arm out flat, then all the way across his body while he falls away left |
-| drifting back | front foot kicked up, chest falling away, ball up high, one hop back |
-| climbing up | one long step, chest over his front knee, back foot off the grass |
-| just pulled up | both feet stamp down wide, then a full step into it |
-| in somebody's face | up off one foot, bent away from him, arm round the side |
+| running right, bullet | arm swings round low and wide from the side, body stretched out over the grass |
+| running right, high ball | leans back, both feet up, hand finishes high |
+| running left, high ball | legs split in the air, throws back over himself, falls away left |
+| running left, bullet | low lunge, arm flat across his body |
+| drifting back | front foot kicked up, chest falling away |
+| drifting back and right | off one foot, the other leg out |
+| climbing up | one long lunge, chest over his front knee |
+| climbing with men in front of him | jumps and throws over them |
+| in somebody's face | bent away from him, quick flick round the side |
 
-- While he runs and aims he leans into the run with the ball up at his back shoulder.
-- When he stops, both feet stamp down and he sinks before he stands tall again. That is the moment his feet are getting set.
-- Rolling right, the hop is one arc: up quickly, the ball goes near the top, down slowly.
-- The gather turns him to the target. From there until he has followed through he does not turn any more.
-- A bullet comes out lower and finishes low, a lob leans back and the hand stays up.
-- The foot on the grass stays where it came down while his body goes on. A few blades of grass fly up under it.
-- After a throw right, left or climbing he slows down more gently than before (about half a yard more), so he runs out of it.
+- Every throw has eight steps: gather, load, whip, release, hang, land, stagger, look. He runs on for several steps afterwards.
+- A white streak follows the arm, grass flies up where he pushes off, and he is drawn over his own line with a second dark edge, so he does not get lost in it.
+- When he stops, he plants, chops his feet three times and turns side-on. Standing still means set.
+- Let go before that and the pose is mixed with the normal throw, in eight parts: one foot planted wide, off balance at the end.
+- The ball leaves from the hand you see, and the path starts there.
 
 Code: `pocket.mjs`, numbers at the top. The hitch length is in `dragthrow.mjs` (`hop`), how far he steps in `hitch.mjs` (`step`). Start with `POCKET=0` to switch moving off.
