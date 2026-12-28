@@ -14,6 +14,7 @@ export const schemes = {
   meet: [1.3, .5],                            // on the way to a linebacker: how near he gets a hand on him, and how many seconds ahead he looks at most
   crowd: -.35,                                // seconds shorter a block out wide lasts for each tight end after the first on that side
   slow3: -.8,                                 // the same for an end around with three tight ends, whose blocks would last forever
+  room: 4.4, squeeze: 5,                      // yards a second: how fast his own men, and blocked men, make way for the runner
   chip: .42,                                  // a lineman whose blocker comes from the next spot over gets a hand from the man over him first: seconds he is held up
   shared: .12,                                // each of their last four runs that starts the same way tells them this much (the same run: .3)
 };

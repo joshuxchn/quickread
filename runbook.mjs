@@ -235,7 +235,7 @@ function __ruRoom(P, k, dt) {
   for (let i = 0; i < n; i++) for (let j = i + 1; j < n; j++) {
     const a = all[i], b = all[j], x = b.p[0] - a.p[0], y = b.p[1] - a.p[1]; if (Math.abs(x) > out || Math.abs(y) > out) continue;
     const l = Math.hypot(x, y); if (l >= out || l < 1e-5) continue; const c = a === car || b === car; if (c && (a.side !== b.side || k.done || $game.t < k.mesh + .1)) continue;
-    const m = Math.min((out - l) / 2, 2.6 * dt), nx = x / l, ny = y / l, w = c ? (a === car ? [.4, 1.6] : [1.6, .4]) : [1, 1]; a.p = [a.p[0] - nx * m * w[0], a.p[1] - ny * m * w[0]]; b.p = [b.p[0] + nx * m * w[1], b.p[1] + ny * m * w[1]];
+    const m = Math.min((out - l) / 2, (c ? __sc.room : 2.6) * dt), nx = x / l, ny = y / l, w = c ? (a === car ? [.4, 1.6] : [1.6, .4]) : [1, 1]; a.p = [a.p[0] - nx * m * w[0], a.p[1] - ny * m * w[0]]; b.p = [b.p[0] + nx * m * w[1], b.p[1] + ny * m * w[1]];
   }
   // A man who comes across behind the line goes by in front of the runner or behind him, not through him.
   if (!k.done) for (const z of k.blk) if (z.pull && z.e.k === "rec" && z.e !== car && !z.off && !z.until && z.e.p[1] < .3) {
@@ -247,7 +247,7 @@ function __ruRoom(P, k, dt) {
   const l = Math.hypot(...k.v), f = l > .5 ? [k.v[0] / l, k.v[1] / l] : [0, 1];
   for (const [d, m] of k.st) {
     const x = d.p[0] - car.p[0], y = d.p[1] - car.p[1], on = x * f[0] + y * f[1], off = x * f[1] - y * f[0]; if (!m.held && t >= m.miss || d.whiff || on > 2 || on < -.7 || Math.abs(off) > .75) { if (on < -.7 || on > 2.5) m.gap = 0; continue; }
-    const S = m.gap ||= Math.sign(off) || 1, g = Math.min(.75 - S * off, 3.6 * dt), a = S * g * f[1], b = -S * g * f[0]; if (g <= 0) continue; d.p = [d.p[0] + a * .7, d.p[1] + b * .7]; if (m.held) { const e = m.held.e; e.p = [e.p[0] + a * .6, e.p[1] + b * .6]; } car.p = [car.p[0] - a * .3, car.p[1] - b * .3];
+    const S = m.gap ||= Math.sign(off) || 1, g = Math.min(.75 - S * off, __sc.squeeze * dt), a = S * g * f[1], b = -S * g * f[0]; if (g <= 0) continue; d.p = [d.p[0] + a * .7, d.p[1] + b * .7]; if (m.held) { const e = m.held.e; e.p = [e.p[0] + a * .6, e.p[1] + b * .6]; } car.p = [car.p[0] - a * .3, car.p[1] - b * .3];
   }
 }
 // A man building up speed toward a spot. s holds his speed.
