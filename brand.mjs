@@ -1,44 +1,43 @@
 // The game's name, everywhere a player sees it: the logo, both end zones, the boards in the stands, menus, help, share texts and the tab.
 // Goes on last. Saved games keep their old storage names, so nobody loses anything. Written up in BRAND.md.
-export const brand = { name: "Hot Read", daily: "Daily Five", best: "Strike", file: "hot-read" };
+export const brand = { name: "Quick Read", daily: "Daily Five", best: "Strike", file: "quick-read" };
 
 const N = "[\\w$]+";
 const esc = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 
-// Letters 7 wide and 9 high, two blocks thick, so they stay sharp on the slanted field.
+// Letters 7 wide (I is 3) and 9 high, two blocks thick, so they stay sharp on the slanted field.
 const ART = {
   A: ["..###..", ".#####.", "##...##", "##...##", "##...##", "#######", "#######", "##...##", "##...##"],
+  C: [".#####.", "#######", "##...##", "##.....", "##.....", "##.....", "##...##", "#######", ".#####."],
   D: ["#####..", "######.", "##..###", "##...##", "##...##", "##...##", "##..###", "######.", "#####.."],
   E: ["#######", "#######", "##.....", "##.....", "######.", "######.", "##.....", "#######", "#######"],
   H: ["##...##", "##...##", "##...##", "##...##", "#######", "#######", "##...##", "##...##", "##...##"],
+  I: ["###", "###", "###", "###", "###", "###", "###", "###", "###"],
+  K: ["##...##", "##..###", "##.###.", "#####..", "####...", "#####..", "##.###.", "##..###", "##...##"],
   O: [".#####.", "#######", "##...##", "##...##", "##...##", "##...##", "##...##", "#######", ".#####."],
+  Q: [".#####.", "#######", "##...##", "##...##", "##...##", "##.#.##", "##..###", "#######", ".####.#"],
   R: ["######.", "#######", "##...##", "##...##", "#######", "######.", "##.##..", "##..##.", "##...##"],
   T: ["#######", "#######", "..###..", "..###..", "..###..", "..###..", "..###..", "..###..", "..###.."],
+  U: ["##...##", "##...##", "##...##", "##...##", "##...##", "##...##", "##...##", "#######", ".#####."],
 };
-// The mark: a flame. # outside, + inside.
-const FLAME = ["...#...", "..##...", "..###..", ".####.#", "##+####", "##+++##", "#++o++#", "##+o+##", ".#####."];
-
-// Rows of blocks as [x, y, width], x from the left. Last: which word it belongs to.
+// Rows of blocks as [x, y, width], x from the left.
 export function lettering(text) {
   const words = text.toUpperCase().split(" "), out = []; let x = 0;
   words.forEach((w, i) => {
     if (i) x += 4;
     for (const c of w) {
       if (!ART[c]) throw new Error(`brand: draw the letter ${c} first`);
-      ART[c].forEach((row, y) => { for (const m of row.matchAll(/#+/g)) out.push([x + m.index, y, m[0].length, i % 2]); });
-      x += 8;
+      ART[c].forEach((row, y) => { for (const m of row.matchAll(/#+/g)) out.push([x + m.index, y, m[0].length]); });
+      x += ART[c][0].length + 1;
     }
     x -= 1;
   });
   return { w: x, h: 9, runs: out };
 }
-export function flame() { const f = (c) => FLAME.flatMap((row, y) => [...row.matchAll(c)].map((m) => [m.index, y, m[0].length])); return { out: f(/[#+o]+/g), mid: f(/[+o]+/g), core: f(/o+/g) }; }
 const path = (runs) => runs.map(([x, y, w]) => `M${x} ${y}h${w}v1h-${w}z`).join("");
 
-const icon = () => {
-  const f = flame();
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="-3 -2 13 13" shape-rendering="crispEdges"><path fill="#24292b" d="M-3-2h13v13h-13z"/><path fill="#d8602f" d="${path(f.out)}"/><path fill="#f2b23e" d="${path(f.mid)}"/><path fill="#fbf0d2" d="${path(f.core)}"/></svg>`;
-};
+// The tab: the first letter.
+const icon = () => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="-3 -2 13 13" shape-rendering="crispEdges"><path fill="#24292b" d="M-3-2h13v13h-13z"/><path fill="#f4ecd6" d="${path(lettering(brand.name[0]).runs)}"/></svg>`;
 const iconUrl = () => "data:image/svg+xml," + encodeURIComponent(icon());
 
 export function addBrand(js) {
@@ -89,6 +88,18 @@ export function addBrand(js) {
   if (js.includes('"Dime! "')) say([["\"Dime! \"", `"${best}! "`], ["dime ? \"Dime\" :", `dime ? "${best}" :`], ["\"That’s a dime\" :", `"That’s a ${low}" :`]]);   // the finer grades
   edit("the day in words", `children:\\["A ",(${N})," for the day\\. ",`, (m) => `children:["A ",{dime:"gold",nickel:"silver",penny:"bronze"}[${m[1]}]," day. ",`);
 
+  // ---- no emojis: shared results are written in words
+  const kinds = (p, l) => `{P:"${p}",L:"${l}",G:"Good",M:"Miss",X:"Pick",S:"Sack"}`;
+  edit("shared day", `\\{L:"🟡",P:"🪙",G:"🟢",M:"⚪",X:"🔴",S:"⚫"\\}`, () => kinds(best, "Laser"));
+  edit("shared drive", `\\{P:"🟩",L:"🟩",G:"🟨",M:"⬜",X:"🟥",S:"🟥"\\}`, () => kinds("Great", "Great"));
+  edit("shared day line", `(\\.map\\(r=>${N}\\[r\\]\\)\\.join\\()""`, (m) => `${m[1]}", "`);
+  edit("shared drive line", `(\\.map\\(x=>${N}\\[x\\]\\?\\?)"⬜"\\)\\.join\\(""\\)`, (m) => `${m[1]}"Miss").join(", ")`);
+  edit("shared night", ` 🌙(\\$\\{"PLG"\\.includes\\(e\\.tags\\[4\\]\\?\\?"-"\\)\\?)" 💰"`, (m) => `${m[1]}", good last throw"`);
+  edit("shared keys", `\\?"🟨":"🟩":"🟧"`, () => `?"Close":"Right":"Wrong"`);
+  edit("shared keys line", `(\\n\\$\\{${N}\\.res\\.map\\(${N}\\)\\.join\\()""`, (m) => `${m[1]}", "`);
+  edit("shared moment", `"✅":"❌"`, () => `"good":"missed"`);
+  edit("right in the table", `" ✓":""`, () => `" (right)":""`);
+
   // ---- shared links point at wherever the game is running
   edit("address", `\\\`https://\\$\\{(${N})\\}\\\``, () => "__brUrl()", 3);
   const yo = [...js.matchAll(new RegExp(`(${N})="qbdimes\\.io"`, "g"))]; if (yo.length !== 1) throw new Error("brand: address not found");
@@ -112,20 +123,20 @@ export function addBrand(js) {
 
   const at = js.lastIndexOf("export{");
   if (at < 0) throw new Error("brand: no end of file found");
-  const code = RUNTIME.replaceAll("$proj", () => P).replaceAll("$ctx", () => C).replace("$text", () => JSON.stringify(lettering(name))).replace("$flame", () => JSON.stringify(flame()))
+  const code = RUNTIME.replaceAll("$proj", () => P).replaceAll("$ctx", () => C).replace("$text", () => JSON.stringify(lettering(name)))
     .replaceAll("$name", () => JSON.stringify(name)).replace("$icon", () => JSON.stringify(iconUrl()));
   return `${js.slice(0, at)}\n${code}\n${js.slice(at)}`;
 }
 
 const RUNTIME = String.raw`
-const __brText = $text, __brFlame = $flame;
+const __brText = $text;
 // Painted on the grass block by block, so it follows the slant of the field and never blurs.
 function __brZone(mid, goal, top) {
-  const C = $ctx, cw = .56, ch = .74, T = __brText, side = 4, all = T.w + 2 * (7 + side), x0 = mid - all * cw / 2;
-  const paint = (runs, dx, y0, col, ox, oy, grow) => {
+  const C = $ctx, cw = .54, ch = .7, T = __brText, x0 = mid - T.w * cw / 2;
+  const paint = (runs, y0, col) => {
     C.beginPath();
     for (const [x, y, w] of runs) {
-      const l = x0 + (dx + x) * cw + ox - grow, r = l + w * cw + 2 * grow, t = y0 - y * ch - oy + grow, b = t - ch - 2 * grow - .02;
+      const l = x0 + x * cw, r = l + w * cw, t = y0 - y * ch, b = t - ch - .02;
       const q = [$proj(l, t), $proj(r, t), $proj(r, b), $proj(l, b)]; if (q.some((k) => k[3] < 1)) continue;
       C.moveTo(q[0][0], q[0][1]); for (let i = 1; i < 4; i++) C.lineTo(q[i][0], q[i][1]); C.closePath();
     }
@@ -134,18 +145,13 @@ function __brZone(mid, goal, top) {
   // The far end zone, then the one behind you.
   for (const c of [goal + 5, goal - 105]) {
     if (c > 0 ? top <= 100 : goal < 78) continue;
-    const y0 = c + 9 * ch / 2, at = 7 + side, one = T.runs.filter((r) => !r[3]), two = T.runs.filter((r) => r[3]);
-    paint(T.runs, at, y0, "#17401f", 0, 0, .3);
-    paint(T.runs, at, y0, "#17401f", .25, .35, .3);
-    paint(one, at, y0, "#efa83a", 0, 0, 0); paint(two, at, y0, "#f4ecd6", 0, 0, 0);
-    for (const dx of [0, all - 7]) { paint(__brFlame.out, dx, y0, "#17401f", 0, 0, .3); paint(__brFlame.out, dx, y0, "#d8602f", 0, 0, 0); paint(__brFlame.mid, dx, y0, "#efa83a", 0, 0, 0); paint(__brFlame.core, dx, y0, "#f4ecd6", 0, 0, 0); }
+    paint(T.runs, c + 9 * ch / 2, "#eee8d6");
   }
 }
 // The logo at the top of the page: the same letters.
 function __brLogo(J) {
-  const d = (runs, dx) => runs.map(([x, y, w]) => "M" + (x + dx) + " " + y + "h" + w + "v1h-" + w + "z").join(""), w = __brText.w + 11;
-  return J.jsxs("svg", { viewBox: "0 0 " + w + " 9", width: w * 2, height: 18, shapeRendering: "crispEdges", "aria-hidden": "true", className: "br-logo", children: [
-    J.jsx("path", { d: d(__brFlame.out, 0), style: { fill: "#a8462a" } }), J.jsx("path", { d: d(__brFlame.mid, 0), style: { fill: "#d9952f" } }), J.jsx("path", { d: d(__brText.runs, 11), style: { fill: "currentColor" } })] });
+  const d = __brText.runs.map(([x, y, w]) => "M" + x + " " + y + "h" + w + "v1h-" + w + "z").join(""), w = __brText.w;
+  return J.jsx("svg", { viewBox: "0 0 " + w + " 9", width: w * 2, height: 18, shapeRendering: "crispEdges", "aria-hidden": "true", className: "br-logo", children: J.jsx("path", { d, style: { fill: "currentColor" } }) });
 }
 function __brUrl() { return typeof location < "u" && /^http/.test(location.protocol) ? location.origin : ""; }
 if (typeof document !== "undefined" && document.head) {

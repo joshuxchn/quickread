@@ -68,4 +68,4 @@ http.createServer(async (req, res) => {
   } catch (e) {
     res.writeHead(502).end(`Could not load ${pathname}: ${e.message}`);
   }
-}).listen(PORT, "127.0.0.1", () => console.log(`${process.env.BRAND === "0" ? "QB Dimes" : "Hot Read"} is running at http://localhost:${PORT}`));
+}).listen(PORT, "127.0.0.1", () => console.log(`${process.env.BRAND === "0" ? "QB Dimes" : "Quick Read"} is running at http://localhost:${PORT}`));
