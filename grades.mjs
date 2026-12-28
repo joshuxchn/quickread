@@ -65,7 +65,7 @@ function __grCap(s) { return s ? s[0].toUpperCase() + s.slice(1) : s; }
 
 // The odds on the card, after a play in Player vs Computer (see `odds` at the top). A man who was not the read is never shown with a better chance of the first down than the read.
 function __grTrue(P, level) {
-  const T = __grOdds.cat[level]; if (!T || !P?.recs || P.odds2 || P.rrv) return; P.odds2 = 1;
+  const T = __grOdds.cat[level]; if (!T || !P?.recs || P.odds2 || P.rrv || P.rr0) return; P.odds2 = 1;
   for (const r of P.recs) {
     if (r.blk || !(r.cat > 0)) continue;
     const k = r.depth >= 17 ? "deep" : /^(curl|hitch|comeback|hook|stick|snagsit|sit|teback)$/.test(r.route) ? "stop" : r.depth >= 9 ? "cross" : "short", c = T[k], trap = r.g === "T" && !r.free ? 1 : 0, u = Math.min(1, Math.max(0, (r.cat - .13) / .76)), o = __grOdds;
@@ -118,7 +118,7 @@ function __grFine(P, e, hint, g) {
   const Z = P.rr, T = Z?.top, M = t?.rr, did = Z?.did && Z.did.i === e.ri ? Z.did : null, right = (r) => !!r && (Z ? !!r.rrOk : r === best), since = Z ? Z.men.find((m) => m.i === Z.ids[0])?.from ?? 99 : best?.o, is = Z?.ids.length > 1 ? "were" : "was", clear = !!did && did.p >= __rrC.open;
   if (g.tag === "S") {   // A sack costs more the longer the best man had been open, and the more yards it lost.
     const at = e.ran && P.pkT ? P.pkT : P.clockT, had = Math.max(0, at - (Z && Z.men[0].p < __rrC.open ? at : since ?? at)), pts = -Math.round(12 + 13 * lim(had / 3) + .8 * Math.max(0, (e.loss ?? 7) - 7));
-    return { ...g, read: pts, pts: pts + extra, sub: sign(pts + extra), lost: `A sack is ${sign(pts)}, and nothing else counts. ${had > .15 && best ? `${cap(who(best))} had been open for ${had.toFixed(1)}s.` : Z && Z.men[0].p < __rrC.open ? "Nobody was really open." : "Nobody had come open yet."}` };
+    return { ...g, read: pts, pts: pts + extra, sub: sign(pts + extra), lost: `A sack is ${sign(pts)}, and nothing else counts. ${had > .15 && best ? `${cap(who(best))} had been open for ${had.toFixed(1)}s.` : Z && Z.men[0].p < __rrC.open ? (__rrAny(P) ? "Nobody was open for a good gain." : "Nobody was really open.") : "Nobody had come open yet."}` };
   }
   if (!["comp", "pbu", "check", "int"].includes(e.kind) || (e.kind !== "check" && !t)) return g;
   const done = e.kind === "comp" || e.kind === "check", first = done && (e.td || e.yds >= P.need), say = {};

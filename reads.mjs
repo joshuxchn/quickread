@@ -46,7 +46,9 @@ export function addReads(js) {
   edit("yards if caught", `(${N}=\\(e,t\\)=>\\{)(?=const n=${N}\\(e,t\\);if\\(n!=null\\)return n==="TD"\\?e\\.g:n;)`, (m) => `${m[1]}if(t.rry!=null)return Math.min(e.g,t.rry);`);
   edit("on time and yours", `(function ${N}\\(\\{P:e,e:t,R:n\\}\\)\\{)(?=if\\(t\\.ri==null\\|\\|n\\.timing>=40[^}]*?you:(${N})\\(e,t\\),kind:t\\.kind)`, (m) => `${m[1]}if(e.rr)return __rrTwo(e,t,n,${m[2]});`);
   edit("the answer", `(function ${N}\\(e\\)\\{)(?=if\\(!e\\.sn\\.v\\)return"";const t=${N}\\(e\\);return )`, (m) => `${m[1]}if(e.rr)return __rrSay(e);`);
-  edit("best label", `([\\w$]+)&&(${N}\\.jsx\\("em",\\{className:"eb",children:)"Best read"`, (m) => `(${m[1]}||t.rrOk)&&${m[2]}${m[1]}?"Best read":"Also right"`);
+  edit("best label", `([\\w$]+)&&(${N}\\.jsx\\("em",\\{className:"eb",children:)"Best read"`, (m) => `(a.rr?t.rrOk:${m[1]})&&${m[2]}(a.rr?a.recs[a.rr.ids[0]]===t:${m[1]})?"Best read":"Also right"`);
+  edit("back row", `(className:"rt",children:"Checkdown"\\}\\),(${N})\\.jsx\\("span",\\{className:"bd",children:)(${N}&&\\2\\.jsx\\("em",\\{className:"ey",children:"You"\\}\\))`, (m) => `${m[1]}[e.rr?.ids.includes("RB")&&${m[2]}.jsx("em",{className:"eb",children:e.rr.ids[0]==="RB"?"Best read":"Also right"},"r"),${m[3]}]`);
+  edit("back words", `(${N})==null\\?"Safe for a few yards, more if there’s room to run\\. Never the biggest play\\.":\`\\$\\{\\1\\} yds\\$\\{\\1>=e\\.need\\?", a first down":""\\}\\. Safe, but never the biggest play\\.\``, (m) => `e.rr?.ids.includes("RB")?${m[1]}==null?__rrEasy(e):\`\${${m[1]}} yds\${${m[1]}>=e.need?", a first down":""}. The right throw this time.\`:${m[0]}`);
   edit("perfect throw", `(,[\\w$]=)(${N}\\(c\\))(?=,x=__grWhy\\()`, (m) => `${m[1]}__rrBrief(${m[2]},o,a)`);
   const code = `\nconst __rrC=${JSON.stringify(reads)};const __rrG={${Object.entries($).map(([k, v]) => `get ${k}(){return ${v}}`).join(",")}};\n${helpers.toString().replace(/^function helpers\(\) \{\n|\n\}$/g, "").replace(/\$(step|setup|subs|cam)\b/g, "__rrG.$1").replace(/\$(game|route|who|proj|dump)\b/g, "__sg.$1")}\n`;
   const end = js.lastIndexOf("export{");
@@ -291,7 +293,7 @@ try { setInterval(() => {
 // What his throw was really worth when he let it go, whoever it was for: asked with many lucks, so a good throw that was dropped stays a good throw.
 function __rrDid(P, e, a) {
   const m = P.mv, G = $game; if (!m?.rec || !e || !e.mv && e.kind !== "check") return null;
-  const i = m.rec.o === P.rb ? "RB" : P.recs.indexOf(m.rec.o), M = a.men.find((x) => x.i === i), to = e.spot ?? e.to, was = G.t; let p = [1, 0, 0];
+  const i = e.back || m.rec.o === P.rb ? "RB" : P.recs.indexOf(m.rec.o), M = a.men.find((x) => x.i === i), to = e.spot ?? e.to, was = G.t; let p = [1, 0, 0];
   if (e.spot || e.mv) { G.t = m.t0; try { p = __rrOdds(P, m, m.rec, { to, type: m.type, out: e.off === "Out of bounds" }, 48, 3).p; } finally { G.t = was; } }
   const y = to[1] + (M?.see ? Math.max(0, M.y - M.see.to[1]) : 2), v = p[0] * __rrWorth(P, "comp", Math.min(P.g, y), y >= P.g) + p[1] * __rrWorth(P, "int", to[1]) + p[2] * __rrWorth(P, "pbu", 0);
   return { i, p: p[0], pick: p[1], v, t: m.t0, type: m.type, see: __rrSee({ ...P, recs: P.recs, rb: P.rb }, i, m, m.rec, { to, f: m.T - m.t0 }) };
@@ -319,6 +321,7 @@ function __rrWho(Q, i) { return i === "RB" ? "the back" : $who(Q.recs[i].id, Q.l
 function __rrName(Q, max = 3) { const l = Q.rr.ids.slice(0, max).map((i) => __rrWho(Q, i)); return l.length > 2 ? `${l.slice(0, -1).join(", ")} or ${l.at(-1)}` : l.join(" or "); }
 // After a sack: the man who was there early, if there was one.
 function __rrHot(Q) { const m = Q.rr.men.find((x) => x.i === Q.rr.ids[0]); return m && Q.rr.ids.length === 1 && m.start < 1.3 && m.p >= __rrC.open ? __grCap(__rrWho(Q, m.i)) : ""; }
+function __rrAny(Q) { return Q.rr.men.some((m) => m.p >= __rrC.open); }
 const __rrLab = (k) => (k.id === "NB" ? "slot corner" : { CB: "corner", S: "safety", LB: "linebacker", DL: "lineman" }[k.lab] ?? "defender");
 // Where the nearest men really are when the ball comes down, in plain words.
 function __rrPlace(Q, see, p = 0) {
@@ -345,7 +348,7 @@ function __rrRoute(Q, i) { return i === "RB" ? "" : Q.recs[i].rn.toLowerCase(); 
 // One plain passage about the right man: who, when, which ball, where the defenders are.
 function __rrSay(Q) {
   const a = Q.rr, m = a.men.find((x) => x.i === a.ids[0]) ?? a.men[0], w = __grCap(__rrWho(Q, m.i)), r = m.i === "RB" ? null : Q.recs[m.i], more = a.ids.slice(1).map((i) => a.men.find((x) => x.i === i)).filter(Boolean);
-  const when = `about ${m.t.toFixed(1)} seconds in`, one = m.p < __rrC.open ? `Nobody was really open here. ${w}${r ? ` on the ${__rrRoute(Q, m.i)}` : ""} was the best chance, ${when}: caught ${__rrIn(m.p)}.` : `${r ? `${w}’s ${__rrRoute(Q, m.i)}, your ${__rrNth[r.ord] ?? "next"} read,` : `${w}, the easy throw,`} is open ${when}: caught ${__rrIn(m.p)} (open ${Math.round(100 * m.p)}).`;
+  const when = `about ${m.t.toFixed(1)} seconds in`, one = m.p < __rrC.open ? `${__rrAny(Q) ? "Nobody was open for a good gain." : "Nobody was really open here."} ${w}${r ? ` on the ${__rrRoute(Q, m.i)}` : ""} was the best chance, ${when}: caught ${__rrIn(m.p)}.` : `${r ? `${w}’s ${__rrRoute(Q, m.i)}, your ${__rrNth[r.ord] ?? "next"} read,` : `${w}, the easy throw,`} is open ${when}: caught ${__rrIn(m.p)} (open ${Math.round(100 * m.p)}).`;
   const place = __rrPlace(Q, m.see, m.p), spots = !place ? "" : place.startsWith("Nobody") ? place.replace(/\.$/, " when the ball comes down.") : `When the ball comes down, ${place[0].toLowerCase()}${place.slice(1)}`;
   return `${one} ${__rrTight(m.see, m.p)} ${spots}${more.length ? ` ${__grCap(more.map((x) => __rrWho(Q, x.i)).join(" and "))} ${more.length > 1 ? "were" : "was"} just as good${more.length === 1 ? `: ${__rrBall(Q, more[0])} about ${more[0].t.toFixed(1)} seconds in` : ""}.` : ""}`.replace(/ +/g, " ");
 }
@@ -354,6 +357,7 @@ function __rrYours(Q, e) {
   const d = Q.rr.did; if (!d) return ""; const good = Q.rr.ids.includes(d.i), end = d.p >= __rrC.open ? "" : ` ${__rrPlace(Q, d.see)}`;
   return `You threw to ${__rrWho(Q, d.i)} at ${d.t.toFixed(1)} seconds. That ball is caught ${__rrIn(d.p)}${d.pick >= .08 ? ` and picked off ${__rrIn(d.pick)}` : ""}.${end}${good ? "" : d.p >= __rrC.open ? ` He was open, but ${__rrName(Q)} ${Q.rr.ids.length > 1 ? "were" : "was"} worth more.` : ""}`;
 }
+function __rrEasy(Q) { const m = Q.rr.men.find((x) => x.i === "RB"); return `About ${Math.max(1, Math.round(m.y))} yard${Math.round(m.y) <= 1 ? "" : "s"}. The right throw this time.`; }
 function __rrTape(l, e, end) {
   const Q = $game.P?.rrv; if (!Q) return l; const a = Q.rr, m = a.men.find((x) => x.i === a.ids[0]) ?? a.men[0], stop = Math.max(.1, end - .05), lim = (t) => Math.min(Math.max(0, t), stop), at = (i) => i === "RB" ? { k: "rb" } : { k: "rec", id: Q.recs[i].id };
   for (const b of l) {
@@ -362,7 +366,7 @@ function __rrTape(l, e, end) {
       b.text = `${__rrSay(Q)}${on ? ` Throw ${__rrBall(Q, m)}.${m.w > .05 ? ` Start it a moment sooner, the wind-up takes ${m.w.toFixed(2)}s.` : ""}` : ""}`; if (m.t > stop + .05) b.text = b.text.replace(" is open about ", " would have been open about ");
       b.marks = [{ ...line, at: at(m.i) }, { ...ring, at: at(m.i) }, ...a.ids.slice(1).map((i) => ({ ...ring, at: at(i), label: "Also right" }))];
     } else if (b.title === "Your throw") { const t = __rrYours(Q, e); if (t) b.text = e.off && !/^(Covered|Dropped)$/.test(e.off) ? `${__slWhy(Q, e)} ${__rrPlace(Q, a.did.see)}` : e.off === "Dropped" ? `${t} He dropped it.` : t; if (a.did) b.marks = b.marks.map((k) => (k.at?.k === "def" ? k : { ...k, at: at(a.did.i) })); }
-    else if (b.title === "Sacked") b.text = `${b.text.split(". ")[0]}. ${m.p >= __rrC.open ? `${__grCap(__rrName(Q))} ${a.ids.length > 1 ? "were" : "was"} open before that.` : "Nobody was really open, so throw it away or run sooner."}`;
+    else if (b.title === "Sacked") b.text = `${b.text.split(". ")[0]}. ${m.p >= __rrC.open ? `${__grCap(__rrName(Q))} ${a.ids.length > 1 ? "were" : "was"} open before that.` : __rrAny(Q) ? "Nobody was open for a good gain, so take the short throw." : "Nobody was really open, so throw it away or run sooner."}`;
   }
   return l.sort((x, y) => x.t - y.t);
 }
