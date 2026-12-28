@@ -49,6 +49,8 @@ Longest throw, and how far a 25-yard throw usually lands off, by how long ago he
 - **Feet not set yet.** Until those seconds are over it still counts as part of a throw on the run: distance, accuracy, wait and the way he looks are all mixed by the same number (`__orPart`). After a short drift there is less to undo, so it is over sooner. A throw with set feet is the same as before.
 - The read, the odds and the grade words use that number too: "feet not set yet", "throwing across your body", "falling away" or "on the run". A man who is out of reach on the run is not called the right read.
 - The ball never arrives sooner than the same throw with set feet.
+- A tapped spot, a pull, a tapped receiver and both checkdown balls all use the same feet. Moving the spot during the wind-up keeps the wind-up and the look he has begun.
+- Fading back, the view goes back with him sooner and waits 0.4 seconds after the ball is gone, so his feet stay in the picture.
 - The computer's passer follows the same rule on his rollouts. The daily and the tutorial keep their old numbers.
 
 ## Running with it (Player vs Computer)

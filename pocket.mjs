@@ -258,7 +258,7 @@ function __pkStep(P, t) {
   if (x !== was[0] + k.vx * dt) k.vx = 0; if (y !== was[1] + k.vy * dt) k.vy = 0;
   if (over && y > -4) for (const o of P.ol) { const gx = x - o.p[0], gy = y - o.p[1], g = Math.hypot(gx, gy); if (g < .85) { const s = (Math.sign(gx) || 1) * Math.min(.85 - g, (P.tk ? 6 : 4.5) * dt); x += s; if (gy < 0 && g < .6) { y -= Math.max(0, k.vy) * dt * (P.tk ? .5 : .8); } } }
   k.x = x - base[0]; k.y = y - base[1]; P.qb.p = [x, y];
-  G.camT = live ? Math.min(typeof __slView === "function" ? __slView() : 0, y + 8.2) : Math.max(0, G.camT || 0);   // the view backs up with him
+  G.camT = live ? Math.min(typeof __slView === "function" ? __slView() : 0, y + (G.mode === "vs" ? 7 : 8.2)) : G.mode === "vs" && G.phase === "flight" && P.pkS && P.sl && t < P.sl.t0 + .4 ? G.camT : Math.max(0, G.camT || 0);   // the view backs up with him
   k.u = k.hold && live ? k.hold : Math.max(Math.min(1, Math.hypot(k.vx, k.vy) / c.speed), k.u - dt / (c.settle * __orSlow(k)));
   // Rushers start on their usual path and bend toward him. When their time is up they go straight at him.
   const clock = P.tk?.t != null && t > P.tk.t + __tk.turn ? Math.min($clock(P), t) : $clock(P), w = clamp(   /* once they see him tuck it they come straight at him */(t / clock - .3) / .5, 0, 1), bend = w * w * (3 - 2 * w);
@@ -333,7 +333,7 @@ function __pkOff(P, dir, far) {
 // Tapping a receiver while running: same rules, aimed for you.
 function __pkTap(P, i, type) {
   const o = P.recs[i], u = __pkRun(P), G = $game, part = __orPart(P); if ((G.mode === "vs" ? !part : u < .3) || !o || !__pkCan()) return false;
-  const wait = part ? __orWait(P, __hitchTime(P, i, type)) : null, late = part ? wait - __pk.set * part : 0;   // with his feet half set he winds up longer, and aims that much farther ahead
+  const full = part ? __hitchTime(P, i, type) : 0, wait = part ? __orWait(P, full) : null, late = part ? wait - __pk.set * part : 0;   // with his feet half set he winds up longer, and aims that much farther ahead
   const q = P.qb.p, fast = type === "bullet", aim = $route(o, G.t + .8), al = Math.hypot(aim[0] - q[0], aim[1] - q[1]) || 1, most = __sl.max * __pkWeak(P, [(aim[0] - q[0]) / al, (aim[1] - q[1]) / al]);
   let f = .8 + late, fly, to;
   for (let n = 0; n < 6; n++) {
@@ -344,7 +344,7 @@ function __pkTap(P, i, type) {
     f = fly.f + late;
   }
   const l = Math.hypot(to[0] - q[0], to[1] - q[1]) || 1;
-  G.aim = null; __slSettle(P, [(to[0] - q[0]) / l, (to[1] - q[1]) / l], fly, type, 0, wait); if (i === "R") P.slWait.back = i; return true;
+  G.aim = null; __slSettle(P, [(to[0] - q[0]) / l, (to[1] - q[1]) / l], fly, type, 0, wait, Math.min(1, full / __hitchCfg[type === "lob" ? "lob" : "bullet"])); if (i === "R") P.slWait.back = i; return true;
 }
 
 // ---- keys
