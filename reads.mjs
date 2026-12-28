@@ -7,6 +7,7 @@ export const reads = {
   miss: [1.2, .72],              // a usual player's small misses, in yards: too long or short, to the side
   luck: 10,                      // how many different lucks a throw is asked with in the first look
   tops: 3,                       // moments per man that are looked at closely
+  rounds: [[6, 4, 3], [6, 4, 4], [8, 3, 4], [8, 3, 5], [10, 2, 5]],   // then the best few men again: throws, men, runs after the catch
   near: .3,                      // two men this close in points are both right
   most: 3,                       // never more right men than this
   sure: .5,                      // a man named besides the best one is caught at least this often
@@ -199,18 +200,21 @@ function* __rrWork(W0, opt = {}) {
   // Nobody lets go at the perfect instant: a step early and a step late count too.
   const val = (i, b, n) => { let a = 0, w = 0; for (const d of [-1, 0, 1]) { const v = n + d < 0 ? null : one(i, b, n + d); if (v != null) { a += v * (d ? 1 : 2); w += d ? 1 : 2; } } return w && one(i, b, n) != null ? a / w : -99; };
   const tops = (i, k, seen) => { const l = []; for (const b of [0, 1]) for (let n = 0; n < cells.length; n++) { if (seen && !state.get(key(i, b, n))?.n) continue; const v = val(i, b, n); if (v > -99) l.push({ i, b, n, v }); } l.sort((a, z) => z.v - a.v); const o = []; for (const x of l) if (o.length < k && !o.some((y) => y.b === x.b && Math.abs(y.n - x.n) < 2)) o.push(x); return o; };
-  const near = function* (x, K, runs) { yield* look(x.i, x.b, x.n, K, runs); yield* look(x.i, x.b, x.n - 1, K >> 1, runs >> 1); yield* look(x.i, x.b, x.n + 1, K >> 1, runs >> 1); shift(x.i, x.b); };
+  const near = function* (x, K, runs) { if (opt.j?.hurry) { K = 3; runs = 1; } else if (P0.g <= 12) runs *= 2; yield* look(x.i, x.b, x.n, K, runs); yield* look(x.i, x.b, x.n - 1, K >> 1, runs >> 1); yield* look(x.i, x.b, x.n + 1, K >> 1, runs >> 1); shift(x.i, x.b); };
   // The likely men first. Somebody who is far behind after one look does not need two more. In a hurry (the play is over and nobody should wait) the looks so far have to do.
+  // A screen lives from the blockers in front of him, which the first look does not see: he is looked at all the way through.
+  if (P0.con?.scr) for (const i of men) if ((i === "RB" ? "RB" : P0.recs[i].id) === P0.con.scr) { for (let n = 1; n < cells.length; n += 3) { const b = (E.get(key(i, 1, n)) ?? -9) > (E.get(key(i, 0, n)) ?? -9) ? 1 : 0; yield* look(i, b, n, 3, 2); shift(i, b); } }
   let lead = -9; men.sort((a, z) => (tops(z, 1)[0]?.v ?? -99) - (tops(a, 1)[0]?.v ?? -99));
-  for (const i of men) {
+  for (const [z, i] of men.entries()) {
+    if (z > 2 && opt.j?.hurry) break;
     let q = 0; for (const x of tops(i, c.tops)) { if (q++ && (opt.j?.hurry || (tops(i, 1)[0]?.v ?? -99) < lead - 1.2)) break; yield* near(x, 5, 2); }
     for (let z = 0; z < 3; z++) { const x = tops(i, 1)[0]; if (!x || state.get(key(i, x.b, x.n))?.n) break; yield* near(x, 5, 2); }
     lead = Math.max(lead, tops(i, 1, 1)[0]?.v ?? -9);
   }
   // hope: whoever has been looked at the least gets the benefit of the doubt when the next looks are handed out.
   const rank = (hope = 0) => men.map((i) => tops(i, 1, 1)[0]).filter(Boolean).map((x) => ({ ...x, u: x.v + hope / Math.sqrt(1 + runsAt(x.i, x.b, x.n).length) })).sort((a, z) => z.u - a.u);
-  for (const [K, k, z] of [[6, 3, 3], [6, 3, 4], [8, 3, 4], [10, 2, 5]]) for (const x of rank(.8).slice(0, k)) if (!opt.j?.hurry) yield* near(x, K * many | 0, z * many | 0);
-  // Written down for every man.
+  for (const [K, k, z] of c.rounds) for (const x of rank(.8).slice(0, k)) if (!opt.j?.hurry) yield* near(x, K * many | 0, z * many | 0);
+  // Written down for every man. Near the goal line one yard is everything, so more runs after the catch were played there.
   if (c.dbg) out.dbg = [...state].filter((x) => x[1]?.n).map(([k, S]) => [k, cells[+k.split('|')[2]].t.toFixed(2), +(S.p[0] / S.n).toFixed(2), S.n, S.at?.toFixed(2), full(...k.split('|').map((z) => (z === 'RB' ? z : +z)))?.toFixed(2), S.go.map((g) => [+g.more.toFixed(1), g.td]).join(' ')].join(' '));
   P = cells[0].W.P;
   for (const x of rank()) {
@@ -295,6 +299,8 @@ const __rrNth = ["", "1st", "2nd", "3rd", "4th", "5th"], __rrIn = (p) => p >= .9
 function __rrWho(Q, i) { return i === "RB" ? "the back" : $who(Q.recs[i].id, Q.lab); }
 // The right man, or men: "X or the slot".
 function __rrName(Q, max = 3) { const l = Q.rr.ids.slice(0, max).map((i) => __rrWho(Q, i)); return l.length > 2 ? `${l.slice(0, -1).join(", ")} or ${l.at(-1)}` : l.join(" or "); }
+// After a sack: the man who was there early, if there was one.
+function __rrHot(Q) { const m = Q.rr.men.find((x) => x.i === Q.rr.ids[0]); return m && Q.rr.ids.length === 1 && m.start < 1.3 && m.p >= __rrC.open ? __grCap(__rrWho(Q, m.i)) : ""; }
 const __rrLab = (k) => (k.id === "NB" ? "slot corner" : { CB: "corner", S: "safety", LB: "linebacker", DL: "lineman" }[k.lab] ?? "defender");
 // Where the nearest men really are when the ball comes down, in plain words.
 function __rrPlace(Q, see, p = 0) {
