@@ -214,8 +214,8 @@ function __tcOff(H, w, y, p) { const u = __tcYard(p, H.run), a = __tcList(__tcSp
 function __tcZone(H, at) {
   if (H.zone) return H.zone; const u = __tcYard(at, H.run)[0], z = [0, 0, 0]; let n = 0;
   for (const w of ["r", "m", "two", "three"]) {
-    if (w.length > 1 && !(H[w] && H.q[w])) continue; const p = w === "r" ? __tcOn(H, 9, at) : __tcOff(H, w, 9, at), end = __tcEnd(H, w), head = p[0] + (end === "up" ? 0 : (end === "back" ? -1 : 1) * Math.sign(Math.sin(__tcYaw(H, w, 9) * Math.PI / 180)) * 11 * u);
-    z[0] = Math.min(z[0], p[0], head); z[1] = Math.max(z[1], p[0], head); z[2] += p[1]; n++;
+    if (w.length > 1 && !(H[w] && H.q[w])) continue; const p = w === "r" ? __tcOn(H, 9, at) : __tcOff(H, w, 9, at), end = __tcEnd(H, w), way = (end === "up" ? 0 : end === "back" ? -1 : 1) * Math.sign(Math.sin(__tcYaw(H, w, 9) * Math.PI / 180)) * u, head = p[0] + 11 * way, feet = p[0] - 6 * way;
+    z[0] = Math.min(z[0], head, feet); z[1] = Math.max(z[1], head, feet); z[2] += p[1]; n++;
   }
   z[2] /= n; return H.zone = z;
 }
@@ -229,7 +229,8 @@ function __tcRoom(e, H, at, C) {
 }
 // While he does that he takes steps.
 function __tcAside(e, H, s, C) {
-  const m = H?.rooms?.get(e); if (!m || C > m.t + m.dt || s.v > 1.5 || !["ready", "stand", "shuffle", "pedal", "slide", "brake", "set"].includes(s.now?.p)) return null;
+  const m = H?.rooms?.get(e); if (!m || C > m.t + m.dt || C < m.on || !m.on && (s.v > 1.5 || !["ready", "stand", "shuffle", "pedal", "slide", "brake", "set"].includes(s.now?.p))) return null;
+  m.on ??= C;   // from then on, so the replay shows the same
   const go = { l: -90, r: 90, b: 0, f: 180 }[m.w], yaw = s.yaw ?? go; return { p: "slide", f: Math.floor((C - m.t) * 13) % 8, m: { d: ((Math.round(__bdDiff(go, yaw) / 45) * 45) + 360) % 360 }, face: yaw, quick: 500 };
 }
 const __tcSnap = (a) => ((Math.round(a / 22.5) * 22.5 % 360) + 360) % 360;
