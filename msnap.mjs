@@ -64,7 +64,7 @@ function __msLegal() {
   if (P.recs.filter((r) => r !== m.e && r.path[0][1] > -.55).length < 2) return no("line");   // seven on the line without him
   return { ok: 1, id: m.id, e: m.e, v, A };
 }
-function __msWhy(what, k) { return (k === "two" ? `Two moved at once. ${what} when set` : k === "up" ? `He is turning upfield. ${what} when set` : k === "line" ? `He starts on the line. ${what} when set` : k === "screen" ? `The screen is for him. ${what} when set` : k === "back" ? `${what} when the back is there` : `${what} in a moment`); }
+function __msWhy(what, k) { return (k === "two" ? `Two moved at once. ${what} when set` : k === "up" ? `He turns upfield. ${what} when set` : k === "line" ? `He is on the line. ${what} when set` : k === "screen" ? `Screen is for him. ${what} when set` : k === "back" ? `${what} when the back is there` : `${what} in a moment`); }
 
 // ---- the way he runs
 // Along the points with his own speed: as fast as his grip allows in the bend.
