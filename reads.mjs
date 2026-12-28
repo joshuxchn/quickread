@@ -21,6 +21,7 @@ export const reads = {
   hold: 1500,                    // milliseconds the whistle waits for the answer when it is not ready, so nothing freezes
   go: 40,                        // milliseconds the check of a play may still take when it is needed right now
   last: 120,                     // milliseconds it may still take in one go when the play is over and it is not done; after that only the likely men are looked at
+  stop: 250,                     // and never much longer than this on a very slow phone
   late: 150,                     // seconds left in the game from which the score counts
   weak: [.4, -.1],                // a play is only offered when its best man is caught this often and is worth this many points
 };
@@ -186,6 +187,7 @@ function* __rrWork(W0, opt = {}) {
         if (drag) { L = __rrLead(__mvRec(P, o).at, P.qb.p, t0 + w, b); const q = P.qb.p, l = D(L[0], q); if (L[2] > c.fit) { state.set(id, null); __rrAsk = null; __pkKeys.clear(); return null; } S.q = [q[0], q[1]]; S.dir = [(L[0][0] - q[0]) / l, (L[0][1] - q[1]) / l]; S.fly = L[1]; __rrAim(P, S.dir, S.fly, b); __slRelease(); }
         else if (!__hitchStart(__rrIx(P, i), b ? "bullet" : "lob", true)) { P.hitchGo = 1; __mvPass(__rrIx(P, i), b ? "bullet" : "lob", true); P.hitchGo = 0; }
         const x = P.slWait ? P.slWait.at - G.t : 0; for (let s = 0; !a.o && G.phase === "live" && s < 150; s++) { if (!drag && P.slWait) S.run ??= { ...P.slWait }; $step(); } __pkKeys.clear();   // S.run: a key pressed on the run. The ball is weaker and flies less straight, like a pulled one
+        if (a.o && G.phase !== "live") { G.phase = "live"; G.ev = null; }   // the ball left in the very moment they got to him
         if (!a.o) { state.set(id, G.phase === "live" ? null : (S.sack = 1, S)); __rrAsk = null; return S.sack ? S : null; }
         S.o = a.o; if (!drag || Math.abs(x - w) < .02) break; w = x; state.set("w" + i + b, w);
       }
@@ -227,11 +229,12 @@ function* __rrWork(W0, opt = {}) {
   // Nobody lets go at the perfect instant: a step early and a step late count too.
   const val = (i, b, n) => { let a = 0, w = 0; for (const d of [-1, 0, 1]) { const v = n + d < 0 ? null : one(i, b, n + d); if (v != null) { a += v * (d ? 1 : 2); w += d ? 1 : 2; } } return w && one(i, b, n) != null ? a / w : -99; };
   const tops = (i, k, seen) => { const l = []; for (const b of [0, 1]) for (let n = 0; n < cells.length; n++) { if (seen && !state.get(key(i, b, n))?.n) continue; const v = val(i, b, n); if (v > -99) l.push({ i, b, n, v }); } l.sort((a, z) => z.v - a.v); const o = []; for (const x of l) if (o.length < k && !o.some((y) => y.b === x.b && Math.abs(y.n - x.n) < 2)) o.push(x); return o; };
-  const near = function* (x, K, runs) { if (opt.j?.hurry) { K = 3; runs = 1; } else if (P0.g <= 12) runs *= 2; yield* look(x.i, x.b, x.n, K, runs); yield* look(x.i, x.b, x.n - 1, K >> 1, runs >> 1); yield* look(x.i, x.b, x.n + 1, K >> 1, runs >> 1); shift(x.i, x.b); };
+  const late = () => opt.j?.stop && performance.now() > opt.j.stop && [...state.values()].some((S) => S?.n && S.go?.length);   // a very slow phone: what has been seen so far has to do
+  const near = function* (x, K, runs) { if (late()) return; if (opt.j?.hurry) { K = 3; runs = 1; } else if (P0.g <= 12) runs *= 2; yield* look(x.i, x.b, x.n, K, runs); if (late()) return shift(x.i, x.b); yield* look(x.i, x.b, x.n - 1, K >> 1, runs >> 1); yield* look(x.i, x.b, x.n + 1, K >> 1, runs >> 1); shift(x.i, x.b); };
   // The likely men first. Somebody who is far behind after one look does not need two more. In a hurry (the play is over and nobody should wait) the looks so far have to do.
   // A screen lives from the blockers in front of him, which the first look does not see: he is looked at all the way through.
   // The back is caught behind the line with grass in front of him: how far he gets cannot be guessed either.
-  for (const i of men) if ((i === "RB" ? "RB" : P0.recs[i].id) === P0.con?.scr || i === "RB" && !opt.j?.hurry) { for (let n = i === "RB" ? 0 : 1; n < cells.length; n += 3) { const b = (E.get(key(i, 1, n)) ?? -9) > (E.get(key(i, 0, n)) ?? -9) ? 1 : 0; yield* look(i, b, n, 3, 2); shift(i, b); } }
+  for (const i of men) if ((i === "RB" ? "RB" : P0.recs[i].id) === P0.con?.scr || i === "RB" && !opt.j?.hurry) { for (let n = i === "RB" ? 0 : 1; n < cells.length && !late(); n += 3) { const b = (E.get(key(i, 1, n)) ?? -9) > (E.get(key(i, 0, n)) ?? -9) ? 1 : 0; yield* look(i, b, n, 3, 2); shift(i, b); } }
   let lead = -9; men.sort((a, z) => (tops(z, 1)[0]?.v ?? -99) - (tops(a, 1)[0]?.v ?? -99));
   for (const [z, i] of men.entries()) {
     if (z > 2 && opt.j?.hurry) break;
@@ -335,7 +338,7 @@ function __rrDid(P, e, a) {
 function __rrView(P = $game.P) {
   if (!P || P.rr0 || P.rrv) return P?.rrv ?? P; const G = $game;
   if (!["after", "dead", "replay"].includes(G.phase) || !G.ev || G.ev.run || !__rrMine()) return P;
-  const w = __rrWant(P); if (w && !w.done) { __rrRun(w, __rrC.last); if (!w.done) w.hurry = 1; } const j = __rrRun(w, 1e9), a = j?.done && !j.err && j.val; if (!a?.men?.length) return P;
+  const w = __rrWant(P); if (w && !w.done) { __rrRun(w, __rrC.last); if (!w.done) { w.hurry = 1; w.stop = performance.now() + __rrC.stop; } } const j = __rrRun(w, 1e9), a = j?.done && !j.err && j.val; if (!a?.men?.length) return P;
   const did = __rrDid(P, G.ev, a), right = [a.best, ...a.also], T = a.men[0];
   // He looked a defender off, or moved, and made a throw as good as the best one: that was right too.
   if (did && did.p >= __rrC.open && !right.includes(did.i) && did.v >= T.v - __rrC.near) right.push(did.i);
