@@ -71,65 +71,113 @@ export function bodies(sp, more = []) {
   };
   const put = (b, t) => { for (const k in t) b[k] = Array.isArray(t[k]) ? t[k].slice() : t[k]; return b; };
   const near = (a) => ((a % 360) + 540) % 360 - 180;
-  // Throwing on the move, step by step: gather, load, whip, release, land, look. Drawn big on purpose: at this size only the outline tells you what he is doing.
-  // Feet are measured along `ax`: the way he runs (R, L), or the way he throws (the others), turned a little so a step never points straight at the camera.
-  // go: lean along the run (R, L), toward the throw (B, F, S) or away from the man in his face (J). way: how much his hips follow the run.
+  // Throwing on the move, step by step: gather, load, whip, release, hang, land, stagger, look. Far bigger than life on purpose: at this size only the outline tells you what he is doing.
+  // Feet are measured along `ax`: the way he runs (R, U, L, K), or the way he throws (the others), turned a little so a step never points straight at the camera.
+  // go: lean along the run, or toward the throw (B, F, A, O), or away from the man in his face (J). way: how much his hips follow the run. long: how far his spine stretches, far and leg: his right arm and his legs.
+  // A table left out of a step means the same as the step before.
   const OTR = {
-    // Rolling right: shoulders come round, off the right foot, ball goes at the top of the hop, lands on the left.
+    // Rolling right, sidearm sling: banks into the run like a motorbike, off the right foot, both feet off the grass, arm low and wide, lands on the left and runs on.
     R: [
-      { z: 4.5, up: 0, go: 12, lean: 0, way: 1, sh: 80, L: [1.8, -1.5, 0], R: [-2, 1.5, .8], la: [3, 1.4, -.4], ra: [2.2, 0, -.2], ball: "r" },
-      { z: 4.3, up: 0, go: -12, lean: 0, way: 1, sh: 98, L: [4.4, -1.6, 2.4], R: [-1.6, 1.6, 0], la: [5.6, -1.4, 1.6], ra: [-1.8, 3.2, 1.8], ball: "r" },
-      { z: 6, up: 4, go: -16, lean: 0, way: 1, sh: 50, L: [4.8, -1.6, 2.4], R: [-4.4, 1.6, 2.4], la: [4.4, -2.8, .2], ra: [-2.4, 4.2, 3.8], ball: "r" },
-      { z: 6.2, up: 5, go: -16, lean: 8, way: 1, sh: 6, L: [4.6, -1.7, 1.8], R: [-5.4, 1.6, 3.6], la: [.4, -3.6, -2], ra: [2.4, 3.2, 6] },
-      { z: 4.2, up: 0, go: 20, lean: 14, way: 1, sh: -30, L: [3.4, -1.8, 0], R: [-4.8, 1.6, 3], la: [-1.8, -2.4, -2.6], ra: [4.8, -3.6, -1.6] },
-      { z: 5.8, up: 0, go: 8, lean: 2, way: .8, sh: -18, L: [.4, -2, 0], R: [-.6, 2, 0], la: [.6, -.8, -4.2], ra: [2.8, -3, -3.6] },
+      { z: 4.6, up: 0, go: 14, way: 1, sh: 82, long: .95, leg: 1, far: 1, L: [2.2, -1.5, 0], R: [-2.4, 1.5, .8], la: [3.6, .4, .2], ra: [.6, 1.6, .2], ball: "r" },
+      { z: 4, up: 0, go: 6, way: 1, sh: 100, long: .9, leg: 1.05, far: 1.05, L: [5, -1.6, 3], R: [-2.2, 1.6, 0], la: [6, -1.4, 1.4], ra: [-3.2, 4.4, -.4], ball: "r" },
+      { z: 5.6, up: 2.6, go: 22, way: 1, sh: 52, long: 1.08, leg: 1.15, far: 1.25, L: [5.4, -1.6, 2.6], R: [-5.6, 1.6, 2], la: [3.6, -4.2, .8], ra: [-3, 7, -.4], ball: "r" },
+      { z: 6, up: 4.4, go: 31, way: 1, sh: 2, long: 1.16, leg: 1.25, far: 1.45, L: [5.6, -1.8, 2], R: [-7, 1.8, 4.4], la: [-1.2, -5, 1], ra: [2, 8.6, .6] },
+      { z: 5.8, up: 5, go: 34, way: 1, sh: -22, long: 1.12, leg: 1.2, far: 1.4, L: [5.4, -1.8, 1.8], R: [-6.8, 1.8, 5], la: [-2.6, -4.6, 1.4], ra: [5, 6, -.8] },
+      { z: 3.6, up: 0, go: 34, way: 1, sh: -62, long: 1, leg: 1.05, far: 1.1, L: [4.6, -1.8, 0], R: [-5.4, 1.6, 4], la: [-2.8, -3.6, 0], ra: [4.6, -5, -2.4] },
+      { z: 5.2, up: 0, go: 24, way: 1, sh: -44, long: 1, leg: 1, far: 1, L: [-2.4, -1.8, .6], R: [4, 1.8, 1.4], la: [-1.4, -3.6, -1.4], ra: [3.6, -4, -2.4] },
+      { z: 5.9, up: 0, go: 5, way: .8, sh: -18, long: 1, leg: 1, far: 1, L: [.4, -2, 0], R: [-.6, 2, 0], la: [.6, -.8, -4.2], ra: [2.8, -3, -3.6] },
     ],
-    // Rolling left: brakes on the left foot, low and wide, hips flip open, arm flat and across his body, back leg swings round after it and he falls away.
+    // Rolling right, high ball: leaps and leans back against the run, arm straight up, legs run on under him.
+    U: [
+      { z: 4.6, up: 0, go: 10, way: 1, sh: 84, long: .95, leg: 1, far: 1, L: [2.2, -1.5, 0], R: [-2.4, 1.5, .8], la: [3.6, .6, .4], ra: [.8, 1.4, .4], ball: "r" },
+      { z: 4, up: 0, go: -14, way: 1, sh: 100, long: .9, leg: 1.05, far: 1.05, L: [4.8, -1.6, 3.4], R: [-1.4, 1.6, 0], la: [5.8, -1.4, 3], ra: [-2.6, 3.6, .8], ball: "r" },
+      { z: 6, up: 3, go: -24, way: 1, sh: 52, long: 1.08, leg: 1.15, far: 1.15, L: [6, -1.6, 4], R: [-3.4, 1.6, 1.4], la: [4.6, -3, 1.4], ra: [-3, 4, 4.4], ball: "r" },
+      { z: 6.4, up: 5.6, go: -30, way: 1, sh: 4, long: 1.15, leg: 1.2, far: 1.3, L: [6.6, -1.8, 4.2], R: [-4.4, 1.8, 2], la: [.4, -5.4, .4], ra: [1, 2.6, 7.8] },
+      { z: 6.4, up: 6.6, go: -26, way: 1, sh: -16, long: 1.12, leg: 1.2, far: 1.25, L: [6.2, -1.8, 3], R: [-5.4, 1.8, 3], la: [-1.4, -5, .8], ra: [4, 1, 6.6] },
+      { z: 3.8, up: 0, go: 12, way: 1, sh: -40, long: 1, leg: 1.05, far: 1.1, L: [4.4, -1.8, 0], R: [-5, 1.6, 3.4], la: [-2.4, -4.2, -.4], ra: [5.4, -2, .6] },
+      { z: 5.4, up: 0, go: 20, way: 1, sh: -34, long: 1, leg: 1, far: 1, L: [-2.4, -1.8, .6], R: [4, 1.8, 1.4], la: [-1.4, -3.2, -1.6], ra: [3.8, -3, -2] },
+      { z: 5.9, up: 0, go: 5, way: .8, sh: -18, long: 1, leg: 1, far: 1, L: [.4, -2, 0], R: [-.6, 2, 0], la: [.6, -.8, -4.2], ra: [2.8, -3, -3.6] },
+    ],
+    // Rolling left, the split leap: off the left foot, legs wide apart in the air, arm high over the top, falling away left. Hips open late. The right leg swings round as he lands.
     L: [
-      { z: 4.8, up: 0, go: 12, lean: 0, way: .8, sh: 40, L: [2.6, -1.6, 1], R: [-2.4, 1.5, 0], la: [3.2, 1.8, -.6], ra: [2, .6, -.2], ball: "r" },
-      { z: 3.7, up: 0, go: -18, lean: 0, way: .6, sh: 66, L: [5.6, -1.6, 0], R: [-3.6, 1.6, .6], la: [4.8, -1.8, .8], ra: [-.8, 4.6, .6], ball: "r" },
-      { z: 4, up: 0, go: 2, lean: 4, way: .3, sh: 34, L: [5.6, -1.6, 0], R: [-4.2, 1.8, .6], la: [2.6, -3, -1], ra: [-1.8, 5.4, 1], ball: "r" },
-      { z: 4.5, up: 0, go: 26, lean: 8, way: .1, sh: -8, L: [5.6, -1.6, 0], R: [-4.6, 1.6, 2.4], la: [-1.4, -3, -2], ra: [2.4, 5.8, .8] },
-      { z: 4.4, up: 0, go: 30, lean: 12, way: .1, sh: -66, L: [5.6, -1.6, 0], R: [2.4, -3, 3], la: [-2.6, -2.4, -2.2], ra: [4.6, -4.2, -1.6] },
-      { z: 5.8, up: 0, go: 8, lean: 2, way: .6, sh: -30, L: [.4, -2, 0], R: [-.6, 2, 0], la: [-.2, -1, -4.2], ra: [2.4, -4, -3.8] },
+      { z: 4.6, up: 0, go: 12, way: 1, sh: 70, long: .95, leg: 1, far: 1, L: [2.6, -1.6, 1], R: [-2.4, 1.5, 0], la: [3.8, 1, .4], ra: [.8, 1.6, .4], ball: "r" },
+      { z: 3.7, up: 0, go: -12, way: .9, sh: 92, long: .9, leg: 1.05, far: 1.05, L: [3.6, -1.6, 0], R: [-4.8, 1.6, 1.4], la: [5.6, -1.8, 1.8], ra: [-2.6, 4, 1.2], ball: "r" },
+      { z: 5.8, up: 3.2, go: 14, way: .7, sh: 58, long: 1.08, leg: 1.2, far: 1.15, L: [5.8, -1.6, 1.4], R: [-6, 1.6, 2.8], la: [3.4, -4.4, .6], ra: [-3, 4.8, 4], ball: "r" },
+      { z: 6, up: 6, go: 25, way: .35, sh: 6, long: 1.16, leg: 1.3, far: 1.4, L: [7, -1.8, 3.2], R: [-7, 1.8, 3.2], la: [-.6, -6.2, .2], ra: [.8, 4, 8] },
+      { z: 6, up: 7.4, go: 33, way: .15, sh: -26, long: 1.14, leg: 1.3, far: 1.3, L: [7.2, -1.8, 3.6], R: [-7.2, 1.8, 3.8], la: [-1.6, -6, 1.4], ra: [5.4, .6, 5] },
+      { z: 3.6, up: 0, go: 40, way: .1, sh: -62, long: 1, leg: 1.05, far: 1.15, L: [4.8, -1.8, 0], R: [1, -3.6, 3.6], la: [-1, -5, -2.6], ra: [5.4, -4.6, -1] },
+      { z: 4.9, up: 0, go: 28, way: .6, sh: -52, long: 1, leg: 1, far: 1, L: [-2.4, -1.8, .6], R: [4, 1.8, 1.4], la: [-1, -4.2, -1.6], ra: [4, -4.2, -2] },
+      { z: 5.9, up: 0, go: 6, way: .6, sh: -26, long: 1, leg: 1, far: 1, L: [.4, -2, 0], R: [-.6, 2, 0], la: [-.2, -1, -4.2], ra: [2.4, -4, -3.8] },
     ],
-    // Drifting back: never steps into it. Weight on the right foot, front foot kicked up, chest falling away, ball up over the rush. Then one hop back.
+    // Rolling left, low bullet across his body: a long lunge on the left foot, he stays down, arm flat and as wide as it goes, then all the way round to his other side.
+    K: [
+      { z: 4.6, up: 0, go: 12, way: .9, sh: 60, long: .95, leg: 1, far: 1, L: [2.6, -1.6, 1], R: [-2.4, 1.5, 0], la: [3.8, 1, 0], ra: [.8, 1.6, .2], ball: "r" },
+      { z: 3.4, up: 0, go: -20, way: .7, sh: 84, long: .92, leg: 1.1, far: 1.1, L: [6.4, -1.6, 0], R: [-3.8, 1.6, .6], la: [5.8, -1.6, 1], ra: [-2, 5.6, .2], ball: "r" },
+      { z: 3.3, up: 0, go: 0, way: .3, sh: 40, long: 1.05, leg: 1.2, far: 1.3, L: [6.6, -1.6, 0], R: [-5.6, 1.8, .6], la: [3, -4.4, 0], ra: [-2.4, 7.4, .6], ball: "r" },
+      { z: 3.4, up: 0, go: 17, way: .1, sh: -4, long: 1.12, leg: 1.3, far: 1.5, L: [6.8, -1.6, 0], R: [-7.2, 1.6, 2.4], la: [-1.8, -5, .6], ra: [2.6, 8.8, .4] },
+      { z: 3.6, up: 0, go: 28, way: 0, sh: -36, long: 1.1, leg: 1.2, far: 1.4, L: [6.4, -1.6, 0], R: [-5, 1.6, 4.4], la: [-3, -4.6, 1], ra: [5.6, 5, -.6] },
+      { z: 3.8, up: 0, go: 36, way: 0, sh: -84, long: 1.05, leg: 1.05, far: 1.15, L: [4.8, -1.6, 0], R: [3.6, -3.4, 3.6], la: [-3.6, -3, 0], ra: [4.4, -5.6, -1.4] },
+      { z: 5, up: 0, go: 28, way: .6, sh: -56, long: 1, leg: 1, far: 1, L: [-2.4, -1.8, .6], R: [4, 1.8, 1.4], la: [-1.4, -4, -1], ra: [4, -4.4, -2] },
+      { z: 5.9, up: 0, go: 6, way: .6, sh: -28, long: 1, leg: 1, far: 1, L: [.4, -2, 0], R: [-.6, 2, 0], la: [-.2, -1, -4.2], ra: [2.4, -4, -3.8] },
+    ],
+    // Fading back: everything goes the wrong way. Front leg kicked up, chest falling back, arm straight up over the rush, comes down on the back foot and hops.
     B: [
-      { z: 4.8, up: 0, go: -8, lean: 0, way: 0, sh: 78, L: [2.4, -1.6, .6], R: [-4, 1.6, 0], la: [3, 1.4, 0], ra: [2, .2, .2], ball: "r" },
-      { z: 4.4, up: 0, go: -16, lean: 0, way: 0, sh: 92, L: [3.6, -1.6, 1.8], R: [-4, 1.6, 0], la: [5, -1.6, 2], ra: [-1.2, 3, 1.8], ball: "r" },
-      { z: 5.4, up: 0, go: -24, lean: 0, way: 0, sh: 46, L: [5, -1.6, 3], R: [-4, 1.6, 0], la: [3.4, -3, .4], ra: [-2.2, 3.6, 4], ball: "r" },
-      { z: 6, up: .8, go: -30, lean: 0, way: 0, sh: 4, L: [5.6, -1.6, 4], R: [-4, 1.6, 0], la: [0, -3.6, -1.6], ra: [1.4, 2.6, 6.2] },
-      { z: 5, up: 1.2, go: -18, lean: 0, way: 0, sh: -16, L: [3.4, -1.8, 2.6], R: [-2.4, 1.8, .3], la: [-1, -3, -1.6], ra: [4, -.8, 2] },
-      { z: 5.8, up: 0, go: -3, lean: 0, way: 0, sh: -10, L: [1.2, -2, 0], R: [-1, 2, 0], la: [.2, -1, -4.4], ra: [2.6, -1.6, -3.4] },
+      { z: 4.8, up: 0, go: -10, way: 0, sh: 82, long: .95, leg: 1, far: 1, L: [2.4, -1.6, .6], R: [-3.4, 1.6, 0], la: [3.6, .6, .8], ra: [.8, 1.4, .6], ball: "r" },
+      { z: 4.4, up: 0, go: -20, way: 0, sh: 96, long: .95, leg: 1.05, far: 1.05, L: [4.2, -1.6, 2.4], R: [-3.6, 1.6, 0], la: [5.6, -1.6, 3], ra: [-2, 3.4, 1], ball: "r" },
+      { z: 5.4, up: .8, go: -32, way: 0, sh: 50, long: 1.05, leg: 1.2, far: 1.15, L: [6.4, -1.6, 4.4], R: [-3, 1.6, .2], la: [4, -3.8, 1.6], ra: [-2.4, 4, 4.4], ball: "r" },
+      { z: 5.8, up: 2.6, go: -40, way: 0, sh: 6, long: 1.14, leg: 1.3, far: 1.3, L: [7, -1.6, 5.8], R: [-2.6, 1.6, .4], la: [.2, -5.6, 1.4], ra: [.8, 2.2, 8] },
+      { z: 5.6, up: 3.4, go: -44, way: 0, sh: -8, long: 1.12, leg: 1.25, far: 1.25, L: [6.6, -1.8, 5.4], R: [-3, 1.8, .6], la: [-1.4, -5.4, 2], ra: [2.6, 1.4, 7] },
+      { z: 3.9, up: 0, go: -34, way: 0, sh: -18, long: 1, leg: 1.1, far: 1.1, L: [4.8, -1.8, 3.6], R: [-3.4, 1.8, 0], la: [-1, -5, 1.4], ra: [3.8, 2, 3.6] },
+      { z: 5.2, up: 0, go: -18, way: 0, sh: -14, long: 1, leg: 1, far: 1, L: [2.6, -2, 1.2], R: [-2.4, 2, 0], la: [-.4, -4.2, -.8], ra: [2.4, 3.6, -.4] },
+      { z: 5.9, up: 0, go: -4, way: 0, sh: -10, long: 1, leg: 1, far: 1, L: [1.2, -2, 0], R: [-1, 2, 0], la: [.2, -1, -4.4], ra: [2.6, -1.6, -3.4] },
     ],
-    // Climbing: one long step, chest over the front knee, back foot off the grass behind him, walks after the ball.
+    // Climbing: one huge step, chest way out over the front knee, back leg flying up behind him, then he runs on after the ball.
     F: [
-      { z: 6, up: 0, go: 6, lean: 0, way: 0, sh: 84, L: [.8, -1.5, .8], R: [-.6, 1.5, 0], la: [3, 1.4, 0], ra: [2, .4, .4], ball: "r" },
-      { z: 5.2, up: 0, go: -8, lean: 0, way: 0, sh: 92, L: [4.4, -1.6, 1.6], R: [-2.4, 1.6, 0], la: [5.4, -1.6, 1.4], ra: [-1.8, 3, 2.2], ball: "r" },
-      { z: 4, up: 0, go: 6, lean: 0, way: 0, sh: 44, L: [6, -1.8, 0], R: [-4.4, 1.6, .6], la: [3, -3, -.6], ra: [-2.6, 3.8, 3.4], ball: "r" },
-      { z: 4.2, up: 0, go: 26, lean: 0, way: 0, sh: 0, L: [6, -1.8, 0], R: [-5.4, 1.6, 2], la: [-.4, -3, -2.4], ra: [3.4, 2.6, 5.2] },
-      { z: 4.4, up: 0, go: 38, lean: 0, way: 0, sh: -32, L: [6, -1.8, 0], R: [-4.6, 1.6, 3.8], la: [-2, -2.4, -2], ra: [5, -3, -1.8] },
-      { z: 5.8, up: 0, go: 10, lean: 0, way: 0, sh: -18, L: [.6, -2, 0], R: [-.6, 2, 0], la: [.2, -.8, -4.4], ra: [2.8, -3, -3.6] },
+      { z: 5.6, up: 0, go: 8, way: 0, sh: 86, long: 1, leg: 1, far: 1, L: [1.4, -1.5, .8], R: [-1.4, 1.5, 0], la: [3.6, .8, .4], ra: [.6, 1.4, .6], ball: "r" },
+      { z: 5.6, up: 0, go: -14, way: 0, sh: 98, long: 1, leg: 1.1, far: 1.1, L: [5, -1.6, 4], R: [-1.4, 1.6, 0], la: [6, -1.6, 2.4], ra: [-3, 3.6, 1.6], ball: "r" },
+      { z: 4, up: 0, go: 12, way: 0, sh: 48, long: 1.05, leg: 1.2, far: 1.15, L: [7, -1.8, 0], R: [-5, 1.6, 1], la: [3.6, -4, .4], ra: [-3.4, 4.6, 3.4], ball: "r" },
+      { z: 3.6, up: 0, go: 34, way: 0, sh: 0, long: 1.14, leg: 1.3, far: 1.35, L: [7.2, -1.8, 0], R: [-7, 1.6, 2.4], la: [-1, -4.6, -.4], ra: [4, 3, 6] },
+      { z: 3.8, up: 0, go: 44, way: 0, sh: -40, long: 1.12, leg: 1.25, far: 1.3, L: [6.8, -1.8, 0], R: [-6, 1.6, 5.4], la: [-3, -3.6, .6], ra: [6.6, -2.6, -1.6] },
+      { z: 4, up: 0, go: 42, way: 0, sh: -52, long: 1.05, leg: 1.1, far: 1.1, L: [4.4, -1.8, 0], R: [-3.4, 1.6, 4.4], la: [-2.6, -3.2, -.6], ra: [4.6, -4.4, -2.8] },
+      { z: 5.2, up: 0, go: 26, way: 0, sh: -34, long: 1, leg: 1, far: 1, L: [-2.4, -1.8, .6], R: [4, 1.8, 1.4], la: [-1, -3, -2], ra: [3.6, -3.6, -2.6] },
+      { z: 5.9, up: 0, go: 6, way: 0, sh: -18, long: 1, leg: 1, far: 1, L: [.6, -2, 0], R: [-.6, 2, 0], la: [.2, -.8, -4.4], ra: [2.8, -3, -3.6] },
     ],
-    // Pulled up in time: both feet stamp down wide, he sinks, then a full step into it. Nothing leaves the grass but the back heel.
-    S: [
-      { z: 4.2, up: 0, go: -6, lean: 0, way: 0, sh: 88, L: [2.6, -1.6, 0], R: [-3, 1.6, 0], la: [3.2, 1.4, -.4], ra: [2.4, 0, -.2], ball: "r" },
-      { z: 4.6, up: 0, go: -10, lean: 0, way: 0, sh: 96, L: [3.4, -1.6, 1.2], R: [-3, 1.6, 0], la: [5.2, -1.4, 1], ra: [-1.4, 2.8, 1.8], ball: "r" },
-      { z: 4.5, up: 0, go: 2, lean: 0, way: 0, sh: 44, L: [5.2, -1.8, 0], R: [-3.6, 1.6, .4], la: [3, -2.6, -.6], ra: [-2.4, 3.4, 3.4], ball: "r" },
-      { z: 4.8, up: 0, go: 16, lean: 0, way: 0, sh: 0, L: [5.2, -1.8, 0], R: [-4.4, 1.6, 1.4], la: [0, -2.4, -2.8], ra: [2.8, 2.8, 5.2] },
-      { z: 4.9, up: 0, go: 26, lean: 0, way: 0, sh: -28, L: [5.2, -1.8, 0], R: [-2.4, 1.6, 2.6], la: [-1.4, -1.8, -3], ra: [4.8, -3.2, -1.4] },
-      { z: 5.8, up: 0, go: 8, lean: 0, way: 0, sh: -20, L: [.6, -2, 0], R: [-.6, 2, 0], la: [-.2, -.8, -4.8], ra: [2.6, -3.8, -4] },
+    // Jump throw, men in front of him: down deep, straight up with both heels tucked behind, over the top, lands on both feet, wide.
+    A: [
+      { z: 4.6, up: 0, go: 6, way: 0, sh: 88, long: .92, leg: 1, far: 1, L: [1.4, -2.6, 0], R: [-1.4, 2.6, 0], la: [3, 1, .2], ra: [1, 1.4, .4], ball: "r" },
+      { z: 3.2, up: 0, go: 12, way: 0, sh: 92, long: .86, leg: 1, far: 1.05, L: [1.4, -3, 0], R: [-1.4, 3, 0], la: [4.2, -.4, .2], ra: [-1.2, 3.2, .8], ball: "r" },
+      { z: 6.4, up: 4.4, go: 0, way: 0, sh: 54, long: 1.12, leg: 1.1, far: 1.15, L: [-.8, -2.4, 0], R: [-1.2, 2.4, .4], la: [3.6, -2.4, 2.4], ra: [-2.4, 3.6, 4.6], ball: "r" },
+      { z: 6.6, up: 7.2, go: 2, way: 0, sh: 6, long: 1.18, leg: 1.1, far: 1.35, L: [-3.4, -2.6, 3.4], R: [-4, 2.4, 4], la: [1.8, -2.2, -2], ra: [2.2, 2, 8] },
+      { z: 6.4, up: 8.2, go: 10, way: 0, sh: -22, long: 1.12, leg: 1.1, far: 1.25, L: [-3.8, -2.6, 4], R: [-4.4, 2.4, 4.4], la: [.4, -3.6, -1.4], ra: [5.6, .6, 4] },
+      { z: 3.4, up: 0, go: 22, way: 0, sh: -30, long: .92, leg: 1, far: 1.05, L: [1, -4, 0], R: [-1, 4, 0], la: [-1, -5, -.6], ra: [3.8, 3.4, -1.8] },
+      { z: 4.8, up: 0, go: 14, way: 0, sh: -24, long: 1, leg: 1, far: 1, L: [1.6, -2.8, .8], R: [-1, 2.8, 0], la: [-.4, -4, -1.6], ra: [3.2, -1, -2.8] },
+      { z: 5.9, up: 0, go: 4, way: 0, sh: -14, long: 1, leg: 1, far: 1, L: [.4, -2.2, 0], R: [-.4, 2.2, 0], la: [.2, -.8, -4.6], ra: [2.4, -2, -4] },
     ],
-    // A man in his face: no room to step. Up off one foot, bent like a bow away from him, arm flat round the side.
+    // Off one foot, drifting back and right: stands on the right leg like a stork, front knee pulled high, floats it, then hops on the same foot.
+    O: [
+      { z: 5.4, up: 0, go: -6, way: 0, sh: 84, long: 1, leg: 1, far: 1, L: [2, -1.6, .8], R: [-.6, 1.6, 0], la: [3.4, .6, .8], ra: [1, 1.2, .6], ball: "r" },
+      { z: 5, up: 0, go: -10, way: 0, sh: 94, long: .95, leg: 1, far: 1.05, L: [3, -1.4, 3], R: [-.4, 1.6, 0], la: [5.4, -1.4, 3], ra: [-1.4, 3.2, 1.6], ball: "r" },
+      { z: 6.2, up: 0, go: -14, way: 0, sh: 50, long: 1.1, leg: 1.1, far: 1.15, L: [3.6, -1, 4.8], R: [0, 1.6, 0], la: [3.8, -4, 2], ra: [-2, 3.8, 5], ball: "r" },
+      { z: 6.8, up: 1, go: -16, way: 0, sh: 6, long: 1.16, leg: 1.1, far: 1.35, L: [3.6, -.8, 5.8], R: [.2, 1.6, 0], la: [0, -6, 2], ra: [1.4, 2.4, 8.2] },
+      { z: 6.6, up: 1.8, go: -18, way: 0, sh: -8, long: 1.12, leg: 1.1, far: 1.25, L: [3.8, -.8, 5.6], R: [.2, 1.6, 0], la: [-1, -6, 2.4], ra: [3, 1.6, 7] },
+      { z: 5.2, up: 0, go: -14, way: 0, sh: -14, long: 1, leg: 1, far: 1.1, L: [3.4, -1, 4.2], R: [0, 1.6, 0], la: [-1, -5.4, 1.4], ra: [4, 1.4, 3.4] },
+      { z: 5.8, up: .8, go: -8, way: 0, sh: -12, long: 1, leg: 1, far: 1, L: [2.6, -1.4, 2.6], R: [-.2, 1.6, 0], la: [-.4, -4.4, -.4], ra: [2.6, 2.6, -.8] },
+      { z: 6, up: 0, go: -2, way: 0, sh: -10, long: 1, leg: 1, far: 1, L: [.8, -2, 0], R: [-.6, 2, 0], la: [.2, -1, -4.4], ra: [2.6, -1.6, -3.4] },
+    ],
+    // A man in his face: no room, no step. Ball by the ear, bent like a bow away from him, short arm round the side, free leg kicked out, left forearm up against him.
     J: [
-      { z: 5, up: 0, go: 4, lean: 0, way: 0, sh: 84, L: [1, -1.8, 0], R: [-1, 1.8, 0], la: [2.6, 1.8, -.4], ra: [2, .2, .2], ball: "r" },
-      { z: 4.4, up: 0, go: 12, lean: 0, way: 0, sh: 84, L: [2, -1.6, 1.6], R: [-.6, 1.6, 0], la: [3, -1.6, -.4], ra: [-.8, 3.6, 1.6], ball: "r" },
-      { z: 6, up: 1.6, go: 24, lean: 0, way: 0, sh: 40, L: [3, -1.6, 3.2], R: [-1, 1.6, .2], la: [2, -2.6, -1.2], ra: [-1.8, 4.8, 1.8], ball: "r" },
-      { z: 6.2, up: 3, go: 32, lean: -4, way: 0, sh: 0, L: [3.4, -1.6, 3.8], R: [-1.6, 1.6, 1], la: [.2, -3.4, -1.4], ra: [2.4, 5.6, 1.6] },
-      { z: 4.2, up: 0, go: 20, lean: 6, way: 0, sh: -28, L: [1.8, -2, 0], R: [-1.6, 2, 0], la: [1.4, .6, -2.6], ra: [3.8, -2, -1.6] },
-      { z: 5.4, up: 0, go: 4, lean: 6, way: 0, sh: -16, L: [1, -2, 0], R: [-.8, 2, 0], la: [1.6, .4, -3.4], ra: [2.2, -1.4, -3.4] },
+      { z: 4.8, up: 0, go: 10, way: 0, sh: 80, long: 1, leg: 1, far: 1, L: [1, -2, 0], R: [-1, 2, 0], la: [2.6, .6, .6], ra: [.8, 1.6, 1], ball: "r" },
+      { z: 4.4, up: 0, go: 22, way: 0, sh: 70, long: 1, leg: 1.1, far: 1, L: [1.6, -2.4, 0], R: [-1, 2.6, 0], la: [2.6, -2, 1.2], ra: [-.4, 3, 1.8], ball: "r" },
+      { z: 4.8, up: .6, go: 34, way: 0, sh: 36, long: 1.1, leg: 1.2, far: 1.1, L: [1, -4.4, 1.6], R: [-1, 2, 0], la: [2.4, -3.2, 1.4], ra: [-.6, 5, 2.2], ball: "r" },
+      { z: 5, up: 1.4, go: 42, way: 0, sh: 2, long: 1.18, leg: 1.3, far: 1.2, L: [.6, -6.4, 3.4], R: [-1, 1.6, 0], la: [2.2, -3.8, 1.6], ra: [3, 5.8, 1.6] },
+      { z: 4.8, up: 1, go: 44, way: 0, sh: -16, long: 1.14, leg: 1.3, far: 1.1, L: [.6, -6.2, 3.8], R: [-1, 1.6, 0], la: [1.8, -4, 1.8], ra: [5, 2.8, -1.8] },
+      { z: 3.8, up: 0, go: 34, way: 0, sh: -24, long: 1, leg: 1.1, far: 1, L: [.8, -4, 1], R: [-1.2, 2.4, 0], la: [1.2, -3.4, .6], ra: [4.4, 1.4, -2.8] },
+      { z: 5, up: 0, go: 16, way: 0, sh: -18, long: 1, leg: 1, far: 1, L: [1, -2.4, 0], R: [-1, 2.4, .8], la: [1.6, -1.6, -1.6], ra: [3, 0, -3.4] },
+      { z: 5.8, up: 0, go: 4, way: 0, sh: -12, long: 1, leg: 1, far: 1, L: [1, -2, 0], R: [-.8, 2, 0], la: [1.6, .4, -3.4], ra: [2.2, -1.4, -3.4] },
     ],
   };
+  const OTR_SET = [1, 2, 5, 8, 9, 10, 11, 12];   // the same moments in the throw with his feet set
+  const rot = ([f, s, z], a) => { const c = Math.cos(a * RAD), q = Math.sin(a * RAD); return [f * c - s * q, f * q + s * c, z]; };   // from a frame turned by `a` into this one
   // Side-on is judged on the screen, so his chest never points straight away from us in a throw. g: where he throws (left is negative).
   // Before the ball goes his chest stays in profile. As it goes he opens to the side he throws to: left for left, right for right. Hands keep their place.
   function aside(b, g, open, much) {
@@ -191,36 +239,50 @@ export function bodies(sp, more = []) {
       POSE.set(b, 0, m); const one = (p) => { p = (p + 1) % 1; if (p < .6) return [lerp(1.6, -1.6, p / .6), 0]; const q = (p - .6) / .4; return [lerp(-1.6, 1.6, q * q * (3 - 2 * q)), 1 * Math.sin(Math.PI * q)]; };
       const a = (m.d - b.hip) * RAD, c = Math.cos(a), d = Math.sin(a), l = one(n / 8), r = one(n / 8 + .5); b.L = [b.L[0] + c * l[0], b.L[1] + d * l[0], l[1]]; b.R = [b.R[0] + c * r[0], b.R[1] + d * r[0], r[1]];
     },
-    // Running with it and aiming: he leans into the run, long steps, ball in both hands up at his back shoulder. m.d: the way he runs, from where he throws. m.up: arm already back.
+    // Running with it and aiming: he leans far into the run, long steps, ball already up behind his ear, left arm out toward the man. m.d: the way he runs, from where he throws. m.up: arm all the way back.
     onrun(b, n, m, yaw = 0) {
       const back = Math.abs(m.d) > 118, d = back ? near(m.d + 180) : m.d; stride(b, n / 8, back ? .3 : .75, { back, low: back ? .7 : .2, wide: back ? 1.9 : 1.5 }); b.gait = 0;
-      const go = back ? -10 : 17; b.hip = d; b.lean = go * Math.cos(d * RAD); b.tilt = go * Math.sin(d * RAD); b.sh = d > 40 ? Math.max(78, d) : back ? 74 : lerp(74, 34, clamp((20 - d) / 80, 0, 1));
-      b.la = m.up ? [4.4, -1.2, .8] : [3, 1.4, 0]; b.ra = m.up ? [-1, 2.8, 1.8] : [2, .4, .5]; b.ball = "r";
+      const go = back ? -14 : 21; b.hip = d; b.lean = go * Math.cos(d * RAD); b.tilt = go * Math.sin(d * RAD); b.sh = d > 40 ? Math.max(82, d) : back ? 80 : lerp(86, 60, clamp((20 - d) / 80, 0, 1)); b.spine = 1;
+      b.la = m.up ? [5.2, -1.4, 1.4] : [3.4, .8, .4]; b.ra = m.up ? [-1.4, 3, 2.2] : [.8, 1.6, 1]; b.ball = "r";
     },
-    // Pulling up after a run: both feet stamp down wide, he sinks and leans back against it, then comes up side-on, ready to throw. m.d: the way he was running.
+    // Pulling up after a run, as long as his feet are not set yet. n: 0 stamps down wide and leans back against it, 1 to 3 quick chops, each one closer under him, shoulders coming round to side-on, 4 up and still. m.d: the way he was running. m.up: aiming.
     stamp(b, n, m, yaw = 0) {
-      const ax = m.d * 78, hip = clamp(near(ax - yaw), -80, 80) * .7, t = (ax - yaw - hip) * RAD, C = Math.cos(t), Q = Math.sin(t), q = (ax - yaw) * RAD, w = n ? .6 : 1, go = [-20, -7][n];
-      b.z = [4, 5.1][n]; b.hip = hip; b.sh = 84; b.lean = 4 + go * Math.cos(q); b.tilt = go * Math.sin(q); b.la = [3.2, 1.4, -.2]; b.ra = [2, .6, .3]; b.ball = "r";
-      const a = [5 * w, 0], c = [-3.4 * w, 0]; for (const [k, [f], s, z] of [["L", m.d > 0 ? c : a, -1.6, 0], ["R", m.d > 0 ? a : c, 1.6, 0]]) b[k] = [f * C - s * Q, f * Q + s * C, z];
+      yaw = near(yaw); const ax = Math.abs(m.d) < 30 ? -40 : Math.abs(m.d) > 150 ? 130 : m.d, u = [0, .3, .55, .8, 1][n], wide = [1, .78, .55, .5, 1][n], q = (ax - yaw) * RAD, go = [-24, -15, -9, -4, 0][n], S = base(); put(S, THROW.set);
+      const lead = ax > 0 ? "R" : "L", a = rot([6 * wide, ax > 0 ? 1.4 : -1.4, 0], ax - yaw), c = rot([-4.6 * wide, ax > 0 ? -1.4 : 1.4, 0], ax - yaw), L = mix(lead === "L" ? a : c, rot(S.L, S.hip).map((v) => v * wide), u), R = mix(lead === "R" ? a : c, rot(S.R, S.hip).map((v) => v * wide), u);
+      const up = [null, lead === "R" ? L : R, lead === "R" ? R : L, lead === "R" ? L : R, null][n]; if (up) up[2] = 1.8;
+      b.z = [3.7, 4.6, 5, 5.3, 6.1][n]; b.hip = lerp(clamp(near(ax - yaw), -80, 80) * .7, S.hip, u); b.sh = lerp(clamp(near(ax - yaw), 30, 96), S.sh, Math.min(1, u * 1.3)); b.lean = 4 + go * Math.cos(q); b.tilt = go * Math.sin(q); b.spine = 1;
+      b.la = m.up ? [5.2, -1.4, 1.2] : [3.4, .8, 0]; b.ra = m.up ? [-1.2, 2.8, 1.8] : mix([.8, 1.8, .4], S.ra, u); b.ball = "r"; b.L = rot(L, -b.hip); b.R = rot(R, -b.hip);
+      if (n < 4) b.puff = [n === 0 ? lead : n === 2 ? lead : lead === "R" ? "L" : "R", n ? 0 : 1, n ? .4 : 1, ax > 0 ? 1 : -1];
     },
-    // Throwing on the move. n runs over the six steps of OTR, with halves in between. m.k: which throw. m.a: 1 bullet, 2 lob. m.sd: the side he throws to. m.d: the way he bends. m.pin: the foot on the grass, m.px, m.py: how far he has come since it came down, so it stays there. m.run: running on afterwards.
+    // Throwing on the move. n runs over the eight steps of OTR in quarters, 0 to 28. m.k: which throw. m.a: 1 bullet, 2 lob. m.sd: the side he throws to. m.d: the way he bends. m.pin: the foot on the grass, m.px, m.py: how far he has come since it came down, so it stays there. m.run: running on afterwards.
+    // m.q: how much of it is on the run, 1 to 8. Below 8 everything lies between this and the throw with his feet set, so a half stopped throw is half of each.
     move(b, n, m, yaw) {
       yaw = near(yaw);   // it comes in as 0 to 360, and left has to count as left below
-      const A = OTR[m.k], i = Math.min(4, n >> 1), a = A[i], c = A[i + 1], u = (n - i * 2) / 2, roll = m.k === "R" || m.k === "L", sd = m.sd || -1, ax = roll ? (m.k === "R" ? 78 : -78) : sd * Math.max(50, near(yaw) * sd), la = m.k === "J" ? m.d * 90 : ax;
-      for (const k in a) if (k !== "pin") b[k] = Array.isArray(a[k]) ? mix(a[k], c[k], u) : typeof a[k] === "number" ? lerp(a[k], c[k] ?? a[k], u) : a[k];
-      if (n > 5) b.ball = "";
-      if (m.up != null) b.up = m.up;
-      // A bullet stays level and finishes low, a lob goes up off the back foot and the hand stays high.
-      if (m.a === 1 && n > 3) { if (n < 8) b.ra[2] -= m.k === "L" || m.k === "J" ? .6 : 1.6; else b.ra[2] -= .8; b.go += n > 5 && m.k !== "R" ? 6 : 3; }
-      if (m.a === 2) { if (n > 3 && n < 7) { b.ra[2] += m.k === "L" || m.k === "J" ? 2.4 : .4; b.go -= 6; } if (n > 6 && n < 10) { b.ra = [3.6, .4, 3.4]; b.go -= 8; } }
-      if (yaw > 14) { if (n === 3 || n === 4) { if (m.k === "L") b.sh -= 26; else { b.sh += 18; b.ra = [-5, .5, b.ra[2]]; } } else if (n > 4 && n < 8) b.ra[0] += 2; } else if ((n === 3 || n === 4) && yaw > -14) b.sh -= 18;   // throwing to the right the ball and the arm would hide in front of his helmet
-      const q = (la - yaw) * RAD, hip = roll ? clamp(near(ax - yaw), -105, 105) * b.way : ax - yaw + lerp(60, 0, clamp(n / 6, 0, 1));
-      b.lean += b.go * Math.cos(q); b.tilt = b.go * Math.sin(q); b.hip = hip;
-      if (m.run != null && n > 9) { const r = {}; stride(r, m.run / 8, .4); b.L = r.L; b.R = r.R; b.z = r.z - .3; b.go += 6; }
-      if (m.k === "R" ? n === 2 || n === 8 : m.k === "L" ? n > 1 && n < 5 : m.k === "F" || m.k === "S" ? n === 4 || n === 5 : m.k === "J" && n === 8) { const x = m.k === "R" ? (n < 5 ? -1 : 1) : m.k === "L" ? -1 : ax > 0 ? 1 : -1, y = n % 2; b.dust = [m.k === "R" && n < 5 ? "R" : "L", [[x * 4, -1 - y], [x * 5, -3 - y], [x * 6.4, -1 - y * 2], [x * 3, 1]]]; }
-      // From his own way of measuring to his hips'. The planted foot stays where it came down.
-      const t = (ax - yaw - hip) * RAD, C = Math.cos(t), Q = Math.sin(t);
-      for (const k of ["L", "R"]) { let [f, s, z] = b[k]; if (k === m.pin) { const w = ax * RAD; f -= m.px * Math.sin(w) + m.py * Math.cos(w); s -= m.px * Math.cos(w) - m.py * Math.sin(w); } b[k] = [f * C - s * Q, f * Q + s * C, z]; }
+      const A = OTR[m.k], i = Math.min(6, n >> 2), a = A[i], c = A[i + 1], u = (n - i * 4) / 4, side = { R: 78, U: 78, L: -78, K: -78 }[m.k], sd = m.sd || -1, ax = side ?? sd * Math.max(56, near(yaw) * sd), q8 = (m.q ?? 8) / 8;
+      for (const k in a) b[k] = Array.isArray(a[k]) ? mix(a[k], c[k], u) : typeof a[k] === "number" ? lerp(a[k], c[k], u) : a[k];
+      if (i === 4) b.up = lerp(a.up, c.up, u * u);   // falls faster and faster
+      if (n > 12) b.ball = "";
+      const mid = clamp(1 - Math.abs(n - 13) / 9, 0, 1);
+      if (m.a === 1 && !/[RKJ]/.test(m.k)) { b.ra[2] -= 1.6 * mid; b.ra[1] += .8 * mid; }   // asked for a bullet where only a high ball is natural: a flatter arm
+      if (m.a === 2 && /[RKJ]/.test(m.k)) b.ra[2] += 1.6 * mid;
+      if (/[RK]/.test(m.k)) b.sh += Math.max(0, -yaw) * .9 * clamp(Math.min(n - 9, 21 - n) / 3, 0, 1);   // throwing left, the arm stays out to the side a moment longer, or his own head would hide it
+      if (m.k === "J" && m.d > 0) { const l = b.L, r = b.R; b.L = [r[0], -r[1], r[2]]; b.R = [l[0], -l[1], l[2]]; }   // the leg on the free side kicks out
+      const la = m.k === "J" ? m.d * 90 : ax, q = (la - yaw) * RAD;
+      b.hip = side ? clamp(near(ax - yaw), -105, 105) * b.way : m.k === "J" ? 0 : ax - yaw + lerp(60, 0, clamp(n / 10, 0, 1));
+      let l = rot(b.L, m.k === "J" ? 0 : ax - yaw), r = rot(b.R, m.k === "J" ? 0 : ax - yaw);
+      b.lean += b.go * Math.cos(q) - 4; b.tilt = b.go * Math.sin(q); b.spine = 1; b.ring = n > 5 && n < 24;
+      if (m.st && n < 5) { const w = 1 - n / 5; b.z -= 1.4 * w; b.lean -= b.go * w * Math.cos(q); b.tilt -= b.go * w * 1.6 * Math.sin(q); l = l.map((v, i) => i < 2 ? v * (1 + w) : v * (1 - w)); r = r.map((v, i) => i < 2 ? v * (1 + w) : v * (1 - w)); }   // he had just stamped down to stop: he throws out of that wide stance
+      if (q8 < 1) {   // part of the way back to the throw with his feet set
+        const o = OTR_SET[i], s = base(); POSE.throw(s, Math.round(lerp(o, OTR_SET[i + 1], u)), { k: 1, ...(m.a === 1 ? { bul: 1 } : {}) }, yaw); const L = rot(s.L, s.hip), R = rot(s.R, s.hip);
+        l = mix(L, l, q8); r = mix(R, r, q8); b.la = mix(s.la, b.la, q8); b.ra = mix(s.ra, b.ra, q8); b.up *= q8;
+        for (const k of ["z", "lean", "tilt", "hip", "sh", "roll", "up", "long", "leg", "far"]) b[k] = lerp(s[k] ?? (/long|leg|far/.test(k) ? 1 : 0), b[k] ?? 0, q8);
+      }
+      if (m.run != null && n > 21) { const w = {}; stride(w, m.run / 8, .45); const g = near((m.go ?? ax) - yaw); b.hip = clamp(g, -100, 100); l = rot(w.L, g); r = rot(w.R, g); b.z = w.z - .5; b.leg = 1; }
+      const w = yaw * RAD, on = (p) => [p[0] - m.px * Math.sin(w) - m.py * Math.cos(w), p[1] - m.px * Math.cos(w) + m.py * Math.sin(w), p[2]];   // the planted foot stays where it came down
+      if (m.pin === "L") l = on(l); if (m.pin === "R") r = on(r);
+      b.L = rot(l, -b.hip); b.R = rot(r, -b.hip);
+      if (m.puff) b.puff = [...m.puff, (side ?? (sd > 0 ? 90 : -90)) > 0 ? 1 : -1];
+      if (n > 9 && n < 16 && q8 > .3 && !m.bare) b.trail = [Math.max(8, 2 * n - 20), Math.min(n, 12)];   // where his hand came from: a faint streak
     },
     // Throwing: n runs over load, stride, whip, release, follow, done, with halves in between. m.run: his legs keep running.
     throw(b, n, m, yaw = 0) {
@@ -347,13 +409,13 @@ export function bodies(sp, more = []) {
       return [a.map((v, i) => v + t[i] * e + k[i] * h), z];
     };
     const hipA = yaw + b.hip, shA = yaw + b.sh, z = b.z + b.up, parts = [];
-    const lean = turn(Math.sin(b.lean * RAD), 0, yaw), side = turn(0, Math.sin(b.tilt * RAD), yaw), long = 6.6, tall = long * Math.cos(b.lean * RAD) * Math.cos(b.tilt * RAD);
+    const lean = turn(Math.sin(b.lean * RAD), 0, yaw), side = turn(0, Math.sin(b.tilt * RAD), yaw), long = 6.6 * (b.long ?? 1), tall = long * Math.cos(b.lean * RAD) * Math.cos(b.tilt * RAD);
     const hips = [0, 0, z], chest = [(lean[0] + side[0]) * long, (lean[1] + side[1]) * long, z + tall];
     // A thrower's lean is toward the target, not the way his chest points.
     const roll = Math.sin((b.tilt + (b.roll ?? 0)) * RAD), flat = Math.abs(b.lean) > 54;
     const joint = (c, s, a, dz = 0) => { const q = turn(0, s, a); return [c[0] + q[0], c[1] + q[1], c[2] + dz]; };
     for (const [ft, s] of [[b.L, -1.9], [b.R, 1.9]]) {
-      const a = joint(hips, s, hipA, -.3), q = turn(ft[0], ft[1], hipA), aim = turn(1, 0, hipA + (s < 0 ? -12 : 12)), [knee, end] = bend(a, [q[0], q[1], ft[2] + b.up], THIGH, SHIN, [aim[0], aim[1], .15]);
+      const a = joint(hips, s, hipA, -.3), q = turn(ft[0], ft[1], hipA), aim = turn(1, 0, hipA + (s < 0 ? -12 : 12)), [knee, end] = bend(a, [q[0], q[1], ft[2] + b.up], THIGH * (b.leg ?? 1), SHIN * (b.leg ?? 1), [aim[0], aim[1], .15]);
       parts.push({ y: (a[1] + end[1]) / 2, leg: 1, a, knee, end, toe: aim });
     }
     for (const [hd, s] of [[b.la, -1], [b.ra, 1]]) {
@@ -368,7 +430,7 @@ export function bodies(sp, more = []) {
     const arm = (p, dark) => { line(p.a, p.el, dark ? "j" : "J", 2); line(p.el, p.end, dark ? "k" : "K", 2); };
     // The ball: in his hand, or tucked under an arm.
     const hold = b.ball && o.ball !== false ? b.ball : "", spot = hold === "tl" || hold === "l" ? la.end : ra.end, bally = hold && (hold[0] === "t" || spot[2] < chest[2] - .4);
-    const ball = () => { const e = at(spot); if (hold[0] === "t") { art([".FFF", "FLLF", ".fff"], Math.round(e[0] - 2), Math.round(e[1] - 1)); return; } art(spot[2] > chest[2] + 1 ? [".FF.", "FLLF", ".ff."] : [".F.", "FLF", "FLF", ".f."], Math.round(e[0] - 1), Math.round(e[1] - (spot[2] > chest[2] + 1 ? 2.4 : 2))); };
+    const ball = () => { const e = at(spot); if (b.spine) { art([".FFF.", "FLLLF", "FFFFf", ".fff."], Math.round(e[0] - 2), Math.round(e[1] - 2)); return; } if (hold[0] === "t") { art([".FFF", "FLLF", ".fff"], Math.round(e[0] - 2), Math.round(e[1] - 1)); return; } art(spot[2] > chest[2] + 1 ? [".FF.", "FLLF", ".ff."] : [".F.", "FLF", "FLF", ".f."], Math.round(e[0] - 1), Math.round(e[1] - (spot[2] > chest[2] + 1 ? 2.4 : 2))); };
     const torso = () => {
       if (flat) return slab();
       const a = at(hips), c = at(chest), long = Math.max(1, Math.round(a[1] - c[1])), top = Math.round(c[1]), end = top + long, hw = lerp(2.6, 4, Math.abs(Math.cos(hipA * RAD))), sw = lerp(3, 5, wide) + (o.big ? .5 : 0), rows = long;
@@ -389,6 +451,7 @@ export function bodies(sp, more = []) {
       let d = ((eyes - shA) % 360 + 540) % 360 - 180; d = clamp(d, -98, 98); const a = ((Math.round((shA + d) / 45) % 8) + 8) % 8, v = b.view ?? ["b", "bs", "s", "fs", "f", "fs", "s", "bs"][a], flip = a > 4, c = at(chest), f = turn(lerp(.2, 1.2, Math.min(1, Math.max(0, b.lean) / 30)), 0, yaw);
       let x = c[0] + f[0] - 3.4, y = c[1] - 5 + (b.lean > 26 ? 1 : 0) + b.nod;
       if (flat) { const z = at(hips), dx = c[0] - z[0], dy = c[1] - z[1], l = Math.hypot(dx, dy) || 1; const far = under ? .4 : 3; x = c[0] + dx / l * far - 3.4; y = c[1] + dy / l * far - 3.6; }
+      if (b.spine) { const z = at(hips), dx = c[0] - z[0], dy = c[1] - z[1], l = Math.hypot(dx, dy) || 1; x = c[0] + dx / l * 4.4 - 3.4; y = c[1] + dy / l * 3.4 - 2; }   // a thrower in the air: his head goes where his spine points
       x = Math.round(x); y = Math.round(y); art(HEAD[v], x, y, flip); hat = [x, y, flip];
     };
     if (m.only) {   // just his near arm: it is drawn once more over the man he holds (tackles.mjs)
@@ -409,8 +472,13 @@ export function bodies(sp, more = []) {
     if (o.star && hat) art(STAR, hat[0] + 1, hat[1] - (o.hat ? 5 : 3), 0);
     const edge = g.map((c, i) => c ? "" : (i % W && g[i - 1]) || (i % W < W - 1 && g[i + 1]) || g[i - W] || g[i + W] ? "o" : ""), h = at(ra.end), t = at(chest);
     const out = g.map((c, i) => c || edge[i]);
-    // A few blades of grass fly up where a foot stamps down in a throw on the move.
-    if (b.dust) { const e = at((b.dust[0] === "L" ? l : r).end); for (const [x, y] of b.dust[1]) { const X = Math.round(e[0] + x), Y = Math.round(e[1] + y); if (X >= 0 && X < W && Y >= 0 && Y < HT && !out[Y * W + X]) out[Y * W + X] = "D"; } }
+    // In a throw on the move his outline is twice as thick, so he stands out from the men in the same white shirts around him.
+    if (b.ring) { const one = out.slice(); for (let i = 0; i < out.length; i++) if (!one[i] && ((i % W && one[i - 1]) || (i % W < W - 1 && one[i + 1]) || one[i - W] || one[i + W])) out[i] = "O"; }
+    const free = (x, y, c) => { x = Math.round(x); y = Math.round(y); if (x >= 0 && x < W && y >= 0 && y < HT && !out[y * W + x]) out[y * W + x] = c; };
+    // Blades of grass fly up where a foot stamps down or pushes off: [foot, how long ago in steps, how big, the way he goes].
+    if (b.puff) { const [ft, age, size, d] = b.puff, e = (ft === "L" ? l : r).end, z = at([e[0], e[1], 0]); for (let i = 0; i < Math.round(9 * size); i++) { const a = (i * .618) % 1, x = -d * (1 + a * (4 + 3 * age)) + (i % 3 - 1) * 1.2, y = -(1 + (i * .37 % 1) * 5 * size) * Math.sin(Math.PI * Math.min(1, .3 + .22 * age)); free(z[0] + x, z[1] + y, "D"); if (size > .6 && i % 2) free(z[0] + x + 1, z[1] + y, "D"); } }
+    // The arm comes through faster than the eye: a faint streak from where the hand was.
+    if (b.trail) { let was = null; for (let k = b.trail[0]; k <= b.trail[1]; k++) { const e = raster(pose, k, yaw, eyes, o, { ...m, bare: 1, puff: null }).hand, p = [e[0] + CX, e[1] + FOOT]; if (was) { const c = Math.ceil(Math.max(Math.abs(p[0] - was[0]), Math.abs(p[1] - was[1]), 1)); for (let i = 0; i <= c; i++) { const x = lerp(was[0], p[0], i / c), y = lerp(was[1], p[1], i / c); free(x, y, "T"); free(x, y + 1, "T"); if (k > 10) free(x, y - 1, "T"); } } was = p; } }
     out.hand = [h[0] - CX, h[1] - FOOT]; out.top = t[1] - 6 - FOOT; return out;
   }
   return { raster, POSE, kit: { lerp, mix, clamp, stride, tuck, put } };   // other files add their poses to the table
@@ -469,7 +537,7 @@ function __bdEyes(e, P, s, T, wall, pre, over) {
 // From the moment the throw counts. If his arm was already back it just whips; if not, it goes back quickly first, and the ball stays in his hand for that.
 const __bdWhip = [[.035, 6], [.065, 7], [.13, 8], [.2, 9], [.36, 10], [.5, 11]], __bdFull = [[.02, 3], [.04, 4], [.06, 5], [.085, 6], [.115, 7], [.17, 8], [.24, 9], [.39, 10], [.53, 11]];
 const __bdThrown = (x, back) => { for (const [t, n] of back ? __bdWhip : __bdFull) if (x < t) return n; return 12; };
-const __bdLeave = () => __rbSeen.get($game.P?.qb)?.back ? .035 : .085;
+const __bdLeave = () => $game.P?.pkS ? __orGo : __rbSeen.get($game.P?.qb)?.back ? .035 : .085;
 const __bdSoft = new Set(["run", "stand", "ready", "drive", "brake", "shuffle", "pedal", "swim", "rip", "pass", "cut"]);
 // Yards covered in one full cycle of the feet, so a planted foot does not slide.
 const __bdLoop = { pedal: 1.74, shuffle: .96, slide: .96, brake: 2.1, drive: 1.95, pass: 1.1, take: 2.6, throw: 3, onrun: 3.1 };
@@ -483,15 +551,21 @@ function __bdLie(s, a) { const d = __bdDiff(a, 0), t = Math.abs(d); s.lie ??= d 
 // Nearest man on the other side: [him, yards].
 function __bdFoe(e, P, only) { let who = null, d = 99; for (const o of e.side === "def" ? P.ents : P.defs) { if (o.side === e.side || only && !only(o)) continue; const g = __bdNear(o.p, e.p); if (g < d) { d = g; who = o; } } return [who, d]; }
 // Throwing on the move: which step, and which foot is on the grass. x: seconds since the throw counts, below 0 while he gathers. k: P.pkS, written down when he lets go (dragthrow.mjs).
-// The arm comes through fast. The load, the release and the landing are held, so you can see them.
-const __thPin = { R: (n) => n === 2 ? "R" : n > 7 && n < 10 ? "L" : "", L: (n) => n > 1 && n < 10 ? "L" : "", B: (n) => n < 7 ? "R" : "", F: (n) => n > 0 && n < 3 ? "R" : n > 3 && n < 9 ? "L" : "", S: (n) => n > 0 && n < 4 ? "R" : n > 3 && n < 9 ? "L" : "", J: (n) => n < 3 ? "R" : n === 8 ? "L" : "" };
+// The arm comes through fast. The release and the time in the air after it are held: the ball is on its way and he is still up there with his arm out. land: when he comes down.
+const __orPin = { R: [["R", 3, 7], ["L", 19, 22]], U: [["R", 3, 7], ["L", 19, 22]], L: [["L", 3, 7], ["L", 19, 22]], K: [["L", 4, 22]], B: [["R", 1, 8], ["R", 19, 24]], F: [["R", 2, 5], ["L", 8, 22]], A: [["R", 0, 5], ["R", 20, 24]], O: [["R", 1, 10], ["R", 19, 21]], J: [["R", 1, 9]] };
+const __orLand = { R: .37, U: .42, L: .43, K: .34, B: .34, F: .32, A: .43, O: .36, J: .3 }, __orGo = .045;   // __orGo: seconds from the moment the throw counts until the ball is out of his hand
+function __orAt(k, x) {
+  const w = Math.max(.03, k.w), z = __orLand[k.k], P = [[-w, w < .09 ? 2 : 0], [-Math.max(.035, w * .55), 4], [-Math.min(.03, w * .3), 5.5], [0, 8], [__orGo, 12], [.13, 13.4], [.21, 16], [z - .07, 17], [z, 20], [z + .07, 21], [z + .16, 24]];
+  let i = 0; while (i < P.length - 2 && x > P[i + 1][0]) i++; const [a, b] = [P[i], P[i + 1]]; return __bdLim(a[1] + (b[1] - a[1]) * (x - a[0]) / (b[0] - a[0]), 0, 24);
+}
 function __thStep(k, x, e, s, step) {
-  const u = 1 + x / Math.max(.03, k.w), n = x < 0 ? (k.w > .09 ? u < .22 ? 0 : u < .34 ? 1 : u < .72 ? 2 : u < .86 ? 3 : 4 : u < .55 ? 2 : u < .8 ? 3 : 4) : x < .05 ? 4 : x < .085 ? 5 : x < .2 ? 6 : x < .23 ? 7 : x < .38 ? 8 : x < .43 ? 9 : 10;
-  const m = { k: k.k, a: k.a, d: k.d, sd: k.sd }, pin = __thPin[k.k](n);
-  if (pin) { if (s.pin?.of !== k || s.pin.foot !== pin || x < s.pin.x) s.pin = { of: k, foot: pin, x, p: [e.p[0], e.p[1]] }; m.pin = pin; m.px = Math.round(__bdLim((e.p[0] - s.pin.p[0]) / __rbCfg.size, -9, 9)); m.py = Math.round(__bdLim((e.p[1] - s.pin.p[1]) / __rbCfg.size, -9, 9)); }
-  // Rolling right his feet leave the grass once and come down once: up quickly, the ball goes near the top, down slowly.
-  if (k.k === "R" && n > 2 && n < 8) { const x0 = -(k.w > .09 ? .28 : .45) * Math.max(.03, k.w); m.up = Math.round(5.4 * Math.sin(Math.PI * Math.pow(__bdLim((x - x0) / (.23 - x0), .02, 1), .7))); }
-  if (n > 9 && s.v > 1) m.run = step;   // runs on
+  const z = __orLand[k.k]; let n = Math.round(__orAt(k, x)); if (s.orT?.of !== k || x < s.orT.x) s.orT = { of: k, x };
+  if (n >= 24) { if (s.v > 1.1 && x < 1.6) s.orT.x1 = x; const y = x - Math.max(z + .3, s.orT.x1 ?? 0); n = y > 0 ? 24 + Math.min(4, Math.round(y / .05)) : 24; }
+  const m = { k: k.k, a: k.a, d: k.d, sd: k.sd, q: k.q ?? 8, ...(k.stop ? { st: 1 } : {}) }, pin = __orPin[k.k].find((p) => n >= p[1] && n <= p[2])?.[0];
+  if (pin) { if (s.pin?.of !== k || s.pin.foot !== pin || x < s.pin.x || n > 18 && s.pin.n < 18) s.pin = { of: k, foot: pin, x, n, p: [e.p[0], e.p[1]] }; m.pin = pin; m.px = Math.round(__bdLim((e.p[0] - s.pin.p[0]) / __rbCfg.size, -7, 7)); m.py = Math.round(__bdLim((e.p[1] - s.pin.p[1]) / __rbCfg.size, -7, 7)); }
+  // Grass flies where he pushes off and where he comes down.
+  const off = x + Math.min(.05, k.w * .4), down = x - z, big = (k.q ?? 8) / 8; for (const [t, foot] of [[off, k.k === "L" || k.k === "K" ? "L" : "R"], [down, /[BOAJ]/.test(k.k) ? "R" : "L"]]) if (t >= 0 && t < .16 && big > .2) m.puff = [foot, Math.floor(t / .04), Math.round(big * 4) / 4];
+  if (n > 21 && n < 27 && s.v > 1.1) { m.run = step; m.go = Math.round(__bdAng(s.vx, s.vy) / 30) * 30; }   // he cannot stop: a few steps more
   return [n, m];
 }
 // Everything about how he is drawn: pose, frame, facing, eyes.
@@ -593,12 +667,14 @@ function __bdPlay(e, P, s, T, wall, pose, n, hold, ball, pre, over) {
   } else if (qb) {
     const again = G.phase === "replay" && G.ev?.kind !== "sack" && G.ev?.to ? P.sl?.t0 ?? G.thr?.t0 ?? null : null;
     const [who, near] = __bdFoe(e, P); s.legs = s.v > (s.legs ? 1.3 : 2.1);   // still running while he throws
-    const moved = P.pkS && (P.hitch?.ran || G.ev?.ran && (b || again != null && T > again - P.pkS.w)) ? P.pkS : null;   // throwing on the move
-    if (P.pkMove && !b && s.v > 3.6) { s.onT = T; s.onD = s.vx < 0 ? -1 : 1; } const stamp = P.pkMove && !b && !P.hitch && s.onT != null && s.v < 2.6 && T >= s.onT && T - s.onT < .36;   // pulling up
+    const moved = P.pkS && (P.hitch || b || again != null && T > again - P.pkS.w) ? P.pkS : null;   // throwing on the move
+    // Pulling up: how much of the reload is left (k.u in pocket.mjs), in the replay worked out from when he stopped.
+    if (P.pkMove && !b && s.v > 3.6) { s.onT = T; s.onD = Math.round(__bdAng(s.vx, s.vy) / 45) * 45; } const live = G.phase === "live", still = live ? Math.hypot(P.pkMove?.vx ?? 0, P.pkMove?.vy ?? 0) < 2.8 : s.v < 2.8;
+    const left = !P.pkMove || b || P.hitch || s.onT == null || !still || T < s.onT ? 0 : live ? P.pkMove.u : 1 - (T - s.onT + .13) / __pk.settle, stamp = left > .02 || s.onT != null && T >= s.onT && s.stT != null && T - s.stT < .07 && T >= s.stT && still && !b && !P.hitch; if (left > .02) s.stT = T;
     if (pre) { const u = (wall * .28 + .1) % 1; p = under ? "under" : "gun"; f = Math.floor(wall * 1.4) % 2; face = 0; s.back = 0; if (u > .4 && u < .55 && G.phase === "pre") m = { pt: 1 }; }
     else if (moved && (!b || T < b.t1 + .25 || T - b.t0 < 1)) {
-      p = "move"; [f, m] = __thStep(moved, b ? T - b.t0 : P.hitch ? T - P.hitch.t0 - moved.w : T - again, e, s, step); face = s.tAim = moved.f; quick = 1100;
-      if (f > 1 && f < 10) { exact = 1; s.yaw = face; }   // the gather brings him round; from there he does not turn any more
+      p = "move"; [f, m] = __thStep(moved, b ? T - b.t0 : P.hitch ? T - P.hitch.t0 - (P.hitch.w ?? moved.w) : T - again, e, s, step); face = s.tAim = __bdLim(moved.f, -38, 46); quick = 1300;
+      if (f > 3 && f < 24) { exact = 1; s.yaw = face; }   // the gather brings him round; from there he does not turn any more
     } else if (P.tk?.t != null && T >= P.tk.t) {   // tucked: a quick move, then he runs with it in one arm (tuck.mjs)
       const x = T - P.tk.t; s.qbRun = s.back = 0; s.legs = false; feet(null, () => { p = "stand"; f = 0; face = s.yaw ?? 0; }); delete m.tw; m.carry = P.tk.side; if (x < .32) { m.away = x < .09 ? 1 : x < .19 ? 2 : 3; if (p === "brake") p = "run"; quick = 700; }
     } else if (b) {
@@ -622,14 +698,15 @@ function __bdPlay(e, P, s, T, wall, pose, n, hold, ball, pre, over) {
     else if (T < .09) { p = under ? "under" : "gun"; f = T < .05 ? 1 : 2; face = 0; }
     else if (P.drop && T < P.drop[2] && P.bfStop == null && !P.pkMove) { p = "drop"; f = Math.floor((T - .09) * Math.min(1.7, P.drop[0] / 2 / P.drop[2]) * 8) % 8; face = 0; quick = 900; }
     else if (!P.drop && T < .47 && !(P.pkMove && T > .3)) { p = "drop"; f = Math.min(7, Math.floor((T - .09) / .38 * 8)); face = 0; quick = 900; }
-    else if (stamp) { p = "stamp"; f = T - s.onT < .2 ? 0 : 1; m = { d: s.onD }; face = aimed(); quick = 700; }
+    else if (stamp) { p = "stamp"; f = left > .7 ? 0 : left > .5 ? 1 : left > .32 ? 2 : left > .12 ? 3 : 4; m = { d: s.onD, ...(typeof __slActive === "function" && live && __slActive() && __slGood(P) || P.slCock != null && T >= P.slCock ? { up: 1 } : {}) }; face = aimed(); quick = 800; }
     else if (P.pkMove && s.legs && (P.slCock != null && T >= P.slCock || typeof __slActive === "function" && G.phase === "live" && __slActive() && __slGood(P))) { p = "onrun"; f = step; face = aimed(); quick = 420; m = { d: Math.round(__bdDiff(go, face) / 30) * 30, ...(P.slCock != null && T >= P.slCock ? { up: 1 } : {}) }; }   // running and aiming
     else if (P.slCock != null && T >= P.slCock) { p = "throw"; f = Math.min(2, Math.floor((T - P.slCock) / .08)); m = { k: 1 }; face = aimed(); quick = 420; if (s.legs) { m.run = step; m.d = Math.round(__bdDiff(go, face) / 30) * 30; } }
     else if (typeof __slActive === "function" && G.phase === "live" && __slActive() && __slGood(P)) { p = "throw"; f = 1; m = { k: 1 }; face = aimed(); quick = 420; if (s.legs) { m.run = step; m.d = Math.round(__bdDiff(go, face) / 30) * 30; } }   // aiming: ball comes up to his shoulder
-    else if (s.v > (s.qbRun ? 2.8 : 3.6)) { s.qbRun = 1; feet(null, idle); m = p === "run" ? { k: m.k, lean: m.lean, two: 1 } : { ...m, two: 1 }; }
+    else if (P.pkMove && s.v > (s.qbBack ? 2.8 : 3.6) && Math.abs(__bdDiff(go, 180)) < (s.qbBack ? 62 : 50)) { s.qbRun = s.qbBack = 1; p = "onrun"; f = step; face = aimed(); quick = 420; m = { d: Math.round(__bdDiff(go, face) / 30) * 30 }; }   // backing away he keeps his eyes and chest on the field
+    else if (s.v > (s.qbRun ? 2.8 : 3.6)) { s.qbRun = 1; s.qbBack = 0; feet(null, idle); m = p === "run" ? { k: m.k, lean: m.lean, two: 1 } : { ...m, two: 1 }; }
     else {
-      s.qbRun = 0; face = aimed(); quick = 260;
-      if (s.v > .7) { p = "slide"; f = step; m = { d: ((Math.round(__bdDiff(go, s.yaw ?? face) / 45) * 45) + 360) % 360 }; } else { p = "set"; f = Math.floor(wall * 4.2) % 4; }
+      s.qbRun = s.qbBack = 0; face = aimed(); quick = 260;
+      if (s.v > .7) { p = "slide"; f = step; m = { d: ((Math.round(__bdDiff(go, s.yaw ?? face) / 45) * 45) + 360) % 360 }; } else { p = "set"; f = s.stT != null && T >= s.stT && T - s.stT < .3 ? 0 : Math.floor(wall * 4.2) % 4; }   // just set: dead still for a moment
       s.tight = near < (s.tight ? 2 : 1.6) ? 1 : 0; if (s.tight) m.tight = 1;   // somebody is on him: both hands on the ball, shoulder turned away
     }
     if (!b) s.back = p === "throw" && f > 3 ? 1 : 0;
@@ -710,9 +787,9 @@ function __bdPlay(e, P, s, T, wall, pose, n, hold, ball, pre, over) {
 }
 // The ball starts in his hand and joins its real path over the first tenth or so. Drawing only. `a` is where that path has got to when he lets go.
 function __bdHand(T) {
-  const G = $game, P = G.P, b = P && __bdBall(P, T), palm = P && __rbSeen.get(P.qb)?.hand, from = G.ball?.from ?? P?.sl?.from; if (!b || !palm || !from || !P.sl && G.phase !== "flight") return [0, 0];
-  const k = __bdLim(1 - (T - b.t0 - __bdLeave()) / .14, 0, 1); if (!k) return [0, 0];
-  const foot = $proj(P.qb.p[0], P.qb.p[1], .1), w = __bdLeave() / Math.max(.2, b.t1 - b.t0), a = P.sl ? __slBall(P.sl, b.t0 + __bdLeave()) : [from[0] + (b.to[0] - from[0]) * w, from[1] + (b.to[1] - from[1]) * w, 2.2], o = $proj(a[0], a[1], a[2] + __rbLift), u = __rbPx(foot[2]) / $dpr;
+  const G = $game, P = G.P, b = P && __bdBall(P, T), s = P && __rbSeen.get(P.qb), palm = s?.hand, from = G.ball?.from ?? P?.sl?.from; if (!b || !palm || !from || !P.sl && G.phase !== "flight") return [0, 0];
+  let k = __bdLim(1 - (T - b.t0 - __bdLeave()) / (P.pkS ? .24 : .14), 0, 1); if (!k) return [0, 0]; if (P.pkS) k = k * k * (3 - 2 * k);   // from a low or wide hand it takes a little longer to join its path
+  const z = P.pkS && s.handAt || P.qb.p, foot = $proj(z[0], z[1], .1), w = __bdLeave() / Math.max(.2, b.t1 - b.t0), a = P.sl ? __slBall(P.sl, b.t0 + __bdLeave()) : [from[0] + (b.to[0] - from[0]) * w, from[1] + (b.to[1] - from[1]) * w, 2.2], o = $proj(a[0], a[1], a[2] + __rbLift), u = __rbPx(foot[2]) / $dpr;
   return [(foot[0] + palm[0] * u - o[0]) * k, (foot[1] + (palm[1] - 1.5) * u - o[1]) * k];
 }
 function __bdInHand(T) { const b = $game.P && __bdBall($game.P, T); return !!b && T - b.t0 < __bdLeave(); }// The last bit of the way it bends to the hands that catch it.

@@ -136,7 +136,7 @@ function __cdLook(P, type, to, f) {
   const T = t0 + f, rec = __mvCatch(P, P.rb, to, t0, T), fl = __mvFlight(P, to, t0, T, rec), lane = __cdLane(P, q, to, t0, f, type), hands = __cdHands(P, Math.hypot(to[0] - q[0], to[1] - q[1]), t0, f, type), d = fl.defs[0];
   const room = Math.min(__cd.worth.most, ...fl.defs.map((k) => Math.hypot(k.p[0] - rec.p[0], k.p[1] - rec.p[1]))), tight = d ? Math.max(0, __mv.touch - d.gap) / __mv.touch : 0, w = __cd.worth;
   let p = (1 - lane.p) * hands.p * (1 - (__slActive() ? .8 : __cd.soft) * tight);
-  const run = __pkRun(P); if (run >= .3 && type !== "lob" && !__slActive()) p *= 1 - run * (__cd.run.hard[0] + __cd.run.hard[1] * __pkAcross(P, [(to[0] - q[0]) / (Math.hypot(to[0] - q[0], to[1] - q[1]) || 1), 0]));
+  const run = __orPart(P); if (run && type !== "lob" && !__slActive()) p *= 1 - run * (__cd.run.hard[0] + __cd.run.hard[1] * __pkAcross(P, [(to[0] - q[0]) / (Math.hypot(to[0] - q[0], to[1] - q[1]) || 1), 0]));
   return { type, to, lane, hands, room, tight, p, v: p * (w.base + w.room * room + Math.min(3, to[1]) * .5) };
 }
 function __cdBest(P) {

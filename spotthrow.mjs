@@ -47,11 +47,12 @@ function __spTap(to, bul) {
   const x = __spReach(P, to, bul); if (x.d[1] < -.17) { $say("Not backwards"); $draw(); return; }
   // Play fake: he shows the run first, then he throws. Until then the place can still be changed.
   if (P.pa && typeof __paTm === "function" && G.t < __paTm(P).ready) { P.spHold = { to, bul: !!bul }; P.paWait = null; $say("Faking, then the throw"); $draw(); return; }
-  P.spHold = null; const was = P.hitch; P.slWait = P.hitch = null; P.spTo = x.at; P.spShort = x.short;
+  P.spHold = null; const was = P.hitch, look = P.pkS; P.slWait = P.hitch = null; P.spTo = x.at; P.spShort = x.short;
   __slAim = { ...x.a, on: 1, t: G.t }; __slRelease(); P.slCock = null;   // the arm starts from the bottom: nobody pulled it back
   // Moving the target keeps the wind-up he has begun, and gives him no more time to set his feet.
   const n = P.hitch, w = P.slWait; if (!was || !n || !w) return;
   n.w = was.ran ? was.w : Math.max(n.w, G.t + (typeof __bfPlant === "function" ? Math.max(.08, __bfPlant(P, G.t)) : .08) - was.t0); n.t0 = was.t0; w.at = n.t0 + n.w; if (n.k) P.hop = [n.t0, w.at];
+  if (was.ran && look && P.pkS) Object.assign(P.pkS, { w: n.w, q: look.q, stop: look.stop });   // still the same throw, just another way
 }
 function __spTick(t) {
   const P = $game.P, w = P.spHold; if (!w || P.hitch) return;

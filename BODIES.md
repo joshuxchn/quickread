@@ -129,14 +129,16 @@ Which one it is comes from the table `pick` at the top of the file: where the ta
 
 ## Throws on the move
 
-The poses are in `OTR` in `bodies.mjs`: gather, load, whip, release, land, look. The arm comes through in about a tenth of a second. The load, the release and the landing are held a little longer, so the eye can catch them.
+The nine throws are in `OTR` in `bodies.mjs`, in the skeleton's own numbers: gather, load, whip, release, hang, land, stagger, look. `m.q` mixes them with the normal throw while his feet are not set yet. The arm comes through in about a tenth of a second. The load, the release and the landing are held a little longer, so the eye can catch them.
 
+- Measured, professional passers 2018 and 2019: with feet planted 80% of throws were catchable, on the move 74%. Much of that gap comes from pressure; with a clean pocket it is gone: [footwork numbers](https://www.sharpfootballanalysis.com/analysis/how-does-footwork-impact-quarterback-performance/). So the size of the loss in the game is a choice for play, not a measurement.
+- Measured in handball, not football: a jump throw reaches 92% of the speed of a throw with a run-up, a throw without the step 85 to 93%; accuracy was not clearly different: [throwing motion study](https://pmc.ncbi.nlm.nih.gov/articles/PMC3737895/).
 - Coached: a small crow hop after a rollout, shoulders closed first and square at release: [rolling to victory](https://americanfootballquarterly.com/article/3531-rolling-to-victory/), [passing drills](https://americanfootballquarterly.com/article/5980-drills-report-improving-your-quarterbacks-throwing/), [throwing on the move](https://theqbstable.com/blog/how-to-train-a-quarterback-to-throw-on-the-move).
 - Reported: falling away with the weight on the back foot, and throws from one foot: [off-platform throws](https://6abc.com/sports/how-off-platform-throws-became-en-vogue-for-quarterbacks/10916302/).
 - Pixel art: short wind-up, fast middle, held key pose: [attack animations](https://slynyrd.com/blog/2018/9/8/pixelblog-9-melee-attacks).
 - Estimate: all angles and heights. They are bigger than life on purpose.
 
-These pages were read in summary, not in full.
+The other pages were read in summary, not in full.
 
 ## Sources with a page to open
 
