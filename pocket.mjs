@@ -40,7 +40,7 @@ export function addPocket(js) {
   edit("sack", `${h}\\.phase==="live"&&t>=${m0}\\(e\\)&&`, () => `${H}.phase==="live"&&__pkDown(e,t,${mo}(e))&&`);
   edit("sack event", `\\{kind:"sack",\\.\\.\\.\\(${h}\\.P\\.hitch`, (m) => m[0].replace(`{kind:"sack",`, `{kind:"sack",...__pkSack(),`));
   edit("sacked word", `txt:"Sacked"(,c:"#c8322e",t0:e\\+\\.22)`, (m) => `txt:${H}.ev.tuck?"Loss of "+${H}.ev.loss:"Sacked"${m[1]}`);
-  edit("who sacks him", `(${N})\\.defs\\.forEach\\((${N})=>\\{if\\(!\\2\\.role\\.r\\)return;(?=const ${N}=${N}\\(\\2\\.p,\\1\\.qb\\.p\\);${N}<${N}&&)`, (m) => `${m[1]}.defs.forEach(${m[2]}=>{if(!${m[2]}.role.r&&!${m[1]}.tk)return;`);
+  edit("who sacks him", `(${N})\\.defs\\.forEach\\((${N})=>\\{if\\(!\\2\\.role\\.r\\)return;(?=const ${N}=${N}\\(\\2\\.p,\\1\\.qb\\.p\\);${N}<${N}&&)`, (m) => `${m[1]}.defs.forEach(${m[2]}=>{if(${m[1]}.tk?.by?${m[2]}!==${m[1]}.tk.by:!${m[2]}.role.r)return;`);
   edit("ring", `(=${N}\\(1-e/)${m0}\\(t\\)(,0,1\\))`, (m) => `${m[1].replace("(1-", "((t.tk?.t!=null?0:1)-")}__pkClock(t,e,${mo}(t))${m[2]}`);
   edit("sack text", `\\(t\\.hitch\\?"Sacked mid-throw`, (m) => `(t.ran&&!t.hitch?"Sacked. They ran you down.":t.hitch?"Sacked mid-throw`);
   edit("sack coach", `if\\(n\\.kind==="sack"&&n\\.hitch\\)return`, (m) => `if(n.kind==="sack"&&n.ran&&!n.hitch)return"Moving buys you a moment, not the whole play. Throw it sooner.";if(n.kind==="sack"&&n.how&&!n.hitch)return n.how==="edge"?"He came around the edge. When that happens, step up into the pocket.":"He came through the middle. When that happens, get out to the side.";${m[0]}`);

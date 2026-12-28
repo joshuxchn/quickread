@@ -4,9 +4,9 @@ export const tuck = {
   speed: 7.2, slow: .15, start: .5,           // yards a second behind the line; for the first moment, while he puts the ball away, only this share of it
   ready: .3,                                  // seconds after the snap before he can
   pull: [.45, .4],                            // a throw he has begun can still be pulled back in this first part of it: feet set, and on the move
-  zone: [.22, .12], deep: .3, spy: .08,       // seconds until they see it: men in short zones (from, plus up to), deep men, a man left to watch him
+  zone: [.35, .2], deep: .45, spy: .08,       // seconds until they see it: men in short zones (from, plus up to), deep men, a man left to watch him
   up: .86,                                    // men in zones do not run flat out until he is over the line
-  turn: .25, shed: [.6, 1],                   // free rushers come straight at him after this; blocked ones get loose this soon, plus up to
+  turn: .35, shed: [1.1, 1.2],                   // free rushers come straight at him after this; blocked ones get loose this soon, plus up to
   open: 2.6, lane: 4,                         // for the words after the play: yards of room that count as open, yards gained that count as a good lane
 };
 
@@ -60,7 +60,7 @@ function __tkLane(P, t) {
       if (py < 1) for (const o of P.ol) { const l = Math.hypot(px - o.p[0], py - o.p[1]); if (l < .8) { s -= (.8 - l) * 4; lag += .13; } }   // running into the back of a blocker costs him time
     }
     s += y * 6.8 * end + 1.5 * end; if (z.dir) s -= .9 * Math.hypot(x - z.dir[0], y - z.dir[1]);
-    if (s > best) { best = s; to = [x, y]; }
+    if (s > best) { best = s; to = [x, y]; z.far = q[1] + y * 6.8 * end; }
   }
   return z.dir = to;
 }
@@ -75,7 +75,7 @@ function __tkMen(P, t) {
     __ruMove(d, m, [q[0] + k.v[0] * lead * (free ? 1 : .8), Math.max(q[1] + k.v[1] * lead, m.spy === 2 ? -2 : free ? 0 : Math.min(d.role.z?.[1] > 14 ? 11 : 3.4, 1 - q[1] * 1.1))], m.sp * (free ? 1 : __tk.up), dt, 20);
   }
   // Caught only when somebody really has him: the distance between the two men as they are drawn.
-  const body = (e) => P.calm?.m.get(e)?.p ?? e.p, b = body(P.qb); m0.near = Math.min(...P.defs.map((d) => { const p = d.role.r ? body(d) : d.p; const g = Math.hypot(p[0] - b[0], p[1] - b[1]); return d.role.r && __pkStuck(P, d, t) ? (g < .6 ? 0 : 99) : g; }));   // a man still being blocked has to be run right into
+  const body = (e) => P.calm?.m.get(e)?.p ?? e.p, b = body(P.qb); m0.near = 99; for (const d of P.defs) { const p = d.role.r ? body(d) : d.p; let g = Math.hypot(p[0] - b[0], p[1] - b[1]); if (d.role.r && __pkStuck(P, d, t)) g = g < .6 ? 0 : 99; if (g < m0.near) { m0.near = g; z.by = d; } }   // a man still being blocked has to be run right into
   if (go.length) __ruBlocks(P, { ...k, blk: go }, t, dt);
   // What a receiver does now is written into his route, so nothing jumps when the play ends.
   for (const x of go) { const n = Math.round(t / dt); x.e.s = Array.from(x.e.s).slice(0, 2 * n); while (x.e.s.length < 2 * n + 2) x.e.s.push(x.e.p[0], x.e.p[1]); }
