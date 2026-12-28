@@ -46,20 +46,23 @@ The code is in `carry.mjs`. The game first decides whether a tackle sticks, with
 | Real football | In the game |
 | --- | --- |
 | Coached: a jump cut takes both feet off the ground and lands balanced, going a new way. | When his lane is shut and the open one is well off to a side, he sinks, jumps sideways, lands wide and bursts. This one moves him for real, so he only does it when nobody is standing where he would land. Only in Player vs Computer. |
-| Coached: to run a man over, drop the pads, drive the legs, keep the ball away from him. | Trucked him! The defender goes over on his back. Tight ends do it most, then backs. |
+| Coached: to run a man over, drop the pads, drive the legs, keep the ball away from him. | Trucked him! A short flash, the defender flies two yards back, goes over on his back and stays down longer than other beaten men. Tight ends do it most, then backs. |
 | Coached: a stiff arm is a short punch with an open hand, arm locked, ball in the other arm. | Stiff arm! Only with the free hand, so only against a man on that side. He staggers off and goes down on a hand. |
 | Coached: a juke sells one way with head and shoulders, then goes the other. | Made him miss! The defender closes his arms on nothing. |
 | Coached: spin low and tight, both arms on the ball. | Spun free! |
-| Estimate: a hurdle is off one foot with the lead knee high. | Hurdled him! Rare, only at speed and past the line. |
+| Estimate: a hurdle is off one foot with the lead knee high. | Hurdled him! Only at speed and past the line, about one run in a hundred. |
 | Coached: ball in the arm away from the defenders, both arms over it in a crowd. | He runs with it in the arm nearest the sideline, changes arms when he crosses the field with room, and covers up when two men are close. |
 | Estimate: a man hit low catches himself with his free hand. | Stumbles when a blocked man gets a hand on him or a tackle slides off. |
-| Estimate: runners fall forward and reach for the line. | About two tackles in five end in a forward fall. The ball is held out only when the line is really reached. |
+| Estimate: runners fall forward and reach for the line. | About two runs in five end in a forward fall. The ball is held out only when the line is really reached. |
 | Estimate: a passer slides feet first, one leg folded under. | A longer slide, turned side-on so you can see his legs. The yards still count from where he starts it. |
 
 - Star backs jump cut whenever they can, others about three times in four.
-- High steps come near the end zone with nobody within 4.5 yards.
+- High steps come near the end zone with nobody within 4.5 yards, the ball held out in one hand.
+- Dead leg (estimate): he stands tall and the leg that was grabbed at goes limp and whips out wide.
+- How often, per 100 runs at professional level: jump cut 30, stumble 16, truck 5, stiff arm 4, juke 3, spin 2, hurdle 1 or 2, dead leg 1. After a catch a move comes about a third as often.
+- A few bits of turf fly where he pushes off and lands on a jump cut.
 - The runner's name tag goes away once he has the ball in Player vs Computer. It covered his legs.
-- Yards a play against the version before, same plays (professional level): runs +0.31 give or take 0.35 (1,683 plays), passes -0.26 give or take 0.45 (about 1,560), passer runs +0.10 give or take 0.32 (1,600). None is clearly different from zero.
+- Yards a play against the version before, same plays (professional level): runs -0.40 give or take 0.56 (608 plays), passes -0.21 give or take 0.69 (640), passer runs +0.20 give or take 0.45 (760). None is clearly different from zero.
 
 ## Linemen and defenders
 

@@ -11,13 +11,14 @@ export const carry = {
   // Seconds each move lasts on the screen.
   last: { hop: .5, truck: .52, stiff: .46, juke: .36, dead: .36, spin: .46, hurdle: .52, high: .8, stumble: .56 },
   // How likely each is against a man in front, by who has the ball. "big" is a tight end.
-  front: { rb: { truck: 46, juke: 20, spin: 20, hurdle: 14 }, big: { truck: 70, juke: 6, spin: 16, hurdle: 8 }, rec: { truck: 14, juke: 38, spin: 32, hurdle: 16 }, qb: { truck: 12, juke: 44, spin: 44, hurdle: 0 }, def: { truck: 26, juke: 34, spin: 32, hurdle: 8 } },
-  fast: 6.2,                                  // yards a second he needs for a hurdle
-  knock: { truck: [4.6, .34], stiff: [4.4, .32], juke: [3.8, .28], dead: [3.8, .28], spin: [3.8, .3], jump: [3, .26] },   // the beaten man: how fast he is knocked or carries on past him, and for how long
+  front: { rb: { truck: 46, juke: 18, spin: 18, hurdle: 24 }, big: { truck: 70, juke: 6, spin: 14, hurdle: 14 }, rec: { truck: 14, juke: 34, spin: 28, hurdle: 28 }, qb: { truck: 12, juke: 44, spin: 44, hurdle: 0 }, def: { truck: 26, juke: 34, spin: 32, hurdle: 8 } },
+  fast: 5.7,                                  // yards a second he needs for a hurdle
+  knock: { truck: [8, .42], stiff: [4.4, .32], juke: [3.8, .28], dead: [3.8, .28], spin: [3.8, .3], jump: [3, .26] },   // the beaten man: how fast he is knocked or carries on past him, and for how long
+  lie: 1.8,                                  // a man who was run over is out of the play this long
   close: { two: 1.45, front: 1.7, hold: .3 }, reach: 1.9,   // both arms go over the ball: two men this close, or one coming from in front; at least this long. And the arm goes out to a man at his side from this close
   swap: { room: 3.4, wide: 7 },               // the ball goes to the other arm: nobody this close, and he is this far past the middle on the other side
   fall: .42,                                  // falling forward takes this long
-  say: { truck: "Trucked him!", stiff: "Stiff arm!", spin: "Spun free!", hurdle: "Hurdled him!", jump: "Jump cut!", juke: "Made him miss!", dead: "Made him miss!", high: "Ran out of it!" },
+  say: { truck: "Trucked him!", stiff: "Stiff arm!", spin: "Spun free!", hurdle: "Hurdled him!", jump: "Jump cut!", juke: "Made him miss!", dead: "Made him miss!", high: "Outran him!" },
 };
 
 /* eslint-disable */
@@ -32,7 +33,7 @@ export function carryPoses(POSE, t) {
   Object.assign(POSE, {
     // Jump cut: sinks, plants the far foot wide, both feet off the grass and sideways, lands wide and low, drives off. Shoulders stay square.
     hop(b, n, m) {
-      const d = m.d; b.z = [4.5, 4.1, 5.6, 5.3, 3.9, 4.8][n]; b.up = [0, 0, 2.8, 4.8, 0, 0][n]; b.lean = [18, 16, 8, 6, 20, 26][n]; b.tilt = d * [-12, 13, 20, 6, -13, -4][n];
+      const d = m.d; b.z = [4.5, 4.1, 5.6, 5.3, 3.9, 4.8][n]; b.up = [0, 0, 3.4, 5.8, 0, 0][n]; b.lean = [18, 16, 8, 6, 20, 26][n]; b.tilt = d * [-12, 13, 20, 6, -13, -4][n];
       foot(b, -d, [[1, 3, 0], [0, 5.6, 0], [-.6, 5, -.4], [-.4, 2.6, 1.6], [-.2, 3, 0], [2.8, 1.2, 2]][n]); foot(b, d, [[-1, 1.8, .7], [.6, .4, 1.4], [.8, 1.6, 1.8], [.6, 3, 1.4], [.4, 5, 0], [-2.6, 3.4, 0]][n]);
       hold(b, m); free(b, m, [[2.4, 2.4, -2.4], [1.6, 4.4, -.6], [.6, 5.4, 1.6], [.4, 5.4, 2.4], [1.6, 4.8, -1.4], [2.6, 1.2, -1.8]][n]);
     },
@@ -53,10 +54,11 @@ export function carryPoses(POSE, t) {
       foot(b, -d, [[1.4, 4.8, 0], [.4, 5.4, 0], [-1.6, 5.4, 0], [-3.2, 2.6, 1.4]][n]); foot(b, d, [[-1.4, .2, 1.8], [-.4, .8, 1.4], [1.6, 3.2, 1.6], [2.6, 2.4, 0]][n]);
       hold(b, m); free(b, m, [[2.4, 5, -.4], [2, 4.6, -1.6], [1.8, 1.6, -1.6], [2.8, .8, -1.6]][n]); b.nod = n < 2 ? 1 : 0;
     },
-    // Dead leg: one leg goes straight and he seems to stop, the other hangs behind; then he is gone.
+    // Dead leg: he stands up tall on the far leg, the leg that was grabbed at goes limp and whips out wide behind him, then he drives off it. m.d: the way he goes.
     dead(b, n, m) {
-      const c = m.c || 1; b.z = [6.2, 6.7, 4.7, 5][n]; b.lean = [2, -6, 20, 26][n]; foot(b, c, [[4.6, 1.6, 0], [2.4, 1.7, 0], [-1, 2.6, 0], [-3.4, 2.2, 1]][n]); foot(b, -c, [[-3, 1.6, 1.2], [-2.6, 1.8, 4.4], [1.4, 2, 2.6], [2.8, 1.9, 0]][n]);
-      hold(b, m); free(b, m, [[1.6, 3.8, -.6], [.6, 5, 1], [2.4, 2, -2], [2.8, .4, -1.6]][n]);
+      const d = m.d || 1; b.z = [6, 6.6, 5.6, 4.9][n]; b.up = [0, .6, .6, 0][n]; b.lean = [4, -4, 10, 24][n]; b.tilt = d * [6, 17, 20, 8][n];
+      foot(b, d, [[2.6, 1, 0], [.4, .6, 0], [-1.2, .8, 0], [2.6, 2, 0]][n]); foot(b, -d, [[-1.6, 3.4, .6], [-1.2, 6, 2.6], [-2, 6.2, 3.4], [-3, 2.8, .8]][n]);
+      hold(b, m); free(b, m, [[1.6, 3.8, -.6], [.6, 5, 2], [.8, 4.8, 1.6], [2.8, .6, -1.6]][n]);
     },
     // Spin: low, both arms on the ball, one foot down and the other swinging round. The turning itself is the way he faces.
     spin(b, n, m) {
@@ -106,6 +108,7 @@ export function carryPoses(POSE, t) {
     run(b, n, m, yaw);
     // High step: same rhythm, knees at the waist, chest tall.
     if (m.high) { b.lean = 2; b.tilt = 0; b.z += .5; for (const k of ["L", "R"]) if (b[k][2] > .05) { const u = Math.min(1, b[k][2] / 3); b[k][2] += 3.8 * u; b[k][0] += 2.6 * u; } b.z += .6; }
+    if (m.high > 1) { const c = m.carry; arm(b, c, [2.4, 5.2, 2.6]); b.ball = c > 0 ? "r" : "l"; }   // nobody near: the ball is held out in one hand
     if (m.cov) { b.z -= .4; b.lean += 8; b.sh *= .5; wrapUp(b, { c: m.carry }); }                 // both arms over the ball in a crowd
     if (m.swap) { b.sh = 0; b.la = [2.8, 1.9, -1.9]; b.ra = [2.8, -1.3, -2.1]; b.ball = "r"; b.nod = 1; }   // changing arms: both hands meet at his chest
     if (m.hand != null) { const s = -m.carry, a = m.hand * Math.PI / 180; arm(b, s, [4.4 * Math.cos(a), Math.abs(4.4 * Math.sin(a)), -.4]); }   // a hand out to keep somebody away
@@ -174,7 +177,8 @@ function __caBeat(P, k, t, b, v, d, m, cut) {
   // The way he goes round him: away from the side the man came from.
   const s = far < 8 ? (arm > 0 ? 1 : -1) : -S; C.mv.push({ k: n, t, d, a: Math.round(g / 15) * 15, s }); d.whiff && (d.whiff.t1 = t + .22);
   if (n === "hurdle") k.slow = t + .62;
-  const w = c.knock[n]; if (w && m) { const f = [v[0] / (sp || 1), v[1] / (sp || 1)], p = [f[1], -f[0]], [x, y] = { truck: [.95, -.45 * s], stiff: [.1, -1 * s], juke: [-.2, -1 * s], dead: [-.2, -1 * s], spin: [-.2, -1 * s], jump: [-.2, -1 * s] }[n]; m.shove = { t: t + (n === "truck" ? .06 : 0), end: t + w[1], v: [(f[0] * x + p[0] * y) * w[0], (f[1] * x + p[1] * y) * w[0]] }; }
+  if (n === "truck" && m) { m.miss = Math.max(m.miss, t + c.lie); if (d.whiff) d.whiff.up = t + c.lie; }
+  const w = c.knock[n]; if (w && m) { const f = [v[0] / (sp || 1), v[1] / (sp || 1)], p = [f[1], -f[0]], [x, y] = { truck: [.9, -.5 * s], stiff: [.1, -1 * s], juke: [-.2, -1 * s], dead: [-.2, -1 * s], spin: [-.2, -1 * s], jump: [-.2, -1 * s] }[n]; m.shove = { t: t + (n === "truck" ? .06 : 0), end: t + w[1], v: [(f[0] * x + p[0] * y) * w[0], (f[1] * x + p[1] * y) * w[0]] }; }
   if (n === "hurdle" && m) m.shove = null;
   return c.say[n] ?? "Broke a tackle!";
 }
@@ -186,7 +190,7 @@ function __caShove(d, m, t, dt) { const s = m.shove; if (!s || t >= s.end || t <
 function __caEnd(P, k, t, by, how, need) {
   const q = k.done, b = (k.who || P.rb).p, C = __caOf(k), v = k.v, sp = Math.hypot(v[0], v[1]), g = by ? Math.abs(__caOff(__caDeg(by.p[0] - b[0], by.p[1] - b[1]), __caDeg(v[0], v[1]))) : 180, on = q.b[1] - q.a[1]; let e = "";
   if (how === "td" && t > (k.t0 ?? -9)) { const near = Math.min(99, ...[...k.st].filter(([, m]) => !m.held && t >= m.miss).map(([d]) => Math.hypot(d.p[0] - b[0], d.p[1] - b[1]))); if (near < 1.8 && !k.coast) e = "line"; }
-  else if (by && need) e = "first"; else if (by && on > .3 && sp > 3.5 && __caLuck(P, k, 5) < (g > 28 ? .6 : .3)) e = "fwd";
+  else if (by && need) e = "first"; else if (by && on > .3 && sp > 3.5 && __caLuck(P, k, 5) < (g > 28 ? .48 : .24)) e = "fwd";
   if (e) { C.end = e; C.endT = t; q.slow = e === "line" ? .5 : __ca.fall; q.soft = 1; }
 }
 function __caGlide(d, u) { return d.soft ? 1 - (1 - u) * (1 - u) : u; }
@@ -206,7 +210,7 @@ function __caLook(e, P, s, T, wall, go, step, at, lie, ball) {
     const x = T - C.endT;
     if (C.end && x >= 0) {   // going down forward
       if (C.end === "line" ? x > .95 : s.rest && wall - s.rest > .9) return C.end === "line" && x < 1.25 && !(s.rest && wall - s.rest > .3) ? { p: "rise", f: Math.min(3, Math.floor((x - .95) / .08)), m: { carry: c }, face: s.yaw, quick: 0 } : null;
-      const f = __caAt("fall", x), to = s.endA ??= go; return { p: "plunge", f, m: { c, ...(C.end === "fwd" ? {} : { out: 1 }) }, face: f > 1 ? lie(s, to) : to, quick: 500 };
+      const f = __caAt("fall", x), to = s.endA ??= go; return { p: "plunge", f, m: { c, ...(C.end === "fwd" ? {} : { out: 1 }) }, face: f ? __caSide(lie(s, to), 66) : to, quick: 650 };
     }
     if (k.done && T >= k.done.t) return null; s.endA = null;
     const z = __caOn(P, T); if (!z) return null; const y = T - z.t;
@@ -215,10 +219,10 @@ function __caLook(e, P, s, T, wall, go, step, at, lie, ball) {
     if (z.k === "stiff") return { p: "stiff", f: __caAt("stiff", y), m: { c, a: z.a, f: step }, face: go, quick: 500 };
     if (z.k === "high") return { p: "run", f: step, m: { k: 1, high: 1, carry: c }, face: go, quick: 500 };
     if (z.k === "juke") return { p: "juke", f: __caAt("juke", y), m: { d: z.s, c }, face: go, quick: 500, eyes: y < .13 ? go - z.s * 60 : null };
-    return { p: z.k, f: __caAt(z.k, y), m: { c }, face: go, quick: 500 };
+    return { p: z.k, f: __caAt(z.k, y), m: { c, d: z.s }, face: go, quick: 500 };
   }
   // The man he beat.
-  const z = C.mv.findLast((m) => m.d === e && T >= m.t); if (!z || T >= z.t + .6) return null;
+  const z = C.mv.findLast((m) => m.d === e && T >= m.t); if (!z || T >= (z.k === "truck" && e.whiff ? e.whiff.up - .5 : z.t + .6)) return null;
   const x = T - z.t, h1 = s.beat === z ? s.beatA : (s.beat = z, s.lie = null, s.beatA = __bdNear(who.p, e.p) > .15 ? at(who.p) : (go + 180)), low = () => { s.downW = wall; s.low = 1; };
   if (z.k === "truck") { const f = __caAt("floor", x); if (f > 1) low(); return { p: "floor", f, m: {}, face: f > 0 ? __caOver(s, h1) : h1, quick: 700 }; }
   if (z.k === "stiff") { const f = __caAt("shoved", x); if (f > 2) low(); return { p: "shoved", f, m: { d: z.a < 0 ? 1 : -1 }, face: h1, quick: 400 }; }
@@ -226,6 +230,8 @@ function __caLook(e, P, s, T, wall, go, step, at, lie, ball) {
   if (z.k === "stumble") return null;   // an ordinary dive that slides off
   const f = __caAt("grasp", x); if (f > 2) low(); return { p: "grasp", f, m: {}, face: f ? h1 + (s.id % 2 ? 40 : -40) : h1, quick: 420, eyes: f > 2 ? at(who.p) : null };
 }
+// Lying down he is seen more from the side, or he would be a lump: at least so many degrees off straight ahead.
+function __caSide(a, n) { const t = Math.abs(a), s = Math.sign(a) || 1; return s * (t < n ? n : t > 180 - n ? 180 - n : t); }
 // Chest mostly downfield, whichever way his feet go.
 function __caSq(go, k) { const back = Math.abs(go) > 90 ? 180 : 0; return back + __caOff(go, back) * k; }
 // Falling backward away from him, turned a little so you see a man and not a lump.
@@ -234,10 +240,19 @@ function __caOver(s, a) { const d = __caOff(a, 180), t = Math.abs(d), g = t > 90
 function __caRun(e, P, T, m) {
   const k = __caHere(P); if (!k || __caWho(P, k) !== e) return 0; const C = k.ca, L = (l) => l.findLast((x) => T >= x[0] && T < x[1]), w = C.arm[1]; m.carry = __caArm(C, T);
   if (w && T >= w[0] && T < w[0] + .28) { delete m.carry; m.swap = 1; return 1; }
-  if (__caHome(e, P, k, T)) { m.high = 1; return 1; }
+  if (__caHome(e, P, k, T)) { m.high = 2; return 1; }
   const v = L(C.cov), o = L(C.out); if (v) m.cov = 1; else if (o) m.hand = o[2]; return 1;
 }
 function __caBare(e) { const G = $game, P = G.P, k = G.mode === "vs" && P && !["pre", "intro", "motion"].includes(G.phase) && (P.ru ?? P.mv?.k), T = G.phase === "replay" ? G.rt : G.t; return !!k && __caWho(P, k) === e && T >= (k.t0 ?? k.mesh); }
 // Nobody near him and the end zone right there.
 function __caHome(e, P, k, T) { const y = e.side === "def" ? e.p[1] - (P.g - 100) : P.g - e.p[1]; if (y > 6 || y < -1.2) return 0; const L = e.side === "def" ? P.ents.filter((o) => o.side === "off") : P.defs; return !L.some((o) => Math.hypot(o.p[0] - e.p[0], o.p[1] - e.p[1]) < 4.5); }
+// Bits of turf where he pushes off or lands, and a short flash where he runs somebody over. foot: where he stands on the screen, u: one art pixel, x2: what it is drawn on.
+function __caMark(e, P, T, foot, u, x2) {
+  const k = __caHere(P); if (!k || __caWho(P, k) !== e) return; const z = k.ca.mv.findLast((m) => T >= m.t && (m.k === "hop" || m.k === "truck" || m.k === "juke")); if (!z || T > z.t + .5) return;
+  const x = T - z.t, dot = (a, b, c, w = 1) => { x2.fillStyle = c; x2.fillRect(Math.round(foot[0] + a * u), Math.round(foot[1] + b * u), Math.max(1, Math.round(u * w)), Math.max(1, Math.round(u * w))); };
+  x2.save();
+  if (z.k === "truck") { if (x < .17) { const r = 7 + 34 * x, back = e.side === "def" ? 1 : -1; for (let i = 0; i < 8; i++) { const a = i * Math.PI / 4 + .39; dot(Math.cos(a) * r, -14 + back * 3 + Math.sin(a) * r * .8, i % 2 ? "#fff6c8" : "#ffffff", 1.6); } } }
+  else for (const [at, s] of z.k === "hop" ? [[.08, -1], [.28, 1]] : [[.1, -1]]) { const y = x - at; if (y > 0 && y < .2) for (let i = 0; i < 6; i++) dot(z.s * s * (4 + i % 3 * 1.6 + y * (12 + i * 7)), 1 - Math.sin(Math.min(1, y / .2) * Math.PI) * (2 + i % 4 * 1.7), i % 2 ? "#24602c" : "#7a5a34"); }
+  x2.restore();
+}
 }
