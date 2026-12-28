@@ -19,7 +19,7 @@ export const backfield = {
 //   pull: who leaves his spot (PT PG C BG BT, from the play side to the back side) and whether he leads or kicks out.
 //   slow: extra seconds before a lineman, linebacker, safety or corner sees it. fool: they first go the wrong way for this long.
 export const runBook = {
-  iz: { n: "Inside zone", fam: "in", t: "Best against few up front", from: "gpui", aim: 1.5, read: [-3.6, 3.2], block: "zone", slow: { LB: -.12, S: -.25 }, w: 38 },
+  iz: { n: "Inside zone", fam: "in", t: "Best against few up front", from: "gpui", aim: 1.5, read: [-3.6, 3.2], block: "zone", slow: { LB: .08, S: -.1 }, w: 38 },
   oz: { n: "Outside zone", fam: "wide", t: "Best against man coverage", from: "gpui", aim: 5.4, read: [-4.8, 4.6], via: [[2.6, -4.3]], block: "reach", slow: { S: -.15, CB: -.4 }, risk: .08, w: 34 },
   power: { n: "Power", fam: "down", t: "Best against a loaded front", from: "gpui", aim: 4, read: [-2.2, 2.4], block: "gap", pull: { BG: "lead" }, slow: { DL: .2, LB: .08, S: -.1 }, risk: .1, w: 11 },
   counter: { n: "Counter", fam: "back", t: "Best when they chase", from: "gpui", aim: 4.4, read: [-2, 2.2], block: "gap", pull: { BG: "kick", BT: "lead" }, step: 1, slow: { DL: .25, LB: .4, S: .2 }, fool: .5, risk: .04, w: 6 },
