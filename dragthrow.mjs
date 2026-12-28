@@ -369,7 +369,7 @@ function __slAir() {
     const p = $proj(x, y, z + __rbLift); if (p[3] < 1) return;
     __rbBlit(__rbPic("sldot", 4, 4, () => [...".oo.oWWooWWo.oo."].map((k) => k === "." ? "" : k), { o: "#000000", W: "#ffffff" }), p[0], p[1], __rbPx(p[2]), 2, 2);
   });
-  if (dir) { const fly = __slFly(__slPull(__slAim) * __slFeet(P), !!P.slB), far = fly.far; __slYards(P.qb.p[0] + dir[0] * far, P.qb.p[1] + dir[1] * far, fly.f + (__slRun(P) < .3 ? __slStep(far, $game.t - __slAim.t) * (typeof __stArm === "function" ? __stArm(P.sn) : 1) : 0)); }
+  if (dir) { const fly = __slFly(__slPull(__slAim) * __slFeet(P), !!P.slB), far = fly.far; __slYards(P.qb.p[0] + dir[0] * far, P.qb.p[1] + dir[1] * far, fly.f + (__slRun(P) >= .3 ? __pk.set * __slRun(P) : __slStep(far, $game.t - __slAim.t) * (typeof __stArm === "function" ? __stArm(P.sn) : 1))); }
 }
 // The streak: the ball's last 20 positions, fading. A bullet covers more ground each step, so its streak is longer.
 function __slStreak() {

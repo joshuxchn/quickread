@@ -235,6 +235,7 @@ function __mvResult(P, f, rec, to, type, out) {
   if (!lob) p *= 1 - b.away * ramp(away, 2, 7) * ramp(f.far, b.from, b.full) - b.near * ramp(b.close - f.far, 0, 6);
   const under = lob && d ? (front ? 1 : .5) * c.air.over * ramp(f.far, c.air.from, c.air.full) * ramp(d.sep, 1.2, 3) * ramp(Math.hypot(d.v[0], d.v[1]), ...c.air.late) : 0;   // he was beaten at the throw and is still running when it comes down
   if (d) {
+    p *= __ldRake(rec, d, to);
     const tight = (c.touch - d.gap) / c.touch, first = Math.max(-1, Math.min(1, rec.gap - d.gap));   // above 0: the defender is closer to it
     p *= Math.max(.03, 1 - Math.min(1, tight * 1.1) * ((lurk ? .95 : front ? .82 : .7) * (1 - under) + .15 * first + hard) - (near[1] ? .12 : 0));
   }
@@ -412,7 +413,7 @@ function __mvArrive(t) {
   if (e.kind !== "comp" && e.kind !== "check") return false;
   const b = m.who, s = m.st.get(b), g = P.g, c = __ru; G.phase = "after"; G.tA = t; G.whistle = 1e9; G.car = b;
   let r = (P.sn.seed || 1) % 2147483646 + Math.round(t * 120) + 1; for (let i = 0; i < 5; i++) r = (r * 16807) % 2147483647;
-  const k = m.k = { rnd: () => (r = (r * 16807) % 2147483647) / 2147483647, who: b, t0: t, top: __mvRec(P, b).top / __mv.rec.top * __mv.yac, st: new Map(), tries: 0, steer: 0, cut: -9, aim: s.p[0], v: s.v, dir: null, pass: 1, slow: t + (m.type === "bullet" ? __mv.hot.gather : .12) };
+  const k = m.k = { rnd: () => (r = (r * 16807) % 2147483647) / 2147483647, who: b, t0: t, top: __mvRec(P, b).top / __mv.rec.top * __mv.yac, st: new Map(), tries: 0, steer: 0, cut: -9, aim: s.p[0], v: s.v, dir: null, pass: 1, slow: t + (m.type === "bullet" ? __mv.hot.gather : .06) };
   const lv = (c.levels[__mvLevel()] ?? [1])[0];
   for (const d of P.defs) { const q = m.st.get(d); if (!q) continue; const lab = c.def[d.lab] ? d.lab : "S"; k.st.set(d, { lab, wait: 0, man: null, v: q.v, sp: __mv.chase[lab] * (__mvCpu() ? __mv.yours.chase[__mvLevel()] ?? .97 : lv), miss: -9, tried: t + .1 }); }
   b.run = { a: [b.p[0], b.p[1]], b: [b.p[0], b.p[1] + 2], t0: t, t1: 1e9 };

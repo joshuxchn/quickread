@@ -13,6 +13,7 @@ export const lead = {
   wall: [1.2, 1.2],                 // he turns up the field this far from the sideline (yards); the ball stays this far inside the end line
   room: .85,                        // a defender cannot stand where the receiver is: this far from him at least
   shield: 1,                        // how much of a swat the receiver's body takes away when it is in between
+  rake: { rookie: .14, pro: .24, allpro: .32, mac: .38, yours: .24 },   // a man right on his back cannot reach the ball, but he rakes at the arms: how often that costs the catch
 };
 
 /* eslint-disable */
@@ -99,6 +100,8 @@ function __ldRoom(P, rec, d, spot) {
 }
 // What is left of a swat with the receiver in between.
 function __ldOpen(rec, k, to) { return Math.max(.001, 1 - __ld.shield * __ldBlock(rec.p, k.p, to)); }
+// A man right on his back plays his arms.
+function __ldRake(rec, k, to) { return 1 - (__mvCpu() ? __ld.rake.yours : __ld.rake[__mvLevel()] ?? .2) * __ldBlock(rec.p, k.p, to); }
 // Words for a ball that made it hard on him.
 function __ldSay(e, who, by) {
   if (!(e.ld < -1)) return ""; const n = Math.round(-e.ld), far = n > 1 ? `${n} yards behind ${who}` : `behind ${who}`;
