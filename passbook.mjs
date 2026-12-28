@@ -538,7 +538,7 @@ function __pbDef(e, t, P) {
 function __pbCrew(P) {
   const c = __pb, S = P.rec[P.con.scr], kind = __pbType(P.con), [n0, rel] = c.line[kind], n = P.con.ln ?? n0, out = Math.sign(S.path.at(-1)[0] - S.path[0][0]) || 1, side = kind === "tunnel" ? -out : out;
   const ol = [...P.ol].sort((a, b) => (b.x0 - a.x0) * side).slice(kind.endsWith("back") ? 1 : 0).slice(0, n), men = P.recs.filter((r) => r.blk && P.con.r["XHYZ".indexOf(r.id)] === "block" && !(kind.endsWith("back")));
-  return (P.pbC = { kind, S, side, men: [...men.map((e) => ({ e, rel: .05, sp: c.run.rec })), ...ol.map((e, i) => ({ e, rel: rel + i * .06, sp: c.run.ol }))].map((m) => ({ ...m, p: null, v: [0, 0], d: null, held: 0, off: 0, sp0: [] })), next: 0 });
+  return (P.pbC = { kind, S, side, men: [...men.map((e) => ({ e, rel: .05, sp: c.run.rec })), ...ol.map((e, i) => ({ e, rel: rel + i * .06, sp: c.run.ol }))].map((m) => ({ ...m, p: null, v: m.e.ms ? [...P.sn.mo.ms.v] : [0, 0], d: null, held: 0, off: 0, sp0: [] })), next: 0 });
 }
 // Who takes whom: the defenders who can hurt the play first, each by the nearest free blocker.
 function __pbPick(P, C, b, t, gone) {
