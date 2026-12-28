@@ -57,6 +57,7 @@ With a run called:
 | Draw, QB draw | shows pass first | deep drops, late downs |
 | Jet sweep | a receiver runs across before the snap and takes the ball | a crowded middle |
 | End around | fake one way, a receiver comes back the other way | defenders who chase |
+| Hidden sweep | the receiver behind the tight end runs across after the snap and takes the ball | many men inside |
 | QB sneak | straight ahead behind the center | 1 yard to go |
 | Split zone | inside zone, and one blocker comes back across for the end who chases | defenders who chase |
 | Double teams | two men on one, then one goes on to a linebacker | few men up close |
@@ -92,9 +93,43 @@ Where it comes from: [snaps under center, 35% in 2025](https://abc7news.com/post
 - The defense learns. The same run again tells them the most. Another run that starts the same way (`fam` in the data) tells them a little.
 - The job goes by role (`o.te`, `__scTe`), not by letter, so other line-ups can use the same runs.
 
-How a run looks is taken from real descriptions. The seconds, distances and speeds are our own estimates, tuned by playing thousands of runs: nobody publishes them. How often teams call some of these (toss, crack, counter, split zone) could not be found either. The idea of a receiver hidden behind a tight end could not be confirmed in a written source, and is not in the game yet. Neither is a line-up with three tight ends.
+How a run looks is taken from real descriptions. The seconds, distances and speeds are our own estimates, tuned by playing thousands of runs: nobody publishes them. How often teams call some of these (toss, crack, counter, split zone) could not be found either. What is known about the receiver who hides behind a tight end is under "Big group".
 
 Sources: [run concepts by the numbers](https://www.pff.com/news/fantasy-football-finding-an-edge-in-offensive-run-concepts-2023), [attacking even fronts](https://www.pff.com/news/nfl-how-to-attack-even-fronts-in-the-running-game), [double teams](https://alexbyrne.substack.com/p/duo), [zone double teams](https://blogs.usafootball.com/blog/1344/answering-the-5-most-common-questions-in-zone-combinations), [outside zone](https://viqtorysports.com/complete-outside-zone-guide-tutorial/), [pin and pull](https://viqtorysports.com/pin-pull-what-is-it-and-how-is-it-run/), [counter](https://viqtorysports.com/how-to-run-counter-in-football-complete-guide/), [split zone](https://scoutingacademy.com/itp-glossary-split-zone/), [crack toss](https://blogs.usafootball.com/blog/4521/find-out-how-nfl-teams-make-the-crack-toss-play-succeed), [two backs](https://blogs.usafootball.com/blog/5275/how-kyle-shanahan-s-21-personnel-offensive-sets-confuse-defenses).
+
+## Big group, the hidden receiver and the back who does it all (Player vs Computer, `groups.mjs`)
+
+**Three tight ends.** One back, three tight ends, one receiver. Seven men on the line and one receiver-type on the end of each side, like every legal line-up.
+
+| Line-up | Where they are |
+| --- | --- |
+| Big Pairs | a tight end on each side, the third one just outside and a step back, the receiver close by on the other side |
+| Big Three | all three on one side, the receiver alone on the other |
+| Big Bunch | three close together, a little wider |
+| Big Hideout | a tight end on each side, and the receiver hides behind one of them |
+
+**The answer.** They see three tight ends and choose, from the snap's own luck and the down (`groupRule`): a third linebacker (LB) most of the time, a third safety (S), or nobody new. With 3 yards to go it is nearly always the linebacker, on long downs more often a small man, and the two hard levels stay small more often. Against big men the tight ends get loose a little more easily; against small men a little less, but there it is better to run. You can see who came: it says LB or S on the man beside the line.
+
+**Hiding.** The receiver stands a step behind the tight end, where nobody can get a hand on him. From there he can
+
+- block: he goes through the hole first, comes across and hits the end, or blocks in, in the runs that need such a man (Lead, Split zone, Tight end trap, Crack toss),
+- take the ball: **Hidden sweep**, the new run. He comes out behind the line, takes a hand off and goes around the other end while the back fakes,
+- slip out late: he blocks for half a second behind the run fake and then runs to the outside or up the field (Late Slip, Slip and Up, Hideout Slip, Hideout Up).
+
+It exists with three tight ends (Big Hideout) and with the usual people (Hideout). Motion can also send the inside receiver there.
+
+**The back.** He runs, and from the same look he runs real routes: angle, wheel, flat, screen, and now a **choice route**: against man he breaks away from his man, against a zone he stops in the hole (`__scgPick`). In Back Out Wide one back lines up like a receiver and the other stays home, so a run is still possible. The motion that sends the back out wide is described in `MOTION.md`.
+
+**Choosing it.** The Audible menu has a part called Big: up to two runs and three passes with three tight ends, whoever is on the field now. How often a snap starts with them is the fifth number in `passbook.sets`: about 14% on first down, 26% with 3 or less to go, almost never on third and long. The computer uses them about two thirds as often.
+
+@@NUM@@
+
+What the sources say, and what they do not:
+
+- How often teams use three tight ends, and that defenses must choose between big and small men: [personnel shares](https://sumersports.com/teams/offensive/personnel-tendency/?teams=LA), [how it spread](https://www.cbssports.com/nfl/news/nfl-trends-that-could-explode-in-2026-rams-13-personnel-seahawks-chess-piece-on-defense-provide-blueprint/), [more tight ends in general](https://theanalyst.com/articles/nfl-tight-ends-multi-offensive-trend-on-the-rise-is-it-here-to-stay), [the groups explained](https://d3d4football.com/personnel-football-explained-formation-strategy/).
+- The back as runner and receiver, outside zone, motion and tight splits: [film study 1](https://www.inquirer.com/eagles/49ers-film-nfc-wild-card-christian-mccaffrey-george-kittle-brock-purdy-20260108.html), [film study 2](https://www.thebanner.com/sports/ravens-nfl/ravens-49ers-kyle-shanahan-brock-purdy-mike-macdonald-offense-defense-film-study-2LHAMFTXC5HAVNAEUAZUPV4YYQ/), [film study 3](https://westcoastfootball.substack.com/p/49ers-film-room-how-christian-mccaffrey).
+- Crack toss and split zone from tight line-ups: [run film](https://www.emeraldcityspectrum.com/film-breakdown-inside-seattle-seahawks-rushing-onslaught-vs-chiefs/). The rule about the line: [illegal formation](https://operations.nfl.com/learn-the-game/nfl-basics/rookies-guide/nfl-video-rulebook/illegal-formation/).
+- **Not confirmed:** we found no written source that a certain team or receiver lines up directly behind a tight end. The hiding spot is built from the idea alone. All distances, seconds and the odds of each answer are our own estimates.
 
 ## Options (Player vs Computer, `options.mjs`)
 

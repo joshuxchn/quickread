@@ -113,7 +113,7 @@ function __scPlan(P, k, front, second, gun, man) {
   if (cross) {
     const job = b.cross.job, u = uo(cross), deep = cross.p[1] < -3; tight.splice(tight.indexOf(cross) >>> 0, tight.includes(cross) ? 1 : 0);
     // Flat behind the line, always at the same depth, so it looks the same whatever he goes to do.
-    if ((job === "kick" || job === "trap") && across) add(cross, across, { sp: 6.9, via: job === "kick" ? (deep ? [[-1.6, -2.3]] : [[u - 1.3, -1.75], [.4, -1.8], [-2.8, -1.5]]) : (deep ? [[uo(across) + 1.6, -2.3]] : [[u - 1.2, -1.95], [uo(across) + 1.5, -1.7]]), push: job === "kick" ? [-1.3, .2] : [-1.5, .25], pull: 1, out: -1, long: .15 });
+    if ((job === "kick" || job === "trap") && across) add(cross, across, { sp: 6.9 + (deep ? 0 : .5 * Math.max(0, u - 6.4)), via: job === "kick" ? (deep ? [[-1.6, -2.3]] : [[u - 1.3, -1.75], [.4, -1.8], [-2.8, -1.5]]) : (deep ? [[uo(across) + 1.6, -2.3]] : [[u - 1.2, -1.95], [uo(across) + 1.5, -1.7]]), push: job === "kick" ? [-1.3, .2] : [-1.5, .25], pull: 1, out: -1, long: .15 });
     else if (job === "wrap") add(cross, near(b.aim + .2, 4, free()), { sp: 7.2, t0: .12, set: 4, via: [[u + 1.4, -2.9], [b.aim - 2.2, -2.7], [b.aim - .2, -.4]], push: [.4, .6], deep: 1, pull: 1, lead: 1, long: .25 });
     else add(cross, near(b.aim + .2, 4, free()), { sp: 6.8, via: deep ? [[b.aim * .8, -2], [b.aim, -.1]] : [[Math.max(b.aim + 1.6, u - 2.6), -2], [b.aim + .1, -.3]], push: [.3, .7], deep: 1, pull: 1, lead: 1, long: .2 });
   }
@@ -136,6 +136,7 @@ function __scPlan(P, k, front, second, gun, man) {
     add(o, d ?? null, { sp: 5.8, deep: 1, t0: pass ? .5 : 0, set: pass ? 2 : 0 });
   }
   if (own) for (const x of k.blk) { const u = uo(x.e), me = x.e === own.e; if (me) x.might += .3; if (me || Math.abs(u - uo(own.e)) < 4.6 || own.how === "cut" && u < 0) x.long = (x.long ?? 0) + (me || own.how === "cut" ? .35 : .2); }
+  { const a = __scgAnswer(P.sn, P.moD?.base ?? P.moD ?? {}); if (a) for (const x of k.blk) x.long = (x.long ?? 0) + __scg.hold[a]; }   // three tight ends against small men (groups.mjs)
   // Nobody blocks the man on the back side: he has to make sure the passer has not kept it.
   if (!pass) for (const d of front) if (!used.has(d) && uo(d) < -4) { k.st.get(d).wait += .45 * (1 - k.seen); k.left ??= d; }
 }
@@ -160,7 +161,7 @@ function __scSee(P) {
   if (!kn) return see; return (P.scSee = see);
 }
 const __scWhy = { short: "You need only a yard or two", chase: "They chased your last run", jet: "They saw you run the sweep", man: "Man coverage: they follow your men away", zone: "Zone: they stay in their spots", crowd: "They crowd the line", loaded: "Many men inside", light: "Few men up close", thin: "Nobody wide on that side", deep: "Two men play deep" };
-const __scGood = { iz: ["light", "zone"], oz: ["man", "thin", "light"], power: ["short", "loaded"], counter: ["chase"], trap: ["crowd"], toss: ["thin", "deep"], jet: ["loaded", "thin", "man"], around: ["chase"], sz: ["chase", "man"], duo: ["light", "deep", "zone"], pin: ["thin", "loaded"], wham: ["crowd", "loaded"], lead: ["short", "light"], ctr2: ["chase", "loaded"], ctoss: ["man", "thin"], jetin: ["jet", "man"] };
+const __scGood = { iz: ["light", "zone"], oz: ["man", "thin", "light"], power: ["short", "loaded"], counter: ["chase"], trap: ["crowd"], toss: ["thin", "deep"], jet: ["loaded", "thin", "man"], hide: ["loaded", "thin"], around: ["chase"], sz: ["chase", "man"], duo: ["light", "deep", "zone"], pin: ["thin", "loaded"], wham: ["crowd", "loaded"], lead: ["short", "light"], ctr2: ["chase", "loaded"], ctoss: ["man", "thin"], jetin: ["jet", "man"] };
 const __scBad = { iz: ["loaded"], oz: ["crowd"], sz: ["loaded"], duo: ["loaded"], toss: ["man"], ctoss: ["zone"], pin: ["crowd"], wham: ["light"], jetin: ["nojet"] };
 // w: how much likelier it is offered. why: one short reason, the one that says most.
 function __scFit(P, id, s) {

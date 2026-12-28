@@ -105,11 +105,11 @@ function __rcBanner() {
 // ---- in words
 function __rcName(c) { return __rkName(c); }
 function __rcMan(P, e) { return e.k === "rb" ? (P.st?.id === "R" ? P.st.o.n : "The back") : e.k === "qb" ? "The quarterback" : P.st?.id === e.id ? P.st.o.n : `The ${__moName(P, e.id)}`; }
-function __rcWho(P, c) { const m = __rcMan(P, __rcPlan(P, c).who); return c.id === "jet" || c.id === "around" ? `${m} gets the ball` : `${m} runs it`; }
+function __rcWho(P, c) { const m = __rcMan(P, __rcPlan(P, c).who); return /^(jet|around|hide)$/.test(c.id) ? `${m} gets the ball` : `${m} runs it`; }
 function __rcSay(P, c) {
   const m = __rcMan(P, __rcPlan(P, c).who), s = __rkDir(c.s), o = __rkDir(-c.s);
   return { iz: `${m} runs just ${s} of the middle.`, oz: `${m} runs wide to the ${s} behind the whole line.`, power: `${m} runs ${s} behind a pulling lineman.`, counter: `${m} steps ${o}, then runs ${s} behind two pulling linemen.`, trap: `${m} runs up the middle past a man left open on purpose.`, toss: `A pitch to the ${s}. ${m} runs around the end.`,
-    draw: `It looks like a pass. Then ${m[0].toLowerCase() === "t" ? m[0].toLowerCase() + m.slice(1) : m} runs up the middle.`, jet: `${m} runs across before the snap, takes the ball and goes around the ${s} end.`, around: `${m} runs behind the quarterback, takes the ball and goes around the ${s} end.`, sz: `${m} runs just ${s} of the middle. One blocker goes the other way and hits the end who chases.`, duo: `${m} runs straight ahead, just ${s} of the middle. Two men on one, twice.`, pin: `${m} runs wide to the ${s} behind two linemen who pull.`, wham: `${m} runs up the middle. The tight end hits a man left open on purpose.`, lead: `${m} runs just ${s} of the middle. Another man goes through the hole first.`,
+    draw: `It looks like a pass. Then ${m[0].toLowerCase() === "t" ? m[0].toLowerCase() + m.slice(1) : m} runs up the middle.`, jet: `${m} runs across before the snap, takes the ball and goes around the ${s} end.`, around: `${m} runs behind the quarterback, takes the ball and goes around the ${s} end.`, hide: `${m} hides behind the tight end, runs across, takes the ball and goes around the ${s} end.`, sz: `${m} runs just ${s} of the middle. One blocker goes the other way and hits the end who chases.`, duo: `${m} runs straight ahead, just ${s} of the middle. Two men on one, twice.`, pin: `${m} runs wide to the ${s} behind two linemen who pull.`, wham: `${m} runs up the middle. The tight end hits a man left open on purpose.`, lead: `${m} runs just ${s} of the middle. Another man goes through the hole first.`,
     ctr2: `${m} steps ${o}, then runs ${s} behind a guard and the tight end.`, ctoss: `A pitch to the ${s}. A receiver blocks in and ${m[0].toLowerCase() === "t" ? "t" + m.slice(1) : m} runs around him.`, zread: `Watch the end on the ${o}, the man with the ring. If he chases ${m[0].toLowerCase() === "t" ? "t" + m.slice(1) : m}, keep the ball and run ${o}. If he waits, do nothing: it is a hand off to the ${s}.`, jetin: `A receiver runs across and only pretends. ${m} runs just ${s} of the middle.`, sneak: "The quarterback pushes straight ahead.", qdraw: "It looks like a pass. Then the quarterback runs up the middle." }[c.id] ?? "";
 }
 function __rcPanel(J, P) { const c = P === $game.P && __rcMine() ? __rcCall(P) : null; return c && J.jsxs("div", { className: "rc-panel", children: [J.jsx("span", { children: "Your run" }), J.jsx("b", { children: __rcName(c) }), J.jsx("p", { children: __rcSay(P, c) })] }); }
@@ -177,7 +177,7 @@ function __rcMen(P, T, cpu) {
     if (cpu) { const s = __moLuck(P, 41) < .5 ? 1 : -1; if (S("Y") !== s) { add("over", f, (L) => edge(L, "Y", s)); more("Y", "over", s); } lead(s, f); if (W("H") > 7.4) { add("wing", f, (L) => edge(L, "H", s)); more("H", "wing", s); } return false; }
     if (W("H") > 7.4) { add("keep", .3, (L) => edge(L, "H", S("H"))); more("H", "keep", S("H"), 1); } return false;
   }
-  const s = P.sn.mir ? -c.s : c.s, k = __rk[c.id], runner = k.who === "jet" || k.who === "around" ? __rkRunner(P, c.s)?.id : null, wide = k.aim > 5, pass = k.block === "pass";
+  const s = P.sn.mir ? -c.s : c.s, k = __rk[c.id], runner = __rkMan(P, k, c.s)?.id ?? null, wide = k.aim > 5, pass = k.block === "pass";
   if ((tight("Y") && S("Y") !== s || !tight("Y")) && k.cross?.from !== -1) { add("over", 1.3, (L) => edge(L, "Y", s)); more("Y", "over", s); }
   if (!k.who && !pass && !k.step && k.block !== "gap") lead(s, 1);
   for (const q of ["H", "Z", "X"]) if (q !== runner && !tight(q)) {
