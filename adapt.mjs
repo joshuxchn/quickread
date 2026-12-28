@@ -18,10 +18,10 @@ export const adapt = {
   cov: { run: [[1.3, 1.6, .6, .45, 1.4, .6], [1.5, 1.8, .25, .1, 1.9, .25]], back: [[.6, .75, 1.3, 1.4, .9, 1.4], [.3, .5, 1.5, 1.8, .8, 1.9]], short: [[1, 1.3, 1.5, 1.3, .8, .7], [1, 1.5, 1.8, 1.5, .6, .4]], blitz: [[1.5, 1.4, .8, .7, 1.2, .7], [2, 1.7, .6, .5, 1.4, .5]] },
   heat: { run: [[1, .9, .7, .6], [1, .5, .3, .2]], back: [[1, .7, .7, .8], [1, .35, .35, .4]], short: [[1, .8, .8, 1], [1, .7, .7, .8]], blitz: [[1, 2, 2, 1], [1, 3.2, 3.2, .8]] },   // none, shown, hidden, faked
   // How much more or less open: [short, middle, deep] by step.
-  open: { run: [[.04, .07, .1], [.08, .14, .18]], back: [[-.03, -.1, -.13], [-.05, -.18, -.24]], short: [[-.1, 0, .05], [-.2, -.03, .1]], blitz: [[.12, -.03, -.09], [.22, -.05, -.18]] },
+  open: { run: [[.04, .08, .12], [.08, .18, .24]], back: [[0, -.11, -.15], [0, -.2, -.28]], short: [[-.1, 0, .05], [-.2, -.03, .1]], blitz: [[.16, -.03, -.09], [.32, -.05, -.18]] },
   // How tight they cover, on top of what the level has (skill in movement.mjs): man, zone, a hand on the ball, two men at a deep one. run: that much of it is left.
-  tight: { back: [[.24, .24, .2, .3], [.66, .72, .68, .85]], short: [[.12, .18, .1, 0], [.26, .36, .22, 0]], run: [.7, .35], blitz: [.7, .4], long: [[.2, .14, .2, .25], [.55, .45, .55, .6]] },   // long: with more men coming, the ones left stay on the long routes
-  react: { run: [[1.15, 1.35], [1.1, 1.25]], back: [[.86, .64], [.74, .42]], short: [[.9, .8], [1.1, 1.25]], blitz: [[1.25, 1.6], [.9, .7]] },   // seconds before they go to a thrown ball, times this: short ones, long ones
+  tight: { back: [[.24, .24, .2, .3], [.66, .72, .68, .85]], short: [[.12, .18, .1, 0], [.26, .36, .22, 0]], run: [.7, .35], blitz: [.6, .2], near: [.06, .12], long: [[.2, .14, .2, .25], [.55, .45, .55, .6]] },   // long: with more men coming, the ones left stay on the long routes. near: sitting back, the short ones are left as they are
+  react: { run: [[1.15, 1.35], [1.1, 1.25]], back: [[1, .64], [.95, .4]], short: [[.9, .8], [1.1, 1.25]], blitz: [[1.25, 1.6], [.9, .7]] },   // seconds before they go to a thrown ball, times this: short ones, long ones
   rush: { run: [.03, .08], back: [-.12, -.4], short: [0, 0], blitz: [-.25, -.75] },   // seconds more until the rush is there. With a blitz only when five or more come
   // Runs against it, by step: how fast they are, how soon they see it, how long blocks last.
   ground: { run: [{ fast: 1.01, see: .8, block: .88 }, { fast: 1.015, see: .68, block: .82 }], back: [{ fast: .99, see: 1.2, block: 1.15 }, { fast: .98, see: 1.35, block: 1.3 }], blitz: [{ fast: 1, see: 1.1, block: 1.1 }, { fast: 1, see: 1.25, block: 1.2 }] },
@@ -178,7 +178,8 @@ function __adOpen(e, r, g) {
   if (!late) r.a = Math.max(.05, Math.min(1, r.a + o[i] * a.k));
 }
 function __adSkill(base, r) {
-  const P = $game.P, a = P?.sn?.ad; if (!a) return base; const far = a.m === "blitz" && r && r.depth >= 12 ? 1 : 0, x = __ad.tight[far ? "long" : a.m][a.s - 1]; if (P.adSk?.[far]) return P.adSk[far].k;
+  const P = $game.P, a = P?.sn?.ad; if (!a) return base; const far = a.m === "blitz" && r && r.depth >= 12 ? 1 : a.m === "back" && r && r.depth < 9 ? 2 : 0; if (P.adSk?.[far]) return P.adSk[far].k;
+  const y = __ad.tight[far === 1 ? "long" : far ? "near" : a.m][a.s - 1], x = far === 2 ? [y, y, y, 0] : y;
   let k = base; const m = __mv.man;
   if (Array.isArray(x)) { const b = base ?? { close: 0, zone: 0, a: m.a, pull: m.pull, top: m.top, lay: 0, reach: 1.7, two: 0 }, add = (n, i, most) => Math.min(most, b[n] + x[i] * a.k); k = { ...b, close: add("close", 0, .92), zone: add("zone", 1, .9), lay: add("lay", 2, .86), two: add("two", 3, .9) }; }
   else if (base) k = { ...base, close: base.close * x, zone: base.zone * x, lay: base.lay * x, two: base.two * x };
