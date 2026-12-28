@@ -218,15 +218,18 @@ let __ruSlide = 0, __ruSet = null;
 // A snap or a run pressed while they still walk (mostly half a second) happens when everybody is on his spot. Motion waits too, in motion.mjs.
 function __ruSoon(fn) { if (!__ruSet || __ruSet.P !== $game.P || !__ruMine()) return false; __ruSet.then = fn; return true; }
 function __ruPick(i) {
-  if (!__ruMine()) return; const at = __ruAt();
+  if (!__ruMine()) return; const at = __ruAt(), busy = __ruBusy();
   const it = __ruList()[i]; if (__vs.group === "run") { if (it) { __ruOpen = null; if (__vs.audible(i)) __rcSet(1); $draw(); } return; }
   if (it?.have) { __ruOpen = null; __rcSet(0); return; }   // the pass you already have: just close the list
   if (!__vs.audible(i)) return; __rcPut({ rc: 0 });
   __ruOpen = null;   // the list covers the players
-  __ruWalk(at); $draw();
+  __ruWalk(at, __ruOn(at, busy)); $draw();
 }
 // Everybody walks from where he stood (at) to his new spot.
 function __ruAt() { const P = $game.P; return [...P.recs, ...P.defs, P.rb].map((e) => e && [e.p[0], e.p[1]]); }
+// Changed again while they still walk, after a flip most of all: they need the time for it and go around each other, as in runcall.mjs.
+function __ruBusy() { return !!__ruSet && __ruSet.P === $game.P; }
+function __ruOn(at, busy) { const P = $game.P; return busy ? { pace: 105, max: 3600, bend: __rcWays(P, [...P.recs, ...P.defs, P.rb].map((e, i) => ({ e, a: at[i], b: [e.p[0], e.p[1]] }))) } : {}; }
 // o: max milliseconds, and bend(man, from, to), which gives his way around the others.
 function __ruWalk(at, o = {}) {
   const P = $game.P, set = [...P.recs, ...P.defs, P.rb].map((e, n) => [e, at[n], e && [e.p[0], e.p[1]]]).filter(([e, a]) => e && a), id = ++__ruSlide, t0 = performance.now();
@@ -272,7 +275,7 @@ function __ruTake(J) {
 }
 // One button instead of the site's Base and Max protect pair: dark when they stay in.
 function __ruProtCan() { const G = $game, wait = typeof __moMay === "function" && __moMay(); return (G.phase === "pre" || wait) && !__rcOn() && (G.prot === "max" || G.P.look !== "empty"); }
-function __ruProt() { const G = $game, go = () => { const at = __ruAt(); $protect(G.prot === "max" ? "base" : "max"); __ruWalk(at); $draw(); }; if (!__ruProtCan()) return; typeof __moWait === "function" && __moWait(go, "Protection") || go(); }
+function __ruProt() { const G = $game, go = () => { const at = __ruAt(), busy = __ruBusy(); $protect(G.prot === "max" ? "base" : "max"); __ruWalk(at, __ruOn(at, busy)); $draw(); }; if (!__ruProtCan()) return; typeof __moWait === "function" && __moWait(go, "Protection") || go(); }
 function __ruButtons(J) {
   if (!__ruMine() && $game.phase !== "motion") return null;
   const wait = typeof __moMay === "function" && __moMay(), kbd = (k) => J.jsx("kbd", { "aria-hidden": "true", children: k }), list = __ruShown() ? __ruList() : null;

@@ -388,7 +388,7 @@ if (typeof window !== "undefined") window.addEventListener("keydown", (e) => {
   if ((k === " " || k === "enter") && !e.target?.closest?.("button,summary,a")) { eat(); $hike(); }
   else if (k === "h" && typeof __rcToggle === "function") { eat(); __rcToggle(); }
   else if (k === "q" && typeof __ruAudible === "function") { eat(); __moWait(__ruAudible, "Audible"); }
-  else if (k === "p") { eat(); if (G.prot === "max" || G.P.look !== "empty") __moWait(() => $prot(G.prot === "max" ? "base" : "max"), "Protection"); }
+  else if (k === "p") { eat(); if (typeof __ruProt === "function") __ruProt(); else if (G.prot === "max" || G.P.look !== "empty") __moWait(() => $prot(G.prot === "max" ? "base" : "max"), "Protection"); }
 }, true);
 
 // ---- on the field
