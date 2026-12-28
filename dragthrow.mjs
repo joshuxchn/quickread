@@ -198,7 +198,7 @@ function __slRelease() {
     const k = run < .3 ? Math.min(1, Math.max(0, (fly.far - __sl.hopFrom) / (__sl.hopFull - __sl.hopFrom))) : 0;
     const set = Math.max(.3, run < .3 ? a.t + w : 0, k ? G.t + __sl.hop[0] + (__sl.hop[1] - __sl.hop[0]) * k : 0);
     const at = Math.max(set, run < .3 && typeof __bfPlant === "function" ? G.t + __bfPlant(P, G.t) : 0);   // from under center he has to get away from the line first (runbook.mjs)
-    if (run >= .3) __slSettle(P, dir, fly, type);
+    if (run >= .3) __slSettle(P, dir, fly, type, 1);
     else if (G.t >= at) __slGo(P, dir, fly);
     else {
       const q = P.qb.p;
@@ -210,10 +210,19 @@ function __slRelease() {
   __slAim = null; $draw();
 }
 // On the move his feet gather for a moment before the ball goes (pocket.mjs: set). He drifts on, and the throw is as weak as when he let go.
-function __slSettle(P, dir, fly, type) {
+function __slSettle(P, dir, fly, type, drag) {
   const G = $game, q = P.qb.p, k = P.pkMove, w = __pk.set * k.u, to = [q[0] + dir[0] * fly.far, q[1] + dir[1] * fly.far];
-  P.pkS = k.tv[0] < 0 ? -1 : 1; k.hold = k.u;
+  P.pkS = __slWay(P, dir, w, type === "bullet" ? 1 : drag ? (fly.far > 32 ? 2 : 0) : type === "lob" ? 2 : 0); k.hold = k.u;
   P.hitch = { sl: 1, i: 0, k: 0, ran: 1, type, t0: G.t, t1: 1e9, w, to }; P.slWait = { at: G.t + w, dir, fly, to };
+}
+// How that throw looks (drawing only, bodies.mjs). Written down once, so the replay shows the same.
+// k: R rolling right, L rolling left, B drifting back, F climbing up, S he had already pulled up, J a man is in his face. d: the way he bends then. sd: the side he throws to. a: 1 bullet, 2 high. w: seconds he gathers. f: the angle he throws at, so he does not turn again halfway.
+function __slWay(P, dir, w, a) {
+  const k = P.pkMove, q = P.qb.p, t = $game.t, l = Math.hypot(...k.tv) || 1, x = k.tv[0] / l, y = k.tv[1] / l; let man = null, near = 99;
+  for (const r of P.defs) { if (!r.role.r || __pkStuck(P, r, t)) continue; const g = Math.hypot(r.p[0] - q[0], r.p[1] - q[1]); if (g < near) { near = g; man = r; } }
+  let n = Math.hypot(k.vx, k.vy) < 2.2 ? "S" : Math.abs(x) > .55 ? (x < 0 ? "L" : "R") : y > 0 ? "F" : "B";
+  const at = man && ((man.p[0] - q[0]) * x + (man.p[1] - q[1]) * y) / (near || 1); if (near < (n === "R" || n === "L" ? 1.7 : 2.2) && (n === "S" || at > (n === "B" ? -.5 : .5))) n = "J";
+  return { k: n, d: n === "J" && man.p[0] > q[0] ? -1 : 1, sd: dir[0] > .12 ? 1 : -1, a, w, f: Math.max(-78, Math.min(78, Math.atan2(dir[0], Math.max(.02, dir[1])) * 180 / Math.PI)) };
 }
 function __slTick(t) {
   const G = $game, P = G.P, a = __slAim;

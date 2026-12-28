@@ -242,7 +242,7 @@ function __pkStep(P, t) {
   if (live && !P.hitch && t > (P.sn.bf ? .3 : .1) && (P.goRun || __pkCan())) { if (P.goRun && !has("d")) { wx = has("r") - has("l") || __ruGap(P, t); wy = 1; } else { wx = has("r") - has("l"); wy = has("u") - has("d"); } const l = Math.hypot(wx, wy) || 1; wx *= c.speed / l; wy *= c.speed / l; }
   if (!k) { if (t < .3 || !["live", "flight", "after"].includes(G.phase)) return; if (!wx && !wy || !live) return __pkBlock(P, t, live); } if (!k) { k = P.pkMove = { x: 0, y: 0, vx: 0, vy: 0, tv: [0, 1], u: 0, at: new Map() }; P.bfStop ??= t; }
   __pkBlock(P, t, live);
-  const dx = wx - k.vx, dy = wy - k.vy, d = Math.hypot(dx, dy), a = (wx || wy ? c.start : k.hold ? 15 : c.stop) * dt, s = d > a ? a / d : 1;
+  const dx = wx - k.vx, dy = wy - k.vy, d = Math.hypot(dx, dy), a = (wx || wy ? c.start : k.hold ? (!live && /[RLF]/.test(P.pkS?.k) ? 8 : 15) : c.stop) * dt, s = d > a ? a / d : 1;
   k.vx += dx * s; k.vy += dy * s; if (!k.hold && Math.hypot(k.vx, k.vy) > 1) k.tv = [k.vx, k.vy];   // the way he was going when he let go
   const base = __pkBase(P, t), clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v)), was = [base[0] + k.x, base[1] + k.y];
   let x = clamp(was[0] + k.vx * dt, 1.6, 51.7);

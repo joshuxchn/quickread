@@ -58,6 +58,17 @@ How sure each fact is: **measured** (a study or league data), **coached** (what 
 - After the whistle players slow down instead of freezing in mid-stride.
 - Finished pictures are kept and reused, at most 4000 at a time.
 
+## Throws on the move
+
+The poses are in `OTR` in `bodies.mjs`: gather, load, whip, release, land, look. The arm comes through in about a tenth of a second. The load, the release and the landing are held a little longer, so the eye can catch them.
+
+- Coached: a small crow hop after a rollout, shoulders closed first and square at release: [rolling to victory](https://americanfootballquarterly.com/article/3531-rolling-to-victory/), [passing drills](https://americanfootballquarterly.com/article/5980-drills-report-improving-your-quarterbacks-throwing/), [throwing on the move](https://theqbstable.com/blog/how-to-train-a-quarterback-to-throw-on-the-move).
+- Reported: falling away with the weight on the back foot, and throws from one foot: [off-platform throws](https://6abc.com/sports/how-off-platform-throws-became-en-vogue-for-quarterbacks/10916302/).
+- Pixel art: short wind-up, fast middle, held key pose: [attack animations](https://slynyrd.com/blog/2018/9/8/pixelblog-9-melee-attacks).
+- Estimate: all angles and heights. They are bigger than life on purpose.
+
+These pages were read in summary, not in full.
+
 ## Sources with a page to open
 
 - [Handoff and read](https://www.viqtorysports.com/how-to-coach-read-option-with-your-quarterbacks/) and [quarterback exchange](https://blogs.usafootball.com/blog/7858/the-quarterback-exchange)
