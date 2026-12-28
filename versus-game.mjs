@@ -324,7 +324,7 @@ export function versus(G) {
   // ---- after the whistle
   function record(e, P, yds) {
     const s = v.st[v.poss], a = P.recs[e.ri];
-    if (v.poss === "you") { v.runs = [...(v.runs ?? []), e.run && !e.scr ? 1 : 0].slice(-6); v.qr = [...(v.qr ?? []), e.scr ? 1 : 0].slice(-6); v.chk = [...(v.chk ?? []), e.kind === "check" ? 1 : 0].slice(-5); v.pl = [...(v.pl ?? []), e.run ? "run" : P.sn.ck].slice(-5); if (e.id) v.rl = [...(v.rl ?? []), e.id].slice(-8); }
+    if (v.poss === "you") { v.runs = [...(v.runs ?? []), e.run && !e.scr ? 1 : 0].slice(-6); v.qr = [...(v.qr ?? []), e.scr ? 1 : 0].slice(-6); v.chk = [...(v.chk ?? []), e.kind === "check" || e.rbk ? 1 : 0].slice(-5); v.pl = [...(v.pl ?? []), e.run ? "run" : P.sn.ck].slice(-5); if (e.id) v.rl = [...(v.rl ?? []), e.id].slice(-8); }
     else { v.crn = [...(v.crn ?? []), e.run && !e.scr ? 1 : 0].slice(-6); if (e.id) v.crl = [...(v.crl ?? []), e.id].slice(-8); }
     if (v.stars && hasStars()) __stCount(v, e, P, yds);
     if (e.run) { s.r = (s.r || 0) + 1; s.ry = (s.ry || 0) + yds; if (e.td) s.rtd = (s.rtd || 0) + 1; h.reveal = 0; return; }
@@ -333,7 +333,7 @@ export function versus(G) {
     else { s.a++; if (e.kind === "comp" || e.kind === "check") { s.c++; s.y += yds; if (e.td) s.td++; } if (e.kind === "int") s.i++; }
     if (v.poss === "you") {
       const good = (e.kind === "comp" || e.kind === "check") && (yds >= v.d.togo || yds >= 5);
-      v.hist.push({ good, t: (e.tRel ?? G.sackAt(P)) - (e.hw || 0), air: e.kind === "check" ? 0 : a ? a.depth : 0, ...(e.kind !== "check" && a?.star ? { st: 1 } : {}) }); if (v.hist.length > 8) v.hist.shift();
+      v.hist.push({ good, t: (e.tRel ?? G.sackAt(P)) - (e.hw || 0), air: e.kind === "check" || e.rbk ? 0 : a ? a.depth : 0, ...(e.kind !== "check" && !e.rbk && a?.star ? { st: 1 } : {}) }); if (v.hist.length > 8) v.hist.shift();
     }
   }
   function tickClock(used) {

@@ -7,6 +7,7 @@ Pick **Drag n drop** in the "Throw" row before the snap, or on the Player vs Com
 | Press anywhere on the field and pull back | Snaps the ball and starts aiming |
 | Let go | Throws, opposite the way you pulled. A longer pull goes farther |
 | Right click while pulling | Bullet on or off (also **B**, or tap a second finger on a phone) |
+| Pull toward the running back | Checkdown: the normal ball goes over the rush, right click makes it a bullet |
 | Let go with a very short pull, or aimed backwards | No throw |
 
 The play never pauses. White dots show the start of the ball's path. A yellow mark shows where it lands, but only after you let go.
