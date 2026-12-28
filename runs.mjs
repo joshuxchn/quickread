@@ -10,8 +10,9 @@ export const run = {
   def: { DL: 4.5, LB: 6.8, S: 8.25, CB: 8.4 }, // defenders' speed
   wait: { DL: .1, LB: .5, S: .78, CB: .9 },   // seconds before each sees it is a run; a man chasing a receiver may need longer (eyes.mjs)
   hold: [1.5, 1.7], holdDown: [.8, 1],       // how long a lineman holds his block, and a block farther downfield: at least, plus up to
-  tackle: { DL: .8, LB: .82, S: .7, CB: .66 }, second: .1, juke: .28,   // chance the tackle sticks, more for each man after the first, less right after a sharp cut
+  tackle: { DL: .8, LB: .82, S: .7, CB: .66 }, second: .1, last: .12, juke: .28,   // chance the tackle sticks, more for each man after the first, less right after a sharp cut, more for a deep safety on a run: he waits for him
   reach: .95,
+  angle: 1.7,                                 // a deep safety runs to where the runner will be this many seconds from now, so he cuts him off
   levels: { rookie: [.985, 1.03], pro: [1, 1], allpro: [1.01, .99], mac: [1.015, .98] },   // defenders' speed, length of the blocks
   levelsCpu: { rookie: [1, 1.02], pro: [1.01, 1], allpro: [1.02, .97], mac: [.98, 1.05] },      // the same when the computer has the ball and these are your men
   qb: { top: 7, near: 1.7, see: { spy: 0, zone: 0, deep: .15 }, eyes: .75 },   // the quarterback past the line: top speed, how close a man is when he slides, seconds before each kind of zone defender comes for him (man: eyes.mjs); eyes: how much faster those who watched him come
@@ -122,7 +123,7 @@ function __ruCarry(P, k, t, dt) {
   // Anybody close enough gets one try.
   for (const [d, m] of k.st) {
     if (t < m.miss || t < m.tried || Math.hypot(d.p[0] - b.p[0], d.p[1] - b.p[1]) > (m.held ? .95 : c.reach)) continue;
-    const p = (c.tackle[m.lab] + c.second * k.tries - (t - k.cut < .35 ? c.juke : 0)) * (m.held ? .25 : 1); k.tries += m.held ? 0 : 1; m.tried = t + .5;
+    const p = (c.tackle[m.lab] + c.second * k.tries - (t - k.cut < .35 ? c.juke : 0) + (m.lab === "S" && b.p[1] > 4 && !k.pass && !k.qbr ? c.last : 0)) * (m.held ? .25 : 1); k.tries += m.held ? 0 : 1; m.tried = t + .5;
     if (k.rnd() < p) return __ruStop(P, k, t, d);
     if (m.held) continue;
     m.miss = t + 1.1; k.slow = t + .3; d.whiff = { a: [d.p[0], d.p[1]], b: [d.p[0], d.p[1]], t0: t, t1: t + .12, up: t + 1.1 };
@@ -160,7 +161,7 @@ function __ruChase(P, k, t, dt) {
       else { const f = Math.exp(-dt / .22); m.v = [m.v[0] * f, m.v[1] * f]; d.p = [d.p[0] + m.v[0] * dt, d.p[1] + (m.v[1] + (m.lab === "DL" ? 0 : .7)) * dt]; }   // he pulls up, he does not stop dead
       continue;
     }
-    const gap = Math.hypot(b[0] - d.p[0], b[1] - d.p[1]), lead = Math.min(k.pass ? 1.5 : .9, gap / (m.sp + 3)), v = !k.pass && t < k.mesh || b !== b0 ? [0, 1.5] : k.v;
+    const gap = Math.hypot(b[0] - d.p[0], b[1] - d.p[1]), lead = Math.min(k.pass ? 1.5 : m.lab === "S" && gap > 6 && !k.qbr ? __ru.angle : .9, gap / (m.sp + 3)), v = !k.pass && t < k.mesh || b !== b0 ? [0, 1.5] : k.v;
     // The front men hold their ground until he picks a lane. The others fill the gap he is heading for, and only go behind the line for him from close by.
     const fit = k.play && !k.qbr && m.lab !== "DL" && !d.role.r && b[1] < -.5 && gap > 2.4, sp = fit ? m.sp * .72 : m.sp, to = [b[0] + v[0] * lead * (fit ? 1.3 : 1), Math.max(b[1] + v[1] * lead, m.lab === "DL" && b[1] < -1 ? -1.6 : fit ? 1.3 : -9)], l = Math.hypot(to[0] - d.p[0], to[1] - d.p[1]) || 1;
     const ax = (to[0] - d.p[0]) / l * sp - m.v[0], ay = (to[1] - d.p[1]) / l * sp - m.v[1], al = Math.hypot(ax, ay), g = Math.min(1, 21 * dt / (al || 1));

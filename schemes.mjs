@@ -9,9 +9,11 @@ export const schemes = {
   // double teams: at least, at most (by kind of block) seconds together, and how near a linebacker may come before one of them goes for him
   pair: { least: .38, most: { zone: 1.05, duo: 1.4, gap: 1.1, reach: .6, wedge: 1.6 }, near: 3, push: { zone: [.35, .85], duo: [.1, 1.15], gap: [-.6, .8], reach: [1.2, .3], wedge: [0, 1.2] } },
   again: [.55, 4.6],                          // a blocker who lost his man looks for another after this many seconds, this near
-  left: { end: 4.5, wide: 7, up: 10, must: 16, far: 3 },   // what it costs to leave a man alone, when there are not enough blockers. far: nobody gets to a lineman farther inside of him than this
+  left: { end: 4.5, wide: 7, up: 10, must: 16, far: 3 },   // what it costs to leave a man alone, when there are not enough blockers. far: nobody gets to a lineman inside who stands farther from him than this
   dodge: [2.8, 1.35],                         // how far ahead the runner sees a man in the backfield, and how wide he goes around him
   meet: [1.3, .5],                            // on the way to a linebacker: how near he gets a hand on him, and how many seconds ahead he looks at most
+  crowd: -.35,                                // seconds shorter a block out wide lasts for each tight end after the first on that side
+  slow3: -.8,                                 // the same for an end around with three tight ends, whose blocks would last forever
   chip: .42,                                  // a lineman whose blocker comes from the next spot over gets a hand from the man over him first: seconds he is held up
   shared: .12,                                // each of their last four runs that starts the same way tells them this much (the same run: .3)
 };
@@ -20,8 +22,8 @@ export const schemes = {
 export const moreRuns = {
   sz: { n: "Split zone", fam: "in", t: "Best when they chase", from: "gpui", aim: 1.2, read: [-4.6, 2.4], block: "zone", cross: { job: "kick" }, long: .35, slow: { LB: .22, S: .15 }, risk: .06, w: 14 },
   duo: { n: "Double teams", fam: "down", t: "Best with few men up close", from: "gpui", aim: 2.4, read: [-2.6, 5], block: "duo", hold: 1.15, slow: { LB: .1, S: -.1 }, risk: .03, w: 16 },
-  pin: { n: "Pin and pull", fam: "wide", t: "Best when the edge is thin", from: "gpui", aim: 7.6, read: [-2.8, 3.2], via: [[4.6, -4.6]], block: "pin", pin: 1, te: 1, seal: 1, long: .2, slow: { DL: .15, LB: .45, CB: -.1, S: .25 }, risk: .05, w: 5 },
-  wham: { n: "Tight end trap", fam: "trap", t: "Best against a hard rush", from: "gpui", aim: .9, read: [-1.4, 1.8], block: "gap", cross: { job: "trap" }, slow: { DL: .3, LB: .4 }, risk: .03, w: 2 },
+  pin: { n: "Pin and pull", fam: "wide", t: "Best when the edge is thin", from: "gpui", aim: 7.6, read: [-2.8, 3.2], via: [[4.6, -4.6]], block: "pin", pin: 1, te: 1, seal: 1, long: .2, slow: { DL: .15, LB: .6, CB: -.1, S: .35 }, risk: .05, w: 5 },
+  wham: { n: "Tight end trap", fam: "trap", t: "Best against a hard rush", from: "gpui", aim: 2.4, read: [-2.2, 2.4], block: "gap", cross: { job: "trap" }, slow: { DL: .3, LB: .4 }, risk: .03, w: 2 },
   lead: { n: "Lead", fam: "down", t: "Best for a yard or two", from: "gpui", aim: 1.7, read: [-1.8, 2.2], block: "duo", cross: { job: "insert" }, slow: { LB: -.05, S: -.15 }, risk: .06, w: 8 },
   ctr2: { n: "Tight end counter", fam: "back", t: "Best when they chase", from: "gpui", aim: 4.2, read: [-2, 3.4], block: "gap", pull: { BG: "kick" }, cross: { job: "wrap", from: -1 }, step: 1, long: .8, slow: { DL: .35, LB: 1.05, S: .6 }, fool: .65, w: 4 },
   ctoss: { n: "Crack toss", fam: "wide", t: "Best against man coverage", from: "pui", aim: 9, read: [-3, 3.6], via: [[6.6, -5.2]], block: "reach", pull: { PT: "lead" }, crack: "edge", seal: 1, toss: 1, slow: { DL: .05, LB: -.12, S: -.3, CB: -.45 }, risk: .16, w: 4 },
@@ -86,11 +88,11 @@ function __scPlan(P, k, front, second, gun, man) {
   for (let go = 0; go < 4; go++) {
     const hows = Object.keys(pull).map((n) => k.pullHow[n]); keep = [];
     kick = hows.includes("kick") ? end : hows.includes("trap") ? [...front].reverse().find((d) => uo(d) > .6) : null; if (kick) keep.push(kick);
-    across = cross ? (b.cross.job === "kick" ? bend : b.cross.job === "trap" ? [...front].reverse().find((d) => uo(d) > .3 && uo(d) < 4.2) : null) : null; if (across) keep.push(across);
+    across = cross ? (b.cross.job === "kick" ? bend : b.cross.job === "trap" ? [...front].reverse().filter((d) => uo(d) > .3 && uo(d) < 4.2).sort((a, z) => (z.lab === "DL") - (a.lab === "DL"))[0] : null) : null; if (across) keep.push(across);
     if (cracker && b.crack === "edge" && end && !tight.some((o) => o !== cross && uo(o) > 5)) keep.push(end);
     if (b.free) { const d = [...front].reverse().find((x) => uo(x) < -3); if (d) { keep.push(d); k.left = d; } }
     const line = [...ol.filter((e) => !Object.values(pull).includes(e)), ...tight.filter((o) => o !== cross)].sort((a, z) => uo(z) - uo(a)), men = front.filter((d) => !keep.includes(d)).sort((a, z) => uo(z) - uo(a));
-    const c = __sc.left, pay = (e, d) => { const u = uo(e), g = Math.abs(u + shift(u) - uo(d)), raw = Math.abs(u - uo(d)), inside = d.lab === "DL" && d.p[1] < 2 && Math.abs(uo(d)) < Math.abs(u); return raw > (inside ? c.far : 5.4) ? 99 : g + .12 * g * g + (inside ? 1.5 * Math.max(0, raw - 1.8) : 0) + (d.lab === "DL" ? __scBig(P, e) : 0) + (d.p[1] > 2.4 ? .8 : 0); };
+    const c = __sc.left, pay = (e, d) => { const u = uo(e), g = Math.abs(u + shift(u) - uo(d)), raw = Math.abs(u - uo(d)), inside = d.lab === "DL" && d.p[1] < 2 && (Math.abs(uo(d)) < 3.4 || Math.abs(uo(d)) < Math.abs(u)); return raw > (inside ? c.far : 5.4) ? 99 : g + .12 * g * g + (inside ? 1.5 * Math.max(0, raw - 1.8) : 0) + (d.lab === "DL" ? __scBig(P, e) : 0) + (d.p[1] > 2.4 ? .8 : 0); };
     const skip = (d) => { const u = uo(d); return u < -4 ? (pass ? 9 : c.end) : u > b.aim + 4.5 ? c.wide : d.lab !== "DL" ? c.up : c.must; };
     first = __scMatch(line, men, pay, skip); const got = new Set(first.values()), lost = men.filter((d) => !got.has(d) && uo(d) > -3.2 && uo(d) < b.aim + 3);
     if (!lost.length || !Object.keys(pull).length && !cross) { first.line = line; break; }
@@ -100,7 +102,7 @@ function __scPlan(P, k, front, second, gun, man) {
   }
   const line = first.line ?? [], mine = new Map();
   for (const [e, d] of first) {
-    if (d.lab === "DL" && !pass) { const f = Math.abs(uo(d)) < Math.abs(uo(e)) ? Math.min(1, (Math.abs(uo(e) - uo(d)) - 1.2) / .9) : 0; if (f > 0) { const m = k.st.get(d); m.wait += __sc.chip * f; m.chip = 1; } }
+    if (d.lab === "DL" && !pass) { const f = Math.abs(uo(d)) < 3.4 || Math.abs(uo(d)) < Math.abs(uo(e)) ? Math.min(1, (Math.abs(uo(e) - uo(d)) - 1.2) / .9) : 0; if (f > 0) { const m = k.st.get(d); m.wait += __sc.chip * f; m.chip = 1; } }
     const u = uo(e), out = (gap || duo) && !kick && uo(d) > b.aim + .3 && uo(d) > 3;
     const seal = b.seal && uo(d) > 4.6 && u > 3, push = seal ? [-.35, .3] : away ? [u > 3 ? .5 : -.7, .3] : zone ? [.55, .5] : reach ? [u < -1 ? .7 : 1.5, .15] : pass ? [uo(d) > b.aim ? 1.3 : -1.3, .1] : b.pin ? [u > 3 ? -.7 : .4, .3] : duo ? (uo(d) > b.aim ? [out ? .7 : .25, .6] : [-.3, .7]) : gap ? (out ? [.9, .3] : u > .5 ? [-.7, .55] : [-.35, .3]) : [0, .95];
     mine.set(d, add(e, d, { push, t0: pass ? .3 : 0, set: pass ? 1 : 0, long: (reach || b.pin ? -.05 : 0) + (b.long ?? 0) }));
@@ -139,6 +141,8 @@ function __scPlan(P, k, front, second, gun, man) {
     const far = (x) => Math.hypot(x.p[0] - o.p[0], x.p[1] - o.p[1]), l = P.defs.filter((x) => !used.has(x) && x.lab !== "DL"), d = l.filter((x) => far(x) < 9.5).sort((a, z) => far(a) - far(z))[0] ?? l.filter((x) => far(x) < 17 && x.p[1] > 7).sort((a, z) => far(a) + Math.abs(uo(a) - b.aim) - far(z) - Math.abs(uo(z) - b.aim))[0];
     add(o, d ?? null, { sp: 5.8, deep: 1, t0: pass ? .5 : 0, set: pass ? 2 : 0 });
   }
+  // Around the end with two or more tight ends out there: everybody sees where it goes, and small fast men do not stay blocked for long.
+  if (b.aim > 6) { const n = P.recs.filter((o) => __scTe(P, o) && uo(o) > 5 && uo(o) < 13).length; if (n > 1) for (const x of k.blk) if (x.d && x.d.lab !== "DL" && uo(x.d) > 2) x.long = (x.long ?? 0) + __sc.crowd * (n - 1); }
   if (own) for (const x of k.blk) { const u = uo(x.e), me = x.e === own.e; if (me) x.might += .3; if (me || Math.abs(u - uo(own.e)) < 4.6 || own.how === "cut" && u < 0) x.long = (x.long ?? 0) + (me || own.how === "cut" ? .35 : .2); }
   { const a = __scgAnswer(P.sn, P.moD?.base ?? P.moD ?? {}); const w = a ? __scg.hold[a] : P.fk === "N" ? __scg.hold.tuck : 0; if (w) for (const x of k.blk) x.long = (x.long ?? 0) + w; }   // three tight ends against small men (groups.mjs)
   // Nobody blocks the man on the back side: he has to make sure the passer has not kept it.
@@ -175,7 +179,7 @@ function __scSee(P) {
 }
 const __scWhy = { short: "You need only a yard or two", chase: "They chased your last run", jet: "They saw you run the sweep", man: "Man coverage: they follow your men away", zone: "Zone: they stay in their spots", crowd: "They crowd the line", loaded: "Many men inside", light: "Few men up close", thin: "Nobody wide on that side", deep: "Two men play deep" };
 const __scGood = { iz: ["light", "zone"], oz: ["man", "thin", "light"], power: ["short", "loaded"], counter: ["chase"], trap: ["crowd"], toss: ["thin", "deep"], jet: ["loaded", "thin", "man"], hide: ["loaded", "thin"], around: ["chase"], sz: ["chase", "man"], duo: ["light", "deep", "zone"], pin: ["thin", "loaded"], wham: ["crowd", "loaded"], lead: ["short", "light"], ctr2: ["chase", "loaded"], ctoss: ["man", "thin"], jetin: ["jet", "man"] };
-const __scBad = { iz: ["loaded"], oz: ["crowd"], sz: ["loaded"], duo: ["loaded"], toss: ["man"], ctoss: ["zone"], pin: ["crowd"], wham: ["light"], jetin: ["nojet"] };
+const __scBad = { iz: ["loaded"], oz: ["crowd"], sz: ["loaded"], duo: ["loaded"], toss: ["man"], ctoss: ["zone"], pin: ["crowd", "crowd", "crowd"], wham: ["light"], jetin: ["nojet"] };
 // w: how much likelier it is offered. why: one short reason, the one that says most.
 function __scFit(P, id, s) {
   const e = __scSee(P), has = (x) => (x === "zone" ? e.man === false : x === "thin" ? e.out(s) < 6.1 : x === "nojet" ? !e.jet : !!e[x]), good = (__scGood[id] ?? []).filter(has), bad = (__scBad[id] ?? []).filter(has); let w = 1.45 ** good.length * .65 ** bad.length;
@@ -250,7 +254,7 @@ function __scBlocks(P, k, t, dt) {
       // A lineman gets to the side he wants to move his man from; the others get between him and the runner.
       const l = Math.hypot(b[0] - d.p[0], b[1] - d.p[1]) || 1, off = Math.hypot(d.p[0] - p[0], d.p[1] - p[1]), T = x.deep && !x.pull ? Math.min(z.meet[1], off / (x.sp + Math.hypot(...m.v))) : .22, to = x.deep && !x.pull || x.set ? [d.p[0] + (b[0] - d.p[0]) / l * .6, d.p[1] + (b[1] - d.p[1]) / l * .6] : [d.p[0] - S * Math.sign(x.push[0]) * .45, d.p[1] - .65];
       __ruMove(e, x, [to[0] + m.v[0] * T, to[1] + m.v[1] * T], x.sp, dt);   // to where he will be, not where he is
-      if (Math.hypot(d.p[0] - e.p[0], d.p[1] - e.p[1]) < (x.set === 1 || x.lead ? 1.3 : x.deep ? z.meet[0] : 1.05) && !__blHeld(P, d, t)) take(x, d, m);
+      if (Math.hypot(d.p[0] - e.p[0], d.p[1] - e.p[1]) < (x.set === 1 || x.lead ? 1.3 : x.deep ? z.meet[0] : m.chip ? 1.4 : 1.05) && !__blHeld(P, d, t)) take(x, d, m);
       else if (t > 1 && d.p[1] < p[1] - 2.2) x.d = null;
       continue;
     }
