@@ -176,7 +176,7 @@ function __rbPose(e, P, s, T, wall) {
 
   // Tackles: the diver leaves his feet just before contact.
   const hit = (t) => T >= t - .22 && T < t + .9 ? ["dive", at("dive", T - t + .22)] : null;
-  if (e.whiff && T >= e.whiff.t1 - .22 && T < e.whiff.up) return ["dive", at("dive", T - e.whiff.t1 + .22)];
+  if (e.whiff && T + since >= e.whiff.t1 - .22 && T + since < e.whiff.up) return ["dive", at("dive", T + since - e.whiff.t1 + .22)];   // he gets up again after the whistle too
   if (e.pl && !td && over) { const d = hit(e.pl.t1); if (d) return since > .8 ? ["stand", 0] : d; }
 
   if (line && !over) return e.k !== "ol" && s.v > 3 ? run() : loop("block");

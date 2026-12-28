@@ -549,9 +549,9 @@ function __bdPlay(e, P, s, T, wall, pose, n, hold, ball, pre, over) {
   const hi = !ca && typeof __hiPlay === "function" ? __hiPlay(e, P, s, T, wall, pose, ball, pre, go, step) : null;
   if (hi) { p = hi.p; f = hi.f; m = hi.m ?? {}; face = hi.face; quick = hi.quick ?? 900; exact = hi.exact ?? 0; s.downW = s.lie = null; s.low = s.over = 0; }
   else if (pose === "dive") {   // a tackle: more often than not he wraps up instead of leaving his feet
-    const t1 = e.whiff ? e.whiff.t1 : e.pl?.t1 ?? T, x = T - t1, c = G.car?.p; face = c && c !== e.p && __bdNear(c, e.p) > .3 ? s.hitA = at(c) : s.hitA ?? go;
+    const t1 = e.whiff ? e.whiff.t1 : e.pl?.t1 ?? T, now = e.whiff ? __hiClock(s, T, wall) : T, x = now - t1, c = G.car?.p; face = c && c !== e.p && __bdNear(c, e.p) > .3 ? s.hitA = at(c) : s.hitA ?? go;
     if (!e.whiff && e.pl && (s.id * 3 + (P.sn?.seed || 0)) % 5 < 3) { if (x < .4) { p = "wrap"; f = x < -.08 ? 0 : x < .08 ? 1 : x < .24 ? 2 : 3; if (f > 2) face = __bdLie(s, face); } else lying(face); }
-    else if (e.whiff && T > e.whiff.up - .5) { p = "rise"; f = Math.min(3, Math.floor((T - e.whiff.up + .5) / .125)); face = s.yaw; }
+    else if (e.whiff && now > e.whiff.up - .5) { p = "rise"; f = Math.min(3, Math.floor((now - e.whiff.up + .5) / .125)); face = s.yaw; }
     else if (x > .5) lying(face); else { p = "dive"; f = x < -.1 ? 0 : x < .04 ? 1 : x < .2 ? 2 : 3; face = __bdLie(s, face); m = { legs: 1 }; }
     quick = 900;
   } else if (def && G.qbDown && !P.ru && (s.sacker ??= __bdFoe(P.qb, P)[0] === e)) {   // the man who got the quarterback goes down with him
