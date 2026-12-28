@@ -1,5 +1,6 @@
 // "Drag n drop" throwing for QB Dimes: pull back, let go to throw, right click for a bullet.
 // Goes on last, after hitch.mjs, retro.mjs and versus.mjs. The rules it copies are written up in CONTROLS.md.
+import { spot, spotHelpers } from "./spotthrow.mjs";
 export const rules = {
   // Retro Bowl's own numbers. Its screen is 480 wide and it moves in 60 steps a second.
   dead: 20,          // a pull shorter than this is not a throw
@@ -54,18 +55,20 @@ export function addDragThrow(js) {
     engine: name("landing", `=(${N})\\(${N},${N},${N},${N},s\\.g,!!s\\.sn\\.fc,s\\.sn\\.wx,!!s\\.sn\\.rz\\)`),
     who: name("receiver name", `You threw to \\$\\{(${N})\\(e\\.recs\\[t\\.ri\\]`),
   };
+  const [, cam, fit] = find("picture of a new play", `(${N})\\.far=Math\\.min\\(30,${N}\\.g\\+11\\),(${N})\\(\\),(?=${h}\\.mode==="tutorial")`);
+  Object.assign($, { cam, fit });
   const [, saver, inGame] = find("throw setting", `function (${N})\\(e\\)\\{if\\(!(${N})\\(\\)\\)\\{`);
   const mode = name("throw mode", `(${N})=\\(\\)=>${N}\\.pro\\?"pro":`);
 
   // ---- the setting
-  edit("throw setting", `function ${esc(saver)}\\(e\\)\\{if\\(!${esc(inGame)}\\(\\)\\)\\{`, (m) => `${m[0]}__slSet(e==="retro");if(e==="retro")return void ${$.draw}();`);
-  edit("throw mode", `${esc(mode)}=\\(\\)=>`, (m) => `${m[0]}__slOn?"retro":`);
-  edit("throw choices", `\\["pro","Pro"\\]\\]\\.filter`, () => `["pro","Pro"],["retro","Drag n drop"]].filter`);
+  edit("throw setting", `function ${esc(saver)}\\(e\\)\\{if\\(!${esc(inGame)}\\(\\)\\)\\{`, (m) => `${m[0]}__slSet(e==="retro"?1:e==="spot"?2:0);if(__slOn)return void ${$.draw}();`);
+  edit("throw mode", `${esc(mode)}=\\(\\)=>`, (m) => `${m[0]}__slOn?(__slOn===2?"spot":"retro"):`);
+  edit("throw choices", `\\["pro","Pro"\\]\\]\\.filter`, () => `["pro","Pro"],["retro","Drag n drop"],["spot","Tap a spot"]].filter`);
   edit("pause", `=\\(\\)=>!${N}\\.pro&&\\(${h}\\.mode`, (m) => m[0].replace("=>", "=>!__slActive()&&"));
-  edit("keys", `(${N})==="b"\\?${N}\\("bullet"\\):\\1==="l"\\?`, (m) => `${m[1]}==="b"&&__slActive()?__slFlip():__slActive()&&/^(l|c|5|escape)$/.test(${m[1]})?0:${m[0]}`);
+  edit("keys", `(${N})==="b"\\?${N}\\("bullet"\\):\\1==="l"\\?`, (m) => `${m[1]}==="b"&&__slActive()?__slFlip():__slActive()&&(__spOn()?/^(l|escape)$/:/^(l|c|5|escape)$/).test(${m[1]})?0:${m[0]}`);
   edit("tap", `function ${N}\\(e\\)\\{if\\(!${N}\\(\\)\\)return ${N}\\(e\\);if\\(${N}\\)\\{`, (m) => m[0].replace("{", "{if(__slActive())return;"));
   edit("live buttons", `return (${N})\\.jsxs\\("div",\\{className:"ctrl",children:\\[\\1\\.jsx\\((${N}),\\{\\}\\),${N},${N}\\]\\}\\)\\}`,
-    (m) => `if(__slActive()||__sg.game.P?.ru)return ${m[1]}.jsxs("div",{className:"ctrl",children:[${m[1]}.jsx(${m[2]},{}),__slHelp(${m[1]}),typeof __ruTake==="function"&&__ruTake(${m[1]})]});${m[0]}`);
+    (m) => `if(__slActive()||__sg.game.P?.ru)return ${m[1]}.jsxs("div",{className:"ctrl",children:[${m[1]}.jsx(${m[2]},{}),__slHelp(${m[1]}),__spBar(${m[1]}),typeof __ruTake==="function"&&__ruTake(${m[1]})]});${m[0]}`);
 
   // ---- the throw
   edit("landing", `(\\[${N},${N},${N},${N}\\]=)(${esc($.engine)}\\(${N},${N},${N},${N},s\\.g,!!s\\.sn\\.fc,s\\.sn\\.wx,!!s\\.sn\\.rz\\))(,${N}=)(${N}&&s\\.sn\\.wx===1)`,
@@ -104,18 +107,18 @@ export function addDragThrow(js) {
   if ([...js.matchAll(tape)].length !== 2) throw new Error("drag throw: tape not found");
   js = js.replace(tape, (_, c) => `t:${c}(t.at??t.tRel),title:"Your throw"`);
   edit("tip", `=${N}&&!${N}\\(e\\)\\?(${N})\\.jsxs\\("p",\\{className:"howthrow"`, (m) => `=__slActive()?__slHelp(${m[1]}):${m[0].slice(1)}`);
-  edit("how to play list", `(\\["pro","Pro controls","[^"]*"\\])\\]`, (m) => `${m[1]},["retro","Drag n drop","Pull back anywhere on the field and let go to throw. Right click while pulling for a bullet, or tap a second finger. The play never stops, and your QB handles his eyes."]]`);
-  edit("how to play cut", `" Tap him right as he makes his cut: the white ring on his route lights up when he gets there\\."`, (m) => `__slOn?" Pull back and let go as he makes his cut. Aim where he is going: the white dots show the way.":${m[0]}`);
-  edit("how to play throw", `(${N})==="tap"\\?(?="Tap him for a lob to drop it over a defender)`, (m) => `${m[1]}==="retro"?"A longer pull goes farther. Right click while pulling for a bullet: flatter and faster. On a phone, tap a second finger.":${m[0]}`);
-  edit("first snap", `"Snap, tap a receiver, then Bullet to throw\\."`, (m) => `__slActive()?"Pull back anywhere on the field to snap, then let go to throw.":${m[0]}`);
-  edit("first throw", `"Tap a receiver, then Bullet\\. Throw before the ring around your QB runs out\\."`, (m) => `__slActive()?"Pull back, let go to throw. Do it before the ring around your QB runs out.":${m[0]}`);
-  edit("key list", `keys:(?=${N}\\(\\)\\?\\[\\[\\["1","2","3","4"\\],"Lob to that receiver;)`, () => `keys:__slActive()?[[["Drag"],"Pull back, let go to throw"],[["Right click"],"While pulling: bullet on or off"],[["B"],"Same as right click"],[["W","A","S","D"],"Move in the pocket"]]:`);
+  edit("how to play list", `(\\["pro","Pro controls","[^"]*"\\])\\]`, (m) => `${m[1]},["retro","Drag n drop","Pull back anywhere on the field and let go to throw. Right click while pulling for a bullet, or tap a second finger. The play never stops, and your QB handles his eyes."],["spot","Tap a spot","Tap or click the field where you want the ball to land, and he throws it there. You lead the receiver yourself: nobody is picked for you. Right click for a bullet, or press Bullet first. C or Checkdown gives it to the running back. The play never stops."]]`);
+  edit("how to play cut", `" Tap him right as he makes his cut: the white ring on his route lights up when he gets there\\."`, (m) => `__slOn===2?" Tap the grass where he will be when the ball gets there, not where he is now.":__slOn?" Pull back and let go as he makes his cut. Aim where he is going: the white dots show the way.":${m[0]}`);
+  edit("how to play throw", `(${N})==="tap"\\?(?="Tap him for a lob to drop it over a defender)`, (m) => `${m[1]}==="spot"?"Right click throws a bullet: flatter and faster. On a phone, press Bullet first. Too far away, and he throws as far as he can on that line.":${m[1]}==="retro"?"A longer pull goes farther. Right click while pulling for a bullet: flatter and faster. On a phone, tap a second finger.":${m[0]}`);
+  edit("first snap", `"Snap, tap a receiver, then Bullet to throw\\."`, (m) => `__spOn()&&__slActive()?"Tap the field to snap. Then tap where the ball should land.":__slActive()?"Pull back anywhere on the field to snap, then let go to throw.":${m[0]}`);
+  edit("first throw", `"Tap a receiver, then Bullet\\. Throw before the ring around your QB runs out\\."`, (m) => `__spOn()&&__slActive()?"Tap where the ball should land, ahead of a man who is running. Do it before the ring around your QB runs out.":__slActive()?"Pull back, let go to throw. Do it before the ring around your QB runs out.":${m[0]}`);
+  edit("key list", `keys:(?=${N}\\(\\)\\?\\[\\[\\["1","2","3","4"\\],"Lob to that receiver;)`, () => `keys:__spOn()&&__slActive()?[[["Click"],"Throw it to that spot"],[["Right click"],"Bullet to that spot"],[["B"],"Bullet on or off"],[["C"],"Checkdown"],[["W","A","S","D"],"Move in the pocket"]]:__slActive()?[[["Drag"],"Pull back, let go to throw"],[["Right click"],"While pulling: bullet on or off"],[["B"],"Same as right click"],[["W","A","S","D"],"Move in the pocket"]]:`);
 
   const code = `
 var __slOn=0,__slShot=null,__slAim=null;
-const __sl=${JSON.stringify(rules)};
+const __sl=${JSON.stringify(rules)},__sp=${JSON.stringify(spot)};
 const __sg={${Object.entries($).map(([k, v]) => `get ${k}(){return ${v}}`).join(",")}};
-${helpers.toString().replace(/^function helpers\(\) \{\n|\n\}$/g, "").replace(/\$(game|safety|duel|proj|ctx|dpr|draw|say|hike|pass|dump|route|engine|who)\b/g, "__sg.$1")}
+${(helpers.toString().replace(/^function helpers\(\) \{\n|\n\}$/g, "") + "\n" + spotHelpers.toString().replace(/^function spotHelpers\(\) \{\n|\n\}$/g, "")).replace(/\$(game|safety|duel|proj|ctx|dpr|draw|say|hike|pass|dump|route|engine|who|cam|fit)\b/g, "__sg.$1")}
 `;
   const end = js.lastIndexOf("export{");
   if (end < 0) throw new Error("drag throw: end of script not found");
@@ -125,8 +128,9 @@ ${helpers.toString().replace(/^function helpers\(\) \{\n|\n\}$/g, "").replace(/\
 // Pasted into the game. $names reach the game's own names through one object, so they cannot clash with the names used here.
 /* eslint-disable */
 function helpers() {
-try { __slOn = localStorage.getItem("qbd-throw") === "retro" ? 1 : 0; } catch {}
-function __slSet(on) { __slOn = on ? 1 : 0; __slAim = null; try { localStorage.setItem("qbd-throw", on ? "retro" : ""); } catch {} }
+// 0: off. 1: Drag n drop. 2: Tap a spot (spotthrow.mjs). Not 0 means "the ball is thrown to a place"; only 1 means "you pull".
+try { __slOn = { retro: 1, spot: 2 }[localStorage.getItem("qbd-throw")] ?? 0; } catch {}
+function __slSet(on) { const was = __slOn; __slOn = on === 2 ? 2 : on ? 1 : 0; __slAim = null; if (was !== __slOn && (was === 2 || __slOn === 2)) __spFit(); try { localStorage.setItem("qbd-throw", ["", "retro", "spot"][__slOn]); } catch {} }
 function __slActive() {
   const G = $game;
   return !!__slOn && !$safety && !$duel && G.screen === "game" && G.mode !== "tutorial" && G.mode !== "mesh" && !(G.mode === "vs" && __vs.v?.poss === "cpu");
@@ -160,9 +164,10 @@ function __slSeen() {
 // How much he is running, 0 to 1, and how much of the pull is left (pocket.mjs).
 function __slRun(P) { return typeof __pkRun === "function" ? __pkRun(P) : 0; }
 function __slFeet(P, a = __slAim) { return typeof __pkWeak === "function" ? __pkWeak(P, a && __slDir(P, a)) : 1; }
-function __slPull(a) { return Math.min(__sl.max, Math.hypot(a.x - a.x0, a.y - a.y0) / a.s); }
+function __slPull(a) { if (a.to) return __spPull($game.P, a); return Math.min(__sl.max, Math.hypot(a.x - a.x0, a.y - a.y0) / a.s); }
 // The throw goes exactly opposite the pull, as seen on the screen.
 function __slDir(P, a) {
+  if (a.to) return __spDir(P, a);   // a tapped spot
   const q = P.qb.p, o = $proj(q[0], q[1], 0), e = .01, i = $proj(q[0] + e, q[1], 0), j = $proj(q[0], q[1] + e, 0);
   const ax = i[0] - o[0], ay = i[1] - o[1], bx = j[0] - o[0], by = j[1] - o[1], dx = a.x0 - a.x, dy = a.y0 - a.y, det = ax * by - ay * bx;
   const x = (dx * by - dy * bx) / det, y = (ax * dy - ay * dx) / det, l = Math.hypot(x, y) || 1;
@@ -170,7 +175,7 @@ function __slDir(P, a) {
 }
 function __slGood(P) {
   const a = __slAim;
-  if (!a || !a.on || __slPull(a) < __sl.dead) return null;
+  if (!a || !a.on || !a.to && __slPull(a) < __sl.dead) return null;
   const d = __slDir(P, a);
   return d[1] < -.17 ? null : d;     // aimed backwards: not a throw
 }
@@ -186,18 +191,19 @@ function __slMove(x, y) {
 function __slFlip() {
   const G = $game, P = G.P;
   if (!P || P.hitch || G.phase !== "live") return;
+  if (P.spHold) P.spHold.bul = !P.slB;
   P.slB = !P.slB; $say(P.slB ? "Bullet" : "Normal throw"); $draw();
 }
 function __slRelease() {
   const a = __slAim, G = $game, P = G.P, dir = P && G.phase === "live" && !P.hitch ? __slGood(P) : null;
   if (dir) {
-    const run = __slRun(P), fly = __slFly(__slPull(a) * __slFeet(P, a), !!P.slB), c = __hitchCfg, type = fly.bullet ? "bullet" : "lob";
+    const run = __slRun(P), fly = __slFly(__slPull(a) * __slFeet(P, a), a.bul ?? !!P.slB), c = __hitchCfg, type = fly.bullet ? "bullet" : "lob";
     // The wind-up already ran while you were pulling back. Whatever is left plays out first.
     const w = c[type] * Math.min(1, Math.max(0, (fly.far - c.free) / (c.full - c.free)));
     // A long throw always ends with a hitch step, so you see him step into it. On the run there is no time for one.
     const k = run < .3 ? Math.min(1, Math.max(0, (fly.far - __sl.hopFrom) / (__sl.hopFull - __sl.hopFrom))) : 0;
     const set = Math.max(.3, run < .3 ? a.t + w : 0, k ? G.t + __sl.hop[0] + (__sl.hop[1] - __sl.hop[0]) * k : 0);
-    const at = Math.max(set, run < .3 && typeof __bfPlant === "function" ? G.t + __bfPlant(P, G.t) : 0);   // from under center he has to get away from the line first (runbook.mjs)
+    const at = Math.max(set, a.to ? G.t + __sp.wind : 0, run < .3 && typeof __bfPlant === "function" ? G.t + __bfPlant(P, G.t) : 0);   // from under center he has to get away from the line first (runbook.mjs)
     if (run >= .3) __slSettle(P, dir, fly, type);
     else if (G.t >= at) __slGo(P, dir, fly);
     else {
@@ -218,6 +224,7 @@ function __slSettle(P, dir, fly, type) {
 function __slTick(t) {
   const G = $game, P = G.P, a = __slAim;
   if (G.phase !== "live" || !P) { if (!["intro", "motion", "pre"].includes(G.phase)) __slAim = null; return; }
+  __spTick(t);
   if (P.slWait) { if (t >= P.slWait.at) { const w = P.slWait; P.slWait = P.hitch = null; __slGo(P, w.dir, w.fly, w.to, w.back); } }
   else if (a && !a.on) __slMove(a.x, a.y);
   else if (a && __slGood(P) && __slPull(a) > __sl.cocked) P.slCock ??= t;
@@ -227,12 +234,13 @@ function __slTick(t) {
 // ---- letting it go
 function __slGo(P, dir, fly, spot, toBack) {
   const G = $game, c = __sl, r = G.t, T = r + fly.f, q = [P.qb.p[0], P.qb.p[1]], ran = __slRun(P) >= .3 ? 1 : 0, wild = typeof __pkOff === "function" ? __pkOff(P, dir, fly.far).map((x) => x * (toBack ? __cd.run.off : 1)) : [0, 0];
+  if (P.spTo && !toBack) { const x = __spOff(P, fly.far); wild[0] += x[0]; wild[1] += x[1]; }
   const to = [(spot ? spot[0] : q[0] + dir[0] * fly.far) + wild[0], (spot ? spot[1] : q[1] + dir[1] * fly.far) + wild[1]];
   const gap = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]), type = fly.bullet ? "bullet" : "lob";
   // Close to the sideline, a receiver can still keep his feet in.
   if (to[0] < .5 && to[0] > -.8) to[0] = .5; if (to[0] > 52.8 && to[0] < 54.1) to[0] = 52.8;
   const out = to[0] < .3 || to[0] > 53 || to[1] > P.g + 9.7;
-  if (typeof __mvThrow === "function") return __mvThrow(P, { to, f: fly.f, fly, type, drag: 1, ran, out, back: toBack });   // decided by who gets there (movement.mjs)
+  if (typeof __mvThrow === "function") { __mvThrow(P, { to, f: fly.f, fly, type, drag: 1, ran, out, back: toBack }); if (P.spTo && !toBack) __spAfter(P, to); return; }   // decided by who gets there (movement.mjs)
   const list = P.recs.map((o, i) => ({ o, i, p: $route(o, T) })).filter((x) => !x.o.blk).map((x) => ({ ...x, d: gap(x.p, to) })).sort((a, b) => a.d - b.d);
   const best = list[0], reach = Math.min(c.most, c.catch + c.run * Math.max(0, fly.f - .15));
   const back = P.ck ? $route(P.ck, T - P.ck.t0) : null, bd = back ? gap(back, to) : 99;
@@ -294,7 +302,7 @@ function __slWhy(P, e) {
   const on = e.across ? " throwing across your body" : e.ran ? " on the run" : "";
   if (e.off === "Covered") { const d = $game.ev?.pm?.lab, by = { CB: "corner", S: "safety", LB: "linebacker", NB: "nickel back" }[d] ?? "defender"; return e.kind === "int" ? `Picked. The ${by} got to the ball before ${who}.` : `Broken up. The ${by} was there with ${who} when the ball came down.`; }
   if (e.off === "Dropped") return `Incomplete. It was there, and ${who} dropped it.`;
-  const miss = e.off === "Out of bounds" ? "You threw it out of bounds" : e.off === "Overthrown" ? `You overthrew ${who} by ${by}${on}` : e.off === "Underthrown" ? `You came up ${by} short of ${who}${on}` : `You missed ${who} by ${by}${on}`;
+  const miss = e.sp && e.off !== "Out of bounds" ? __spMiss(e, who, by) : e.off === "Out of bounds" ? "You threw it out of bounds" : e.off === "Overthrown" ? `You overthrew ${who} by ${by}${on}` : e.off === "Underthrown" ? `You came up ${by} short of ${who}${on}` : `You missed ${who} by ${by}${on}`;
   return e.kind === "int" ? `Picked. ${miss}, right to a defender.` : `Incomplete. ${miss}.`;
 }
 
@@ -320,6 +328,7 @@ function __slDots(P, each) {
 // On the grass, under the players: the dots' shadows, and after the throw a yellow mark where it comes down.
 function __slGround(P) {
   const G = $game, C = $ctx;
+  __spDraw(P);
   document.body.classList.toggle("sl-on", __slActive() && ["intro", "motion", "pre", "live"].includes(G.phase));
   document.body.classList.toggle("sl-live", __slActive() && G.phase === "live");
   if (G.phase === "pre" && __slAim) __slMove(__slAim.x, __slAim.y);   // pulled while the motion man was still moving
@@ -342,11 +351,11 @@ function __slGround(P) {
   __rbBlit(mark, p[0], p[1], __rbPx(p[2]), 3, 2); C.restore();
 }
 // How far the camera stands back, so there is room under the quarterback to pull.
-function __slView() { if (!__slActive() || typeof __mv === "undefined") return 0; if (!$ctx) return __mv.view.normal; const c = $ctx.canvas, a = c.height / c.width; return a > 1 ? __mv.view.tall : a > .45 ? __mv.view.normal : __mv.view.wide; }
+function __slView() { if (!__slActive() || __spOn() || typeof __mv === "undefined") return 0;   /* no room to pull needed for a tap */ if (!$ctx) return __mv.view.normal; const c = $ctx.canvas, a = c.height / c.width; return a > 1 ? __mv.view.tall : a > .45 ? __mv.view.normal : __mv.view.wide; }
 // How far downfield it would land, next to the ring. Stays on the screen when the spot is off the top.
-function __slYards(x, y) {
+function __slYards(x, y, more = "") {
   const C = $ctx, p = $proj(x, y, 0); if (p[3] < 1) return;
-  const w = C.canvas.width / $dpr, s = w < 500 ? 12 : 14, t = `${Math.max(0, Math.round(y))} yd`; C.save(); C.font = `600 ${s}px ui-monospace,Menlo,Consolas,monospace`; C.textBaseline = "middle"; C.textAlign = "left";
+  const w = C.canvas.width / $dpr, s = w < 500 ? 12 : 14, t = `${Math.max(0, Math.round(y))} yd${more}`; C.save(); C.font = `600 ${s}px ui-monospace,Menlo,Consolas,monospace`; C.textBaseline = "middle"; C.textAlign = "left";
   const m = C.measureText(t).width, up = p[1] + 1.1 * p[2] < 0, left = Math.max(6, Math.min(w - m - 6, p[0] - m / 2 + (up ? m : 0))), top = Math.max(s + 4, p[1] + 1.1 * p[2] + s * .9);
   C.fillStyle = "rgba(20,24,24,.72)"; C.fillRect(left - 4, top - s * .75, m + 8, s * 1.5); C.fillStyle = "#fff"; C.fillText(t, left, top + 1); C.restore();
 }
@@ -361,6 +370,7 @@ function __slRing(x, y, r, color, alpha) {
 // In front of the players: the aim line itself, white dots along the ball's path.
 function __slAir() {
   const P = $game.P; if (!P) return;
+  __spAir(P);
   const dir = $game.phase === "live" && !P.hitch && __slActive() ? __slGood(P) : null;
   __slDots(P, (x, y, z) => {
     const p = $proj(x, y, z + __rbLift); if (p[3] < 1) return;
@@ -389,7 +399,7 @@ function __slHand(T) { return $game.P?.sl ? __bdHand(T) : [0, 0]; }
 function __slHelp(J) {
   if (typeof __ruTheirs === "function" && __ruTheirs()) return null;
   const touch = matchMedia("(pointer:coarse)").matches;
-  return J.jsx("p", { className: "sl-help", children: $game.P?.ru ? (touch ? "Drag left or right to steer him." : $game.P.ru.qbr ? "Steer with WASD. S slides." : "Steer him with A and D.") : `Pull back anywhere, let go to throw. ${touch ? "Tap a second finger" : "Right click"} while pulling for a bullet.${!touch && typeof __pkRun === "function" ? ` Move with WASD.${$game.mode === "vs" && typeof __ruTake === "function" ? " W runs past the line." : ""}` : ""}` }, "slhelp");
+  return J.jsx("p", { className: "sl-help", children: $game.P?.ru ? (touch ? "Drag left or right to steer him." : $game.P.ru.qbr ? "Steer with WASD. S slides." : "Steer him with A and D.") : __spOn() ? __spHelp(touch) : `Pull back anywhere, let go to throw. ${touch ? "Tap a second finger" : "Right click"} while pulling for a bullet.${!touch && typeof __pkRun === "function" ? ` Move with WASD.${$game.mode === "vs" && typeof __ruTake === "function" ? " W runs past the line." : ""}` : ""}` }, "slhelp");
 }
 
 // ---- mouse and touch
@@ -400,7 +410,7 @@ function __slHelp(J) {
   const over = (e) => __slActive() && e.target instanceof Element && !!e.target.closest(".screen");
   // A pull may also start beside or below the field, anywhere that is not a button or a link. On touch only once the ball is live, so the page still scrolls before that.
   const around = (e) => (e.pointerType ?? "mouse") !== "touch" || $game.phase === "live" || document.documentElement.classList.contains("qfs") ? !!document.querySelector(".game .screen") && !document.querySelector("[role=dialog]") && !e.target.closest("button,a,input,select,textarea,label,summary,details,.vs-panel,.side") && $game.screen === "game" : false;
-  const field = (e) => __slActive() && ["intro", "motion", "pre", "live"].includes($game.phase) && e.target instanceof Element && (e.target.matches(".screen canvas") || around(e));
+  const field = (e) => __slActive() && __slOn === 1 && ["intro", "motion", "pre", "live"].includes($game.phase) && e.target instanceof Element && (e.target.matches(".screen canvas") || around(e));
   const eat = (e) => { e.preventDefault(); e.stopImmediatePropagation(); };
   const start = (e, id) => {
     if ($game.P?.hitch) return;
@@ -411,7 +421,7 @@ function __slHelp(J) {
   };
   // A pull may even start on Snap, Motion or the other buttons under the field: a press that moves is a pull, one that stays is a click.
   let second = null, menu = 0, press = null, still = 0;
-  const pressed = (e, id) => __slActive() && ["intro", "pre"].includes($game.phase) && (id === "mouse" || document.documentElement.classList.contains("qfs")) && e.target instanceof Element && e.target.closest(".game .ctrl button") ? { id, clientX: e.clientX, clientY: e.clientY } : null;   // touch: only in full screen, the page has to scroll otherwise
+  const pressed = (e, id) => __slActive() && __slOn === 1 && ["intro", "pre"].includes($game.phase) && (id === "mouse" || document.documentElement.classList.contains("qfs")) && e.target instanceof Element && e.target.closest(".game .ctrl button") ? { id, clientX: e.clientX, clientY: e.clientY } : null;   // touch: only in full screen, the page has to scroll otherwise
   const on = (type, fn) => window.addEventListener(type, fn, { capture: true, passive: false });
   // Mouse: left button pulls, right button let go while pulling switches the bullet on or off.
   on("mousedown", (e) => { if (__slAim?.id === "mouse" || field(e)) { eat(e); if (e.button === 0 && !__slAim) start(e, "mouse"); if (e.button === 2) menu = performance.now(); return; } press = e.button === 0 ? pressed(e, "mouse") : null; });

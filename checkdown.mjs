@@ -83,7 +83,7 @@ function __cdMan(P) {
 function __cdTap(key) {
   const G = $game, P = G.P; if (!__cdOn()) return false;
   if (G.phase !== "live" || !__cdMan(P) || P.hitch || P.paWait || P.ru) return true;
-  if (__mvCpu() || __slActive()) { __cdThrow(P); return true; }
+  if (__mvCpu() || __slActive()) { P.spHold = null; __cdThrow(P); return true; }
   if ($hold()) $tap("R");
   else if (G.aim === "R") { if (key || performance.now() - (G.frozeAt ?? 0) > 300) $pick(P.recs.R.tch); }
   else { G.frozeAt = performance.now(); $look("R"); }
