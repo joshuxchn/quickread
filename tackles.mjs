@@ -213,7 +213,7 @@ function __tcOff(H, w, y, p) { const u = __tcYard(p, H.run), a = __tcList(__tcOf
 // Somebody standing where the men on the ground are is drawn a step further out, so nobody stands in anybody.
 function __tcRoom(e, H, y, at, x) {
   const o = __tcOn(H, y, at), m = __tcOff(H, "m", y, at), c = [at[0] + (o[0] + m[0]) / 2, at[1] + (o[1] + m[1]) / 2], w = __tc.room, dx = (e.p[0] - c[0]) / w[0], dy = (e.p[1] - c[1]) / (e.p[1] < c[1] ? w[2] : w[1]), l = Math.hypot(dx, dy); if (l >= 1) return [0, 0];
-  const k = (l < .05 ? 1 : (1 - l) / Math.max(l, .3)) * __hiEase((x - .05) / .4), a = l < .05 ? [0, 1] : [dx, dy]; return [a[0] * k * w[0], a[1] * k * (dy < 0 ? w[2] : w[1])];
+  const k = (1 - l) / Math.max(l, .5) * __hiEase((x - .05) / .5); return [dx * k * w[0], dy * k * (dy < 0 ? w[2] : w[1])];
 }
 const __tcSnap = (a) => ((Math.round(a / 22.5) * 22.5 % 360) + 360) % 360;
 function __tcYaw(H, w, y) { return H.stage + H.s * (w === "r" ? __tcList(H.q.turnR ?? 0, H.q.t, y) : __tcList(__tcOf(H, w).turn, H.q.t, y)); }

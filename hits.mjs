@@ -197,7 +197,7 @@ function __hiTackle(P, H, k) {
   // The way the two of them are turned: across the screen, or you would only see backs. A man running to a side keeps going there; otherwise he goes toward a man in front of him and away from one behind.
   const dx = H.at[0] - H.a[0], dir = Math.abs(dx) > .12 ? Math.sign(dx) : L(6) < .5 ? -1 : 1, first = q.turn === 180;
   H.s = H.out || H.k === "line" ? inside : Math.abs(across) > .5 ? Math.sign(across) : first ? dir : -dir; H.stage = H.s * __bdLim(Math.abs(__bdDiff(go, 0)), 67.5, 112.5);
-  { const o = __tcOff(H, "m", q.t[1], H.a); H.meet = __bdLim(Math.hypot(H.at[0] - H.a[0] - o[0], H.at[1] - H.a[1] - o[1]) / 11, .1, .22) + (lay && Math.hypot(...lay) > .4 ? .1 : 0); } H.last = H.meet + q.t.at(-1) - q.t[1]; H.face = from + 180;
+  { const o = __tcOff(H, "m", q.t[1], H.a); H.meet = __bdLim(Math.hypot(H.at[0] - H.a[0] - o[0], H.at[1] - H.a[1] - o[1]) / 8, .1, .3) + (lay && Math.hypot(...lay) > .4 ? .1 : 0); } H.last = H.meet + q.t.at(-1) - q.t[1]; H.face = from + 180;
   H.fall = q.end[0] === "back" ? "flat" : q.end[0] === "up" ? "up" : "fallon"; H.lie = __tcYaw(H, "r", 9); H.end = __tcYaw(H, "m", 9);
   // The others: a part of their own in some tackles, or one more who lands on the pile across his legs.
   H.two = null; const o = near[0], set = (n, x) => { H[n] = x; H[n + "At"] = __hiAt(P, x, H.t); H[n + "Face"] = __bdAng(H.a[0] - H[n + "At"][0], H.a[1] - H[n + "At"][1]); };
@@ -253,8 +253,8 @@ function __hiMove(e, P, s, T, wall) {
   const near = H?.by && T >= H.t && e.k !== "ol" && !__hiFlat(P, e) ? __tcRoom(e, H, __tcAt(H, C - H.t), __hiPath(H, C) ?? [H.run.p[0], H.run.p[1]], C - H.t) : [0, 0];
   const z = $game.ev && __hiClear(P, e, H, C); if (z) { const u = __hiEase((C - z.t) / z.dt); return [z.v[0] * u + near[0] * (1 - u), z.v[1] * u + near[1] * (1 - u)]; }
   const w = s.rest ? __hiWalk(P, e, H) : null; if (w) { const u = __hiEase((C - w.t) / w.dt), q = __hiMix(w.a, w.b, u); return [q[0] - w.a[0] + near[0] * (1 - u), q[1] - w.a[1] + near[1] * (1 - u)]; }
-  if (near[0] || near[1]) return near;
-  return P.ru ? __hiPin(P, e, T, C, [e.p[0], e.p[1]]) : null;
+  const pin = P.ru ? __hiPin(P, e, T, C, [e.p[0], e.p[1]]) : null;
+  return near[0] || near[1] ? [near[0] + (pin?.[0] ?? 0), near[1] + (pin?.[1] ?? 0)] : pin;
 }
 // Walking over after the whistle: to pull somebody up, or to meet the man who scored.
 function __hiWalk(P, e, H) {
