@@ -16,6 +16,7 @@ export const reads = {
   open: .6,                      // caught this often at his best moment: open
   slice: [6, 10], wait: 20,       // milliseconds of work at a time: before the snap, after the throw; and the pause in between
   go: 40,                        // milliseconds the check of a play may still take when it is needed right now
+  last: 120,                     // milliseconds it may still take in one go when the play is over and it is not done; after that only the likely men are looked at
   late: 150,                     // seconds left in the game from which the score counts
   weak: [.4, -.1],                // a play is only offered when its best man is caught this often and is worth this many points
 };
@@ -306,7 +307,7 @@ function __rrDid(P, e, a) {
 function __rrView(P = $game.P) {
   if (!P || P.rr0 || P.rrv) return P?.rrv ?? P; const G = $game;
   if (!["after", "dead", "replay"].includes(G.phase) || !G.ev || G.ev.run || !__rrMine()) return P;
-  const w = __rrWant(P); if (w && !w.done) w.hurry = 1; const j = __rrRun(w, 1e9), a = j?.done && !j.err && j.val; if (!a?.men?.length) return P;
+  const w = __rrWant(P); if (w && !w.done) { __rrRun(w, __rrC.last); if (!w.done) w.hurry = 1; } const j = __rrRun(w, 1e9), a = j?.done && !j.err && j.val; if (!a?.men?.length) return P;
   const did = __rrDid(P, G.ev, a), right = [a.best, ...a.also], T = a.men[0];
   // He looked a defender off, or moved, and made a throw as good as the best one: that was right too.
   if (did && did.p >= __rrC.open && !right.includes(did.i) && did.v >= T.v - __rrC.near) right.push(did.i);
