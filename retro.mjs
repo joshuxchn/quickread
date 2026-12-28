@@ -176,7 +176,7 @@ function __rbPose(e, P, s, T, wall) {
 
   // Tackles: the diver leaves his feet just before contact.
   const hit = (t) => T >= t - .22 && T < t + .9 ? ["dive", at("dive", T - t + .22)] : null;
-  if (e.whiff && T >= e.whiff.t1 - .22 && T < e.whiff.up) return ["dive", at("dive", T - e.whiff.t1 + .22)];
+  if (e.whiff && T + since >= e.whiff.t1 - .22 && T + since < e.whiff.up) return ["dive", at("dive", T + since - e.whiff.t1 + .22)];   // he gets up again after the whistle too
   if (e.pl && !td && over) { const d = hit(e.pl.t1); if (d) return since > .8 ? ["stand", 0] : d; }
 
   if (line && !over) return e.k !== "ol" && s.v > 3 ? run() : loop("block");
@@ -206,7 +206,7 @@ function __rbPlayer(e, P, foot, tint, hat, x, y) {
 
   const [pose, n, hold] = __rbPose(e, P, s, T, wall), line = e.k === "ol" || e.lab === "DL";
   const after = G.ev && G.ev.kind !== "sack" && !["live", "flight"].includes(G.phase) && T >= (G.tA ?? 1e9);
-  const ball = (after && G.car === e && G.ev.kind !== "pbu" && (!P.ru || P.ru.pass || T >= P.ru.mesh) && pose !== "point" && !(pose === "td" && s.v <= 2)) || !!hold || (e.k === "qb" && !!G.qbDown && !P.ru);
+  const ball = (after && G.car === e && G.ev.kind !== "pbu" && (!P.ru || P.ru.pass || T >= P.ru.mesh) && pose !== "point" && !(pose === "td" && s.v <= 2 && !(typeof __caLine === "function" && __caLine(e, P, T)))) || !!hold || (e.k === "qb" && !!G.qbDown && !P.ru);
 
   const w = G.sty || $sty[0], skin = [["#c98a5b", "#a06a40"], ["#8d5a3a", "#6c4229"], ["#6b4128", "#4d2d1b"], ["#e0ad82", "#b98457"]][(s.id * 7 + (P.sn?.seed || 0)) % 4];
   const jer = off ? tint || w.jer : $navy, hel = off ? w.hel : "#24345a", num = off ? (tint ? "#ffffff" : w.ink || "#4b5550") : "#ffffff";

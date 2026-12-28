@@ -93,6 +93,8 @@ Code: `hits.mjs`, with its numbers at the top. It only draws. Who makes the tack
 | Estimate: the man on top is up first. After a short gain or a sack it takes longer. | About 1 to 2 seconds. About one time in three a teammate walks over and pulls him up. |
 | Estimate: a passer after an interception holds his helmet. | Same, then hands on hips. After a ball knocked down: an angry swipe or a clap. Rushers show off a sack. |
 
+Which file draws a man, so two never pull at him at once: from the moment somebody brings the runner down, `hits.mjs` has the runner, the tackler and the second man. Before that, a move with the ball and the man it beat belong to `carry.mjs`. Everybody else is drawn as before. When he stretches the ball out for the first down, both work together: his reach from `carry.mjs`, the tackle on him from `hits.mjs`. If he dives over the goal line, the party starts once he is up. A man who was beaten or missed gets up again after the whistle too.
+
 Nothing here waits: the next snap cuts it off at any moment. Cut blocks are left out, because a defender on the ground early would change how far runs go.
 
 ## Keeping it steady

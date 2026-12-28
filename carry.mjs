@@ -209,7 +209,7 @@ function __caLook(e, P, s, T, wall, go, step, at, lie, ball) {
     if (!ball) return null;
     const x = T - C.endT;
     if (C.end && x >= 0) {   // going down forward
-      if (C.end === "line" ? x > .95 : s.rest && wall - s.rest > .9) return C.end === "line" && x < 1.25 && !(s.rest && wall - s.rest > .3) ? { p: "rise", f: Math.min(3, Math.floor((x - .95) / .08)), m: { carry: c }, face: s.yaw, quick: 0 } : null;
+      if (C.end === "line" ? x > .95 : s.rest && wall - s.rest > .9) return C.end === "line" && x < 1.25 ? { p: "rise", f: Math.min(3, Math.floor((x - .95) / .08)), m: { carry: c }, face: s.yaw, quick: 0 } : null;
       const f = __caAt("fall", x), to = s.endA ??= go; return { p: "plunge", f, m: { c, ...(C.end === "fwd" ? {} : { out: 1 }) }, face: f ? __caSide(lie(s, to), 66) : to, quick: 650 };
     }
     if (k.done && T >= k.done.t) return null; s.endA = null;
@@ -230,6 +230,8 @@ function __caLook(e, P, s, T, wall, go, step, at, lie, ball) {
   if (z.k === "stumble") return null;   // an ordinary dive that slides off
   const f = __caAt("grasp", x); if (f > 2) low(); return { p: "grasp", f, m: {}, face: f ? h1 + (s.id % 2 ? 40 : -40) : h1, quick: 420, eyes: f > 2 ? at(who.p) : null };
 }
+// He dived over the goal line and is not up yet: the ball is still in his hands.
+function __caLine(e, P, T) { const k = __caHere(P); return !!k && __caWho(P, k) === e && k.ca.end === "line" && T < k.ca.endT + 1.25; }
 // Lying down he is seen more from the side, or he would be a lump: at least so many degrees off straight ahead.
 function __caSide(a, n) { const t = Math.abs(a), s = Math.sign(a) || 1; return s * (t < n ? n : t > 180 - n ? 180 - n : t); }
 // Chest mostly downfield, whichever way his feet go.

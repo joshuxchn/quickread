@@ -33,6 +33,7 @@ Measured from the official web version (Poki, December 2026). It is a GameMaker 
 ## Files
 
 - `bodies.mjs`: the players: every pose, and who does what when.
+- `carry.mjs`: what the man with the ball does to get past people, and what it does to them.
 - `hits.mjs`: tackles, finished blocks, the over the shoulder catch and life after the play.
 - `sprites.mjs`: sizes, letters and the ball.
 - `retro.mjs`: adds them to the game. Settings are at the top (player size, field pixel size, hidden modes).
