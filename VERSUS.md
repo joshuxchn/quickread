@@ -18,6 +18,8 @@ Added on top of the local copy by `versus.mjs` (patches), `versus-game.mjs` (the
 | All-Pro | Less time, smaller windows, more disguise |
 | Mike Macdonald | His 16 calls below, plus corner blitzes and more from `fronts.mjs` (FRONTS.md) |
 
+**Speed** (start card, remembered, also counts for the daily games): Normal is 10% slower than Pro, the speed the game had before. Everything on the field slows down together, so distances, windows and results for the same throw stay the same; you just have more real time. Menus and the two-player modes are not slowed.
+
 ## The wind-up in the plays (`hitch.mjs`)
 - Each receiver's wind-up is worked out when the play is drawn, and added to how long he stays open, the pocket clock and the full-marks window.
 - "Perfect 200" and the teach tape say when to start the throw. A white tick on the sack clock marks the last moment to start. It appears once you have picked a man.

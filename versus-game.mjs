@@ -484,6 +484,9 @@ export function versus(G) {
     else if (e.key === " " || e.key === "Enter") { e.preventDefault(); next(); }
   }, true);
 
+  // Normal is 10% slower than Pro, the speed the game used to have. It counts for the daily games too.
+  let speed = ""; try { speed = localStorage.getItem("qbd-speed") === "pro" ? "pro" : ""; } catch {}
+  const setSpeed = (k) => { speed = k; try { localStorage.setItem("qbd-speed", k); } catch {} };
   function seg(J, label, opts, cur, fn, more = "") {
     return J.jsxs("div", { className: "vs-seg" + more, role: "group", "aria-label": label, children: [J.jsx("span", { children: label }),
       J.jsx("div", { children: opts.map(([k, n]) => J.jsx("button", { type: "button", "aria-pressed": k === cur, className: k === "mac" ? "mac" : "", onClick: () => { fn(k); save(); G.render(); }, children: n }, String(k))) })] });
@@ -511,6 +514,8 @@ export function versus(G) {
       seg(J, "You play", [[true, "Offense and defense"], [false, "Offense only"]], set.def, (k) => (set.def = k)),
       seg(J, "Length", [[120, "Short"], [240, "Normal"]], set.len, (k) => (set.len = k)),
       starPick(J),
+      seg(J, "Speed", [["", "Normal"], ["pro", "Pro"]], speed, setSpeed),
+      J.jsx("p", { className: "vs-note", children: speed ? "Full speed." : "10% slower than Pro. More time to read the field." }),
       typeof __slSet === "function" && seg(J, "Throwing", [[0, "Tap a receiver"], [1, "Drag n drop"]], +!!__slOn, __slSet),
       typeof __slSet === "function" && !!__slOn && __slHelp(J),
       J.jsxs("div", { className: "vs-go", children: [
@@ -565,7 +570,7 @@ export function versus(G) {
 
   weather(set.weather, 1);
   try { if (new URLSearchParams(location.search).get("play") === "vs") setTimeout(() => (v && v.stage !== "over" ? resume() : open()), 300); } catch {}
-  return { audibles, audible, groups, extra, get group() { return aud?.g; }, probe: { sketch, grade, routes, kind, build: G.build, check: G.check }, across, card, bar, panel, next, nextLabel, dead, open, call, fourth, skip, leave, weather, draw, get v() { return v; }, set v(x) { v = x; }, get ai() { return ai; }, levels, situation };
+  return { audibles, audible, groups, extra, get group() { return aud?.g; }, probe: { sketch, grade, routes, kind, build: G.build, check: G.check }, across, card, bar, panel, next, nextLabel, dead, open, call, fourth, skip, leave, weather, draw, get v() { return v; }, set v(x) { v = x; }, get ai() { return ai; }, levels, situation, pace: () => speed ? 1 : .9 };
 }
 
 export const versusCss = `

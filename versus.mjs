@@ -89,6 +89,8 @@ export function addVersus(js) {
   edit("hint", `if\\(${h}\\.phase!=="pre"\\|\\|${h}\\.hint\\|\\|`, (m) => `${m[0]}${H}.mode==="vs"||`);
   edit("hint button", `(${N})\\.jsxs\\("button",\\{className:"btn ghost",onClick:${N},disabled:!!e\\.hint`, (m) => `e.mode!=="vs"&&${m[0]}`);
   edit("key list", `\\[\\[\\["M"\\],"Motion"\\],(\\[\\["H"\\],"Hint"\\])\\]`, (m) => `[[["M"],"Motion"],...${H}.mode==="vs"?[]:[${m[1]}]]`);
+  // Everything on the field takes the same steps, they only come slower. The two-player modes share a clock, so they keep the old speed.
+  edit("game speed", `for\\((${N})\\.on&&\\1\\.snapAt\\?[^;]{20,120}?\\.slo\\.k\\?\\?\\.3:1\\)\\*${N}\\(\\)(?=;)`, (m) => `${m[0]}*(${m[1]}.on?1:__vs.pace())`);
   edit("home card", `(${N})\\.jsxs\\("article",\\{className:"gm mesh"`, (m) => `__vs.card(${m[1]}),${m[0]}`);
   edit("scoreboard", `e\\.mode==="drive"&&(${N})\\.jsx\\(${N},\\{\\}\\),(\\1\\.jsx\\(${N},\\{\\}\\),\\1\\.jsx\\(${N},\\{\\}\\),\\1\\.jsx\\(${N},\\{\\}\\),e\\.phase==="replay")`,
     (m) => `e.mode==="vs"&&__vs.bar(${m[1]}),${m[0]}`);
