@@ -8,7 +8,7 @@ export const checkdown = {
   hard: { near: 5.5, full: 2.5, drop: .16 },                 // a bullet from closer than this is hard to catch, down to this distance; share dropped then
   look: { after: .75, over: .5, drop: .3 },                // he sees the ball well this long after he turns his head; caught sooner than that, up to this share is dropped
   soft: .08,                                                // how much a man near the catch counts next to a throw downfield, while they are not sitting on it
-  after: { bullet: .16, lob: .03, drag: .6, from: .6, full: 2 },  // he catches it on the move and they still have to find him: men this far off (yards) need so many seconds more to break on him
+  after: { bullet: .16, lob: .03, drag: 0, from: .6, full: 2 },  // he catches it on the move and they still have to find him: men this far off (yards) need so many seconds more to break on him. Dragged throws: times drag, which keeps them worth what they were
   worth: { base: 3.4, room: .75, most: 5 },                  // the suggestion: yards he gets when caught, plus this per yard of room up to this much room
   cpu: { rookie: .6, pro: .75, allpro: .85, mac: .93 },     // the computer picks the better ball this often
 };
@@ -39,7 +39,7 @@ export function addCheckdown(js) {
     (m) => `${m[1]}${m[2]}.ck?${H}.aim==="R"?"ck held":"ck":"ck off",${m[3]}...__cdPress(),onClick:(k)=>${m[4]}__cdClick(k)||${dump}():`);
   edit("three wide", `(${N}\\.ck&&!${N})(\\?"touch wck")`, (m) => `${m[1]}&&${H}.aim!=="R"${m[2]}`);
   edit("his quick button", `(${N}\\.ck&&!${N})(&&${N}\\.jsxs\\("button",\\{className:"ckq")`, (m) => `${m[1]}&&${H}.aim!=="R"${m[2]}`);
-  for (const type of ["bullet", "lob"]) edit(`${type} label`, `children:(?=__hitchLabel\\("${type}"\\)\\?\\?)`, (m) => `${m[0]}__cdLabel("${type}")??`);
+  for (const type of ["bullet", "lob"]) edit(`${type} label`, `children:(?=__hitchLabel\\("${type}"\\)\\?\\?)`, (m) => `style:__cdLabel("${type}")?{display:"block",whiteSpace:"nowrap",fontSize:"11px",textAlign:"center"}:void 0,${m[0]}__cdLabel("${type}")??`);
   edit("his line on the card", `(className:"rt",children:)"Checkdown"(\\}\\),${N}\\.jsx\\("span",\\{className:"bd",children:(${N})&&)`, (m) => `${m[1]}__cdCard()${m[2]}`);
 
   // ---- words
