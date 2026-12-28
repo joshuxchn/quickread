@@ -303,6 +303,7 @@ function __slWhy(P, e) {
   if (e.off === "Covered") { const d = $game.ev?.pm?.lab, by = { CB: "corner", S: "safety", LB: "linebacker", NB: "nickel back" }[d] ?? "defender"; return e.kind === "int" ? `Picked. The ${by} got to the ball before ${who}.` : `Broken up. The ${by} was there with ${who} when the ball came down.`; }
   if (e.off === "Dropped") return `Incomplete. It was there, and ${who} dropped it.`;
   const miss = e.sp && e.off !== "Out of bounds" ? __spMiss(e, who, by) : e.off === "Out of bounds" ? "You threw it out of bounds" : e.off === "Overthrown" ? `You overthrew ${who} by ${by}${on}` : e.off === "Underthrown" ? `You came up ${by} short of ${who}${on}` : `You missed ${who} by ${by}${on}`;
+  if (e.kind === "int" && e.sp) return `Picked by a defender in the way. ${miss}.`;
   return e.kind === "int" ? `Picked. ${miss}, right to a defender.` : `Incomplete. ${miss}.`;
 }
 

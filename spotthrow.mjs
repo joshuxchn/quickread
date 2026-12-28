@@ -112,14 +112,14 @@ function __spBar(J) {
   ] }, "spbar");
 }
 function __spHelp(touch) {
-  return touch ? "Tap where you want the ball to land. Lead him: nobody is picked for you. Bullet is a button."
+  return touch ? "Tap where you want the ball to land. Lead him: nobody is picked for you. For a bullet, press Bullet first."
     : `Click where you want the ball to land. Right click throws a bullet. C checks it down.${typeof __pkRun === "function" ? ` Move with WASD.${$game.mode === "vs" && typeof __ruTake === "function" ? " W runs past the line." : ""}` : ""}`;
 }
 
 // ---- mouse and touch
 {
   const css = document.createElement("style");
-  css.textContent = "#root .sp-bar{display:flex;gap:8px;flex:1 1 auto;justify-content:center;align-items:stretch}#root .sp-ball{display:flex;flex:0 1 220px}#root .sp-ball button{flex:1 1 0;min-height:44px;padding:0 12px;border:0;font:inherit;font-size:14px;font-weight:600;cursor:pointer;background:rgba(128,128,128,.22);color:inherit}#root .sp-ball button[aria-pressed=true]{background:var(--ink,#1a1a1a);color:var(--bg,#fff)}#root .sp-bar .sp-ck{min-height:44px;padding:0 14px;margin:0;font-size:14px;white-space:nowrap}@media (pointer:coarse){#root .ctrl:has(.sp-bar) .ru-go{margin:0;min-width:64px;min-height:44px;padding:0 14px;font-size:14px}}@media (max-height:480px),(max-width:600px){html.qfs #root .ctrl:has(.sp-bar) .sl-help{display:none}}";
+  css.textContent = "#root .sp-bar{display:flex;gap:8px;flex:1 1 auto;justify-content:center;align-items:stretch}#root .sp-ball{display:flex;flex:0 1 220px}#root .sp-ball button{flex:1 1 0;min-height:44px;padding:0 12px;border:0;font:inherit;font-size:14px;font-weight:600;cursor:pointer;background:rgba(128,128,128,.22);color:inherit}#root .sp-ball button[aria-pressed=true]{background:var(--ink,#1a1a1a);color:var(--bg,#fff)}#root .sp-bar .sp-ck{min-height:44px;padding:0 14px;margin:0;font-size:14px;white-space:nowrap}@media (pointer:coarse){#root .ctrl:has(.sp-bar) .ru-go{margin:0;min-width:64px;min-height:44px;padding:0 14px;font-size:14px}}@media (max-width:600px){#root .ctrl .sp-bar{gap:6px;flex:1 1 230px}#root .sp-ball{flex:1 1 auto}#root .sp-ball button,#root .sp-bar .sp-ck,#root .ctrl:has(.sp-bar) .ru-go{font-size:13px;padding:0 6px;min-width:0}#root .sp-bar .sp-ck{flex:none}#root .ctrl:has(.sp-bar) .ru-go{min-width:44px;flex:none}#root .ctrl:has(.sp-bar){column-gap:6px}}@media (max-height:480px),(max-width:600px){html.qfs #root .ctrl:has(.sp-bar) .sl-help{display:none}}";
   document.head.append(css);
   const field = (e) => __spOn() && __slActive() && e.target instanceof Element && !!e.target.closest(".game .screen") && !e.target.closest("button,a,input,select,label,summary") && !$game.P?.ru && !$game.P?.tk && ["intro", "motion", "pre", "live"].includes($game.phase) && !document.querySelector("[role=dialog]");
   const eat = (e) => { e.preventDefault(); e.stopImmediatePropagation(); };
@@ -127,7 +127,7 @@ function __spHelp(touch) {
   let finger = null, last = -1e9;
   const snap = (e) => { __spSnap = { x: e.clientX, y: e.clientY, at: performance.now() }; $hike(); };
   const twice = (e) => __spSnap && performance.now() - __spSnap.at < __sp.twice && Math.hypot(e.clientX - __spSnap.x, e.clientY - __spSnap.y) < __sp.near;
-  const press = (e, bul) => { const G = $game; if (G.phase === "pre") return bul ? 0 : snap(e); if (G.phase === "live" && !twice(e)) __spTap(__spGround(e.clientX, e.clientY), bul || !!G.P.slB); };
+  const press = (e, bul) => { const G = $game; if (G.phase === "pre" || G.phase === "motion") return bul ? 0 : snap(e);   /* with a man in motion: when he is set, as with the Snap button */ if (G.phase === "live" && !twice(e)) __spTap(__spGround(e.clientX, e.clientY), bul || !!G.P.slB); };
   // Mouse: the ball goes on the press. Right button: a bullet.
   on("mousedown", (e) => { if (!field(e)) return; eat(e); if (performance.now() - last < 700) return; document.activeElement?.blur?.(); if (e.button === 0) press(e, e.ctrlKey); else if (e.button === 2) press(e, true); });
   on("mousemove", (e) => { __spAt = field(e) && performance.now() - last > 700 ? [e.clientX, e.clientY] : null; });
@@ -143,7 +143,7 @@ function __spHelp(touch) {
   on("pointerup", (e) => {
     if (e.pointerType !== "mouse") last = performance.now();
     const f = finger; if (f?.id !== e.pointerId) return; finger = null; eat(e); if (!__spOn() || Math.hypot(e.clientX - f.clientX, e.clientY - f.clientY) > __sp.slide) return;
-    if (f.was === "pre" && $game.phase === "pre") snap(f); else if (f.to && f.P === $game.P) __spTap(f.to, !!$game.P.slB);
+    if (f.was !== "live") { if (["pre", "motion"].includes($game.phase)) snap(f); } else if (f.to && f.P === $game.P) __spTap(f.to, !!$game.P.slB);
   });
   on("pointercancel", (e) => { if (finger?.id === e.pointerId) finger = null; });
   window.addEventListener("blur", () => { finger = null; __spAt = null; });
