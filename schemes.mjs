@@ -9,7 +9,10 @@ export const schemes = {
   // double teams: at least, at most (by kind of block) seconds together, and how near a linebacker may come before one of them goes for him
   pair: { least: .38, most: { zone: 1.05, duo: 1.4, gap: 1.1, reach: .6, wedge: 1.6 }, near: 3, push: { zone: [.35, .85], duo: [.1, 1.15], gap: [-.6, .8], reach: [1.2, .3], wedge: [0, 1.2] } },
   again: [.55, 4.6],                          // a blocker who lost his man looks for another after this many seconds, this near
-  left: { end: 4.5, wide: 7, up: 10, must: 16 },   // what it costs to leave a man alone, when there are not enough blockers
+  left: { end: 4.5, wide: 7, up: 10, must: 16, far: 3 },   // what it costs to leave a man alone, when there are not enough blockers. far: nobody gets to a lineman farther inside of him than this
+  dodge: [2.8, 1.35],                         // how far ahead the runner sees a man in the backfield, and how wide he goes around him
+  meet: [1.3, .5],                            // on the way to a linebacker: how near he gets a hand on him, and how many seconds ahead he looks at most
+  chip: .42,                                  // a lineman whose blocker comes from the next spot over gets a hand from the man over him first: seconds he is held up
   shared: .12,                                // each of their last four runs that starts the same way tells them this much (the same run: .3)
 };
 
@@ -87,8 +90,8 @@ function __scPlan(P, k, front, second, gun, man) {
     if (cracker && b.crack === "edge" && end && !tight.some((o) => o !== cross && uo(o) > 5)) keep.push(end);
     if (b.free) { const d = [...front].reverse().find((x) => uo(x) < -3); if (d) { keep.push(d); k.left = d; } }
     const line = [...ol.filter((e) => !Object.values(pull).includes(e)), ...tight.filter((o) => o !== cross)].sort((a, z) => uo(z) - uo(a)), men = front.filter((d) => !keep.includes(d)).sort((a, z) => uo(z) - uo(a));
-    const pay = (e, d) => { const u = uo(e), g = Math.abs(u + shift(u) - uo(d)), raw = Math.abs(u - uo(d)); return raw > 5.4 ? 99 : g + .12 * g * g + (d.lab === "DL" ? __scBig(P, e) : 0) + (d.p[1] > 2.4 ? .8 : 0); };
-    const c = __sc.left, skip = (d) => { const u = uo(d); return u < -4 ? (pass ? 9 : c.end) : u > b.aim + 4.5 ? c.wide : d.lab !== "DL" ? c.up : c.must; };
+    const c = __sc.left, pay = (e, d) => { const u = uo(e), g = Math.abs(u + shift(u) - uo(d)), raw = Math.abs(u - uo(d)), inside = d.lab === "DL" && d.p[1] < 2 && Math.abs(uo(d)) < Math.abs(u); return raw > (inside ? c.far : 5.4) ? 99 : g + .12 * g * g + (inside ? 1.5 * Math.max(0, raw - 1.8) : 0) + (d.lab === "DL" ? __scBig(P, e) : 0) + (d.p[1] > 2.4 ? .8 : 0); };
+    const skip = (d) => { const u = uo(d); return u < -4 ? (pass ? 9 : c.end) : u > b.aim + 4.5 ? c.wide : d.lab !== "DL" ? c.up : c.must; };
     first = __scMatch(line, men, pay, skip); const got = new Set(first.values()), lost = men.filter((d) => !got.has(d) && uo(d) > -3.2 && uo(d) < b.aim + 3);
     if (!lost.length || !Object.keys(pull).length && !cross) { first.line = line; break; }
     // Too many men there for this play: whoever was going to leave that spot stays home.
@@ -97,6 +100,7 @@ function __scPlan(P, k, front, second, gun, man) {
   }
   const line = first.line ?? [], mine = new Map();
   for (const [e, d] of first) {
+    if (d.lab === "DL" && !pass) { const f = Math.abs(uo(d)) < Math.abs(uo(e)) ? Math.min(1, (Math.abs(uo(e) - uo(d)) - 1.2) / .9) : 0; if (f > 0) { const m = k.st.get(d); m.wait += __sc.chip * f; m.chip = 1; } }
     const u = uo(e), out = (gap || duo) && !kick && uo(d) > b.aim + .3 && uo(d) > 3;
     const seal = b.seal && uo(d) > 4.6 && u > 3, push = seal ? [-.35, .3] : away ? [u > 3 ? .5 : -.7, .3] : zone ? [.55, .5] : reach ? [u < -1 ? .7 : 1.5, .15] : pass ? [uo(d) > b.aim ? 1.3 : -1.3, .1] : b.pin ? [u > 3 ? -.7 : .4, .3] : duo ? (uo(d) > b.aim ? [out ? .7 : .25, .6] : [-.3, .7]) : gap ? (out ? [.9, .3] : u > .5 ? [-.7, .55] : [-.35, .3]) : [0, .95];
     mine.set(d, add(e, d, { push, t0: pass ? .3 : 0, set: pass ? 1 : 0, long: (reach || b.pin ? -.05 : 0) + (b.long ?? 0) }));
@@ -149,6 +153,15 @@ function __scRead(P, k) {
   const u = U(d.p), g = lb ? u - a : u - U(m.held.e.p); return (k.eye = { d, to: lb ? (g > -.3 ? u - 2.4 : u < a - 1 && d.p[1] < 3.6 ? a + 2 : a) : g > .3 ? u - 1.4 : g < -.3 ? u + 1.4 : a });
 }
 function __scBias(k, a) { const e = k.eye; return e?.to == null ? 0 : .3 * Math.exp(-(((a - e.to) / 1.3) ** 2)); }
+// A blocked man in the backfield right in his way: he goes by on the side where the blocker is.
+function __scDodge(P, k, to) {
+  if (k.via.length || k.play.who === "qb") return to; const b = k.who.p, u = k.U(b), L = Math.hypot(to[0] - u, to[1] - b[1]) || 1, f = [(to[0] - u) / L, (to[1] - b[1]) / L]; let near = __sc.dodge[0], go = to;
+  for (const [d, m] of k.st) {
+    if (d.p[1] > .4 || !m.held) continue; const x = k.U(d.p) - u, y = d.p[1] - b[1], on = x * f[0] + y * f[1], off = x * f[1] - y * f[0]; if (on < .2 || on > near || Math.abs(off) > 1.05) continue;
+    const w = k.U(m.held.e.p) - k.U(d.p), side = Math.abs(w) > .25 ? Math.sign(w) : -Math.sign(off) || 1; near = on; go = [k.U(d.p) + side * __sc.dodge[1], d.p[1] + .3];
+  }
+  return go;
+}
 // What he did with it, for the words after the play.
 function __scCut(P, k, u) { const pl = k.play, g = u - pl.aim; k.cutSay = pl.who === "qb" || k.free ? "" : g < -2.1 ? "He cut it back. " : g > 2.1 && pl.aim < 6 ? "He took it outside. " : ""; }
 
@@ -192,6 +205,11 @@ function __scBlocks(P, k, t, dt) {
     }
     return to;
   };
+  // They cross right after the snap: two neighbors trade men instead of running after them.
+  if (t > .1 && t < .5 && t >= (k.trade ?? 0) && k.play.block !== "pass") {
+    k.trade = t + .07; const l = k.blk.filter((x) => x.e.k === "ol" && x.d && !x.off && !x.help && !x.via?.length && !x.until && !k.st.get(x.d).held), D = (x, y) => Math.hypot(x.e.p[0] - y.d.p[0], x.e.p[1] - y.d.p[1]);
+    for (const x of l) for (const y of l) if (x !== y && (x.d.lab === "DL" || y.d.lab === "DL") && !x.two && !y.two && D(x, x) + D(y, y) > D(x, y) + D(y, x) + .5) { const d = x.d, q = x.deep, w = x.push; x.d = y.d; x.deep = y.deep; x.push = y.push; y.d = d; y.deep = q; y.push = w; }
+  }
   for (const x of [...k.blk]) {
     const e = x.e, p = e.p; if (e === k.who || x.off && !(x.d && k.st.get(x.d)?.held === x)) continue; let d = x.d, m = d && k.st.get(d);
     if (k.done) { if (m?.held === x) { m.held = null; span(d); span(e); } if (x.hit) { x.hit = 0; span(e); } __ruMove(e, x, p, 1, dt, 12); continue; }
@@ -230,9 +248,9 @@ function __scBlocks(P, k, t, dt) {
     if (!d) { const far = Math.hypot(b[0] - p[0], b[1] - p[1]); __ruMove(e, x, far < 2.4 && b[1] < p[1] ? [p[0], p[1] + 1] : [p[0] + (b[0] - p[0]) * .3, Math.max(p[1] + .4, b[1] - 2.5)], 2.8, dt, 12); continue; }
     if (!m.held) {
       // A lineman gets to the side he wants to move his man from; the others get between him and the runner.
-      const l = Math.hypot(b[0] - d.p[0], b[1] - d.p[1]) || 1, to = x.deep && !x.pull || x.set ? [d.p[0] + (b[0] - d.p[0]) / l * .6, d.p[1] + (b[1] - d.p[1]) / l * .6] : [d.p[0] - S * Math.sign(x.push[0]) * .45, d.p[1] - .65];
-      __ruMove(e, x, [to[0] + m.v[0] * .22, to[1] + m.v[1] * .22], x.sp, dt);
-      if (Math.hypot(d.p[0] - e.p[0], d.p[1] - e.p[1]) < (x.set === 1 || x.lead ? 1.3 : x.deep ? 1.2 : 1.05) && !__blHeld(P, d, t)) take(x, d, m);
+      const l = Math.hypot(b[0] - d.p[0], b[1] - d.p[1]) || 1, off = Math.hypot(d.p[0] - p[0], d.p[1] - p[1]), T = x.deep && !x.pull ? Math.min(z.meet[1], off / (x.sp + Math.hypot(...m.v))) : .22, to = x.deep && !x.pull || x.set ? [d.p[0] + (b[0] - d.p[0]) / l * .6, d.p[1] + (b[1] - d.p[1]) / l * .6] : [d.p[0] - S * Math.sign(x.push[0]) * .45, d.p[1] - .65];
+      __ruMove(e, x, [to[0] + m.v[0] * T, to[1] + m.v[1] * T], x.sp, dt);   // to where he will be, not where he is
+      if (Math.hypot(d.p[0] - e.p[0], d.p[1] - e.p[1]) < (x.set === 1 || x.lead ? 1.3 : x.deep ? z.meet[0] : 1.05) && !__blHeld(P, d, t)) take(x, d, m);
       else if (t > 1 && d.p[1] < p[1] - 2.2) x.d = null;
       continue;
     }

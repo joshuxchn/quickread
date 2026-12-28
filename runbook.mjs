@@ -222,7 +222,7 @@ function __ruLane(P, k, t) {
   return [k.lane, 1.8];
 }
 function __ruAim(P, k, t) {
-  const b = k.who.p, to = __ruLane(P, k, t), x = k.X(to[0]) - b[0], y = Math.max(.35, to[1] - b[1]) * (k.via.length ? Math.sign(to[1] - b[1]) || 1 : 1), l = Math.hypot(x, y) || 1; k.dir = k.next = [x / l, y / l];
+  const b = k.who.p, to = __scDodge(P, k, __ruLane(P, k, t)), x = k.X(to[0]) - b[0], y = Math.max(.35, to[1] - b[1]) * (k.via.length ? Math.sign(to[1] - b[1]) || 1 : 1), l = Math.hypot(x, y) || 1; k.dir = k.next = [x / l, y / l];
   // Patient until he is close, never on the heels of the man leading him.
   const lead = k.blk.find((q) => q.lead && !q.off && !q.until && Math.hypot(q.e.p[0] - b[0], q.e.p[1] - b[1]) < 1.35 && (q.e.p[0] - b[0]) * k.dir[0] + (q.e.p[1] - b[1]) * k.dir[1] > 0);
   // On power and counter he waits for the pulling lineman and follows him through the hole.
@@ -293,7 +293,7 @@ function __ruBlocks(P, k, t, dt) {
 function __ruKey(P, k, d, m, t, dt) {
   const pl = k.play, S = k.s;
   if (d.role.r && m.lab !== "DL") { d.p = __ruTo(d.p, [d.p[0] + (P.qb.p[0] - (pl.who === "around" ? S * 3 : 0) - d.p[0]) * .25, -2.2], 5.4 * Math.min(1, .3 + t * 2), dt); return; }   // a blitzer shoots his gap
-  if (m.lab === "DL") { const x = P.qb.p[0] - d.p[0]; if (pl.slow?.DL || m.creep) d.p = __ruTo(d.p, [d.p[0] + x * (Math.abs(x) < 3 ? .04 : .2), -2.4], 2.8, dt); return; }   // the inside men stay in their lanes
+  if (m.lab === "DL") { const x = P.qb.p[0] - d.p[0]; if (pl.slow?.DL || m.creep) d.p = __ruTo(d.p, [d.p[0] + x * (Math.abs(x) < 3 ? .04 : .2), pl.fam === "trap" ? -1.1 : -2.4], m.chip ? 1 : 2.8, dt); return; }   // the inside men stay in their lanes
   if (m.man && m.man !== k.who && m.man.p[1] > d.p[1] - 4) { d.p = __ruTo(d.p, [m.man.p[0], Math.max(d.p[1], m.man.p[1] + 2)], 2.5, dt); return; }
   const fool = pl.fool && t < pl.fool * (1 - k.seen), side = fool ? -S : pl.pull || pl.pin || pl.who === "jet" ? S : 0;
   { const f = Math.exp(-dt / .2); m.v = [m.v[0] * f, m.v[1] * f]; d.p = [d.p[0] + m.v[0] * dt, d.p[1] + m.v[1] * dt]; }   // a man who ran along with the motion slows down first
