@@ -199,9 +199,11 @@ export function bodies(sp) {
     },
     // Throwing on the move. n runs over the six steps of OTR, with halves in between. m.k: which throw. m.a: 1 bullet, 2 lob. m.sd: the side he throws to. m.d: the way he bends. m.pin: the foot on the grass, m.px, m.py: how far he has come since it came down, so it stays there. m.run: running on afterwards.
     move(b, n, m, yaw) {
+      yaw = near(yaw);   // it comes in as 0 to 360, and left has to count as left below
       const A = OTR[m.k], i = Math.min(4, n >> 1), a = A[i], c = A[i + 1], u = (n - i * 2) / 2, roll = m.k === "R" || m.k === "L", sd = m.sd || -1, ax = roll ? (m.k === "R" ? 78 : -78) : sd * Math.max(50, near(yaw) * sd), la = m.k === "J" ? m.d * 90 : ax;
       for (const k in a) if (k !== "pin") b[k] = Array.isArray(a[k]) ? mix(a[k], c[k], u) : typeof a[k] === "number" ? lerp(a[k], c[k] ?? a[k], u) : a[k];
       if (n > 5) b.ball = "";
+      if (m.up != null) b.up = m.up;
       // A bullet stays level and finishes low, a lob goes up off the back foot and the hand stays high.
       if (m.a === 1 && n > 3) { if (n < 8) b.ra[2] -= m.k === "L" || m.k === "J" ? .6 : 1.6; else b.ra[2] -= .8; b.go += n > 5 && m.k !== "R" ? 6 : 3; }
       if (m.a === 2) { if (n > 3 && n < 7) { b.ra[2] += m.k === "L" || m.k === "J" ? 2.4 : .4; b.go -= 6; } if (n > 6 && n < 10) { b.ra = [3.6, .4, 3.4]; b.go -= 8; } }
@@ -475,6 +477,8 @@ function __thStep(k, x, e, s, step) {
   const u = 1 + x / Math.max(.03, k.w), n = x < 0 ? (k.w > .09 ? u < .22 ? 0 : u < .34 ? 1 : u < .72 ? 2 : u < .86 ? 3 : 4 : u < .55 ? 2 : u < .8 ? 3 : 4) : x < .05 ? 4 : x < .085 ? 5 : x < .2 ? 6 : x < .23 ? 7 : x < .38 ? 8 : x < .43 ? 9 : 10;
   const m = { k: k.k, a: k.a, d: k.d, sd: k.sd }, pin = __thPin[k.k](n);
   if (pin) { if (s.pin?.of !== k || s.pin.foot !== pin || x < s.pin.x) s.pin = { of: k, foot: pin, x, p: [e.p[0], e.p[1]] }; m.pin = pin; m.px = Math.round(__bdLim((e.p[0] - s.pin.p[0]) / __rbCfg.size, -9, 9)); m.py = Math.round(__bdLim((e.p[1] - s.pin.p[1]) / __rbCfg.size, -9, 9)); }
+  // Rolling right his feet leave the grass once and come down once: up quickly, the ball goes near the top, down slowly.
+  if (k.k === "R" && n > 2 && n < 8) { const x0 = -(k.w > .09 ? .28 : .45) * Math.max(.03, k.w); m.up = Math.round(5.4 * Math.sin(Math.PI * Math.pow(__bdLim((x - x0) / (.23 - x0), .02, 1), .7))); }
   if (n > 9 && s.v > 1) m.run = step;   // runs on
   return [n, m];
 }
@@ -577,6 +581,7 @@ function __bdPlay(e, P, s, T, wall, pose, n, hold, ball, pre, over) {
     if (pre) { const u = (wall * .28 + .1) % 1; p = under ? "under" : "gun"; f = Math.floor(wall * 1.4) % 2; face = 0; s.back = 0; if (u > .4 && u < .55 && G.phase === "pre") m = { pt: 1 }; }
     else if (moved && (!b || T < b.t1 + .25 || T - b.t0 < 1)) {
       p = "move"; [f, m] = __thStep(moved, b ? T - b.t0 : P.hitch ? T - P.hitch.t0 - moved.w : T - again, e, s, step); face = s.tAim = moved.f; quick = 1100;
+      if (f > 1 && f < 10) { exact = 1; s.yaw = face; }   // the gather brings him round; from there he does not turn any more
     } else if (b) {
       const x = T - b.t0; face = s.tAim = aimed(); quick = 900; if (x < .05) s.hur = near < 2 && who?.lab !== "CB" ? (who.p[0] > q[0] ? -1 : 1) : 0;
       if (T < b.t1 + .25 || x < 1) {
@@ -671,7 +676,7 @@ function __bdPlay(e, P, s, T, wall, pose, n, hold, ball, pre, over) {
   if (face == null) face = s.yaw ?? (def ? 180 : 0);
   const fresh = s.yaw == null || pre && s.v < .3 || dt === 0 && s.bph !== G.phase || s.bph !== G.phase && G.phase === "replay"; s.bph = G.phase;
   if (fresh) s.yaw = face; else { const d = __bdDiff(face, s.yaw), st = quick * dt; s.yaw += Math.abs(d) <= st ? d : Math.sign(d) * st; }
-  const to = m.sell ? s.yaw : look && !["down", "wave", "rise"].includes(p) ? at(look) : p === "throw" || p === "set" || p === "drop" || p === "slide" ? face : s.yaw;
+  const to = m.sell ? s.yaw : look && !["down", "wave", "rise"].includes(p) ? at(look) : p === "throw" || p === "move" || p === "set" || p === "drop" || p === "slide" ? face : s.yaw;
   if (fresh || s.eyes == null) s.eyes = to; else { const d = __bdDiff(to, s.eyes), st = 700 * dt; s.eyes += Math.abs(d) <= st ? d : Math.sign(d) * st; }   // the head gets there before the body
   // Drawn in steps, and a step is only taken once he is clearly past it.
   const off = s.yq == null ? 0 : __bdDiff(s.yaw, s.yq);

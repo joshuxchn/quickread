@@ -75,6 +75,8 @@ Drawing only: the release, the flight and the odds are the same as before. What 
 
 - While he runs and aims he leans into the run with the ball up at his back shoulder.
 - When he stops, both feet stamp down and he sinks before he stands tall again. That is the moment his feet are getting set.
+- Rolling right, the hop is one arc: up quickly, the ball goes near the top, down slowly.
+- The gather turns him to the target. From there until he has followed through he does not turn any more.
 - A bullet comes out lower and finishes low, a lob leans back and the hand stays up.
 - The foot on the grass stays where it came down while his body goes on. A few blades of grass fly up under it.
 - After a throw right, left or climbing he slows down more gently than before (about half a yard more), so he runs out of it.
