@@ -47,7 +47,7 @@ function __msLuck(sn, n) { return Math.abs(Math.sin((sn.seed || 1) * 3.917 + n *
 
 // ---- is it legal right now? NFL rule 7-4-7 and 7-4-8, see MOTION.md
 function __msLegal() {
-  const G = $game, P = G.P, A = __moAll(P)?.fresh ? G.moA : null, no = (why) => ({ why }); if (G.phase !== "motion" || P.ruCall || !G.msPrev || G.mt < .05) return no("");
+  const G = $game, P = G.P, A = __moAll(P)?.fresh ? G.moA : null, no = (why) => ({ why }); if (G.phase !== "motion" || P.ruCall && !__moCpuBall() || !G.msPrev || G.mt < .05) return no("");
   let m, wait = "";
   if (A) {
     const t = G.mt, on = A.men.filter((x) => t > x.t0 && t < x.t0 + x.T), rest = A.men.filter((x) => !on.includes(x)); if (!on.length) return no("");
@@ -179,7 +179,7 @@ function __msStep(P) {
 // The computer now and then does it too, more on the harder levels. Decided by the play itself.
 function __msCpu() {
   const G = $game, P = G.P, A = __moAll(P); if (!A?.fresh || P.ruCall && __rk[P.ruCall.id].who === "jet") return;
-  const g = G.msGo ??= { on: __moLuck(P, 41) < (__msC.cpu[__vs.v?.level] ?? .25), at: .3 + .6 * __moLuck(P, 42) }; if (!g.on) return;
+  const g = G.msGo ??= { on: __moLuck(P, 41) < (__msC.cpu[__vs.v?.level] ?? .25), at: .2 + .5 * __moLuck(P, 42) }; if (!g.on) return;
   const m = A.men.find((x) => x.main); if (!m || G.mt < m.t0 + m.T * g.at) return;
   __msTry(() => __mg.hike(), "Snap");
 }

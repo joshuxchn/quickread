@@ -62,7 +62,7 @@ The game never lets you break these. When you may snap:
 - **Screens for him** work too, but they take a little longer when he comes from the other side.
 - **Man coverage:** his man has to chase him and is sometimes stuck behind others. **Zone:** they pass him on, so he gains little.
 - **The price:** you see less of the defense before the ball is snapped.
-- **The computer** does it too: rookie 12%, pro 25%, all-pro 40%, the hardest level 55% of the passes on which one of its men is running.
+- **The computer** does it too: rookie 12%, pro 25%, all-pro 40%, the hardest level 55% of the plays on which one of its men is running, passes and runs.
 
 Code: `msnap.mjs`, settings at the top. The play keeps it as `sn.mo.ms`.
 
