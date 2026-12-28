@@ -118,7 +118,7 @@ function __grFine(P, e, hint, g) {
   const Z = P.rr, T = Z?.top, M = t?.rr, did = Z?.did && Z.did.i === e.ri ? Z.did : null, right = (r) => !!r && (Z ? !!r.rrOk : r === best), since = Z ? Z.men.find((m) => m.i === Z.ids[0])?.from ?? 99 : best?.o, is = Z?.ids.length > 1 ? "were" : "was", clear = !!did && did.p >= __rrC.open;
   if (g.tag === "S") {   // A sack costs more the longer the best man had been open, and the more yards it lost.
     const at = e.ran && P.pkT ? P.pkT : P.clockT, had = Math.max(0, at - (Z && Z.men[0].p < __rrC.open ? at : since ?? at)), pts = -Math.round(12 + 13 * lim(had / 3) + .8 * Math.max(0, (e.loss ?? 7) - 7));
-    return { ...g, read: pts, pts: pts + extra, sub: sign(pts + extra), lost: `A sack is ${sign(pts)}, and nothing else counts. ${had > .15 && best ? `${cap(who(best))} had been open for ${had.toFixed(1)}s.` : Z && Z.men[0].p < __rrC.open ? (__rrAny(P) ? "Nobody was open for a good gain." : "Nobody was really open.") : "Nobody had come open yet."}` };
+    return { ...g, read: pts, pts: pts + extra, sub: sign(pts + extra), lost: `A sack is ${sign(pts)}, and nothing else counts. ${had > .15 && best ? `${cap(who(best))} had been open for ${had.toFixed(1)}s.` : Z && Z.men[0].p < __rrC.open ? (__rrAny(P) ? "Only a short throw was open." : "Nobody was really open.") : "Nobody had come open yet."}` };
   }
   if (!["comp", "pbu", "check", "int"].includes(e.kind) || (e.kind !== "check" && !t)) return g;
   const done = e.kind === "comp" || e.kind === "check", first = done && (e.td || e.yds >= P.need), say = {};
