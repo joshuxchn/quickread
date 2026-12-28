@@ -416,6 +416,8 @@ function __rrTape(l, e, end) {
       if (t) b.text = e.off && a.did?.i === "RB" && !/^(Covered|Dropped)$/.test(e.off) ? `Incomplete. The ball missed the back. ${__rrPlace(Q, a.did.see)}` : e.off && !/^(Covered|Dropped)$/.test(e.off) ? `${__slWhy(Q, e)} ${__rrPlace(Q, a.did.see)}` : e.off === "Dropped" ? `${t} He dropped it.` : t; if (a.did) b.marks = b.marks.map((k) => (k.at?.k === "def" ? k : { ...k, at: at(a.did.i) })); }
     else if (b.title === "Sacked") b.text = `${b.text.split(". ")[0]}. ${m.p >= __rrC.open ? `${__grCap(__rrName(Q, "and"))} ${a.ids.length > 1 ? "were" : "was"} open before that.` : __rrAny(Q) ? "Somebody was open for a short gain. Take it." : "Nobody was really open, so throw it away or run sooner."}`;
   }
+  // The computer's play: it was not you who threw.
+  if (typeof __vs !== "undefined" && __vs.v?.shown === "cpu") for (const b of l) { if (b.title === "Your throw") b.title = "Their throw"; b.text = b.text?.replace(/\bYou (threw|held|overthrew|missed|came)\b/g, "They $1").replace(/\byour (\w+) read\b/g, "their $1 read").replace("during your wind-up", "during the wind-up").replace("when you let go", "when the ball leaves").replace(" Take it.", "").replace(/, so throw it away or run sooner/, ""); }
   return l.sort((x, y) => x.t - y.t);
 }
 // "On time" next to "yours", both measured.

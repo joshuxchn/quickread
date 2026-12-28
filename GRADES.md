@@ -38,6 +38,7 @@ Now the play on the field is played ahead on a copy, with the game's own steps:
 4. Each result is worth points by spot, down and distance, the same table as the QBR. In the last 150 seconds the score and the clock count too. On the last play only a touchdown helps.
 5. The best man is right. Anybody within 0.2 points of him, and caught at least 60% of the time, is right too, and the words name both. Between two such men, the one who looks open on the field is named first. The running back can be the right man.
 6. When the best man is a gamble, a clearly open man who is worth nearly as much is right too ("the safer throw, and right too"). `safe` sets how much.
+7. When the best man has a defender right on him as the ball gets there, a free man who is nearly as good is right too and is named first (`tight`). The other one is "the bolder throw, and right too".
 
 What it changes:
 - The teach tape, the rings, the card, the "Why?" list, the title and the coach's line all read the same answer (`__rrView`: a copy of the play with the measured men in it). The real play is never touched.
@@ -52,7 +53,12 @@ What it changes:
 
 What it does not change: the plays on the field, the computer's own choice of throws, the daily and the lessons.
 
-The work is done in small pieces: while you read the last result, before the snap, and after the throw. Nothing runs while the ball is in your hands. If the play is over before it is done, it finishes with the looks it has.
+- A ball far out of bounds is "thrown away", not a miss. A man who was open and got a bad ball is called open, and the ball is blamed.
+- A man who was only looked at quickly is never called covered.
+- When the same kind of route was right a moment ago, one other play is tried before that one is offered.
+- The tape of a computer drive says "they", not "you".
+
+The work is done in small pieces: while you read the last result, before the snap, and after the throw. Nothing runs while the ball is in your hands. If the play is over before it is done, it takes a shorter look and the whistle waits up to about 1.5 seconds (`hold`), with the men still moving, so the screen does not freeze. At normal speed there was no wait. With the processor slowed four times the wait was mostly 0.1 to 0.4 seconds on a quiet machine and about 1 second (at worst 2.2) on a busy one.
 
 Settings are in `reads` at the top of `reads.mjs`. `near` is how close two men must be to both be right, and `open` is when a man is called open.
 
@@ -61,6 +67,11 @@ To test after a change (from the folder with the test scripts, SITE is a built s
 - `node read_same.js OLD_SITE SITE read_out/BASE_finn.jsonl 100`: the plays on the field must come out exactly the same.
 - `node read_ui.js SITE pro 8`: prints all the words after eight plays.
 - `node read_look.js SITE pro NAME 6`: pictures.
+- `node read_words.js SITE pro 44 mix`: plays 44 snaps in many ways (right man, wrong man, late, sack, thrown away, motion) and prints every place where the card, the list, the tape and the title do not agree. It must say 0.
+- `node read_vary.js SITE pro 90` with `WAIT=3500` in front: who is right on the plays that are offered.
+- `node read_slow.js SITE 4 8`: a real browser at phone size with the processor slowed four times: the longest pauses.
+- `node read_save.js OLD_SITE SITE`: a game started in the old build goes on in the new one.
+- `node read_cpu.js SITE 4`: the words after computer drives and your own runs.
 - `node read_eye.js`, `node read_time.js SITE read_out/BASE_finn.jsonl 12`: drawings from above with the words, and how long the work takes.
 
 Two checks were done. The first was made with the feature, on 101 plays, 64 throws to every man at every moment. It asks the same questions the feature asks, so it could share its mistakes:
