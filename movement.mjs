@@ -66,7 +66,7 @@ function __mvOn() { const G = $game; return !$safety && !$duel && G.screen === "
 function __mvLuck(P, n) { return Math.abs(Math.sin((P.sn.seed || 1) * 5.71 + Math.round($game.t * 120) * 3.37 + n * 41.3) * 43758.5453) % 1; }
 function __mvLevel() { return $game.mode === "vs" ? __vs.v?.level ?? "pro" : "pro"; }
 function __mvCpu() { return $game.mode === "vs" && __vs.v?.poss === "cpu"; }
-function __mvSkill() { const k = $game.mode === "vs" && !__mvCpu() ? __mv.skill[__mvLevel()] : null; return typeof __adSkill === "function" ? __adSkill(k) : k; }   // adapt.mjs: tighter or looser after what you called lately
+function __mvSkill(r) { const k = $game.mode === "vs" && !__mvCpu() ? __mv.skill[__mvLevel()] : null; return typeof __adSkill === "function" ? __adSkill(k, r) : k; }   // adapt.mjs: tighter or looser after what you called lately
 function __mvLab(d) { return __mv.def.top[d.lab] ? d.lab : "S"; }
 // One step: his speed changes toward `want` no faster than `a`, and never passes `top`.
 function __mvGo(s, wx, wy, top, a) {
@@ -88,7 +88,7 @@ function __mvLive(e, t, P) {
   if (!e.role.m || e.role.r || (e.hold && t < P.hold)) return 0;
   const r = P.rec[e.role.m]; if (!r || r.blk) return 0;
   if (P.sn.sh && e.pre[1] - r.path[0][1] >= 3.5 && (t - Math.max(.25, r.o - .9)) / .33 < 1) { e.mt = null; return 0; }
-  const sk = __mvSkill(), lag = $follow(r, t, P), u = sk ? sk.close * Math.min(1, t / 1.2) : 0, to = [lag[0] + (r.p[0] - lag[0]) * u, lag[1] + (r.p[1] - lag[1]) * u], was = e.mt, v = was && t - was.t < .02 && t > was.t ? [(to[0] - was.p[0]) / (t - was.t), (to[1] - was.p[1]) / (t - was.t)] : [0, 0], l = Math.hypot(...v), k = l > 9 ? 9 / l : 1, c = sk ?? __mv.man;
+  const sk = __mvSkill(r), lag = $follow(r, t, P), u = sk ? sk.close * Math.min(1, t / 1.2) : 0, to = [lag[0] + (r.p[0] - lag[0]) * u, lag[1] + (r.p[1] - lag[1]) * u], was = e.mt, v = was && t - was.t < .02 && t > was.t ? [(to[0] - was.p[0]) / (t - was.t), (to[1] - was.p[1]) / (t - was.t)] : [0, 0], l = Math.hypot(...v), k = l > 9 ? 9 / l : 1, c = sk ?? __mv.man;
   e.mt = { t, p: to };
   const s = { p: e.p, v: e.lp ? [(e.p[0] - e.lp[0]) / __mvK, (e.p[1] - e.lp[1]) / __mvK] : [0, 0] };
   __mvGo(s, v[0] * k + (to[0] - e.p[0]) / c.pull, v[1] * k + (to[1] - e.p[1]) / c.pull, c.top, c.a);
@@ -246,7 +246,7 @@ function __mvResult(P, f, rec, to, type, out) {
     p *= Math.max(.03, 1 - Math.min(1, tight * 1.1) * ((lurk ? .95 : front ? .82 : .7) * (1 - under) + .15 * first + hard) - (near[1] ? .12 : 0));
   }
   // Good defensive backs: two of them at a long ball knock it away, and a man half a step late still gets a hand there with a dive.
-  const sk = __mvSkill(), hand = sk && f.defs.find((k) => k.gap <= sk.reach);
+  const sk = __mvSkill(rec.o), hand = sk && f.defs.find((k) => k.gap <= sk.reach);
   if (hand) {
     const both = f.far >= 20 && f.defs.filter((k) => k.gap <= sk.reach).length > 1, late = Math.max(0, hand.gap - .9) / (sk.reach - .9);
     if (luck(5) < Math.max(both ? sk.two : 0, sk.lay * (1 - .6 * late) * (lob ? 1 : .8))) return Object.assign(res, { kind: "pbu", d: hand, contest: true, off: "Covered", lay: !both || hand.gap > .5 ? 1 : 0, two: both ? 1 : 0 });
