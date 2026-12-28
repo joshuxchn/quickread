@@ -141,7 +141,7 @@ function __rbPose(e, P, s, T, wall) {
     const gone = P.sl?.t0 ?? (thrown ? ev.at ?? ev.tRel ?? G.thr?.t0 ?? G.tA : 1e9), hop = P.hop;
     if (hop && T >= hop[0] && T < Math.min(hop[1], gone)) return ["hitch", Math.min(3, Math.floor(4 * (T - hop[0]) / (hop[1] - hop[0])))];
     if (P.pkMove && T >= .3 && T < gone && s.v > 1.4) return [...run(), 1];   // moving in the pocket, ball in both hands
-    const own = typeof __slPose === "function" && !G.qbDown ? __slPose(P, T) : null; // Retro Bowl style throwing has its own poses
+    const own = typeof __slPose === "function" && !G.qbDown ? __slPose(P, T) : null; // drag n drop throwing has its own poses
     if (own) return own;
     const rel = thrown ? ev.tRel ?? G.thr?.t0 ?? G.tA : 1e9;
     if (T >= rel) return T < rel + .45 ? ["throw", T < rel + .12 ? 0 : 1] : ["stand", 0];

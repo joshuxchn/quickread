@@ -1,4 +1,4 @@
-// "Retro Bowl style" throwing for QB Dimes: pull back, let go to throw, right click for a bullet.
+// "Drag n drop" throwing for QB Dimes: pull back, let go to throw, right click for a bullet.
 // Goes on last, after hitch.mjs, retro.mjs and versus.mjs. The rules it copies are written up in CONTROLS.md.
 export const rules = {
   // Retro Bowl's own numbers. Its screen is 480 wide and it moves in 60 steps a second.
@@ -60,7 +60,7 @@ export function addDragThrow(js) {
   // ---- the setting
   edit("throw setting", `function ${esc(saver)}\\(e\\)\\{if\\(!${esc(inGame)}\\(\\)\\)\\{`, (m) => `${m[0]}__slSet(e==="retro");if(e==="retro")return void ${$.draw}();`);
   edit("throw mode", `${esc(mode)}=\\(\\)=>`, (m) => `${m[0]}__slOn?"retro":`);
-  edit("throw choices", `\\["pro","Pro"\\]\\]\\.filter`, () => `["pro","Pro"],["retro","Retro Bowl style"]].filter`);
+  edit("throw choices", `\\["pro","Pro"\\]\\]\\.filter`, () => `["pro","Pro"],["retro","Drag n drop"]].filter`);
   edit("pause", `=\\(\\)=>!${N}\\.pro&&\\(${h}\\.mode`, (m) => m[0].replace("=>", "=>!__slActive()&&"));
   edit("keys", `(${N})==="b"\\?${N}\\("bullet"\\):\\1==="l"\\?`, (m) => `${m[1]}==="b"&&__slActive()?__slFlip():__slActive()&&/^(l|c|5|escape)$/.test(${m[1]})?0:${m[0]}`);
   edit("tap", `function ${N}\\(e\\)\\{if\\(!${N}\\(\\)\\)return ${N}\\(e\\);if\\(${N}\\)\\{`, (m) => m[0].replace("{", "{if(__slActive())return;"));
@@ -104,7 +104,7 @@ export function addDragThrow(js) {
   if ([...js.matchAll(tape)].length !== 2) throw new Error("drag throw: tape not found");
   js = js.replace(tape, (_, c) => `t:${c}(t.at??t.tRel),title:"Your throw"`);
   edit("tip", `=${N}&&!${N}\\(e\\)\\?(${N})\\.jsxs\\("p",\\{className:"howthrow"`, (m) => `=__slActive()?__slHelp(${m[1]}):${m[0].slice(1)}`);
-  edit("how to play list", `(\\["pro","Pro controls","[^"]*"\\])\\]`, (m) => `${m[1]},["retro","Retro Bowl style","Pull back anywhere on the field and let go to throw. Right click while pulling for a bullet, or tap a second finger. The play never stops, and your QB handles his eyes."]]`);
+  edit("how to play list", `(\\["pro","Pro controls","[^"]*"\\])\\]`, (m) => `${m[1]},["retro","Drag n drop","Pull back anywhere on the field and let go to throw. Right click while pulling for a bullet, or tap a second finger. The play never stops, and your QB handles his eyes."]]`);
   edit("how to play cut", `" Tap him right as he makes his cut: the white ring on his route lights up when he gets there\\."`, (m) => `__slOn?" Pull back and let go as he makes his cut. Aim where he is going: the white dots show the way.":${m[0]}`);
   edit("how to play throw", `(${N})==="tap"\\?(?="Tap him for a lob to drop it over a defender)`, (m) => `${m[1]}==="retro"?"A longer pull goes farther. Right click while pulling for a bullet: flatter and faster. On a phone, tap a second finger.":${m[0]}`);
   edit("first snap", `"Snap, tap a receiver, then Bullet to throw\\."`, (m) => `__slActive()?"Pull back anywhere on the field to snap, then let go to throw.":${m[0]}`);

@@ -2,7 +2,7 @@
 
 `movement.mjs`, added after `runs.mjs`. Switch it off with `MOVE=0`.
 
-It covers Player vs Computer and every Retro Bowl style throw. Tapping a receiver in the daily game keeps the site's own rules, so those scores stay comparable.
+It covers Player vs Computer and every drag n drop throw. Tapping a receiver in the daily game keeps the site's own rules, so those scores stay comparable.
 
 ## Before
 The result was picked first, then players were slid to where they had to be. That gave 7-yard dives, balls going through open receivers, and defenders stepping aside.

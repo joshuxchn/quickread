@@ -1,5 +1,5 @@
 // How players move: speed they have to build up, reaction times, and a catch that is decided by who really gets to the ball.
-// Goes on after runs.mjs. Written up in MOVEMENT.md. Used in Player vs Computer and with Retro Bowl style throws;
+// Goes on after runs.mjs. Written up in MOVEMENT.md. Used in Player vs Computer and with drag n drop throws;
 // tapping a receiver in the daily keeps the site's own rules, so its scores stay comparable.
 import { addPassbook } from "./passbook.mjs";
 export const movement = {
@@ -22,7 +22,7 @@ export const movement = {
   hot: { away: .38, from: 14, full: 28, near: .07, close: 15, gather: .55 },   // bullet: missed catches running away on a long one, missed catches up close, and the share of his speed he keeps
   look: { wait: .25, ease: .45, share: .36, middle: 5.5, half: 3.4, hook: 2.5 },   // deep men lean toward the quarterback's eyes: delay, smoothing, how much, and at most how far (yards)
   back: { wait: .5, off: 3.2, waitShort: .08, offShort: 1.3, seen: 3, jump: .2 },      // the man on the running back: when he picks him up and how close he plays, normally and in short yardage; after this many checkdowns in your last five plays he always plays him that close, and this often goes for the ball
-  view: { tall: -6, normal: -5, wide: -2 },                                  // the camera stands this many yards farther back, by the shape of the picture, with Retro Bowl style throwing, so there is room to pull
+  view: { tall: -6, normal: -5, wide: -2 },                                  // the camera stands this many yards farther back, by the shape of the picture, with drag n drop throwing, so there is room to pull
   // Taking back an interception (Player vs Computer). top: his speed; tackle: chance that a man who gets there brings him down; who chases, how fast; react: seconds until they turn into tacklers.
   ret: { top: 8.4, tackle: .87, reach: 1.25, chase: { rec: 9.2, rb: 8.6, qb: 6.8, ol: 5.8 }, react: [.15, .3], block: 7.4, hold: [.3, .5] },
   yac: 8.7, chase: { DL: 5.8, LB: 8.2, S: 9.1, CB: 9.2 },                    // after the catch: top speed with the ball, and of the men after him

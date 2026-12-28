@@ -511,7 +511,7 @@ export function versus(G) {
       seg(J, "You play", [[true, "Offense and defense"], [false, "Offense only"]], set.def, (k) => (set.def = k)),
       seg(J, "Length", [[120, "Short"], [240, "Normal"]], set.len, (k) => (set.len = k)),
       starPick(J),
-      typeof __slSet === "function" && seg(J, "Throwing", [[0, "Tap a receiver"], [1, "Retro Bowl style"]], +!!__slOn, __slSet),
+      typeof __slSet === "function" && seg(J, "Throwing", [[0, "Tap a receiver"], [1, "Drag n drop"]], +!!__slOn, __slSet),
       typeof __slSet === "function" && !!__slOn && __slHelp(J),
       J.jsxs("div", { className: "vs-go", children: [
         J.jsx("button", { type: "button", className: "btn hot", id: "vs-new", onClick: open, children: live ? "New game" : "Play" }),

@@ -14,7 +14,7 @@ The throw decides which one you see. The same throw always plays the same way, a
 | One hand | some lobs |
 | Dives and misses | the throw was too far or off target, but close |
 
-A man who dives, scoops or taps his toes goes down where he caught it. That only happens with Retro Bowl style throws and in Player vs Computer. Tap throws in the daily give the same yards and points as before.
+A man who dives, scoops or taps his toes goes down where he caught it. That only happens with drag n drop throws and in Player vs Computer. Tap throws in the daily give the same yards and points as before.
 
 | Defender | When | The ball |
 | --- | --- | --- |

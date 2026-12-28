@@ -1,6 +1,6 @@
-# Retro Bowl style throwing
+# Drag n drop throwing
 
-Pick **Retro Bowl style** in the "Throw" row before the snap, or on the Player vs Computer card.
+Pick **Drag n drop** in the "Throw" row before the snap, or on the Player vs Computer card.
 
 | Do this | What happens |
 |---|---|
