@@ -59,8 +59,9 @@ It shows in the score line, on the grade card and at the end, for you and the co
 
 How it knows, all from the play itself:
 
-- **The call.** The run is planned again from where everybody stood at the snap, and the men nobody blocks who can be at the hole in time are counted. The same is done for every other run and side that works there, so it can say which one was better. A man who blitzed into the run is not held against you. Third and long, running late when behind, and the same run again and again cost points.
-- **The lane.** Twenty times a second it writes down where everybody is. A third of a second before the line it measures every lane: how far he gets until a free man can be there. A lane is only called wrong when another one was at least 2.5 yards better.
+- **The same play again.** `__rgAgain` runs the play once more, out of sight, from where everybody stood at the snap, with the game's own men, blocks and tackles. With the same luck and steering it gives exactly the same yards. It works in small bits while he runs and gets tackled (`slice`, `bit`), so nothing stutters, and it changes nothing in the real play.
+- **The call.** Your run is played 8 more times with other luck and nobody steering. The average (runs over 12 yards count as 12) is what the call was worth. The likeliest other runs are tried too, and one is only named when it was at least 2 yards better. Third and long, running late when behind, and the same run again and again cost points.
+- **The lane.** From the moment he had to choose, your way and up to five other lanes are each played with the same few kinds of luck. A lane is only called wrong when another one was at least 2.5 yards better on average. For a quarterback run the lanes are measured instead: how far he gets until a free man can be there.
 - **The end.** Who made the tackle, whether he had no blocker, got off a block (whose), or came from behind.
 - If the notes do not show a cause, it says less.
 
