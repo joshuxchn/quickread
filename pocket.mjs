@@ -174,7 +174,7 @@ function __pkApart(P, S, rush, live) {
     const g = Math.min(room - l, v / 120 * Math.min(1, (room - l) / room * 2.5)); if (wa) put(a, -x * g * wa, -y * g * wa); if (wb) put(b, x * g * wb, y * g * wb);
   };
   const ol = P.ol, fly = $game.phase === "flight", car = $game.car;
-  for (let i = 0; i < ol.length; i++) { for (let j = i + 1; j < ol.length; j++) pair(ol[i], ol[j], .8, .5, .5); if (P.rb && P.rb !== car) pair(P.rb, ol[i], .7, 0, .6); if (P.pkMove && !$game.qbDown) pair(P.qb, ol[i], P.pkMove.hold ? 1.9 : .75, 0, 1, P.pkMove.hold ? 8 : 4); }   // his line gets out of his way when he throws on the move
+  for (let i = 0; i < ol.length; i++) { for (let j = i + 1; j < ol.length; j++) pair(ol[i], ol[j], .8, .5, .5); if (P.rb && P.rb !== car) pair(P.rb, ol[i], .7, 0, .6); if (P.pkMove && !$game.qbDown) pair(P.qb, ol[i], P.pkMove.hold && fly ? 1.9 : .75, 0, 1, P.pkMove.hold && fly ? 8 : 4); }   // his line gets out of his way when he throws on the move
   if ($game.phase === "after" && $game.ev?.kind === "sack") for (const d of rush) pair(P.qb, d, .9, 0, 1, 4);   // he is down: nobody walks over him
   for (let i = 0; i < rush.length; i++) {
     for (const o of ol) pair(o, rush[i], .82, fly ? 1 : .5, fly ? 0 : .5);
@@ -333,7 +333,9 @@ function __pkTap(P, i, type) {
   for (let n = 0; n < 6; n++) {
     to = $route(o, G.t + f); const far = Math.hypot(to[0] - q[0], to[1] - q[1]);
     let lo = 8, hi = most; for (let j = 0; j < 14; j++) { const m = (lo + hi) / 2; __slFly(m, fast).far < far ? lo = m : hi = m; }
-    fly = __slFly(hi, fast); f = fly.f + late;
+    fly = __slFly(hi, fast);
+    if (part && typeof __mvAir === "function") { fly.slow = Math.max(1, __mvAir(q, to, type, P.sn.wx) / fly.f); fly.f *= fly.slow; }   // never there sooner than the same throw with his feet set
+    f = fly.f + late;
   }
   const l = Math.hypot(to[0] - q[0], to[1] - q[1]) || 1;
   G.aim = null; __slSettle(P, [(to[0] - q[0]) / l, (to[1] - q[1]) / l], fly, type, 0, wait); return true;

@@ -146,7 +146,7 @@ function __slAt(fly, n) {
   return [(1 - c.drag ** n) / (1 - c.drag ** fly.n), 2.2 + (fly.up * n - c.gravity * n * (n + 1) / 2) / c.pxPerYard * c.yards];
 }
 function __slBall(b, t) {
-  const [s, z] = __slAt(b.sl, Math.min(b.sl.n, Math.max(0, (t - b.t0) * 60)));
+  const [s, z] = __slAt(b.sl, Math.min(b.sl.n, Math.max(0, (t - b.t0) * 60 / (b.sl.slow ?? 1))));
   return [b.from[0] + (b.to[0] - b.from[0]) * s, b.from[1] + (b.to[1] - b.from[1]) * s, z, 1, 0];
 }
 
