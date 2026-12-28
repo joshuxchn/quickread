@@ -131,9 +131,12 @@ function __mvSit(to, f) { const P = $game.P, a = __mvOn() ? __mvAgain() : 0; if 
 function __mvBackRun(e, t, P) {
   const c = __mv.back, b = P.rb, tight = P.rbn || P.rbw || e.role.r, u = tight ? 1 : __mvAgain(), off = c.off + (c.offShort - c.off) * u, z = e.role.z, mix = z ? .72 + .28 * u : 1;
   const x = b.p[0] + (Math.sign(26.65 - b.p[0]) || 1) * .5, to = [z ? z[0] + (x - z[0]) * mix : x, Math.max(b.p[1] + off, tight ? .6 : 2.6)];
-  const s = { p: e.p, v: e.lp ? [(e.p[0] - e.lp[0]) / __mvK, (e.p[1] - e.lp[1]) / __mvK] : [0, 0] };
+  // A blitzer is smoothed after this (__pkCalm). Reading his speed off the smoothed steps would undo his braking and he would run on past everybody, so he keeps his own.
+  const own = e.role.r && e.bk && t - e.bk.t < .02 && Math.hypot(e.bk.p[0] - e.p[0], e.bk.p[1] - e.p[1]) < 1.5 ? e.bk : null;
+  const s = own ? { p: own.p, v: own.v } : { p: e.p, v: e.lp ? [(e.p[0] - e.lp[0]) / __mvK, (e.p[1] - e.lp[1]) / __mvK] : [0, 0] };
   const vx = b.lp2 ? (b.p[0] - b.lp2[0]) / __mvK : 0; b.lp2 = [b.p[0], b.p[1]];
-  __mvGo(s, (Math.abs(vx) < 10 ? vx * mix : 0) + (to[0] - e.p[0]) / .35, (to[1] - e.p[1]) / .35, 7.8, __mv.def.a[__mvLab(e)] + 3);
+  __mvGo(s, (Math.abs(vx) < 10 ? vx * mix : 0) + (to[0] - s.p[0]) / .35, (to[1] - s.p[1]) / .35, 7.8, __mv.def.a[__mvLab(e)] + 3);
+  if (e.role.r) e.bk = { p: s.p, v: s.v, t };
   e.p = s.p; return 1;
 }
 // Where the quarterback is looking: the spot he aims at, or the receiver he has picked. Smoothed, so a quick flick does nothing.
