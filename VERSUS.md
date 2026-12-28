@@ -7,7 +7,7 @@ Added on top of the local copy by `versus.mjs` (patches), `versus-game.mjs` (the
 - **Offense only:** pick it under "You play" on the start card, or press "Always skip defense" when the computer has the ball. Its drives are then decided for you in one step, and you get the ball back. "Play defense again" brings it back.
 - Four quarters of 2 or 4 minutes, field goals, punts, going for it on fourth down, overtime. Touchdowns count 7. You can hand off or change the play at the line, see [PLAYS.md](PLAYS.md). There are no timeouts.
 - Runs after the catch are shorter than in the daily five, and plays are a mix of short, medium and long. Otherwise scores reach 60 to 70.
-- Each team has two star players, or none if you choose "No stars". See [STARS.md](STARS.md).
+- Each team has two star players, or none if you choose "No stars". On the Mike Macdonald level his whole defense is stars. See [STARS.md](STARS.md).
 - The game is saved between plays, in its own storage. The daily five and its scores are not touched.
 - Leaving after a throw has been decided still costs you the play. It counts as a miss, sack or interception, never as a gain.
 
@@ -16,7 +16,7 @@ Added on top of the local copy by `versus.mjs` (patches), `versus-game.mjs` (the
 | Rookie | More time, bigger windows, few tricks |
 | Pro | Same as the daily game |
 | All-Pro | Less time, smaller windows, more disguise |
-| Mike Macdonald | His 16 calls below, plus corner blitzes and more from `fronts.mjs` (FRONTS.md) |
+| Mike Macdonald | All eleven defenders are stars (STARS.md), his 16 calls below, plus corner blitzes and more from `fronts.mjs` (FRONTS.md) |
 
 **Speed** (start card, remembered, also counts for the daily games): Normal is 10% slower than Pro, the speed the game had before. Everything on the field slows down together, so distances, windows and results for the same throw stay the same; you just have more real time. Menus and the two-player modes are not slowed.
 

@@ -199,7 +199,7 @@ function __paJobs(P) {
     d.bite = null; const f = .85 + .3 * rnd(); if (d.lab === "DL" || d.role.r) continue;
     const z = d.role.z, lb = d.lab === "LB", cb = d.lab === "CB", low = d.pre[1] < 9, j = c.job;
     const w = d === back ? j.back : d.role.m ? (lb ? j.manLB : cb ? 0 : d.id === "NB" ? j.slot : low ? j.manS : 0) : !z ? 0 : z[1] > 14 ? (cb ? 0 : lb ? j.tampa : low ? j.box : j.deep) : lb ? j.hook : cb ? j.corner : j.edge;
-    const q = P.pa.k * w * (d.star === "lb" ? c.star.lb : d === P.two ? c.star.two : 1); if (q < .15) continue;   // he does not believe it at all and just plays the pass
+    const q = P.pa.k * w * (d.star === "lb" ? 1 - (1 - c.star.lb) * (d.sk ?? 1) : d === P.two ? c.star.two : 1); if (q < .15) continue;   // he does not believe it at all and just plays the pass
     // A man already up at the line cannot step up. He stays there instead of dropping, so he is late getting back all the same.
     const y = c.bite * q * f, up = Math.max(0, Math.min(y, d.pre[1] - 1.3)), t0 = c.read[d.lab] ?? c.read.S;
     d.bite = { y, t0, t1: t0 + (T.pull + c.turn * slow - t0) * Math.min(1, .1 + 1.1 * q), to: [d.pre[0] - S * Math.min(1.4, y * c.side), d.pre[1] - up] };
