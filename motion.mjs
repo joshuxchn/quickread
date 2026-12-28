@@ -31,6 +31,10 @@ export function addMotion(js) {
   // With the back out wide nobody stays in to help, and the clock is the one for an empty backfield.
   edit("protection", `(=t==="max"&&)n!=="empty"`, (m) => `${m[1]}__moBack(e,n)`);
   edit("clock", clock[0].replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), (m) => m[0].replace("ttt[n]", 'ttt[__moBack(e,n)?n==="empty"?"eleven":n:"empty"]'));
+  // A man who came in to help protect (sn.mo.pb) blocks instead of running his route, and buys as much time as any blocker of the book.
+  edit("stays in", `(if\\(__pbT\\.routes\\[a\\.r\\[${N}\\]\\]\\.blk)(\\|\\|${N}&&(${N})==="Y"\\)return)`, (m) => `${m[1]}||e.mo?.pb===${m[3]}${m[2]}`);
+  edit("time he buys", `\\+__pbStay\\(a\\)`, () => "+__pbStay(a)+(e.mo?.pb?.2:0)");
+  edit("quick answer", `__pbBusy\\(a,(${N})\\.hot\\)`, (m) => `(e.mo?.pb&&e.mo.pb===${m[1]}.hot)||${m[0]}`);
   edit("labels", `form:d\\.n,`, (m) => `${m[0]}...__moLabels(e,d,n),`);
   // Snap, hand off, change the play or the protection while they are still moving: it happens as soon as they are set.
   edit("snap", `function (${N})\\(\\)\\{(?=if\\(${h}\\.phase==="pre"\\)\\{if\\(${h}\\.mode==="tutorial")`, (m) => `${m[0]}if(__moWait(${m[1]},"Snap")||typeof __ruSoon==="function"&&__ruSoon(${m[1]}))return;`);
@@ -103,6 +107,7 @@ function __moMan(e, d, defs) {
     if (id === "X" && e.cv === "dbl") for (const f of defs) if (f.id === "FS" && f.role.z) f.role.z = [d.X[0] - 2.5 * __moSide(d.X[0]), f.role.z[1]];
   }
   // Nobody stands on top of anybody.
+  if (typeof __rcLean === "function") __rcLean(e, defs);
   __moApart(defs);
 }
 function __moApart(defs) {
@@ -126,11 +131,12 @@ function __moSpot(L, s, want, skip, gap = 3) {
   return best == null ? null : __moMid + s * best;
 }
 // Everything that makes sense from this line-up, with how well it suits the play. Each: name, weight, new line-up, how they run.
-function __moList(P) {
+function __moList(P, cpu) {
   const D = P.moD, L0 = __moCopy(D), out = [], max = P.prot === "max", W = (k) => Math.abs(L0[k][0] - __moMid), S = (k) => __moSide(L0[k][0]), has = (re) => P.recs.filter((r) => re.test(r.route)).length;
   const cross = has(/shallow|xcross|in5|slant|dig|deepover/), deep = has(/go|post|seam|corner|sluggo|outup|wheel/), quick = has(/out$|stick|hitch|sail|slant|hot/), on = (s) => __moIds.filter((k) => S(k) === s);
   const add = (name, w, set, how) => { const L = __moCopy(D); L.bunch = 0; if (set(L) === false || __moIds.some((k) => !L[k]) || max && (L.Y[0] !== L0.Y[0]) || !__moLegal(L, L0)) return; out.push({ name, w, L, how }); };
   const go = (L, k, s, want, skip = [k]) => { const x = __moSpot(L, s, want, skip); if (x == null || Math.abs(x - L0[k][0]) < 1.5) return false; L[k] = [x, -1, s]; };
+  if (typeof __rcMen === "function" && __rcMen(P, { L0, W, S, on, add, go, out }, cpu)) return out;   // a run is called: men who come to block (runcall.mjs)
   for (const k of ["H", "Z", "X"]) if (on(S(k)).length > 1 && W(k) > 7.4) {
     const w = k === "H" ? 1 : .35, to = k === "H" ? Math.min(W(k), 17) : 11;
     add("jet", w * (1 + .4 * cross), (L) => go(L, k, -S(k), to), "jet");
@@ -168,13 +174,13 @@ function __moNote(P, L) {
 function __moPick(cpu) {
   const G = $game, key = G.P.sn.seed + "|" + G.i; if (G.moKey !== key) { G.moKey = key; G.moN = -1; G.moR = null; } if (cpu) G.moN = (G.moN ?? -1) + 1;
   if (G.moUsedKey !== key) { G.moUsedKey = key; G.moUsed = []; }
-  const list = __moList(G.P).filter((x) => !cpu || x.name !== "home").map((x, i) => [Math.max(1e-6, __moLuck(G.P, G.moN + i * 3.1 + 1)) ** (1 / (x.w * (G.moUsed.includes(x.name) ? .15 : 1))), x]).sort((a, b) => b[0] - a[0]).map((x) => x[1]);
+  const run = typeof __rcOn === "function" && __rcOn() && __rcCall(), list = __moList(G.P, cpu).filter((x) => !cpu || x.name !== "home").map((x, i) => [Math.max(1e-6, __moLuck(G.P, G.moN + i * 3.1 + 1)) ** (1 / (x.w * (G.moUsed.includes(x.name) ? .15 : 1))), x]).sort((a, b) => b[0] - a[0]).map((x) => x[1]);
   let tries = 0; if (G.moOnly) list.sort((a, b) => (b.name === G.moOnly) - (a.name === G.moOnly));
   for (const x of list) {
     if (!x.L) { const ids = ["H", "Z", "X", "Y"], again = G.moUsed.includes(x.name); G.moUsed.push(x.name); G.moK = x.name; if (x.how !== "swing") G.moR = __moClear(G.P, again ? ids[(ids.indexOf(G.moR) + 1) % 4] : G.moR ?? "H"); else G.moR = "H"; G.moM = [G.moR]; G.moA = x.how === "swing" ? __moSwing(G.P) : null; return x; }
     if (tries++ > 6) continue;
     const was = G.P, old = G.snaps[G.i], from = [...was.recs, was.rb, ...was.defs].map((e) => [e.p[0], e.p[1]]), phase = G.phase;
-    G.phase = "pre"; let ok = __vs.across(__moNote(was, x.L)), A = null; if (ok) { __moSame(was, G.P); A = __moPlan(G.P, from, x); if (A.near < 1.05) { __vs.across(old.mo, 1); ok = false; } } G.phase = phase; if (!ok) continue;
+    G.phase = "pre"; const note = __moNote(was, x.L); let ok = __vs.across(note && typeof __rcKeep === "function" ? { ...note, ...__rcKeep(was, x) } : note, !!run), A = null; if (ok) { __moSame(was, G.P); A = __moPlan(G.P, from, x); const c = run && __rcCall(); if (A.near < 1.05 || run && (c?.id !== run.id || c.s !== run.s)) { __vs.across(old.mo, 1); ok = false; } } G.phase = phase; if (!ok) continue;
     for (const [e, p] of A.at) e.p = [p[0], p[1]];
     G.moA = A; G.moUsed.push(x.name); G.moK = x.name; G.moM = A.men.filter((m) => m.main).map((m) => m.id); G.moR = G.moM.find((k) => k !== "R") ?? null; return x;
   }
@@ -322,7 +328,7 @@ function __moRead(P) {
 // The answer, once this snap's motion has been run.
 function __moKnown(P) { const G = $game; return P && G.mo && G.mo === G.snaps?.[G.i] && G.motionUsed && G.phase !== "motion" ? __moRead(P) : null; }
 function __moIn(x) { return Math.sign(26.65 - x) || 1; }
-function __moNoTag(list) { const A = $game.phase === "motion" ? __moAll($game.P) : null; return A?.fresh && $game.mt < A.T ? list.filter((x) => !A.men.some((m) => m.main && m.id === x.id)) : list; }
+function __moNoTag(list) { if (typeof __rcTags === "function") list = __rcTags(list); const A = $game.phase === "motion" ? __moAll($game.P) : null; return A?.fresh && $game.mt < A.T ? list.filter((x) => !A.men.some((m) => m.main && m.id === x.id)) : list; }
 function __moCpuBall() { return $game.mode === "vs" && typeof __vs !== "undefined" && __vs.v?.poss === "cpu"; }
 function __moAll(P) { const A = $game.moA; return A && P === $game.P && A.sn === $game.snaps?.[$game.i] ? A : null; }
 function __moChip(t) { return (t || "").replace(/^(?:Man|Zone)(?:,(?: nickel)? blitz)?(?:\. |$)/, ""); }   // without the last answer
@@ -336,7 +342,9 @@ function __moDone(P, k) {
 // Pressed while they are moving: it waits until everybody is set. A second press takes the place of the first.
 function __moMay() { const G = $game, v = typeof __vs === "undefined" ? null : __vs.v; return G.mode === "vs" && G.screen === "game" && G.phase === "motion" && v?.poss === "you" && ["play", "go4"].includes(v.stage); }
 function __moWait(fn, what) {
-  const G = $game; if (!__moMay() || G.P.ruCall) return false; if (what === "Run" && G.P.look === "empty") return true; /* the back is out wide: nobody to hand it to */ const snap = typeof __msTry === "function" && /^(Snap|Run)$/.test(what) ? what : "", now = snap ? __msTry(fn, snap) : ""; if (now === 1) return true; const q = G.moQ?.key === __moKey() ? G.moQ : null; G.moQ = { fn, key: __moKey(), chip: q ? q.chip : G.chip, snap }; G.chip = snap ? __msWhy(what, now) : what + " when set"; $draw(); return true;
+  const G = $game; if (!__moMay() || G.P.ruCall) return false; const q = G.moQ?.key === __moKey() ? G.moQ : null, turn = q?.turn && what !== "Flip" ? q.turn : null;   // a flip comes first, then whatever was pressed after it
+  const snap = what === "Snap" && !turn && typeof __msTry === "function", now = snap ? __msTry(fn, __msKind()) : ""; if (now === 1) return true;   // snapped while he runs (msnap.mjs)
+  G.moQ = { fn: turn ? () => { turn(); fn(); } : fn, turn: turn ?? (what === "Flip" ? fn : null), key: __moKey(), chip: q ? q.chip : G.chip, snap }; G.chip = snap ? __msWhy("Snap", now) : what + " when set"; $draw(); return true;
 }
 // The computer's own motion: chosen right after its play, so its passer reads the line-up he ends up with. It runs just before the snap.
 function __moCpu(luck) { const G = $game; if (luck > __mo.cpu || G.phase !== "pre") return 0; G.moQ = null; G.moOnly = null; const x = __moPick(1); if (!x || !G.moA) { G.moA = null; G.moM = null; return 0; } $draw(); return 1; }
@@ -378,7 +386,7 @@ if (typeof window !== "undefined") window.addEventListener("keydown", (e) => {
   if (e.repeat || e.metaKey || e.ctrlKey || e.altKey || !__moMay() || e.target?.closest?.("input,textarea,select") || document.querySelector("[role=dialog],.modal")) return;
   const k = e.key.toLowerCase(), G = $game, eat = () => { e.preventDefault(); e.stopImmediatePropagation(); };
   if ((k === " " || k === "enter") && !e.target?.closest?.("button,summary,a")) { eat(); $hike(); }
-  else if (k === "h" && typeof __ruGo === "function") { eat(); if (G.P.look !== "empty") __moWait(__ruGo, "Run"); }
+  else if (k === "h" && typeof __rcToggle === "function") { eat(); __rcToggle(); }
   else if (k === "q" && typeof __ruAudible === "function") { eat(); __moWait(__ruAudible, "Audible"); }
   else if (k === "p") { eat(); if (G.prot === "max" || G.P.look !== "empty") __moWait(() => $prot(G.prot === "max" ? "base" : "max"), "Protection"); }
 }, true);
@@ -408,6 +416,7 @@ function __moGround(P) {
   C.restore();
 }
 function __moTags() {
+  if (typeof __rcBanner === "function") __rcBanner();
   const P = $game.P, k = __moShow(P), C = $ctx; if (!k) return;
   const tag = (d, text, col) => {
     const p = $proj(d.p[0], d.p[1]); if (p[3] < 1) return;
@@ -433,14 +442,16 @@ function __moWords(k) {
 }
 function __moStays(P, k) {
   const m = P.sn.mo, n = $game.moK; if (!$game.moA || $game.moA.swing) return "";
+  const block = typeof __rcStay === "function" && __rcStay(P, k.slot); if (block) return block; if (typeof __rcOn === "function" && __rcOn()) return "";
   if (n === "back in") return " He is next to you again, so you can hand off."; if (n === "home") return " They are back where they started.";
+  if ((n === "jet" || n === "orbit") && !(typeof __rcOn === "function" && __rcOn())) return ` This is still a pass: he does not get the ball.`;
   if (!m) return ""; const R = k.ids.includes("R") && m.rb;
   return (k.ids.length === 1 ? R ? " He is a receiver now." : ` Your ${k.slot} runs his route from there now.` : " They run their routes from there now.") + (R ? " Only the five linemen block." : "");
 }
 function __moCard(J) {
   const k = $game.phase === "pre" && !__moCpuBall() ? __moKnown($game.P) : null; if (!k) return null;
   const [c, a, b, d] = __moWords(k);
-  return J.jsxs("div", { className: "mo-card mo-" + c, role: "status", children: [J.jsx("b", { children: a }), J.jsx("p", { children: b + __moStays($game.P, k) }), J.jsx("p", { className: "do", children: d })] });
+  return J.jsxs("div", { className: "mo-card mo-" + c, role: "status", children: [J.jsx("b", { children: a }), J.jsx("p", { children: b + __moStays($game.P, k) }), typeof __rcOn === "function" && __rcOn() ? null : J.jsx("p", { className: "do", children: d })] });
 }
 // Their tendencies, minus everything motion has ruled out.
 function __moOdds(P, order) {

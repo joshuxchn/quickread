@@ -89,15 +89,15 @@ function __rkList(P, past = [], roll = () => .5) {
   return out.map((x) => ({ ...x, r: Math.pow(Math.max(1e-6, roll(x.id)), 1 / Math.max(.01, x.w)) })).sort((a, b) => b.r - a.r);
 }
 function __rkSeed(P) { return (id) => { let n = 7; for (const c of String(id)) n = (n * 31 + c.charCodeAt(0)) % 9973; return Math.abs(Math.sin((P.sn.seed || 1) * .00017 + n * 12.9898) * 43758.5453) % 1; }; }
-// The run H gives you: the one you chose, or the one that fits the situation.
+// The run you have: the one you chose, or the one that fits the situation.
 function __rkNow(P = $game.P) {
   if (!P || P.look === "empty") return null; const c = P.sn.rk; if (c && __rkOk(P, c.id, c.s)) return c;
   if (P.rkMe === undefined) { const x = __rkList(P, __vs.v?.rl, __rkSeed(P))[0]; P.rkMe = x ? { id: x.id, s: x.s } : null; } return P.rkMe;
 }
 // For a small drawing: everybody's spot, the runner's path, the pullers and who blocks where. Yards from the left sideline and the line.
 function __rkArt(P, c) {
-  const k = __rk[c.id], X = (u) => 26.65 + c.s * u, spot = (o) => [o.path[0][0], o.path[0][1]], rb = P.rb.p0 ?? P.rb.p, m = k.who === "jet" || k.who === "around" ? __rkRunner(P, c.s) : null, end = [[X(k.aim), 0], [X(k.aim + (k.aim > 5 ? 1 : .2)), 7]], via = (k.via ?? []).map((v) => [X(v[0]), v[1]]);
-  const back = m ? [spot(m), [X(-3), k.who === "jet" ? -4 : -6.4], ...via, ...end] : k.who === "qb" ? [[26.65, __bfQ(P.sn)], ...end] : [[rb[0], rb[1]], ...(k.step ? [[rb[0] - c.s * 1.6, rb[1] + .3]] : []), ...via, ...end];
+  const k = __rk[c.id], X = (u) => 26.65 + c.s * u, spot = (o) => [o.path[0][0], o.path[0][1]], rb = P.rb.p0 ?? P.rb.p, m = k.who === "jet" || k.who === "around" ? __rkRunner(P, c.s) : null;
+  const back = __rcPlan(P, c).path;
   const at = { PT: 4.4, PG: 2.2, C: 0, BG: -2.2, BT: -4.4 }, pull = Object.entries(k.pull ?? {}).map(([n, how]) => { const to = how === "kick" ? k.aim + 1.8 : how === "trap" ? k.aim + 1.3 : k.aim; return [[X(at[n]), -1], [X(at[n] + (at[n] < to ? .6 : 0)), -3], [X(to - .8), -3], [X(to), how === "lead" ? 3.4 : .6]]; });
   const sh = { zone: .9, reach: 1.6, gap: -.9, pass: 0, wedge: 0 }[k.block], blocks = Object.entries(at).filter(([n]) => !k.pull?.[n]).map(([n, u]) => [[X(u), -.8], [X(u + (k.block === "gap" && u < -1 ? 0 : sh)), 1.8]]);
   return { recs: P.recs.map((o) => ({ at: spot(o), path: o === m ? back : null })), rb: { at: [rb[0], rb[1]], path: m || k.who === "qb" ? null : back }, qb: k.who === "qb" ? back : null, pull, blocks };
@@ -150,7 +150,9 @@ function __ruPlan(P, level, share, call, past = []) {
   const zone = b.block === "zone", reach = b.block === "reach", gap = b.block === "gap", pass = b.block === "pass", names = ["PT", "PG", "C", "BG", "BT"], ol = [...P.ol].sort((a, z) => U(z.p) - U(a.p)), pull = {}, used = new Set();
   const add = (e, d, o) => { if (d) used.add(d); k.blk.push({ e, d, sp: 5.4, push: [0, .45], v: [0, 0], t: 0, until: 0, off: 0, t0: 0, might: .55 + .9 * k.rnd(), ...o }); };
   names.forEach((n, i) => { if (b.pull?.[n]) pull[n] = ol[i]; });
-  const line = [...ol.filter((e) => !Object.values(pull).includes(e)), ...P.recs.filter((o) => o !== k.who && Math.abs(U(o.p)) < 7.8)], keep = [];
+  // A man who came over in motion to block (runcall.mjs) is part of the line. As a lead man he goes through the hole first.
+  const H = __rcHelper(P), lead = H?.how === "lead" && H.e !== k.who ? H.e : null;
+  const line = [...ol.filter((e) => !Object.values(pull).includes(e)), ...P.recs.filter((o) => o !== k.who && o !== lead && Math.abs(U(o.p)) < (o === H?.e ? 9.5 : 7.8))], keep = [];
   // A man left alone on purpose: the pulling guard comes for him.
   const kick = b.pull && Object.values(b.pull).includes("kick") ? front.find((d) => U(d.p) > 3) : b.pull && Object.values(b.pull).includes("trap") ? [...front].reverse().find((d) => U(d.p) > .6) : null; if (kick) keep.push(kick);
   const shift = (u) => b.block === "away" ? (u > 3 ? .6 : -.3) : zone ? .7 : reach ? 1.3 : gap ? (u > 5.4 && !kick ? 0 : u > .5 ? -.9 : u > -1 ? (b.pull?.BG ? -1.9 : -1) : -.4) : 0, pairs = [];
@@ -168,13 +170,17 @@ function __ruPlan(P, level, share, call, past = []) {
     const wide = b.aim > 6, to = wide ? closest(n === "PT" ? b.aim + 3 : b.aim - 1, 4, P.defs.filter((d) => !used.has(d) && d.lab !== "DL" && d.p[1] < 11), 14) : closest(b.aim + .4, 4, free());
     add(e, to, { sp: wide ? 6.9 : 7.3, via: wide ? [[u + 1, k.who === P.rb ? -2.2 : -2.6], [b.aim - (n === "PT" ? .2 : 1.6), -1.8]] : [[u + .5, y], [b.aim - 1.3, y + .1], [b.aim - .1, -.2]], push: wide ? [.6, .7] : [.4, .6], deep: 1, pull: 1, lead: 1, long: .25 });
   }
-  if (b.crack) { const o = P.recs.filter((x) => x !== k.who && U(x.p) >= 7.8).sort((a, z) => U(a.p) - U(z.p))[0], d = o && closest(5.5, 2, [...front, ...second].filter((x) => !used.has(x) && U(x.p) > 2), 9); if (d) { busy.add(o); add(o, d, { sp: 6.4, push: [-.6, .3], deep: 1, long: .15 }); } }
+  if (lead) { const wide = b.aim > 5, d = closest(b.aim + (wide ? .8 : .3), 4, free()); if (d) add(lead, d, { sp: 6.6, via: wide ? [[b.aim - .6, -1.4]] : [[b.aim + .1, -1]], push: [.35, .6], deep: 1, pull: 1, lead: 1, long: .1 }); }
+  if (b.crack || H?.how === "crack" && H.e !== k.who) { const o = P.recs.filter((x) => x !== k.who && U(x.p) >= 7.8).sort((a, z) => U(a.p) - U(z.p))[0], d = o && closest(5.5, 2, [...front, ...second].filter((x) => !used.has(x) && U(x.p) > 2), 9); if (d) { busy.add(o); add(o, d, { sp: 6.4, push: [-.6, .3], deep: 1, long: .15 }); } }
   for (const e of line) {
     if (busy.has(e)) continue; const u = U(e.p), help = zone || gap || b.block === "wedge" ? closest(u + shift(u), 1, front.filter((d) => used.has(d)), 3) : null;
     const d = closest(u + (zone ? 1 : reach ? 2.4 : gap ? (u > .5 ? -2 : .5) : 0), 5, free()); busy.add(e);
     if (d || help) add(e, d, { sp: 6, deep: 1, help, t0: d?.role.r ? .1 : help ? .5 + .2 * k.rnd() : pass ? .45 : 0, set: pass ? 1 : 0, push: reach ? [.8, .4] : [U(d?.p ?? [mid]) > b.aim ? .5 : -.5, .5] });
   }
   for (const o of P.recs) if (!busy.has(o) && o !== k.who) { const d = P.defs.filter((x) => !used.has(x) && x.lab !== "DL" && Math.hypot(x.p[0] - o.p[0], x.p[1] - o.p[1]) < 9.5).sort((a, z) => Math.hypot(a.p[0] - o.p[0], a.p[1] - o.p[1]) - Math.hypot(z.p[0] - o.p[0], z.p[1] - o.p[1]))[0]; add(o, d ?? null, { sp: 5.8, deep: 1, t0: pass ? .5 : 0, set: pass ? 2 : 0 }); }
+  // The man who came over to block got a running start, and the men beside him have one less to worry about. Cutting off the back side helps everybody there.
+  if (H?.how === "cut") for (const [d, m] of k.st) if (U(d.p) < -1) m.wait += .16;
+  if (H) for (const x of k.blk) { const u = U(x.e.p), own = x.e === H.e; if (own) x.might += .3; if (own || Math.abs(u - U(H.e.p)) < 4.6 || H.how === "cut" && u < 0) x.long = (x.long ?? 0) + (H.how === "lead" ? .1 : own || H.how === "cut" ? .4 : .2); }
   // Nobody blocks the man on the back side: he has to make sure the passer has not kept it.
   if (!pass) for (const d of front) if (!used.has(d) && U(d.p) < -4) k.st.get(d).wait += .45 * (1 - k.seen);
   if (b.who === "around") for (const x of k.blk) x.long = (x.long ?? 0) + .9 * (1 - k.seen);
@@ -206,9 +212,10 @@ function __ruStep(t) {
       while (i < l.length - 1 && d > len[i]) d -= len[i++]; const f = Math.min(1, d / (len[i] || 1)), was = b.p; b.p = [X(l[i - 1][0] + (l[i][0] - l[i - 1][0]) * f), l[i - 1][1] + (l[i][1] - l[i - 1][1]) * f];
       k.v = [(b.p[0] - was[0]) / dt, (b.p[1] - was[1]) / dt];
     }
-  } else if (!k.done) { if (!G.car) { G.car = b; b.run = { a: [b.p[0], b.p[1]], b: [k.aim, 0], t0: t, t1: 1e9 }; } __ruCarry(P, k, t, dt); }
+  } else if (!k.done) { if (!G.car) { if (k.play.who === "jet" || k.play.who === "around") G.call = { e: b, txt: k.play.n + "!", c: "#a8740f", t0: t, rc: 1 }; G.car = b; b.run = { a: [b.p[0], b.p[1]], b: [k.aim, 0], t0: t, t1: 1e9 }; } __ruCarry(P, k, t, dt); }
   else { const d = k.done, u = __caGlide(d, Math.min(1, Math.max(0, (t - d.t) / (d.slow ?? .22)))); b.p = [d.a[0] + (d.b[0] - d.a[0]) * u, d.a[1] + (d.b[1] - d.a[1]) * u]; }
   __blSlant(P, k, t, dt); __ruBlocks(P, k, t, dt); __ruChase(P, k, t, dt); __ruRoom(P, k, dt);
+  if (G.call?.rc && t > G.call.t0 + 1.4) G.call = null;
   if (t >= k.mesh) G.bp = [b.p[0] + .35, b.p[1], 1.15, 1, 0];
   else if (k.toss && t >= k.toss) { const a = (k.pit ??= [P.qb.p[0], P.qb.p[1]]), u = (t - k.toss) / (k.mesh - k.toss); G.bp = [a[0] + (b.p[0] - a[0]) * u, a[1] + (b.p[1] - a[1]) * u, 1.1 + .7 * Math.sin(Math.PI * u), 1, 0]; }
   G.camT = Math.max(typeof __slView === "function" && b.p[1] < 6 ? __slView() : 0, Math.min(b.p[1] - 11, Math.max(0, P.g - 12))); G.k = (G.k || 0) + 1;
@@ -353,10 +360,12 @@ function __ruKeep(P, k, t) {
   if (Math.abs(x) > .2 || y > 0) { const l = Math.hypot(x, Math.max(y, .15)) || 1, a = [x / l, Math.max(y, .15) / l]; if (Math.abs(x) > .3 && Math.sign(x) !== k.last) { if (k.last) k.cut = t; k.last = Math.sign(x); } k.dir = k.next = a; return "keys"; }
   return false;
 }
+// His way on a jet sweep before the snap: back behind the line first, then flat across.
+function __ruJetGo(P, s, o, z, dt) { const y = __bfS(P.sn) === "g" ? -3.7 : __bfS(P.sn) === "p" ? -2.95 : -3.2, off = y - o.p[1]; __ruMove(o, z, [o.p[0] + s * (Math.abs(off) > .15 ? 2.4 : 6), y + off * .4], 7.2, dt, 14); }
 // Before a jet sweep the receiver runs across; the ball is snapped as he gets to the tackle.
 function __ruJet(P) {
   const G = $game, c = P.ruCall, dt = 1 / 120, s = c.s, U = (p) => (p[0] - 26.65) * s, o = __rkRunner(P, s), z = P.jet ??= { v: [0, 0], w: new Map() }; if (!o) { G.phase = "pre"; return $hike(); }
-  const y = __bfS(P.sn) === "g" ? -3.7 : __bfS(P.sn) === "p" ? -2.95 : -3.2; const off = y - o.p[1]; __ruMove(o, z, [o.p[0] + s * (Math.abs(off) > .15 ? 2.4 : 6), y + off * .4], 7.2, dt, 14);   // back behind the line first, then flat across
+  __ruJetGo(P, s, o, z, dt);
   for (const d of P.defs) {
     if (d.lab === "DL" || d.role.r) continue; const m = z.w.get(d) ?? { v: [0, 0] }; z.w.set(d, m); if (G.mt < .16) continue;
     if (d.role.m === o.id) __ruMove(d, m, [o.p[0] - s * .8, Math.max(d.pre[1], 4.6)], 7, dt, 14); else if (!P.defs.some((x) => x.role.m === o.id)) __ruMove(d, m, [d.pre[0] + s * (d.lab === "LB" ? 1.3 : d.lab === "CB" ? 0 : 1), d.pre[1]], 2.4, dt);

@@ -140,7 +140,7 @@ export function versus(G) {
   function audibles(group) {
     const sn = h.snaps[h.i];
     if (!aud || !Object.values(aud.by).flat().includes(sn) && aud.sn !== sn) aud = { sn, by: {}, all: [], g: null };
-    if (aud.sn !== sn) aud.runs = null; aud.sn = sn; const g = (aud.g = group ?? aud.g ?? kind(sn.ck)); if (g === "run") { const now = __vs.runNow?.(); return (aud.runs ??= runBook()).map((x) => ({ ck: "run" + x.id + x.s, n: x.n, t: x.t, art: x.art, on: now?.id === x.id && now.s === x.s })); }
+    if (aud.sn !== sn) aud.runs = null; aud.sn = sn; const g = (aud.g = group ?? aud.g ?? kind(sn.ck)); if (g === "run") { const now = __vs.runNow?.(); return (aud.runs ??= runBook()).map((x) => ({ ck: "run" + x.id + x.s, n: x.n, t: x.t, art: x.art, on: !!sn.rc && now?.id === x.id && now.s === x.s })); }
     if (!aud.by[g]) {
       const fm = sn.fm ?? "eleven", at = sn.sit.g, form = G.book[sn.ck].f, list = kind(sn.ck) === g ? [sn] : [], names = new Set([G.book[sn.ck].n]), end = performance.now() + 200, recent = v.used.slice(-8);
       const all = pool(sn.sit, fm, form === "P" ? "back" : fm).filter((k) => k !== sn.ck && kind(k) === g && !(at < 14 && G.book[k].deep)).map((k) => [k, rnd() ** (1 / (typeof __pbFit === "function" ? __pbFit(k, sn.sit) : 1)) + (G.book[k].f === form ? .2 : 0) - (recent.includes(k) ? .8 : 0)]).sort((a, b) => b[1] - a[1]).map((x) => x[0]);
@@ -155,7 +155,7 @@ export function versus(G) {
       for (const [k, c] of spare) { if (list.length >= 4) break; if (names.has(G.book[k].n)) continue; names.add(G.book[k].n); list.push(c); }
       aud.by[g] = list;
     }
-    return aud.by[g].map((x) => ({ ck: x.ck, n: G.book[x.ck].n, on: x === sn, art: (aud.art ??= new Map()).get(x) ?? aud.art.set(x, routes(x)).get(x), t: G.book[x.ck].t ?? (fits(x.ck).length ? `Best against ${fits(x.ck).join(", ")}` : "No clear favorite") }));
+    return aud.by[g].map((x) => ({ ck: x.ck, n: G.book[x.ck].n, on: x === sn && !sn.rc, have: x === sn, art: (aud.art ??= new Map()).get(x) ?? aud.art.set(x, routes(x)).get(x), t: G.book[x.ck].t ?? (fits(x.ck).length ? `Best against ${fits(x.ck).join(", ")}` : "No clear favorite") }));
   }
   // The routes, for a small drawing: every man's path as he will run it, in yards from the left sideline and the ball.
   function routes(sn) {
@@ -172,10 +172,10 @@ export function versus(G) {
     h.snaps[h.i] = x.sn; h.prot = ""; G.prot(prot || "base"); if (!h.prot) { h.prot = " "; G.prot("base"); }
     if (seen) h.mo = x.sn; h.chip = chip; G.render(); return true;
   }
-  // After a motion: the same play from the new spots (sn.mo, see motion.mjs), if it still works from there and throws about as far. sure: do not ask, just do it.
-  function across(mo, sure) {
+  // After a motion: the same play from the new spots (sn.mo, see motion.mjs), if it still works from there and throws about as far. sure: do not ask, just do it. more: anything else to change, for a flip.
+  function across(mo, sure, more) {
     const old = h.snaps[h.i]; let sn;
-    try { sn = G.flags([{ ...old, mo }], 1e3)[0]; const far = (h.prot === "max" ? G.build(old) : h.P).recs.find((r) => r.g === "B")?.depth, q = sure ? 0 : grade(sn, far == null ? null : [far - 7, far + 7]); if (q == null || q > 1) return false; } catch { return false; }
+    try { sn = G.flags([{ ...old, mo, ...more }], 1e3)[0]; const far = (h.prot === "max" ? G.build(old) : h.P).recs.find((r) => r.g === "B")?.depth, q = sure ? 0 : grade(sn, far == null ? null : [far - 7, far + 7]); if (q == null || q > 1) return false; } catch { return false; }
     const prot = h.prot, chip = h.chip; h.snaps[h.i] = sn; h.prot = ""; G.prot(prot || "base"); if (!h.prot) { h.prot = " "; G.prot("base"); }
     h.chip = chip; return true;
   }
@@ -287,6 +287,8 @@ export function versus(G) {
     const sn = b.sn ?? b.any;
     v.stage = "cpu"; show(sn, "cpu"); mark();
     const moves = typeof __moCpu === "function" && __moCpu(rnd());   // motion first: what follows is worked out from the new line-up
+    // Now and then it turns the play around instead. That says nothing about the call: it is not made yet.
+    if (!moves && typeof __rcTurn === "function" && __moLuck(h.P, 77) < .07) __rcTurn();
     const run = typeof __rkCpu === "function" ? __rkCpu(h.P, rnd) : null;
     if (run) { const r = (v.crn ?? []).slice(-6); h.P.ruCall = { ...run, share: r.reduce((a, b) => a + b, 0) / Math.max(4, r.length), past: v.crl ?? [] }; ai = { to: null, press: 1e9, hike: performance.now() + (moves ? 1500 : 1100), moves }; return waitSnap(ai); }
     const P = h.P, L = levels[v.level], cov = sn.cov, fit = G.works[sn.ck]?.[cov] ?? .3;
@@ -310,7 +312,7 @@ export function versus(G) {
     if (ai !== a || h.mode !== "vs" || h.screen !== "game") return;
     if (h.modal || document.hidden) a.hike = Math.max(a.hike, performance.now() + 600);
     if (a.moves && h.phase === "pre" && performance.now() >= a.hike - 700) { a.moves = 0; __moCpuGo(); }
-    if (h.phase === "motion") a.hike = Math.max(a.hike, performance.now() + 350);
+    if (h.phase === "motion" || typeof __ruSet !== "undefined" && __ruSet?.P === h.P && performance.now() - (a.from ??= performance.now()) < 5000) a.hike = Math.max(a.hike, performance.now() + 350);
     if (performance.now() >= a.hike && h.phase === "pre") { h.P.ruCall ? __ruHike() : G.hike(); G.render(); return; }
     if (["pre", "intro", "motion"].includes(h.phase)) setTimeout(() => waitSnap(a), 80);
   }

@@ -73,19 +73,18 @@ export function addFake(js) {
   swap("depth", "function __bfY(P, t) {", "function __bfY(P, t) { if (P.pa) return __paQ(P, t)[1];");
   swap("eyes", "const k = P.lk ??= { q: [], x: 26.65, w: 0 };", "if (P.pa && t < __paTm(P).pull) to = null; const k = P.lk ??= { q: [], x: 26.65, w: 0 };");
   // ---- buttons, audibles, motion, words, the computer
-  swap("button", `children: ["Run ", kbd("H")] }),`, `children: ["Run ", kbd("H")] }), __paButton(J, kbd),`);
+  swap("button", "__rcButton(J, kbd),", "__rcButton(J, kbd), __paButton(J, kbd),");
   swap("handoff", "P.ru = __ruPlan(P,", "G.snaps[G.i].pa = undefined, P.pa = null, P.drop = undefined, P.ru = __ruPlan(P,");
-  edit("key list", `\\[\\["H"\\],"Run the ball"\\],`, (m) => `${m[0]}[["G"],"Play fake on or off"],`);
+  edit("key list", `\\[\\["H"\\],"Switch between pass and run"\\],`, (m) => `${m[0]}[["G"],"Play fake on or off"],`);
   swap("other plays", "G.flags([{ ...sn, ck: k, ...(n ?", "G.flags([{ ...sn, pa: undefined, ck: k, ...(n ?");
   swap("audible", "h.snaps[h.i] = x.sn; h.prot", "__paKeep(old, x.sn, G.book); h.snaps[h.i] = x.sn; h.prot");
-  swap("across", "sn = G.flags([{ ...old, mo }], 1e3)[0];", "sn = G.flags([{ ...old, pa: undefined, mo }], 1e3)[0];");
+  swap("across", "sn = G.flags([{ ...old, mo, ...more }], 1e3)[0];", "sn = G.flags([{ ...old, pa: undefined, mo, ...more }], 1e3)[0];");
   swap("across play", "h.chip; h.snaps[h.i] = sn; h.prot", "h.chip; __paKeep(old, sn); h.snaps[h.i] = sn; h.prot");
   // On from the start: decided with the play, before the defense is known, and only plays where the fake has time are kept.
   swap("on from the start", "}], 1e3)[0];\n  }\n  // How far downfield", "}], 1e3).map((sn) => __paAuto(sn, G.book, v.poss === \"you\", rnd, o.roll?.[1]))[0];\n  }\n  // How far downfield");
   swap("plays that suit it", "const ck = pickOf(list, __pbOdds(", "if (!o.ck && v.poss === \"you\") list = __paPlays(list, sit, fm, G.book, o.roll); const ck = pickOf(list, __pbOdds(");
   swap("does it fit", "function grade(sn, want) {", "function grade(sn, want) { if (sn.pa) return __paGrade(sn, want, grade, G);");
   swap("computer", "const sn = b.sn ?? b.any;\n", "const sn = b.sn ?? b.any; __paCpu(sn, G.book);\n");
-  edit("line above the buttons", `children: \`Run: \\$\\{__rkName\\(now\\)\\}\``, () => "children: `${__paNote()}Run: ${__rkName(now)}`");
   swap("last play", "let used = 6, over = false; v.msg = \"\";", "if (p === \"you\") v.fakes = [...(v.fakes ?? []), P.pa ? 1 : 0].slice(-6); if (P.pa) v.lastPlay += ` ${__paSay(P, e, p === \"cpu\")}`; let used = 6, over = false; v.msg = \"\";");
 
   const code = `\nlet __paBusy=0;const __pn={get build(){return ${build}},get step(){return ${step}},get move(){return ${move}},get prot(){return ${prot}}};\nconst __pa=${JSON.stringify(fake)};\n${helpers.toString().replace(/^function helpers\(\) \{\n|\n\}$/g, "").replace(/\$(build|step|move|prot)\b/g, "__pn.$1").replace(/\$clock\b/g, "__pg.clock").replace(/\$(game|draw|say|pass|dump|who|route)\b/g, "__sg.$1")}\n`;
@@ -284,13 +283,12 @@ function __paTick(t) {
 // ---- the button and the words
 function __paCan() { return __ruMine() && !$game.P.ru && __paReady($game.snaps[$game.i]) && !!$game.P.rb && Math.abs($game.P.rb.p0[0] - 26.65) <= 6; }
 function __paFlip() {
-  const G = $game; if (!__paCan()) return;
+  const G = $game; if (!__paCan()) return; if (__rcOn()) { __rcSet(0); if (G.P.pa) return; }   // a fake is a pass: with a run called you get the pass, with the fake on
   const at = __ruAt(), sn = G.snaps[G.i], prot = G.prot, chip = G.chip; sn.paNo = sn.pa ? 1 : undefined; sn.pa = sn.pa ? undefined : { ...__paNew(sn, 0, __paBk?.[sn.ck]?.boot), me: 1 };
   G.prot = " "; $prot(prot || "base"); G.chip = chip; __ruWalk(at); $draw();
 }
-function __paNote() { const p = $game.P?.pa; return p ? `Pass: fake first${p.boot ? `, then roll ${p.s > 0 ? "left" : "right"}` : ""}. ` : ""; }
 function __paButton(J, kbd) {
-  const on = !!$game.P?.pa;
+  const on = !!$game.P?.pa && !__rcOn();
   return J.jsxs("button", { type: "button", className: "btn ghost pa-b", disabled: !__paCan(), "aria-pressed": on, title: $game.P?.look === "empty" ? "No running back next to you on this play" : void 0, "aria-keyshortcuts": "G", onClick: (e) => { e.currentTarget.blur(); __paFlip(); }, children: [on ? "Fake on " : "Play fake ", kbd("G")] });
 }
 // One plain line after the play, from what really happened.

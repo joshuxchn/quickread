@@ -33,7 +33,18 @@ The quarterback lines up in the shotgun, in the pistol (4 yards back, runner beh
 
 ## Runs (Player vs Computer)
 
-Press **H** or the button. The small line above the buttons names the run you get. It fits the down, the distance and the men up close. Pick another in the audible list.
+Every snap is a pass or a run, and what you see is what you snap. **H** or the Pass / Run button switches between the two; the dark half is the one you have. The run fits the down, the distance and the men up close. Picking a run in the audible list calls it at once, picking a pass goes back to a pass.
+
+With a run called:
+
+- The field shows only the run: one gold arrow from the runner's feet to the hole, white lines for the pulling linemen, short marks for the blocks. No routes and no numbers. The arrow is made by the same code that moves the runner, so it always points where he goes. A back's arrow on a pass is his real way too.
+- The name and the side stand on the field, beside it and above the buttons. The runner's tag says "Runs right" or "Runs left".
+- The snap button says "Snap run". Space, a tap or a pull on the field snaps it too.
+- On a jet sweep or an end around the arrow starts at the receiver who gets the ball, and the name comes up once more when he takes it. In a pass, a man in jet motion is only a decoy, and the note beside the field says so.
+
+## Flipping the play
+
+**X** or the small Flip button turns the play around: the formation, the routes and the run. Everybody walks to his new spot, and a snap pressed meanwhile waits for them. The defense turns around with you and keeps its call. It is the same picture in a mirror, so flipping tells you nothing, however often you do it. The computer does it now and then before it picks its play.
 
 | Run | Blocking | Best against |
 | --- | --- | --- |
@@ -57,7 +68,7 @@ Press **H** or the button. The small line above the buttons names the run you ge
 
 - Corners in zone come up fast on runs around the end.
 
-The plays are data in `runbook.mjs`, the speeds and chances are at the top of `runs.mjs`. For other parts of the game: `__vs.runBook` (all plays), `__vs.runList()` (what works on this snap, best first, with name, one line and drawing), `__vs.runPick(id, side)` (what H runs), `__vs.runNow()`, `__vs.runArt(P, call)`.
+What is called, how it is drawn, the flip and the blockers in motion are in `runcall.mjs`. The plays are data in `runbook.mjs`, the speeds and chances are at the top of `runs.mjs`. For other parts of the game: `__vs.runBook` (all plays), `__vs.runList()` (what works on this snap, best first, with name, one line and drawing), `__vs.runPick(id, side)` (which run it is), `__vs.runNow()`, `__vs.runArt(P, call)`.
 
 Where it comes from: [snaps under center, 35% in 2025](https://abc7news.com/post/nfl-offenses-are-going-center-more-often-2026/19843021/), [zone runs](https://en.wikipedia.org/wiki/Zone_run) and [their reads](https://coachvint.blogspot.com/2020/12/teaching-running-back-to-read-1-to-2-on.html), [power](https://en.wikipedia.org/wiki/Power_run), [yards by kind of run](https://www.pff.com/news/fantasy-football-finding-an-edge-in-offensive-run-concepts-2023), [drops](https://us.humankinetics.com/blogs/excerpt/five-and-seven-step-drops), [sneaks](https://www.pff.com/news/nfl-just-fall-forward-nfl-teams-qb-sneak-underutilized). Under center is used more here than in the real game on purpose.
 
@@ -85,7 +96,7 @@ Real numbers: quarterbacks gain [8.8 yards a run against man and 6.9 against zon
 
 ## Audibles (Player vs Computer)
 
-Press **Q** or the button for other plays with the same players on the field, in small groups: Quick, Deep, Screen, and Run. **E** goes to the next group. Each group shows up to five plays that suit the down, and what each is best against. Pick one with **1** to **5** or a click. Each one shows a small drawing; on a run the dashed lines are the pulling linemen. A run you pick is the one **H** gives you. The list sits between the field and the buttons (under the buttons on a phone) and the field makes room, so no player is covered. The dark one is the play you have; picking it closes the list. The defense keeps its call (it may flip it to match your formation), so what motion told you stays true. You can keep switching until the snap.
+Press **Q** or the button for other plays with the same players on the field, in small groups: Quick, Deep, Screen, and Run. **E** goes to the next group. Each group shows up to five plays that suit the down, and what each is best against. Pick one with **1** to **5** or a click. Each one shows a small drawing; on a run the dashed lines are the pulling linemen. A run you pick is called at once. The list sits between the field and the buttons (under the buttons on a phone) and the field makes room, so no player is covered. The dark one is the play you have; picking it closes the list. The defense keeps its call (it may flip it to match your formation), so what motion told you stays true. You can keep switching until the snap.
 
 ## More pass plays (Player vs Computer, `passbook.mjs`)
 
