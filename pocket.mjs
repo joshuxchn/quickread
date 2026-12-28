@@ -308,12 +308,8 @@ function __pkOff(P, dir, far) {
 function __pkTap(P, i, type) {
   const o = P.recs[i], u = __pkRun(P), G = $game; if (u < .3 || !o || !__pkCan()) return false;
   const q = P.qb.p, fast = type === "bullet", aim = $route(o, G.t + .8), al = Math.hypot(aim[0] - q[0], aim[1] - q[1]) || 1, most = __sl.max * __pkWeak(P, [(aim[0] - q[0]) / al, (aim[1] - q[1]) / al]);
-  let f = .8, fly, to;
-  for (let n = 0; n < 6; n++) {
-    to = $route(o, G.t + f); const far = Math.hypot(to[0] - q[0], to[1] - q[1]);
-    let lo = 8, hi = most; for (let j = 0; j < 14; j++) { const m = (lo + hi) / 2; __slFly(m, fast).far < far ? lo = m : hi = m; }
-    fly = __slFly(hi, fast); f = fly.f;
-  }
+  const pull = (far) => { let lo = 8, hi = most; for (let j = 0; j < 14; j++) { const m = (lo + hi) / 2; __slFly(m, fast).far < far ? lo = m : hi = m; } return __slFly(hi, fast); };
+  const { to } = __ldAim(P, o, type, (far) => pull(far).f, G.t + __pk.set * u), fly = pull(Math.hypot(to[0] - q[0], to[1] - q[1]));   // the one place that aims for you (lead.mjs)
   const l = Math.hypot(to[0] - q[0], to[1] - q[1]) || 1;
   G.aim = null; __slSettle(P, [(to[0] - q[0]) / l, (to[1] - q[1]) / l], fly, type); return true;
 }

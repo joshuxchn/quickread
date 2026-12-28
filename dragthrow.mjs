@@ -16,7 +16,7 @@ export const rules = {
   land: 12,          // height at which it counts as arriving
   sense: .68,        // ours: how far you have to pull for a full throw, 1 is the old distance
   gap: 3,            // steps between dots
-  hopFrom: 14, hopFull: 46, hop: [.2, .36],   // ours: throws this long (yards) end with a hitch step of this many seconds
+  hopFrom: 14, hopFull: 46, hop: [.2, .36], load: [.1, .45, .3],   // ours: throws this long (yards) end with a hitch step of this many seconds. He gathers for it while you pull: from this long, to this long, and what is left of it then
   dots: 10,          // dots, plus one for each point of skill
   pxPerYard: 20,
   // Ours. Retro Bowl's field is squashed: its longest throw is 33 of its yards. QB Dimes routes go deeper.
@@ -196,7 +196,7 @@ function __slRelease() {
     const w = c[type] * Math.min(1, Math.max(0, (fly.far - c.free) / (c.full - c.free)));
     // A long throw always ends with a hitch step, so you see him step into it. On the run there is no time for one.
     const k = run < .3 ? Math.min(1, Math.max(0, (fly.far - __sl.hopFrom) / (__sl.hopFull - __sl.hopFrom))) : 0;
-    const set = Math.max(.3, run < .3 ? a.t + w : 0, k ? G.t + __sl.hop[0] + (__sl.hop[1] - __sl.hop[0]) * k : 0);
+    const set = Math.max(.3, run < .3 ? a.t + w : 0, k ? G.t + __slStep(fly.far, G.t - a.t) : 0);
     const at = Math.max(set, run < .3 && typeof __bfPlant === "function" ? G.t + __bfPlant(P, G.t) : 0);   // from under center he has to get away from the line first (runbook.mjs)
     if (run >= .3) __slSettle(P, dir, fly, type);
     else if (G.t >= at) __slGo(P, dir, fly);
@@ -204,11 +204,14 @@ function __slRelease() {
       const q = P.qb.p;
       if (k) P.hop = [G.t, at];
       P.hitch = { sl: 1, i: 0, k, type, t0: G.t, t1: 1e9, w: at - G.t, to: [q[0] + dir[0] * fly.far, q[1] + dir[1] * fly.far] };
-      P.slWait = { at, dir, fly, to: P.hitch.to }; P.slCock ??= G.t;
+      P.hitch.s = __slLoad(G.t - a.t); P.slWait = { at, dir, fly, to: P.hitch.to }; P.slCock ??= G.t;
     }
   }
   __slAim = null; $draw();
 }
+// Seconds of hitch step left after let-go, for a throw this long after pulling for this long.
+function __slLoad(held) { const c = __sl.load; return 1 - (1 - c[2]) * Math.min(1, Math.max(0, (held - c[0]) / (c[1] - c[0]))); }
+function __slStep(far, held) { const c = __sl, k = Math.min(1, (far - c.hopFrom) / (c.hopFull - c.hopFrom)); return k > 0 ? (c.hop[0] + (c.hop[1] - c.hop[0]) * k) * __slLoad(held) : 0; }
 // On the move his feet gather for a moment before the ball goes (pocket.mjs: set). He drifts on, and the throw is as weak as when he let go.
 function __slSettle(P, dir, fly, type) {
   const G = $game, q = P.qb.p, k = P.pkMove, w = __pk.set * k.u, to = [q[0] + dir[0] * fly.far, q[1] + dir[1] * fly.far];
@@ -292,7 +295,7 @@ function __slName(e) { return e.off === "Covered" ? (e.kind === "int" ? "Picked"
 function __slWhy(P, e) {
   const who = $who(P.recs[e.ri].id, P.lab), by = `${e.by} yard${e.by === 1 ? "" : "s"}`;
   const on = e.across ? " throwing across your body" : e.ran ? " on the run" : "";
-  if (e.off === "Covered") { const d = $game.ev?.pm?.lab, by = { CB: "corner", S: "safety", LB: "linebacker", NB: "nickel back" }[d] ?? "defender"; return e.kind === "int" ? `Picked. The ${by} got to the ball before ${who}.` : `Broken up. The ${by} was there with ${who} when the ball came down.`; }
+  if (e.off === "Covered") { const d = $game.ev?.pm?.lab, by = { CB: "corner", S: "safety", LB: "linebacker", NB: "nickel back" }[d] ?? "defender"; const late = typeof __ldSay === "function" ? __ldSay(e, who, by) : ""; return late ? `${e.kind === "int" ? "Picked" : "Broken up"}. ${late}` : e.kind === "int" ? `Picked. The ${by} got to the ball before ${who}.` : `Broken up. The ${by} was there with ${who} when the ball came down.`; }
   if (e.off === "Dropped") return `Incomplete. It was there, and ${who} dropped it.`;
   const miss = e.off === "Out of bounds" ? "You threw it out of bounds" : e.off === "Overthrown" ? `You overthrew ${who} by ${by}${on}` : e.off === "Underthrown" ? `You came up ${by} short of ${who}${on}` : `You missed ${who} by ${by}${on}`;
   return e.kind === "int" ? `Picked. ${miss}, right to a defender.` : `Incomplete. ${miss}.`;
@@ -343,10 +346,10 @@ function __slGround(P) {
 }
 // How far the camera stands back, so there is room under the quarterback to pull.
 function __slView() { if (!__slActive() || typeof __mv === "undefined") return 0; if (!$ctx) return __mv.view.normal; const c = $ctx.canvas, a = c.height / c.width; return a > 1 ? __mv.view.tall : a > .45 ? __mv.view.normal : __mv.view.wide; }
-// How far downfield it would land, next to the ring. Stays on the screen when the spot is off the top.
-function __slYards(x, y) {
+// How far downfield it would land and how long until it gets there (the hitch step counted), next to the ring. Stays on the screen when the spot is off the top.
+function __slYards(x, y, f) {
   const C = $ctx, p = $proj(x, y, 0); if (p[3] < 1) return;
-  const w = C.canvas.width / $dpr, s = w < 500 ? 12 : 14, t = `${Math.max(0, Math.round(y))} yd`; C.save(); C.font = `600 ${s}px ui-monospace,Menlo,Consolas,monospace`; C.textBaseline = "middle"; C.textAlign = "left";
+  const w = C.canvas.width / $dpr, s = w < 500 ? 12 : 14, t = `${Math.max(0, Math.round(y))} yd  ${f.toFixed(1)} s`; C.save(); C.font = `600 ${s}px ui-monospace,Menlo,Consolas,monospace`; C.textBaseline = "middle"; C.textAlign = "left";
   const m = C.measureText(t).width, up = p[1] + 1.1 * p[2] < 0, left = Math.max(6, Math.min(w - m - 6, p[0] - m / 2 + (up ? m : 0))), top = Math.max(s + 4, p[1] + 1.1 * p[2] + s * .9);
   C.fillStyle = "rgba(20,24,24,.72)"; C.fillRect(left - 4, top - s * .75, m + 8, s * 1.5); C.fillStyle = "#fff"; C.fillText(t, left, top + 1); C.restore();
 }
@@ -366,7 +369,7 @@ function __slAir() {
     const p = $proj(x, y, z + __rbLift); if (p[3] < 1) return;
     __rbBlit(__rbPic("sldot", 4, 4, () => [...".oo.oWWooWWo.oo."].map((k) => k === "." ? "" : k), { o: "#000000", W: "#ffffff" }), p[0], p[1], __rbPx(p[2]), 2, 2);
   });
-  if (dir) { const far = __slFly(__slPull(__slAim) * __slFeet(P), !!P.slB).far; __slYards(P.qb.p[0] + dir[0] * far, P.qb.p[1] + dir[1] * far); }
+  if (dir) { const fly = __slFly(__slPull(__slAim) * __slFeet(P), !!P.slB), far = fly.far; __slYards(P.qb.p[0] + dir[0] * far, P.qb.p[1] + dir[1] * far, fly.f + (__slRun(P) < .3 ? __slStep(far, $game.t - __slAim.t) * (typeof __stArm === "function" ? __stArm(P.sn) : 1) : 0)); }
 }
 // The streak: the ball's last 20 positions, fading. A bullet covers more ground each step, so its streak is longer.
 function __slStreak() {
