@@ -10,7 +10,7 @@ export const movement = {
   hard: { rookie: -.08, pro: -.03, allpro: 0, mac: 0 },                    // added to a defender's part in a contested catch
   // The secondary on the harder levels. close: how much tighter he plays his man (share of the gap); zone: the same for a man in zone with a receiver near him; a, pull, top: how fast he gets back to him after a cut;
   // lay: how often he dives and swats a ball he can only just reach; from how far (yards); two: how often it is knocked away when two of them get to a long ball.
-  skill: { allpro: { close: .28, zone: .18, a: 24, pull: .18, top: 9.6, lay: .26, reach: 1.8, two: .34 }, mac: { close: .6, zone: .42, a: 31, pull: .13, top: 9.9, lay: .5, reach: 2.3, two: .58 } },
+  skill: { pro: { close: .16, zone: .12, a: 21, pull: .19, top: 9.5, lay: 0, reach: 1.3, two: 0 }, allpro: { close: .4, zone: .28, a: 24, pull: .18, top: 9.6, lay: .26, reach: 1.8, two: .34 }, mac: { close: .66, zone: .46, a: 31, pull: .13, top: 9.9, lay: .5, reach: 2.3, two: .58 } },
   yours: { react: { rookie: 1.1, pro: 1.25, allpro: 1.45, mac: 1.65 }, chase: { rookie: .98, pro: .96, allpro: .94, mac: .92 }, hard: { rookie: .06, pro: 0, allpro: -.06, mac: -.1 } },   // your defense, when the computer has the ball
   body: .6,                                                                  // two men cannot stand on the same spot: a defender plays the ball from this far off
   deep: .28,                                                                 // deep men read a high, long ball this much later
@@ -173,7 +173,7 @@ function __mvRec(P, o) { const c = __mv.rec; return { top: o === P.rb ? c.rb : o
 function __mvCatch(P, o, to, t0, T) { return __ldMeet(P, o, to, t0, T); }
 // Everybody for the length of the flight. goal: the receiver the ball is for.
 function __mvFlight(P, to, t0, T, goal) {
-  const c = __mv.def, n = Math.max(1, Math.round((T - t0) / __mvK)), lv = __mvCpu() ? __mv.yours.react[__mvLevel()] ?? 1.2 : __mv.level[__mvLevel()] ?? 1, q = P.qb.p, l = Math.hypot(to[0] - q[0], to[1] - q[1]) || 1, fwd = [(to[0] - q[0]) / l, (to[1] - q[1]) / l];
+  const c = __mv.def, n = Math.max(1, Math.round((T - t0) / __mvK)), lv = __mvCpu() ? __mv.yours.react[__mvLevel()] ?? 1.2 : (__mv.level[__mvLevel()] ?? 1) * (__ld.quick[__mvLevel()] ?? 1), q = P.qb.p, l = Math.hypot(to[0] - q[0], to[1] - q[1]) || 1, fwd = [(to[0] - q[0]) / l, (to[1] - q[1]) / l];
   const paths = new Map([[goal.o, goal.path]]), end = new Map([[goal.o, { p: goal.p, v: goal.v }]]);
   for (const o of [...P.recs, P.rb]) {
     if (paths.has(o) || o.blk || (o === P.rb && !P.ck)) continue;
@@ -235,7 +235,7 @@ function __mvResult(P, f, rec, to, type, out) {
   if (!lob) p *= 1 - b.away * ramp(away, 2, 7) * ramp(f.far, b.from, b.full) - b.near * ramp(b.close - f.far, 0, 6);
   const under = lob && d ? (front ? 1 : .5) * c.air.over * ramp(f.far, c.air.from, c.air.full) * ramp(d.sep, 1.2, 3) * ramp(Math.hypot(d.v[0], d.v[1]), ...c.air.late) : 0;   // he was beaten at the throw and is still running when it comes down
   if (d) {
-    p *= __ldRake(rec, d, to);
+    p *= __ldRake(rec, d, to, f.far);
     const tight = (c.touch - d.gap) / c.touch, first = Math.max(-1, Math.min(1, rec.gap - d.gap));   // above 0: the defender is closer to it
     p *= Math.max(.03, 1 - Math.min(1, tight * 1.1) * ((lurk ? .95 : front ? .82 : .7) * (1 - under) + .15 * first + hard) - (near[1] ? .12 : 0));
   }

@@ -13,7 +13,8 @@ export const lead = {
   wall: [1.2, 1.2],                 // he turns up the field this far from the sideline (yards); the ball stays this far inside the end line
   room: .85,                        // a defender cannot stand where the receiver is: this far from him at least
   shield: 1,                        // how much of a swat the receiver's body takes away when it is in between
-  rake: { rookie: .14, pro: .24, allpro: .32, mac: .38, yours: .24 },   // a man right on his back cannot reach the ball, but he rakes at the arms: how often that costs the catch
+  quick: { rookie: .96, pro: .92, allpro: .9, mac: .95 },   // your ball in the air: how much of their usual reaction time the defenders need
+  rake: { rookie: .2, pro: .36, allpro: .4, mac: .47, yours: .24 }, long: [18, 36, 1],   // a man right on his back cannot reach the ball, but he rakes at the arms: how often that costs the catch. More on a long ball, which gives him time to get his hands ready: from, full (yards), how much more
 };
 
 /* eslint-disable */
@@ -101,7 +102,7 @@ function __ldRoom(P, rec, d, spot) {
 // What is left of a swat with the receiver in between.
 function __ldOpen(rec, k, to) { return Math.max(.001, 1 - __ld.shield * __ldBlock(rec.p, k.p, to)); }
 // A man right on his back plays his arms.
-function __ldRake(rec, k, to) { return 1 - (__mvCpu() ? __ld.rake.yours : __ld.rake[__mvLevel()] ?? .2) * __ldBlock(rec.p, k.p, to); }
+function __ldRake(rec, k, to, far) { const c = __ld.long; return 1 - (__mvCpu() ? __ld.rake.yours : __ld.rake[__mvLevel()] ?? .2) * (1 + c[2] * Math.min(1, Math.max(0, (far - c[0]) / (c[1] - c[0])))) * __ldBlock(rec.p, k.p, to); }
 // Words for a ball that made it hard on him.
 function __ldSay(e, who, by) {
   if (!(e.ld < -1)) return ""; const n = Math.round(-e.ld), far = n > 1 ? `${n} yards behind ${who}` : `behind ${who}`;
