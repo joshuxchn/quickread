@@ -205,8 +205,9 @@ function* __rrWork(W0, opt = {}) {
     }
     while (runs-- > 0 && S.ran?.length) {
       const [o, luck, easy] = S.ran.shift(); __rrPut(easy ?? __rrCopy(S.W ?? S.tap)); P = G.P; P.sn.seed = luck || 1 + (seed0 + S.go.length * 7919) % 900000000; __slAim = null; if (!easy) __mvThrow(P, o);
-      const e = G.ev; if (!e || !/^(comp|check)$/.test(e.kind)) continue; if (easy) __mvPin(G.t); G.t = G.thr.t1; __mvPin(G.t); if (easy && !S.see.length) S.see.push(__rrSee(P, i, P.mv, P.mv.rec, o));
-      if (!__mvArrive(G.t)) continue; const full = !!P.con?.scr; for (let s = 0; s < 1400 && !P.mv.k.done && G.phase === "after"; s++) { if (full) $step(); else { G.t += __mvK; __mvPin(G.t); } if (s % 40 === 39) yield; }
+      const e = G.ev; if (!e || !/^(comp|check)$/.test(e.kind)) continue; if (easy) __mvPin(G.t); const full = !!P.con?.scr; if (full) for (let s = 0; G.phase === "flight" && G.t < G.thr.t1 - .012 && s < 600; s++) { $step(); if (s % 40 === 39) yield; }   // a screen: the blockers get out in front while the ball is in the air
+      if (G.phase !== "flight") continue; G.t = G.thr.t1; __mvPin(G.t); if (easy && !S.see.length) S.see.push(__rrSee(P, i, P.mv, P.mv.rec, o));
+      if (!__mvArrive(G.t)) continue; for (let s = 0; s < 1400 && !P.mv.k.done && G.phase === "after"; s++) { if (full) $step(); else { G.t += __mvK; __mvPin(G.t); } if (s % 40 === 39) yield; }
       S.go.push({ more: (e.td ? P.g : e.yds ?? 0) - o.to[1], v: __rrWorth(P, "comp", e.td ? P.g : e.yds ?? 0, e.td), y: e.td ? P.g : Math.round(e.yds ?? 0), td: e.td ? 1 : 0 }); yield;
     }
     return S;
