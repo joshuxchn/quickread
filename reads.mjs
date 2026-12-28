@@ -17,6 +17,8 @@ export const reads = {
   sure: .6,                      // a man named besides the best one is caught at least this often
   open: .6,                      // caught this often at his best moment: open
   slice: [6, 10], wait: 20,       // milliseconds of work at a time: before the snap, after the throw; and the pause in between
+  slow: [.35, 14, 24],            // on a slow phone the pauses in between get longer by themselves: then this share of the pause is worked, up to so many milliseconds before the snap and after the throw
+  hold: 1500,                    // milliseconds the whistle waits for the answer when it is not ready, so nothing freezes
   go: 40,                        // milliseconds the check of a play may still take when it is needed right now
   last: 120,                     // milliseconds it may still take in one go when the play is over and it is not done; after that only the likely men are looked at
   late: 150,                     // seconds left in the game from which the score counts
@@ -307,10 +309,18 @@ function __rrWant(P) {
   const j = __rrJobs.get(P); if (!j || !P.pkMove || !P.rrK || ["pre", "intro", "motion", "live"].includes($game.phase)) return j;
   if (!j.two) { j.two = {}; j.two.it = __rrWork(j.W, { moves: P.rrK, j: j.two }); if (!j.done) j.done = 1; } return j.two;
 }
+let __rrLast = 0;
+// The play is over and the answer is not ready yet: the whistle waits a moment while the men stand there and the likely men are looked at. True: wait.
+function __rrHold() {
+  const G = $game, P = G.P, j = !__rrOn && P && G.ev && !G.ev.run && __rrMine() ? __rrWant(P) : null; if (!j || j.done || document.hidden) return false;
+  const now = performance.now(), o = (P.rrH ??= { t: now, n: 0, at: 0 }); if (o.n++ > 600 || now - o.t > __rrC.hold) return false;
+  j.hurry = 1; if (now - o.at >= 14) { __rrRun(j, Math.min(45, Math.max(__rrC.slice[1], (now - o.at) * .5))); o.at = performance.now(); } return !j.done;
+}
 try { setInterval(() => {
-  const G = $game, P = G.P; if (__rrOn || document.hidden || !__rrMine()) return; const now = performance.now();
-  if (["pre", "intro"].includes(G.phase)) { P.rrAt ??= now; if (now - P.rrAt > 200) __rrRun(__rrJob(P), __rrC.slice[0]); }
-  else if (["flight", "after", "dead"].includes(G.phase)) __rrRun(__rrWant(P), __rrC.slice[1]);
+  const now = performance.now(), gap = now - __rrLast; __rrLast = now; const G = $game, P = G.P; if (__rrOn || document.hidden || !__rrMine()) return;
+  const ms = (k) => Math.max(__rrC.slice[k], Math.min(__rrC.slow[1 + k], gap * __rrC.slow[0]));
+  if (["pre", "intro"].includes(G.phase)) { P.rrAt ??= now; if (now - P.rrAt > 200) __rrRun(__rrJob(P), ms(0)); }
+  else if (["flight", "after", "dead"].includes(G.phase)) __rrRun(__rrWant(P), ms(1));
 }, __rrC.wait); } catch {}
 
 // ---- what everybody is told

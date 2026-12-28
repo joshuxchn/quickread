@@ -132,7 +132,7 @@ function __dcJobs(pk,x,v,m,max){
   if(max&&pk.dc==="man2")x.W.role={z:[${mid}-v*7,m(8)],zl:"Hook"};
 }
 const __vs=(${versus.toString()})({${Object.entries(G).map(([k, v]) => `${k}:${v}`).join(",")},windup:__hitchTime,defense:__dc,setWeather:o=>{__wxOff=o},css:${JSON.stringify(versusCss)}});
-${hook}.whistle=()=>{${whistle}();if(${H}.mode==="vs")__vs.dead()};
+${hook}.whistle=()=>{if(typeof __rrHold==="function"&&__rrHold())return;${whistle}();if(${H}.mode==="vs")__vs.dead()};
 `;
   const end = js.lastIndexOf("export{");
   if (end < 0) throw new Error("versus: end of script not found");
