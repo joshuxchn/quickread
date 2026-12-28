@@ -7,12 +7,13 @@ export const reads = {
   miss: [1.2, .72],              // a usual player's small misses, in yards: too long or short, to the side
   luck: 10,                      // how many different lucks a throw is asked with in the first look
   tops: 3,                       // moments per man that are looked at closely
+  more: 6,                       // moments that only looked good from afar and get a closer look before the rounds start
   rounds: [[6, 4, 3], [6, 4, 4], [8, 3, 4], [8, 3, 5], [10, 2, 5]],   // then the best few men again: throws, men, runs after the catch
   near: .2,                      // two men this close in points are both right
-  safe: [.75, .5, .2],           // the best man is caught less often than `open`: a man caught this often, at most so many points behind him and worth at least so much
+  safe: [.75, .5, .2, .2],       // the best man is caught less often than `open`, or this much (the last number) less often than somebody else: a man caught this often, at most so many points behind him and worth at least so much, is right too
   clear: 4, seen: .15,           // yards of room that look wide open, and what that is worth between two men who are as good
   most: 3,                       // never more right men than this
-  sure: .5,                      // a man named besides the best one is caught at least this often
+  sure: .6,                      // a man named besides the best one is caught at least this often
   open: .6,                      // caught this often at his best moment: open
   slice: [6, 10], wait: 20,       // milliseconds of work at a time: before the snap, after the throw; and the pause in between
   go: 40,                        // milliseconds the check of a play may still take when it is needed right now
@@ -234,6 +235,11 @@ function* __rrWork(W0, opt = {}) {
     for (let z = 0; z < 3; z++) { const x = tops(i, 1)[0]; if (!x || state.get(key(i, x.b, x.n))?.n) break; yield* near(x, 5, 2); }
     lead = Math.max(lead, tops(i, 1, 1)[0]?.v ?? -9);
   }
+  // A moment nobody has looked at closely yet, but that may be about as good as the best one: it gets its look too.
+  for (let z = 0; z < c.more && !opt.j?.hurry; z++) {
+    const x = men.flatMap((i) => tops(i, 4)).filter((x) => !state.get(key(x.i, x.b, x.n))?.n && x.v > lead - .6).sort((a, z) => z.v - a.v)[0]; if (!x) break;
+    yield* near(x, 5, 2); lead = Math.max(lead, tops(x.i, 1, 1)[0]?.v ?? -9);
+  }
   // hope: whoever has been looked at the least gets the benefit of the doubt when the next looks are handed out.
   const rank = (hope = 0) => men.map((i) => tops(i, 1, 1)[0]).filter(Boolean).map((x) => ({ ...x, u: x.v + hope / Math.sqrt(1 + runsAt(x.i, x.b, x.n).length) })).sort((a, z) => z.u - a.u);
   for (const [K, k, z] of c.rounds) for (const x of rank(.8).slice(0, k)) if (!opt.j?.hurry) yield* near(x, K * many | 0, z * many | 0);
@@ -249,9 +255,9 @@ function* __rrWork(W0, opt = {}) {
   // Between men who are as good, the one who is caught more often is named first.
   // And the one who looks open on the field, at the throw and when the ball comes down, before one with a defender next to him.
   const V = out.men[0]?.v, room = (q, k) => Math.min(c.clear, ...(q.see?.near ?? []).map((d) => Math.hypot(d[k][0], d[k][1]))) / c.clear;
-  const risky = out.men[0]?.p < c.open, ok = (q) => q.v >= V - c.near || risky && q.p >= c.safe[0] && q.v >= Math.max(V - c.safe[1], c.safe[2]);   // the best chance is a gamble: somebody clearly open for nearly as much is right too, and comes first
+  const top = out.men[0], ok = (q) => q.v >= V - c.near || (top.p < c.open || q.p >= top.p + c.safe[3]) && q.p >= c.safe[0] && q.v >= Math.max(V - c.safe[1], c.safe[2]);   // the best chance is a gamble: somebody clearly open for nearly as much is right too, and comes first when the best one is not open
   const fine = (q) => (!ok(q) ? q.v - 9 : q.v + .3 * q.p + (q.p >= c.open ? .3 : 0) + c.seen * (room(q, "a") + room(q, "b"))); out.men.sort((a, z) => fine(z) - fine(a));
-  const T = out.men[0]; if (T) { out.best = T.i; out.also = out.men.slice(1).filter((q) => ok(q) && q.p >= c.sure).slice(0, c.most - 1).map((q) => q.i); }
+  const T = out.men[0]; if (T) { out.best = T.i; out.also = out.men.slice(1).filter((q) => ok(q) && (q.p >= c.sure || q === top && q.p >= c.sure - .1)).slice(0, c.most - 1).map((q) => q.i); }
   return out;
 }
 // Who stands where, seen from him, when the ball is let go and when it comes down.
@@ -327,6 +333,10 @@ function __rrWho(Q, i) { return i === "RB" ? "the back" : $who(Q.recs[i].id, Q.l
 function __rrName(Q, max = 3) { const l = Q.rr.ids.slice(0, max).map((i) => __rrWho(Q, i)); return l.length > 2 ? `${l.slice(0, -1).join(", ")} or ${l.at(-1)}` : l.join(" or "); }
 // After a sack: the man who was there early, if there was one.
 function __rrHot(Q) { const m = Q.rr.men.find((x) => x.i === Q.rr.ids[0]); return m && Q.rr.ids.length === 1 && m.start < 1.3 && m.p >= __rrC.open ? __grCap(__rrWho(Q, m.i)) : ""; }
+function __rrMore(Q, m, more) {
+  const how = (x) => x.p >= m.p + .15 && x.v < m.v - __rrC.near ? "the safer throw, and right too" : x.p <= m.p - .15 && x.p < __rrC.open ? "the bolder throw, and right too" : "just as good", l = [...new Set(more.map(how))], ball = (x) => more.length === 1 ? `: ${__rrBall(Q, x)} about ${x.t.toFixed(1)} seconds in` : "";
+  return l.map((k) => { const a = more.filter((x) => how(x) === k); return ` ${__grCap(a.map((x) => __rrWho(Q, x.i)).join(" and "))} ${a.length > 1 ? "were" : "was"} ${k}${ball(a[0])}.`; }).join("");
+}
 function __rrAny(Q) { return Q.rr.men.some((m) => m.p >= __rrC.open); }
 const __rrLab = (k) => (k.id === "NB" ? "slot corner" : { CB: "corner", S: "safety", LB: "linebacker", DL: "lineman" }[k.lab] ?? "defender");
 // Where the nearest men really are when the ball comes down, in plain words.
@@ -356,7 +366,7 @@ function __rrSay(Q) {
   const a = Q.rr, m = a.men.find((x) => x.i === a.ids[0]) ?? a.men[0], w = __grCap(__rrWho(Q, m.i)), r = m.i === "RB" ? null : Q.recs[m.i], more = a.ids.slice(1).map((i) => a.men.find((x) => x.i === i)).filter(Boolean);
   const when = `about ${m.t.toFixed(1)} seconds in`, else1 = a.men.filter((x) => x !== m && x.p >= __rrC.open).slice(0, 2).map((x) => __rrWho(Q, x.i)), one = m.p < __rrC.open ? `${else1.length ? `${w}${r ? ` on the ${__rrRoute(Q, m.i)}` : ""} was the best chance, ${when}: caught only ${__rrIn(m.p)}, but for about ${Math.max(1, Math.round(m.y))} yards. ${__grCap(else1.join(" and "))} ${else1.length > 1 ? "were" : "was"} open, for less.` : `Nobody was really open here. ${w}${r ? ` on the ${__rrRoute(Q, m.i)}` : ""} was the best chance, ${when}: caught ${__rrIn(m.p)}.`}` : `${r ? `${w}’s ${__rrRoute(Q, m.i)}, your ${__rrNth[r.ord] ?? "next"} read,` : `${w}, the easy throw,`} is open ${when}: caught ${__rrIn(m.p)} (open ${Math.round(100 * m.p)}).`;
   const place = __rrPlace(Q, m.see, m.p), spots = !place ? "" : place.startsWith("Nobody") ? place.replace(/\.$/, " when the ball comes down.") : `When the ball comes down, ${place[0].toLowerCase()}${place.slice(1)}`;
-  return `${one} ${__rrTight(m.see, m.p)} ${spots}${more.length ? ` ${__grCap(more.map((x) => __rrWho(Q, x.i)).join(" and "))} ${more.length > 1 ? "were" : "was"} just as good${more.length === 1 ? `: ${__rrBall(Q, more[0])} about ${more[0].t.toFixed(1)} seconds in` : ""}.` : ""}`.replace(/ +/g, " ");
+  return `${one} ${__rrTight(m.see, m.p)} ${spots}${__rrMore(Q, m, more)}`.replace(/ +/g, " ");
 }
 // What happened with the throw he made.
 function __rrYours(Q, e) {
