@@ -10,26 +10,26 @@ export const tackles = {
   // if: slow / fast = the runner's speed, rush = the tackler comes at speed, short = hardly moves on, far = still gains, two = a second tackler close by, alone = nobody else close by and the runner at speed, late = a yard or two short of the line he needs, edge = next to the sideline.
   // sack: how often on the quarterback, same three numbers.
   pick: [
-    { k: "wrap",    f: 40, s: 0,  b: 0,  by: { DL: 1.1, CB: .8 }, sack: [14, 0, 0] },
+    { k: "wrap",    f: 80, s: 24, b: 0,  by: { DL: 1.1, CB: .8 }, sack: [14, 0, 0] },
     { k: "legs",    f: 17, s: 0,  b: 0,  by: { DL: .15, LB: .8, CB: 2, S: 1.5 }, sack: [20, 0, 0] },
     { k: "smother", f: 12, s: 0,  b: 0,  by: { DL: 3.2, LB: .8, CB: 0, S: .3 }, sack: [22, 0, 0] },
     { k: "stop",    f: 34, s: 0,  b: 0,  if: "short", late: 2, by: { DL: 1.5, CB: .4 }, star: 1.5 },
     { k: "hit",     f: 13, s: 0,  b: 0,  if: "rush", by: { DL: .4, LB: 1.3, CB: .5, S: 1.5 }, star: 2, sack: [20, 0, 0] },
     { k: "flip",    f: 2.6, s: 0, b: 0,  if: "alone", by: { DL: 0, LB: .4, CB: 2, S: 1.5 } },
     { k: "gang",    f: 26, s: 13, b: 7,  if: "two", late: 2 },
-    { k: "clamp",   f: 0,  s: 32, b: 14, by: { DL: .3, CB: 1.6, S: 1.4 }, sack: [0, 24, 22] },
-    { k: "sling",   f: 0,  s: 19, b: 8,  by: { DL: 1.3, CB: .8 }, sack: [0, 28, 20] },
-    { k: "drag",    f: 0,  s: 20, b: 24, by: { DL: 1.4 }, sack: [0, 12, 16] },
+    { k: "clamp",   f: 0,  s: 34, b: 20, by: { DL: .3, CB: 1.6, S: 1.4 }, sack: [0, 24, 22] },
+    { k: "sling",   f: 0,  s: 11, b: 6,  by: { DL: 1.3, CB: .8 }, sack: [0, 28, 20] },
+    { k: "drag",    f: 0,  s: 38, b: 46, by: { DL: 1.4 }, sack: [0, 12, 16] },
     { k: "yank",    f: 0,  s: 3,  b: 12, by: { DL: 1.4 }, sack: [0, 6, 14] },
     { k: "ride",    f: 0,  s: 16, b: 20, if: "far", by: { DL: 1.2, CB: 1.2 } },
-    { k: "hipdrop", f: 0,  s: 7,  b: 7,  by: { DL: .5, LB: 1.3 }, sack: [0, 6, 5] },
+    { k: "hipdrop", f: 0,  s: 5,  b: 5,  by: { DL: .5, LB: 1.3 }, sack: [0, 6, 5] },
     { k: "shoe",    f: 0,  s: 9,  b: 12, if: "fast", by: { DL: .4, CB: 1.6, S: 1.4 } },
     { k: "tap",     f: 0,  s: 2,  b: 15, if: "fast", by: { DL: .4, CB: 1.6, S: 1.4 } },
-    { k: "blind",   f: 0,  s: 8,  b: 0,  if: "rush", by: { DL: .4, LB: 1.2, CB: .7, S: 1.6 }, star: 2, sack: [0, 26, 26] },
+    { k: "blind",   f: 0,  s: 6,  b: 0,  if: "rush", by: { DL: .4, LB: 1.2, CB: .7, S: 1.6 }, star: 2, sack: [0, 18, 18] },
     { k: "line",    f: 26, s: 50, b: 0,  if: "edge" },
     { k: "fold",    f: 0,  s: 0,  b: 0,  if: "two", sack: [44, 40, 40] },
   ],
-  again: [.12, .5],                           // the same as last time, or the time before: times this
+  again: [.15, .7],                           // the same as last time, or the time before: times this
   slow: 5.2, rush: 5.2, short: .7, far: .72, edge: 2.4, late: 1.6, near: 2.7,   // what the words in "if" mean, in yards and yards a second
   out: { near: 2, hit: .3, speed: 4.6 },     // he goes over the sideline by himself with somebody this close: shown as pushed out, and this often as knocked out
   beat: { hit: .08, blind: .085, line: .075, flip: .06, fold: .07, smother: .05, stop: .05 }, after: .28,   // both men freeze this long as they meet. The time is made up again right after, so nothing ends later

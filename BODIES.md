@@ -94,13 +94,13 @@ Nothing here waits: the next snap cuts it off at any moment. Cut blocks are left
 
 ## Tackles
 
-Code: `tackles.mjs`. A tackle is one drawing for two or three men: it has the runner, the tackler and where they are to each other at each moment. The tackler's hands are put on the runner's body by calculation, and his near arm is drawn again on top of the runner. So nobody slides through anybody. The pair is always turned across the screen, because from behind you would only see backs.
+Code: `tackles.mjs`. A tackle is one drawing for two or three men: it has the runner, the tackler and where they are to each other at each moment. The tackler's hands are put on the runner's body by calculation, and his near arm is drawn again on top of the runner. When a hand would not reach from the angle they are at, the tackler is drawn that much closer. So nobody slides through anybody. The pair is always turned across the screen, because from behind you would only see backs.
 
 Which one it is comes from the table `pick` at the top of the file: where the tackler comes from, both speeds, his job, whether he is a star, how much the runner still gains, a second man close by, the sideline, and the line he needs. The luck is the play's own, so the replay shows the same one. The one from last time is made rare. To see more or less of a tackle, change its number there.
 
 | Tackle | When | What you see |
 | --- | --- | --- |
-| Wrap (`wrap`) | from the front, the plain one | Shoulder in, arms round, both fall the runner's way |
+| Wrap (`wrap`) | from the front and the side, the plain one | Shoulder in, arms round, both fall the runner's way |
 | Legs (`legs`, `clamp`) | from the front; from the side and behind | Dives at the thighs and folds him over; holds both legs and rolls |
 | Smother (`smother`), stand-up (`stop`) | big men in front; short gains | Swallowed; held upright, driven back, then down |
 | Big hit (`hit`, `blind`, `line`) | tackler at speed; `line` at the sideline | Both freeze for a blink, feet leave the ground, dust, a loose chin strap |
@@ -114,7 +114,8 @@ Which one it is comes from the table `pick` at the top of the file: where the ta
 
 - The hip drop tackle is banned in the NFL since 2024 (15 yards). It is in the game because players know it. The game has no flags, so nothing is called for it.
 - The freeze on a hit is 50 to 85 thousandths of a second, in the drawing only. The time is made up right after, so the clock and the end of the play stay the same.
-- Men standing close by are drawn a step further away, so you can see who has him.
+- Men standing on or in front of the pile take a few steps out of the way, drawing only, so you can see who has him. Linemen do so once their block is over. In a crowded inside run they still hide part of it.
+- Counted over 157 tackles and sacks: half are plain (wrap, drag, clamp, legs), and the same one came twice in a row 3 times. A flip or a hip drop is about one or two in a hundred.
 - Coached: grab, swivel, drop: [NFL rule on the hip drop](https://operations.nfl.com/updates/the-rules/nfl-clubs-approve-rule-to-remove-hip-drop-tackle-from-the-game). Shoulder at the thighs, squeeze, roll: [tackling handout](https://cdn1.sportngin.com/attachments/document/7cc5-2995428/WYF_Hawks_Tackling_Handout.pdf), [roll tackle](https://www.si.com/nfl/2018/03/07/dan-quinn-atlanta-falcons-tackling). Read in summary, not in full.
 - Estimate: how often each one comes, all times and all angles.
 
