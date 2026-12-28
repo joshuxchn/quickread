@@ -73,7 +73,7 @@ The audible list shows them in two groups, **Run** (through the middle) and **Wi
 - The runner follows the play: through its spots, behind the pulling lineman, then into the best gap the play allows. **A**, **D** or dragging changes that. Changing direction just before a tackle makes the tackler miss more often.
 - On power and counter the runner slows down until the pulling lineman is in front of him. The puller hits whoever is closest to the hole.
 - Linebackers follow pulling linemen. Men in coverage follow the jet motion.
-- A fresh run gains about 4.5 to 5.5 yards. Calling runs nearly every play cuts that to between 1 and 4, and the same run again and again is read sooner.
+- A fresh run gains about 4.5 yards, more against few men up close. Calling runs nearly every play cuts that to about 3, and the same run again and again is read sooner.
 - The computer runs too: nearly half of first downs, almost never on third and long.
 - Runs are not graded and have their own line in the statistics. No runs from an empty backfield.
 
@@ -86,12 +86,29 @@ Where it comes from: [snaps under center, 35% in 2025](https://abc7news.com/post
 ## Blocking (all handoffs, `schemes.mjs`)
 
 - Before each run the blockers are matched to the front that is really there: even or odd, an extra big man, linebackers walked up. Nobody crosses anybody. With too few blockers the man left over is one far from the hole. If a man who was going to pull is needed at home, he stays.
-- Double teams: two men on one, shoulder to shoulder. One leaves when a linebacker comes within 3 yards, or after about a second. If the man they block has slid to the other side, they trade.
+- Double teams: two men on one, shoulder to shoulder. One leaves when a linebacker comes within 3 yards, or after about a second, and goes to where the linebacker will be, not to where he is. If the man they block has slid to the other side, they trade.
+- A lineman close to the ball never gets a man so far to the side that he would run in untouched. If his blocker has to come from the next spot, the neighbor holds him up a moment longer.
+- Two linemen on defense who cross right after the snap are traded between their blockers.
+- In the backfield the runner goes around a man who is being blocked, not into him, and his own men make way for him.
+- A trap goes for a lineman first, only then for a linebacker who came up.
+- With two or three tight ends on one side the blocks far outside end sooner. Without that, tosses and end arounds broke away far too often.
+- A deep safety runs at where the runner is going.
 - Pulling men go around the corner and hit the man left for them. If he has come inside, they seal him there and the runner goes around.
 - A blocker who loses his man looks for another after half a second.
 - The runner looks at one man just behind the line. If that man is outside his blocker he goes inside, if he is inside he goes around. The words after the play say "He cut it back" or "He took it outside".
 - The defense learns. The same run again tells them the most. Another run that starts the same way (`fam` in the data) tells them a little.
 - The job goes by role (`o.te`, `__scTe`), not by letter, so other line-ups can use the same runs.
+
+Measured at Pro, first runs only, yards a run (about 13,000 runs, both ways, usual people and three tight ends together; capped = no run counts for more than 25 yards):
+
+| | yards | capped | lost yards | 20 or more |
+| --- | --- | --- | --- | --- |
+| all runs | 4.6 | 4.3 | 6% | 1% |
+| 6 / 7 / 8 men up close | | 4.5 / 4.2 / 3.7 | | |
+| linemen who slant or cross | | 2.8 to 3.6 | | |
+| the same or a like run called before | 2.9 | 2.7 | 6% | under 1% |
+
+The end around is the only one that still breaks away now and then: 6 yards with the usual people and 8 with three tight ends, but half of them gain 4 or less. Called on every snap it scored 2.9 points a drive, toss 1.7, inside zone 0.8, all runs mixed 1.7, against 3.9 for a mix with passes.
 
 How a run looks is taken from real descriptions. The seconds, distances and speeds are our own estimates, tuned by playing thousands of runs: nobody publishes them. How often teams call some of these (toss, crack, counter, split zone) could not be found either. What is known about the receiver who hides behind a tight end is under "Big group".
 
@@ -126,20 +143,20 @@ It exists with three tight ends (Big Hideout) and with the usual people (Hideout
 
 | | plays | yards | capped | 20 yards or more |
 | --- | --- | --- | --- | --- |
-| Runs, three tight ends | 338 | 5.6 | 4.7 | 3% |
-| ... against a third linebacker | 242 | 5.8 | 4.8 | 3% |
-| ... against a third safety | 48 | 3.7 | 3.7 | 0% |
-| ... against the usual five backs | 48 | 6.6 | 5.5 | 4% |
-| Hidden sweep from Big Hideout | 83 | 6.4 | 4.2 | 7% |
-| Runs, usual people with a hidden receiver | 164 | 5.6 | 4.5 | 2% |
-| Runs, usual people | 202 | 7.5 | 5.6 | 5% |
-| Passes, three tight ends | 271 | 9.8 | 8.4 | 11% |
-| Passes, usual people with a hidden receiver | 338 | 7.9 | 7.5 | 6% |
-| Passes, usual people | 140 | 12.5 | 9.3 | 16% |
+| Runs, three tight ends | 7,634 | 4.5 | 4.2 | 1% |
+| ... against a third linebacker | 5,478 | | 4.4 | |
+| ... against a third safety | 1,209 | | 3.9 | |
+| ... against the usual five backs | 947 | | 3.8 | |
+| Hidden sweep with three tight ends | 101 | 6.1 | 3.9 | 5% |
+| Runs, usual people | 5,350 | 4.6 | 4.3 | 1% |
+| Passes, three tight ends | 1,525 | 10.9 | 8.5 | |
+| Passes, usual people | 1,053 | 11.9 | 8.9 | |
 
-So neither the runs nor the passes beat the rest. In whole games with a mix, over all four levels, a big pass gave 0.3 to 1.0 yards less than an ordinary one (capped).
+Passes are always thrown to the right man here, so they come out higher than in a game. The best big pass is Big Boot (13.4 capped, a few ordinary ones are higher).
 
-Points a drive with a mix of runs and passes: Rookie 5.1, Pro 3.8, All-Pro 3.5, hardest 3.0 (226 to 778 drives each, so give or take about 0.2). Runs only at Pro gave 2.1, so a mix stays clearly better.
+So neither the runs nor the passes beat the rest. 
+
+Points a drive with a mix of runs and passes: Rookie 4.7, Pro 3.9, All-Pro 3.3, hardest 3.1 (430 to 630 drives each, so give or take about 0.15). Runs only gave 1.7 at Pro and 1.0 on the hardest level, so a mix stays clearly better.
 
 What the sources say, and what they do not:
 
@@ -164,6 +181,7 @@ Plays where you decide after the snap. They sit in their own group in the menu, 
 - On a read option nobody blocks the man with the ring. He really picks one of the two. At Rookie he shows it early and never lies. Higher up he shows it later, and now and then his first step is the wrong way for .2 seconds, but the truth is always there before the hand off.
 - Kept: the blocks turn around, and the other defenders follow the runner for half a second to a second. From there it is the usual run by the quarterback, with the same slide.
 - On a run or pass play the line blocks inside zone and no blocker goes more than a yard downfield before the ball is out, as the rules ask. The man with the ring cannot cover both. When he stays he stands in the way of the throw.
+- On these plays no defender covers ground faster than 10.5 yards a second. When the bubble is the right answer, the men outside back off a few yards.
 - Until you decide, the coverage and the routes run as on any pass. A pull that has begun counts as a throw, so the hand off does not happen under your fingers. Too late is a hand off.
 - The defense remembers your last four choices on these plays. Hand off all the time and the end chases more, keep it all the time and he waits. The plain "same run again" memory counts too.
 - The computer uses them as well: the read option among its other runs, run or pass on about one early down in ten. It decides right 74% of the time at Rookie, 82% at Pro, 88% at All-Pro and 92% against Macdonald. On defense you do nothing extra.
@@ -176,12 +194,12 @@ Measured at Pro, yards a play:
 | --- | --- | --- |
 | Read option, he waits | hand off: about 5 | keep it: about 0 |
 | Read option, he chases | keep it: 5 to 7 | hand off: about 3 |
-| Run or Slant | throw 9, hand off 5 | throw 3, hand off 4 |
-| Run or Stick | throw 8, hand off 5 | throw 2, hand off 4 |
-| Run or Bubble | throw 5, hand off 4 | throw 2, hand off 4 |
+| Run or Slant | throw 9 to 10, hand off 4 to 5 | throw 4, hand off 4 |
+| Run or Stick | throw 7, hand off 5 | throw 2, hand off 4 |
+| Run or Bubble | throw 5, hand off 5 | throw 2, hand off 5 |
 
-- Always handing off on the read option gives a little under 5 yards, reading him right a bit more than 5, always keeping it about 2 to 3. The same read option on every snap falls to about 4.
-- Whole drives with 28% runs, half to two thirds of them options read right 85% of the time, score about as much as drives with only plain runs: 3.8 against 4.0 points at Pro, 3.4 against 3.1 at All-Pro, 2.8 against 2.8 against Macdonald, 5.6 against 4.9 at Rookie (about 270 drives each, so give or take .25).
+- Always handing off on the read option gives a little under 5 yards, reading him right about 5.5, always keeping it about 2 to 3. The same read option on every snap falls to about 4.
+- Whole drives where about half the runs are options read right 85% of the time score about as much as drives with only plain runs: 4.0 against 3.9 points at Pro, 3.8 against 3.3 at All-Pro (150 to 190 drives with options each, so give or take .25). An option on every snap scores less: 2.3 at Pro, 3.5 at Rookie.
 
 What is real: the unblocked end, the ride, the slant, stick and bubble with inside zone, and the one yard for the linemen. The seconds, the shares and the speeds are our own estimates, tuned on thousands of plays. We left out the answer where a linebacker takes the quarterback and the end takes the runner on purpose, and the option with the runner going the other way: both are hard to see for a new player.
 
