@@ -73,13 +73,17 @@ Two checks were done. The first was made with the feature, on 101 plays, 64 thro
 
 The second one is separate. It plays the game like a person: it pulls and lets go with a mouse or a finger, or presses the keys, at every man and many moments, with its own aim, and counts what the game then does. It found real mistakes (the wind-up, throws on the run, moments that were passed over). After they were fixed:
 
-| Real throws, 59 plays | Old | New |
+| Real throws, 207 plays | Old | New |
 |---|---|---|
-| The first named man is within 0.3 points of the best | 44% | 97% |
-| One of the named men is within 0.3 points of the best | 44% | 100% |
-| Called open, but caught less than half the time | | 2% |
+| The first named man is within 0.3 points of the best | 54% | 93% |
+| One of the named men is within 0.3 points of the best | 54% | 96% |
+| Called open, but caught less than half the time | | 1% |
 
-All ways of throwing (mouse, finger, and the three key styles), all levels, goal line, fakes, stars and max protect are in it. On 17 more plays the quarterback left the pocket: 94%, against 29% before. 59 plays is a small number, so the true share may be a few points lower.
+All ways of throwing (mouse, finger, and the three key styles), all levels, goal line, fakes, stars and max protect are in it. All-Pro is the hardest: 87%. The check found one more mistake in these plays: on a screen the blockers did not run while the ball was in the air, so a screen looked worthless. After that was fixed, 50 screen plays gave 92% for the first and for any named man, and no miss was bigger than a full point.
+
+On 50 plays the quarterback left the pocket and every named man could still be tested: 94% and 98%, against 40% before. Seven more were left out, because the right man was open before he ran.
+
+Most misses left are plays where one moment is worth much more than the moments next to it, or two long throws where a broken tackle decides. Each number comes from about ten throws, so some misses are luck in the check itself.
 
 To run it again: `./read_real_run.sh SITE 1500 TAG` (seven runs side by side, SECONDS each), then `SHOW=9 node read_real_sum.js read_out/real_SITE_*_TAG_*.jsonl`. The misses are listed at the end. `MOVE=1 node read_real.js SITE retro pro,allpro 1500 TAG` leaves the pocket. `node read_real_a.js SITE FILE LINE MAN` shows what the game worked out for one of those plays. LINE counts from 0.
 
