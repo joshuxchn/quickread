@@ -256,7 +256,7 @@ function* __rrWork(W0, opt = {}) {
     const by = [-1, 0, 1].map((d) => [d ? 1 : 2, state.get(key(x.i, x.b, x.n + d))]).filter((z) => z[1]?.n), S = state.get(key(x.i, x.b, x.n)), sum = (f) => { let a = 0, w = 0; for (const [u, z] of by) { a += u * f(z); w += u; } return w ? a / w : 0; }, go = by.flatMap((z) => z[1].go), avg = (f) => go.length ? go.reduce((a, z) => a + f(z), 0) / go.length : 0;
     let a = x.n, z = x.n; while (a > 0 && val(x.i, x.b, a - 1) > x.v - .5) a--; while (z < cells.length - 1 && val(x.i, x.b, z + 1) > x.v - .5) z++;
     const w = (S?.at ?? cells[x.n].t) - cells[x.n].t, pc = sum((q) => q.p[0] / q.n);
-    out.men.push({ i: x.i, id: x.i === "RB" ? "RB" : P.recs[x.i].id, v: x.v, type: x.b ? "bullet" : "lob", t: cells[x.n].t + w, start: cells[x.n].t, w, from: cells[a].t + w, to: cells[z].t + w, p: pc, pick: sum((q) => q.p[1] / q.n), y: avg((q) => q.y), yd: go.length ? go.map((q) => q.y).sort((a, z) => a - z)[go.length >> 1] : Math.max(0, Math.round(S?.o?.to[1] ?? 0)), first: pc * avg((q) => q.td || q.y >= P.need ? 1 : 0), big: pc * avg((q) => q.y >= 20 ? 1 : 0), td: pc * avg((q) => q.td), go: avg((q) => q.v), see: __rrMid(S?.see), all: [0, 1].map((b) => cells.map((_, n) => { const v = val(x.i, b, n); return v > -99 ? +v.toFixed(2) : null; })) });
+    out.men.push({ i: x.i, id: x.i === "RB" ? "RB" : P.recs[x.i].id, r: x.i === "RB" ? "back" : P.recs[x.i].route, v: x.v, type: x.b ? "bullet" : "lob", t: cells[x.n].t + w, start: cells[x.n].t, w, from: cells[a].t + w, to: cells[z].t + w, p: pc, pick: sum((q) => q.p[1] / q.n), y: avg((q) => q.y), yd: go.length ? go.map((q) => q.y).sort((a, z) => a - z)[go.length >> 1] : Math.max(0, Math.round(S?.o?.to[1] ?? 0)), first: pc * avg((q) => q.td || q.y >= P.need ? 1 : 0), big: pc * avg((q) => q.y >= 20 ? 1 : 0), td: pc * avg((q) => q.td), go: avg((q) => q.v), see: __rrMid(S?.see), all: [0, 1].map((b) => cells.map((_, n) => { const v = val(x.i, b, n); return v > -99 ? +v.toFixed(2) : null; })) });
   }
   // Between men who are as good, the one who is caught more often is named first.
   // And the one who looks open on the field, at the throw and when the ball comes down, before one with a defender next to him.
@@ -296,6 +296,8 @@ function __rrOffer(sn, ms) {
   __rrRun(j, ms); if (!j.done) return undefined; if (j.err || !j.val?.men.length) return j.err || !j.val ? 1 : 0;
   const T = j.val.men[0]; return T.p >= __rrC.weak[0] && T.v >= __rrC.weak[1] ? 1 : 0;
 }
+// The route that is right on a play that was looked at before it was offered.
+function __rrRight(sn) { const m = __rrSnaps.get(sn)?.val?.men?.[0]; return m ? m.r : ""; }
 // Two plays with the same mark start the same way.
 function __rrSig(P) { return [P.prot, P.pa ? 1 : 0, P.pa?.boot ? 1 : 0, P.sn.ck, P.sn.seed, P.sn.mo ? 1 : 0, __slActive() ? 1 : 0, (P.clockT ?? 0).toFixed(2), ...P.ents.filter((e) => e.k !== "ol").map((e) => Math.round(e.p[0] * 5) + "." + Math.round(e.p[1] * 5)), ...P.defs.map((d) => (d.role.r ? "r" : d.role.m ?? "z") + (d === P.rbc ? "b" : ""))].join(); }
 // Every step of the real play: what the player did with his feet. It is needed when he moved.

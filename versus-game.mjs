@@ -193,13 +193,16 @@ export function versus(G) {
   }
   // The next play is drawn in small pieces while you read the result, so there is no wait.
   const answer = (sn, ms) => (typeof __rrOffer === "function" ? __rrOffer(sn, ms) : 1);
+  const rightRoute = (sn) => (typeof __rrRight === "function" ? __rrRight(sn) : "");
   function prepare() {
     clearTimeout(timer); made = null;
     if (v.stage !== "play" || v.poss !== "you") return;
     const o = yourPlan(), m = (made = { o, best: { q: 9 }, t: 0 });
     const work = () => {
       if (made !== m || m.t++ > 260) return;
-      if (m.best.q <= 1) { const k = answer(m.best.sn, 9); if (k === 1) return; if (k === 0) m.best = { q: 9, any: m.best.any, no: (m.best.no || 0) + 1 }; }   // the best man is looked for on the field; a play without one is thrown away
+      if (m.best.q <= 1) { const k = answer(m.best.sn, 9);
+        if (k === 1) { const r = rightRoute(m.best.sn), l = v.rrR ?? []; if (m.spare || !r || !l.slice(-3).includes(r) && l.filter((x) => x === r).length < 2) return; m.spare = m.best; m.best = { q: 9, any: m.best.any }; }   // the same route was right a moment ago: one other play is tried, this one waits as the spare
+        if (k === 0) m.best = { q: 9, any: m.best.any, no: (m.best.no || 0) + 1 }; }   // the best man is looked for on the field; a play without one is thrown away
       else if ((m.n = (m.n || 0) + 1) < 60) draw(m.o, 12, m.best); else return;
       timer = setTimeout(work, 25);
     };
@@ -249,7 +252,7 @@ export function versus(G) {
     if (v.poss === "you") {
       v.stage = "play";
       if (!made) { made = { o: yourPlan(), best: { q: 9 } }; }
-      const o = made.o; let best = made.best;
+      const o = made.o; let best = made.best.q > 1 && made.spare ? made.spare : made.best;
       if (best.q > 1) best = draw(o, 350, best);
       if (best.q > 1 && o.call) {                                                // same kind of call, so his mix stays true
         const kind = D.kind(D.calls[o.call]), mac = v.level === "mac", same = Object.keys(D.calls).filter((k) => k !== o.call && (mac ? D.calls[k].w > 0 : D.calls[k].g && D.calls[k].cls === D.calls[o.call].cls && D.calls[k].cov === o.cov) && D.kind(D.calls[k]) === kind && !v.calls.slice(-2).includes(k));
@@ -262,7 +265,7 @@ export function versus(G) {
       made = null; clearTimeout(timer);
       const sn = best.sn ?? best.any;
       if (sn.dc) { v.calls.push(sn.dc); if (v.calls.length > 8) v.calls.shift(); }
-      v.quality = best.q; show(sn, "you");
+      v.quality = best.q; { const r = rightRoute(sn); if (r) v.rrR = [...(v.rrR ?? []), r].slice(-8); } show(sn, "you");
       if (v.stars && !v.told) { v.told = 1; const s = v.stars.cpu.d; h.chip = `Watch their ${{ corner: "corner", safety: "safety", rusher: "pass rusher", lb: "linebacker" }[s.k]}, ${s.n}`; }
       mark(); save();
       return;
