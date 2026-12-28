@@ -1,6 +1,7 @@
 // Handing the ball off and changing the play at the line, in Player vs Computer. Goes on after dives.mjs. Written up in PLAYS.md.
 import { backfield, runBook, engine } from "./runbook.mjs";
 import { eyes, sight } from "./eyes.mjs";
+import { schemes, moreRuns, blocking } from "./schemes.mjs";
 export const run = {
   speed: 8.2, start: 7, turn: 22,             // running back: top speed and speed behind the line, yards a second; how sharply he changes direction
   steer: 2.6,                                 // how much your steering counts against his own choice of lane
@@ -57,7 +58,7 @@ export function addRuns(js) {
   edit("wind-up depth", `q=\\[26\\.65,-5-1\\.6\\*\\(1-\\(1-Math\\.min\\(1,t/\\.45\\)\\)\\*\\*3\\)\\]`, () => `q=[26.65,__bfCurve(sn,__bfFor(sn,r.ideal),t)]`);
   edit("wind-up under center", `const w=__hitchTime\\(P,i,type\\);\\s*if\\(w<\\.02\\)return false;`, () => `const w=Math.max(__hitchTime(P,i,type),__bfPlant(P,${H}.t));if(w<.02)return false;`);
 
-  const code = `\nvar __ruJ;const __rr={get rec(){return ${keep}},get end(){return ${whistle}},get cheer(){return ${cheer}},get protect(){return ${prot}}};\nconst __ru=${JSON.stringify(run)},__bf=${JSON.stringify(backfield)},__rk=${JSON.stringify(runBook)},__ey=${JSON.stringify(eyes)};\n${[helpers, engine, sight].map((f) => f.toString().replace(/^function \w+\(\) \{\n|\n\}$/g, "")).join("\n").replace(/\$(rec|end|cheer|protect)\b/g, "__rr.$1").replace(/\$(game|hike|draw|route)\b/g, "__sg.$1")}\n`;
+  const code = `\nvar __ruJ;const __rr={get rec(){return ${keep}},get end(){return ${whistle}},get cheer(){return ${cheer}},get protect(){return ${prot}}};\nconst __ru=${JSON.stringify(run)},__bf=${JSON.stringify(backfield)},__rk=${JSON.stringify({ ...runBook, ...moreRuns })},__ey=${JSON.stringify(eyes)},__sc=${JSON.stringify(schemes)};\n${[helpers, engine, sight, blocking].map((f) => f.toString().replace(/^function \w+\(\) \{\n|\n\}$/g, "")).join("\n").replace(/\$(rec|end|cheer|protect)\b/g, "__rr.$1").replace(/\$(game|hike|draw|route)\b/g, "__sg.$1")}\n`;
   const end = js.lastIndexOf("export{");
   return js.slice(0, end) + code + js.slice(end);
 }
@@ -106,6 +107,7 @@ function __ruCarry(P, k, t, dt) {
   }
   const top = (k.top ? Math.min(k.top, Math.max(5.5, Math.hypot(k.v[0], k.v[1]) + 1)) : pace || (b.p[1] < 0 ? c.start : Math.min(c.speed + (b.k === "rec" ? .5 : 0), c.start + b.p[1] * .55))) * (t < (k.slow ?? 0) ? .55 : 1), dx = k.dir[0] * top - k.v[0], dy = k.dir[1] * top - k.v[1], l = Math.hypot(dx, dy), a = Math.min(1, c.turn * dt / (l || 1));
   k.v[0] += dx * a; k.v[1] += dy * a; b.p = [b.p[0] + k.v[0] * dt, b.p[1] + k.v[1] * dt];
+  if (k.cross == null && k.U && b.p[1] > .2) k.cross = k.U(b.p);
   if (b.p[1] >= P.g) return __ruStop(P, k, t, null, "td");
   if (b.p[0] < .4 || b.p[0] > 52.9) return __ruStop(P, k, t, null, "out");
   // Anybody close enough gets one try.
@@ -120,7 +122,7 @@ function __ruCarry(P, k, t, dt) {
   if (t > 14) __ruStop(P, k, t, null);
 }
 function __ruStop(P, k, t, by, how) {
-  const G = $game, b = k.who || P.rb, e = G.ev, td = how === "td", l = Math.hypot(k.v[0], k.v[1]) || 1, on = td ? 2.2 : how === "out" ? .8 : how === "down" ? l * .11 : how === "slide" ? 1.1 : .35 + k.rnd() * .8, fwd = by && k.v[1] < 0 ? -.4 : on;
+  __scNote(P, k, by); const G = $game, b = k.who || P.rb, e = G.ev, td = how === "td", l = Math.hypot(k.v[0], k.v[1]) || 1, on = td ? 2.2 : how === "out" ? .8 : how === "down" ? l * .11 : how === "slide" ? 1.1 : .35 + k.rnd() * .8, fwd = by && k.v[1] < 0 ? -.4 : on;
   k.done = { t, ...(how === "slide" ? { slow: .45 } : {}), a: [b.p[0], b.p[1]], b: [b.p[0] + k.v[0] / l * on * (td || how ? 1 : .5), Math.max(P.g - 109, b.p[1] + (td || how ? Math.abs(k.v[1]) / l * on : fwd))] };
   if (!td && k.done.b[1] >= P.g) k.done.b[1] = P.g - .4;
   // Yards are rounded, so a first down also has to look like one.
@@ -176,7 +178,7 @@ function __ruGrade(P, e) {
 function __ruSay(P, e) {
   const saw = __eySay(P, e); if (e.scr) return `${__ruYards(e)}. ${saw || "You ran it yourself. Man coverage is the time for it: their backs are turned."}${matchMedia("(pointer:coarse)").matches ? "" : " Slide with S before somebody hits you."}`;
   const n = e.box ?? 6, b = e.have ?? 5;
-  return `${saw}${n <= b ? `They had ${n} men up close and you had ${b} to block them, so a run made sense.` : `They had ${n} men up close and you could only block ${b}.`}${typeof __blRunSay === "function" ? __blRunSay(P) : ""}`;
+  return `${saw}${P.ru?.cutSay ?? ""}${n <= b ? `They had ${n} men up close and you had ${b} to block them, so a run made sense.` : `They had ${n} men up close and you could only block ${b}.`}${typeof __blRunSay === "function" ? __blRunSay(P) : ""}`;
 }
 function __ruCard(J, P, e) {
   return J.jsxs("div", { className: "card res", children: [
