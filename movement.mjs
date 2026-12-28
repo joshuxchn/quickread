@@ -173,7 +173,7 @@ function __mvRec(P, o) { const c = __mv.rec; return { top: o === P.rb ? c.rb : o
 function __mvCatch(P, o, to, t0, T) { return __ldMeet(P, o, to, t0, T); }
 // Everybody for the length of the flight. goal: the receiver the ball is for.
 function __mvFlight(P, to, t0, T, goal) {
-  const c = __mv.def, n = Math.max(1, Math.round((T - t0) / __mvK)), lv = __mvCpu() ? __mv.yours.react[__mvLevel()] ?? 1.2 : (__mv.level[__mvLevel()] ?? 1) * (__ld.quick[__mvLevel()] ?? 1), q = P.qb.p, l = Math.hypot(to[0] - q[0], to[1] - q[1]) || 1, fwd = [(to[0] - q[0]) / l, (to[1] - q[1]) / l];
+  const c = __mv.def, n = Math.max(1, Math.round((T - t0) / __mvK)), lv = __mvCpu() ? (__mv.yours.react[__mvLevel()] ?? 1.2) * __ld.quick.yours : (__mv.level[__mvLevel()] ?? 1) * (__ld.quick[__mvLevel()] ?? 1), q = P.qb.p, l = Math.hypot(to[0] - q[0], to[1] - q[1]) || 1, fwd = [(to[0] - q[0]) / l, (to[1] - q[1]) / l];
   const paths = new Map([[goal.o, goal.path]]), end = new Map([[goal.o, { p: goal.p, v: goal.v }]]);
   for (const o of [...P.recs, P.rb]) {
     if (paths.has(o) || o.blk || (o === P.rb && !P.ck)) continue;
@@ -286,7 +286,7 @@ function __mvThrow(P, o) {
   } else {
     if (!o.out && rec.gap > c.stand && rec.gap <= c.dive + .25 && !back) dv.rec = lunge;
     if (res.kind === "int") dv.def = x < .5 ? "cut" : null;
-    else if (d) dv.def = res.lay || (__mvSkill() && d.gap > .7) ? "lay" : res.two ? "swat" : d.gap > .95 ? "tip" : e.pmh === "top" ? (x < .55 && !dv.rec ? "hit" : "swat") : e.pmh === "under" ? (x < .5 ? "tip" : "swat") : x < .55 ? "rip" : "swat";
+    else if (d) dv.def = !res.lay && !res.two && __ldBlock(rec.p, d.p, o.to) > .5 ? "rip" : res.lay || (__mvSkill() && d.gap > .7) ? "lay" : res.two ? "swat" : d.gap > .95 ? "tip" : e.pmh === "top" ? (x < .55 && !dv.rec ? "hit" : "swat") : e.pmh === "under" ? (x < .5 ? "tip" : "swat") : x < .55 ? "rip" : "swat";
   }
   if (back && res.kind !== "pbu" && res.kind !== "int") Object.assign(e, { kind: "check", ri: undefined, tRel: r, right: true, dv: null, off: undefined, pm: undefined });
   P.lead = undefined; for (const k of P.defs) if (!k.role.r) { k.pl = k.shad = k.brk = null; }

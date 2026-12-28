@@ -13,8 +13,8 @@ export const lead = {
   wall: [1.2, 1.2],                 // he turns up the field this far from the sideline (yards); the ball stays this far inside the end line
   room: .85,                        // a defender cannot stand where the receiver is: this far from him at least
   shield: 1,                        // how much of a swat the receiver's body takes away when it is in between
-  quick: { rookie: .96, pro: .92, allpro: .9, mac: .95 },   // your ball in the air: how much of their usual reaction time the defenders need
-  rake: { rookie: .32, pro: .36, allpro: .47, mac: .47, yours: .24 }, long: [18, 36, 1],   // a man right on his back cannot reach the ball, but he rakes at the arms: how often that costs the catch. More on a long ball, which gives him time to get his hands ready: from, full (yards), how much more
+  quick: { rookie: .96, pro: .92, allpro: .9, mac: .95, yours: .88 },   // a ball in the air: how much of their usual reaction time the defenders need
+  rake: { rookie: .32, pro: .36, allpro: .47, mac: .47, yours: .42 }, long: [18, 36, 1],   // a man right on his back cannot reach the ball, but he rakes at the arms: how often that costs the catch. More on a long ball, which gives him time to get his hands ready: from, full (yards), how much more
 };
 
 /* eslint-disable */
@@ -71,7 +71,7 @@ function __ldAim(P, o, type, air, t0 = $game.t) {
   let d = still ? [(q[0] - w.to[0]) / (gap(q, w.to) || 1), (q[1] - w.to[1]) / (gap(q, w.to) || 1)] : [v[0] / sp, v[1] / sp]; const man = __ldMan(P, o, d), away = man ? -man.s : 0, list = [];
   if (still) for (const s of man && man.g < 5 ? [c.stop, 0] : [0]) list.push([.2, s * away, s ? 0 : .1]);
   else { (lob ? c.lob : c.bullet).forEach((a, i) => { list.push([a, 0, .06 + .05 * i]); if (lob && away) list.push([a, c.over * away, .05 * i]); }); c.hole.forEach((a, i) => list.push([a, 0, .45 + .2 * i])); }
-  let best = null, bs = 1e9; const lv = __mvCpu() ? 1.25 : __mv.level[__mvLevel()] ?? 1;
+  let best = null, bs = 1e9; const lv = __mvCpu() ? 1.1 : __mv.level[__mvLevel()] ?? 1;
   for (const [a, s, cost] of list) {
     const x = when(d[0] * a - d[1] * s, d[1] * a + d[0] * s), e = r.at(t0 + x.f), ox = x.to[0] - e[0], oy = x.to[1] - e[1], on = ox * d[0] + oy * d[1], need = still ? 0 : Math.max(0, on - c.hands) / Math.max(.2, x.f - .15) + sp;
     let bad = cost + .5 * Math.max(0, need - .985 * top) + (still ? 0 : .25 * Math.max(0, Math.min(c.lob[3], c.bullet[1], a) - on));
