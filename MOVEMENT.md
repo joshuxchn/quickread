@@ -49,3 +49,7 @@ Published player tracking numbers (top speeds, build-up, reaction times, separat
 ## The checkdown on every snap
 
 A checkdown now and then costs nothing. From the second one in your last five plays the man on the back plays him closer, and after three he sometimes goes for the ball and knocks it away (`seen` and `jump` under `back` in `movement.mjs`). Without this, checking down every time scored more than ordinary play. The card then says they were waiting for it. Player vs Computer only.
+
+## Bullet or lob to the running back (`checkdown.mjs`)
+
+Pick the ball for him as for any receiver: tap him or his button (or **C** / **5**), then **B** or **L**. C twice throws the suggested one. In tap or hold, a press is a lob and a hold or second press is a bullet, as for receivers. In Retro Bowl style, pull toward him, and right click for a bullet. A bullet gets there sooner, so he has more room, but a rusher or linebacker in the way can knock it down, and it is harder to catch from close up or before he looks. A lob goes over them and hangs. Player vs Computer only. Numbers are at the top of the file.

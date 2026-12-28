@@ -334,7 +334,7 @@ function __slGround(P) {
   if (dir) { const far = __slFly(__slPull(__slAim) * __slFeet(P), !!P.slB).far, q = P.qb.p; __slRing(q[0] + dir[0] * far, q[1] + dir[1] * far, 1.1, "#ffffff", .8); }
   const T = __rbNow(), any = G.phase === "flight" ? G.ball : P.sl;
   // The ring closes on the landing spot as the ball comes down, and shuts when it arrives.
-  if (any?.to && !$duel && T >= any.t0 && T < any.t1) { const left = 1 - (T - any.t0) / (any.t1 - any.t0); __slRing(any.to[0], any.to[1], .9 + 2.6 * left, "#ffff00", .95); }
+  if (any?.to && !$duel && T >= any.t0 && T < any.t1) { const left = 1 - (T - any.t0) / (any.t1 - any.t0); const at = any.at ?? any.to; __slRing(at[0], at[1], .9 + 2.6 * left, "#ffff00", .95); }
   const b = P.sl; if (!b || T < b.t0 || T >= b.t1) return;
   const p = $proj(b.to[0], b.to[1], 0); if (p[3] < 1) return;
   const mark = __rbPic("slmark", 7, 5, () => [..."..#.#..###.###.......###.###..#.#.."].map((k) => k === "#" ? "Y" : ""), { Y: "#ffff00" });

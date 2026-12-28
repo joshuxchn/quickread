@@ -1,5 +1,6 @@
 // Play action in Player vs Computer: fake the handoff, then throw. Goes on after grades.mjs, and after stars.mjs if that is on. Written up in PLAYS.md.
 // The play is built twice, with and without the fake, and played ahead both times. What the fake really opened goes into the odds, the best read and the grade.
+import { addCheckdown } from "./checkdown.mjs";
 export const fake = {
   // By backfield (runbook.mjs), seconds after the snap: ball in the back's belly, pulled out, feet set again and free to throw, back through the line and ready to catch a short throw.
   // deep: yards behind the line where he sets. slow: receivers start easier, as on a run, so every route opens this much later and the line holds that much longer. sell: how much better it looks than from the shotgun.
@@ -88,7 +89,7 @@ export function addFake(js) {
 
   const code = `\nlet __paBusy=0;const __pn={get build(){return ${build}},get step(){return ${step}},get move(){return ${move}},get prot(){return ${prot}}};\nconst __pa=${JSON.stringify(fake)};\n${helpers.toString().replace(/^function helpers\(\) \{\n|\n\}$/g, "").replace(/\$(build|step|move|prot)\b/g, "__pn.$1").replace(/\$clock\b/g, "__pg.clock").replace(/\$(game|draw|say|pass|dump|who|route)\b/g, "__sg.$1")}\n`;
   const end = js.lastIndexOf("export{");
-  return js.slice(0, end) + code + js.slice(end);
+  return addCheckdown(js.slice(0, end) + code + js.slice(end));
 }
 
 /* eslint-disable */
@@ -269,14 +270,14 @@ function __paMeasure(P, raw, sn) {
 
 // ---- playing it
 function __paHold(w) {
-  const G = $game, P = G.P; if (!P?.pa || P.ru || w.dump && !P.ck || G.phase !== "live" || G.t >= (w.dump ? __paTm(P).out : __paTm(P).ready)) return false;
+  const G = $game, P = G.P; if (w.i === "R") w.dump = 1; if (!P?.pa || P.ru || w.dump && !P.ck || G.phase !== "live" || G.t >= (w.dump ? __paTm(P).out : __paTm(P).ready)) return false;
   P.paWait = w; G.aim = null; $say(w.dump ? "The back is coming out" : "Faking, then the throw"); return true;
 }
 function __paTick(t) {
   const G = $game, P = G.P; if (!P?.pa || G.phase !== "live") return;
   if (P.eye && t <= __paTm(P).pull) P.eye.t0 = t;   // his eyes are on the back until then
   const w = P.paWait; if (!w || t < (w.dump ? __paTm(P).out : __paTm(P).ready)) return;
-  P.paWait = null; w.dump ? $dump() : $pass(w.i, w.type, w.auto);
+  P.paWait = null; w.dump && w.i == null ? $dump() : $pass(w.i, w.type, w.auto);
 }
 
 // ---- the button and the words

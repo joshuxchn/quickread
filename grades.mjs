@@ -128,7 +128,8 @@ function __grFine(P, e, hint, g) {
     const had = Math.max(0, (e.tRel ?? 0) - (best?.o ?? 9)), left = P.clockT - (e.tRel ?? 0);
     read = Math.max(first && P.sit.down >= 3 ? g.read : 0, Math.round(20 + 20 * lim(e.yds / 10))); timing = Math.round(24 * lim(1 - had / 1.5, .2)); ball = 14; eyes = 12;
     Object.assign(say, { read: "running back, the safe throw", timing: had > .2 && best ? `${P.lab[best.id]} had been open for ${had.toFixed(1)}s` : left < .3 ? "just before the rush" : "quick and safe", ball: "short and easy", eyes: "short throw, matters less" });
-    base = { ...g, timing: 40 };
+    if (e.cd) { const wrong = e.cd.type !== e.cd.best; ball = wrong ? 9 : 15; say.ball = `${__grWord(e.cd.type)}${wrong ? `, better as a ${__grWord(e.cd.best)}` : ", the right ball"}`; coach = __cdSay(P, e); }
+    base = { ...g, timing: 40, ...(coach ? { coach } : {}) };
   } else {
     const m = P.mv, away = m?.rec?.gap ?? 0, out = e.off === "Out of bounds", low = (v) => v.replace(/^the /, "");
     // Read: how good he was next to the best choice, and how much room he had, at the throw and at the catch.
@@ -173,7 +174,7 @@ function __grFine(P, e, hint, g) {
     if (e.back && !done && G.mode === "vs") {   // it was for the running back, not for the receiver next to him
       const wide = e.off && !/^(Covered|Dropped)$/.test(e.off), what = e.kind === "int" ? "picked off" : e.off === "Dropped" ? "dropped" : wide ? "off target" : "broken up"; poor = false; rank = "the safe throw"; title = `Checkdown, ${what}`;
       say.read = "running back, the safe throw"; say.timing = "quick"; say.ball = what; say.eyes = "short throw, matters less"; read = Math.min(read, 14); timing = Math.min(timing, 10); ball = Math.min(ball, 6); eyes = Math.min(eyes, 6);
-      coach = e.back > 1 ? "You keep throwing it to the back, and they were waiting for it. Look downfield first." : e.kind === "int" ? "The defender got there first." : e.off === "Dropped" ? "The ball was there and he dropped it." : wide ? "The ball missed the back." : "The man on the back got there with the ball.";
+      coach = e.cd && e.back < 2 && __cdSay(P, e) ? __cdSay(P, e) : e.back > 1 ? "You keep throwing it to the back, and they were waiting for it. Look downfield first." : e.kind === "int" ? "The defender got there first." : e.off === "Dropped" ? "The ball was there and he dropped it." : wide ? "The ball missed the back." : "The man on the back got there with the ball.";
     }
     base = { ...g, timing: Math.abs(d) < .12 ? 40 : Math.round(40 * time) };
     if (e.kind === "int") {   // A pick always hurts. Throwing it to a covered man hurts the most.
@@ -186,7 +187,7 @@ function __grFine(P, e, hint, g) {
   const tag = e.kind === "check" ? g.tag : done && sum >= 185 && !g.hint ? "P" : sum >= 120 && done ? "G" : "M", dime = tag === "P" && (e.to?.[1] ?? 0) >= 12;
   if (tag === "P") { title = dime ? "Dime" : "Great throw"; coach = sum >= 200 ? "Perfect. Nothing to fix." : `${dime ? "That’s a dime" : "Great throw"}. Right man${timing >= 36 ? ", right time" : ""}${ball >= 17 ? ", right ball" : ""}.`; if (t !== best) coach = `Great throw. ${cap(who(best))} was open too, but you hit the big one.`; }
   else if (g.hit) coach = undefined, title = undefined;   // a big hit on the receiver keeps the site's own words
-  const more = title ? { title, coach } : {};
+  const more = title ? { title, coach } : coach && e.kind === "check" ? { coach } : {};
   Object.assign(base, { tag, dime, pts: sum }, more);
   return { ...g, read, timing, touch: ball, eyes, conv, prot, pts: sum, tag, dime, sub: `${tag === "P" ? (dime ? "Dime! " : "Great throw! ") : ""}${sign(sum)}`, say, rank, poor, base, ...more };
 }
