@@ -1,6 +1,7 @@
 // Handing the ball off and changing the play at the line, in Player vs Computer. Goes on after dives.mjs. Written up in PLAYS.md.
 import { backfield, runBook, engine } from "./runbook.mjs";
 import { eyes, sight } from "./eyes.mjs";
+import { carry, moves } from "./carry.mjs";
 export const run = {
   speed: 8.2, start: 7, turn: 22,             // running back: top speed and speed behind the line, yards a second; how sharply he changes direction
   steer: 2.6,                                 // how much your steering counts against his own choice of lane
@@ -38,6 +39,8 @@ export function addRuns(js) {
   const J = find("page parts", `children:\\["Motion ",(${N})\\.jsx\\("kbd",\\{"aria-hidden":"true",children:"M"\\}\\)`)[1];
   edit("card", `if\\(!r\\|\\|!a\\)return null;(?=const f=${N}\\(o\\),u=${N}\\(c\\))`, (m) => `${m[0]}if(a.run)return __ruCard(__ruJ??=${J},o,a);`);
   edit("tape", `function ${N}\\(e,t,n\\)\\{(?=const s=e\\.lab,r=e\\.recs\\.find)`, (m) => `${m[0]}if(t.run)return __ruTape(e,t,n);`);
+  // Once he runs with the ball his name tag goes: it lay over his legs, and over the man he knocked down.
+  edit("runner's tag", `${h}\\.phase==="done"\\)return;(?=const ${N}=\\["pre","motion","intro"\\]\\.includes\\(${h}\\.phase\\);)`, () => `${H}.phase==="done"||__caBare(e))return;`);
   // P switches between the two, so its hint sits on the one you are not using.
   edit("protection key", `,(${N})==="max"&&(${N}\\.jsx\\("kbd",\\{"aria-hidden":"true",children:"P"\\}\\))`, (m) => `," ",e.prot!==${m[1]}&&e.mode!=="tutorial"&&${m[2]}`);
   edit("buttons", `(children:\\["Motion ",(${N})\\.jsx\\("kbd",\\{"aria-hidden":"true",children:"M"\\}\\)\\]\\}\\),)`, (m) => `${m[1]}e.mode==="vs"&&__ruButtons(__ruJ=${m[2]}),`);
@@ -57,7 +60,7 @@ export function addRuns(js) {
   edit("wind-up depth", `q=\\[26\\.65,-5-1\\.6\\*\\(1-\\(1-Math\\.min\\(1,t/\\.45\\)\\)\\*\\*3\\)\\]`, () => `q=[26.65,__bfCurve(sn,__bfFor(sn,r.ideal),t)]`);
   edit("wind-up under center", `const w=__hitchTime\\(P,i,type\\);\\s*if\\(w<\\.02\\)return false;`, () => `const w=Math.max(__hitchTime(P,i,type),__bfPlant(P,${H}.t));if(w<.02)return false;`);
 
-  const code = `\nvar __ruJ;const __rr={get rec(){return ${keep}},get end(){return ${whistle}},get cheer(){return ${cheer}},get protect(){return ${prot}}};\nconst __ru=${JSON.stringify(run)},__bf=${JSON.stringify(backfield)},__rk=${JSON.stringify(runBook)},__ey=${JSON.stringify(eyes)};\n${[helpers, engine, sight].map((f) => f.toString().replace(/^function \w+\(\) \{\n|\n\}$/g, "")).join("\n").replace(/\$(rec|end|cheer|protect)\b/g, "__rr.$1").replace(/\$(game|hike|draw|route)\b/g, "__sg.$1")}\n`;
+  const code = `\nvar __ruJ;const __rr={get rec(){return ${keep}},get end(){return ${whistle}},get cheer(){return ${cheer}},get protect(){return ${prot}}};\nconst __ru=${JSON.stringify(run)},__bf=${JSON.stringify(backfield)},__rk=${JSON.stringify(runBook)},__ey=${JSON.stringify(eyes)},__ca=${JSON.stringify(carry)};\n${[helpers, engine, sight, moves].map((f) => f.toString().replace(/^function \w+\(\) \{\n|\n\}$/g, "")).join("\n").replace(/\$(rec|end|cheer|protect)\b/g, "__rr.$1").replace(/\$(game|hike|draw|route)\b/g, "__sg.$1")}\n`;
   const end = js.lastIndexOf("export{");
   return js.slice(0, end) + code + js.slice(end);
 }
@@ -105,7 +108,8 @@ function __ruCarry(P, k, t, dt) {
     k.dir = k.next;
   }
   const top = (k.top ? Math.min(k.top, Math.max(5.5, Math.hypot(k.v[0], k.v[1]) + 1)) : pace || (b.p[1] < 0 ? c.start : Math.min(c.speed + (b.k === "rec" ? .5 : 0), c.start + b.p[1] * .55))) * (t < (k.slow ?? 0) ? .55 : 1), dx = k.dir[0] * top - k.v[0], dy = k.dir[1] * top - k.v[1], l = Math.hypot(dx, dy), a = Math.min(1, c.turn * dt / (l || 1));
-  k.v[0] += dx * a; k.v[1] += dy * a; b.p = [b.p[0] + k.v[0] * dt, b.p[1] + k.v[1] * dt];
+  if (!__caStep(P, k, t, dt)) { k.v[0] += dx * a; k.v[1] += dy * a; }   // a jump cut sets his speed itself (carry.mjs)
+  b.p = [b.p[0] + k.v[0] * dt, b.p[1] + k.v[1] * dt];
   if (b.p[1] >= P.g) return __ruStop(P, k, t, null, "td");
   if (b.p[0] < .4 || b.p[0] > 52.9) return __ruStop(P, k, t, null, "out");
   // Anybody close enough gets one try.
@@ -113,18 +117,19 @@ function __ruCarry(P, k, t, dt) {
     if (t < m.miss || t < m.tried || Math.hypot(d.p[0] - b.p[0], d.p[1] - b.p[1]) > (m.held ? .95 : c.reach)) continue;
     const p = (c.tackle[m.lab] + c.second * k.tries - (t - k.cut < .35 ? c.juke : 0)) * (m.held ? .25 : 1); k.tries += m.held ? 0 : 1; m.tried = t + .5;
     if (k.rnd() < p) return __ruStop(P, k, t, d);
-    if (m.held) continue;
+    if (m.held) { __caGrab(P, k, t); continue; }
     m.miss = t + 1.1; k.slow = t + .3; d.whiff = { a: [d.p[0], d.p[1]], b: [d.p[0], d.p[1]], t0: t, t1: t + .12, up: t + 1.1 };
-    G.call = { e: b, txt: t - k.cut < .35 ? "Made him miss!" : "Broke a tackle!", c: "#2f7d5b", t0: t }; $game.ev.broke = 1;
+    G.call = { e: b, txt: __caBeat(P, k, t, b.p, k.v, d, m, t - k.cut < .35), c: "#2f7d5b", t0: t }; $game.ev.broke = 1;
   }
   if (t > 14) __ruStop(P, k, t, null);
 }
 function __ruStop(P, k, t, by, how) {
-  const G = $game, b = k.who || P.rb, e = G.ev, td = how === "td", l = Math.hypot(k.v[0], k.v[1]) || 1, on = td ? 2.2 : how === "out" ? .8 : how === "down" ? l * .11 : how === "slide" ? 1.1 : .35 + k.rnd() * .8, fwd = by && k.v[1] < 0 ? -.4 : on;
-  k.done = { t, ...(how === "slide" ? { slow: .45 } : {}), a: [b.p[0], b.p[1]], b: [b.p[0] + k.v[0] / l * on * (td || how ? 1 : .5), Math.max(P.g - 109, b.p[1] + (td || how ? Math.abs(k.v[1]) / l * on : fwd))] };
+  const G = $game, b = k.who || P.rb, e = G.ev, td = how === "td", l = Math.hypot(k.v[0], k.v[1]) || 1, on = td ? 2.2 : how === "out" ? .8 : how === "down" ? l * .11 : how === "slide" ? 1.7 : .35 + k.rnd() * .8, fwd = by && k.v[1] < 0 ? -.4 : on;
+  k.done = { t, ...(how === "slide" ? { slow: .55, soft: 1 } : {}), a: [b.p[0], b.p[1]], b: [b.p[0] + k.v[0] / l * on * (td || how ? 1 : .5), Math.max(P.g - 109, b.p[1] + (td || how ? Math.abs(k.v[1]) / l * on : fwd))] };
   if (!td && k.done.b[1] >= P.g) k.done.b[1] = P.g - .4;
   // Yards are rounded, so a first down also has to look like one.
   if (!td && how !== "out" && how !== "slide" && k.done.b[1] >= P.need - .5 && k.done.b[1] < P.need + .3) k.done.b[1] = Math.min(P.g - .4, P.need + .3);
+  __caEnd(P, k, t, by, how, !td && b.p[1] < P.need && k.done.b[1] >= P.need - .05);
   const y = how === "out" || how === "slide" ? b.p[1] : k.done.b[1];
   e.td = td; e.yds = td ? P.g : Math.min(P.g - 1, Math.round(y)); e.out = how === "out" ? 1 : 0; if (!k.pass) e.to = [k.done.b[0], k.done.b[1]];   // on a pass this stays the spot of the catch
   b.run = { a: [b.p[0], b.p[1]], b: k.done.b, t0: k.t0 ?? k.mesh, t1: t + (how === "slide" ? 0 : .16) };
@@ -138,7 +143,7 @@ function __ruSpan(k, x, t) { for (const e of [x.d, x.e]) { const l = k.spans.get
 function __ruChase(P, k, t, dt) {
   const b = (k.who || P.rb).p;
   for (const [d, m] of k.st) {
-    __eyStep(P, k, d, m, t, dt);
+    __eyStep(P, k, d, m, t, dt); __caShove(d, m, t, dt);
     if (m.held || t < m.miss) continue;
     if (d.pl && k.done) { d.p = __ruTo(d.p, d.pl.b, 6, dt); continue; }
     if (k.done) { const l = Math.hypot(b[0] - d.p[0], b[1] - d.p[1]), v = Math.hypot(m.v[0], m.v[1]); if (v > 2.6) { const s = Math.max(0, v - 15 * dt) / v; m.v = [m.v[0] * s, m.v[1] * s]; d.p = [Math.min(52.8, Math.max(.5, d.p[0] + m.v[0] * dt)), d.p[1] + m.v[1] * dt]; } else if (l > 2.2) d.p = __ruTo(d.p, b, 2.6, dt); continue; }

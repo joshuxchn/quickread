@@ -76,7 +76,7 @@ function __dvPose(e, P, s, T, wall, since) {
 }
 // The man making the play is drawn over the others, so you can see it. So is a runner.
 function __dvTop(e) {
-  const G = $game, P = G.P, d = G.ev?.dv, T = __rbNow(); if (P?.ru && typeof __ru !== "undefined") return e === P.ru.who && T >= P.ru.mesh;
+  const G = $game, P = G.P, d = G.ev?.dv, T = __rbNow(); if (P && typeof __caTop === "function" && __caTop(e, P, T)) return true; if (P?.ru && typeof __ru !== "undefined") return e === P.ru.who && T >= P.ru.mesh;
   return !!d && Math.abs(T - d.t) < .6 && (G.ev.kind !== "comp" && (d.def || G.ev.kind === "int") ? G.ev.pm === e : (!!d.rec || G.ev.kind === "comp") && P.recs[G.ev.ri] === e);
 }
 // Where the ball goes after a break-up.

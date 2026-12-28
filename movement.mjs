@@ -331,7 +331,7 @@ function __mvPin(t) {
   for (const [e, s] of m.st) if (k || e !== G.car) e.p = s.p; else s.p = e.p;   // a man running back an interception is moved by the game
   if (k) {
     const b = m.who;
-    if (!k.done) __ruCarry(P, k, t, dt); else if (k.coast) { const s = m.st.get(b); __mvGo(s, 0, 0, 9.5, 14); b.p = [Math.min(52.8, Math.max(.5, s.p[0])), Math.min(P.g + 9.5, s.p[1])]; } else { const u = Math.min(1, Math.max(0, (t - k.done.t) / .22)), d = k.done; b.p = [d.a[0] + (d.b[0] - d.a[0]) * u, d.a[1] + (d.b[1] - d.a[1]) * u]; }
+    if (!k.done) __ruCarry(P, k, t, dt); else if (k.coast) { const s = m.st.get(b); __mvGo(s, 0, 0, 9.5, 14); b.p = [Math.min(52.8, Math.max(.5, s.p[0])), Math.min(P.g + 9.5, s.p[1])]; } else { const d = k.done, u = __caGlide(d, Math.min(1, Math.max(0, (t - d.t) / (d.slow ?? .22)))); b.p = [d.a[0] + (d.b[0] - d.a[0]) * u, d.a[1] + (d.b[1] - d.a[1]) * u]; }
     __ruChase(P, k, t, dt); m.st.get(b).p = b.p;
     for (const [e] of k.st) m.st.get(e).p = e.p;
   }
@@ -363,6 +363,7 @@ function __mvReturn(t) {
   const goal = P.g - 100, S = new Map(); for (const e of P.ents) { const s = m.st.get(e) ?? P.calm?.m.get(e) ?? { p: e.p, v: [0, 0] }; S.set(e, { e, p: [s.p[0], s.p[1]], v: [s.v[0], s.v[1]] }); }
   const me = S.get(d), hunt = P.ents.filter((e) => e.side === "off").map((e) => Object.assign(S.get(e), { sp: c.chase[e.k] ?? 6, wait: (P.recs[G.ev.ri] === e && !G.ev.dv?.down ? .15 : 1) * (c.react[0] + c.react[1] * rnd()) + (e === m.who && G.ev.dv?.rec ? .8 : 0), out: 0 }));
   const mates = P.defs.filter((x) => x !== d).map((x) => Object.assign(S.get(x), { wait: .35 + .4 * rnd(), on: null })), paths = new Map([...S].map(([e]) => [e, []]));
+  const run = { who: d, t0: t }, arms = __caOf(run);
   let dir = null, think = 0, slow = .18, end = null, x = 0, after = 0, how = "";
   for (; x < 1800; x++) {
     const T = x * dt;
@@ -380,11 +381,12 @@ function __mvReturn(t) {
       const v = c.top * (T < slow ? .5 : 1); __mvGo(me, dir[0] * v, dir[1] * v, c.top, 13);
       if (me.p[1] <= goal) { end = T; how = "td"; } else if (me.p[0] < .5 || me.p[0] > 52.8) { end = T; how = "out"; }
     } else { after = T - end; const k = how === "td" ? 5 : how === "out" ? 3 : 0; __mvGo(me, dir[0] * k, how === "td" ? -k : 0, 9, how ? 14 : 45); me.p[1] = Math.max(goal - 9, me.p[1]); }
+    if (!end) __caArms(arms, t + T, me.p, __caDeg(me.v[0], me.v[1]), hunt.filter((o) => T >= o.out).map((o) => [o.p, o.held > T]));
     for (const o of hunt) {
       if (T < o.wait || T < o.out) { __mvGo(o, 0, 0, 9, 12); continue; }
       const gx = me.p[0] - o.p[0], gy = me.p[1] - o.p[1], g = Math.hypot(gx, gy), lead = end ? 0 : Math.min(1.6, g / 11), q = [gx + me.v[0] * lead, gy + me.v[1] * lead], l = Math.hypot(...q) || 1, sp = o.held && T < o.held ? 1.2 : end ? (g > 2 ? o.sp * .5 : 0) : o.sp;
       __mvGo(o, q[0] / l * sp, q[1] / l * sp, sp + .01, 14);
-      if (!end && g < c.reach && T > .2 && !(o.held > T)) { if (rnd() < c.tackle * (o.e.k === "ol" ? .8 : 1)) { end = T; how = ""; o.e.pl = null; o.hit = 1; } else { o.out = T + 1.1; slow = T + .25; o.e.whiff = { a: [...o.p], b: [...o.p], t0: t + T, t1: t + T + .12, up: t + T + 1.1 }; } }
+      if (!end && g < c.reach && T > .2 && !(o.held > T)) { if (rnd() < c.tackle * (o.e.k === "ol" ? .8 : 1)) { end = T; how = ""; o.e.pl = null; o.hit = 1; } else { o.out = T + 1.1; slow = T + .25; o.e.whiff = { a: [...o.p], b: [...o.p], t0: t + T, t1: t + T + .12, up: t + T + 1.1 }; __caBeat(P, run, t + T, me.p, me.v, o.e, null, 0); } }
     }
     // His teammates turn around and get in the way.
     for (const b of mates) {
@@ -397,7 +399,7 @@ function __mvReturn(t) {
     if (end && after > (how === "td" ? 1.5 : 1)) break;
   }
   end ??= x * dt; const at = paths.get(d)[Math.min(paths.get(d).length - 1, Math.round(end / dt) + (how ? 0 : 10))], six = how === "td";
-  m.ret = { t0: t, paths, at: end }; Object.assign(G.ev, { six: six ? 1 : 0, back: Math.max(0, Math.round(G.ev.to[1] - (six ? goal : at[1]))) });
+  m.ret = { ...run, paths, at: end }; Object.assign(G.ev, { six: six ? 1 : 0, back: Math.max(0, Math.round(G.ev.to[1] - (six ? goal : at[1]))) });
   d.run = { a: [d.p[0], d.p[1]], b: at, t0: t, t1: t + end }; for (const e of P.ents) e.pl = null; G.whistle = t + end + (six ? 1.4 : .8);
 }
 // Shows one step of it. The camera goes with him.

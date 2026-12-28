@@ -1,9 +1,9 @@
 // Jointed players: a small skeleton is posed from real football mechanics, turned to any direction, and drawn as pixel art
 // in the players' own colours. Letters and sizes come from sprites.mjs. Written up in BODIES.md.
 //
-// `bodies` is pasted into the game as text, so it must not use anything outside itself.
+// `bodies` is pasted into the game as text, so it must not use anything outside itself. more: further poses from other files, each a function (POSE, tools).
 // Body frame: f = the way he faces, s = to his right, u = up. Angles are in degrees; 0 faces downfield (away from the camera), 90 faces right.
-export function bodies(sp) {
+export function bodies(sp, more = []) {
   const { W, HT, CX, FOOT } = sp, DEEP = .34, RAD = Math.PI / 180, SHIN = 3.4, THIGH = 3.3, UPPER = 3.1, FORE = 3.4;
   const lerp = (a, b, u) => a + (b - a) * u, mix = (a, b, u) => a.map((v, i) => lerp(v, b[i], u)), clamp = (v, a, b) => Math.min(b, Math.max(a, v));
   // Helmet from eight directions; the other three are mirrored.
@@ -321,6 +321,8 @@ export function bodies(sp) {
     wave(b, n) { b.z = 5.9; b.L[1] = -2.4; b.R[1] = 2.4; b.la = n ? [2.6, 3, -3.4] : [.8, -5.4, -2.2]; b.ra = n ? [2.8, -3, -3.6] : [.8, 5.4, -2.2]; },
   };
 
+  for (const add of more) add(POSE, { stride, foot, tuck, put, lerp, mix, clamp });
+
   // yaw: which way his body faces. eyes: which way he looks (his head follows as far as a neck goes).
   function raster(pose, n, yaw, eyes, o, m = {}) {
     const g = new Array(W * HT).fill(""), b = base(); POSE[pose](b, n, m, yaw);
@@ -349,7 +351,7 @@ export function bodies(sp) {
       parts.push({ y: (a[1] + end[1]) / 2, leg: 1, a, knee, end, toe: aim });
     }
     for (const [hd, s] of [[b.la, -1], [b.ra, 1]]) {
-      const a = joint(chest, s * 4, shA, -.6 - s * 3.6 * roll), q = turn(hd[0], hd[1], shA), out = turn(-1, s * .15, shA), [el, end] = bend(a, [a[0] + q[0], a[1] + q[1], a[2] + hd[2]], UPPER * (s > 0 ? b.far ?? 1 : 1), FORE * (s > 0 ? b.far ?? 1 : 1), hd[2] > 1.5 ? [...turn(-.5, s * .9, shA), -.1] : [out[0], out[1], -.3]);
+      const a = joint(chest, s * 4, shA, -.6 - s * 3.6 * roll), q = turn(hd[0], hd[1], shA), out = turn(-1, s * .15, shA), [el, end] = bend(a, [a[0] + q[0], a[1] + q[1], a[2] + hd[2]], UPPER * ((s > 0 ? b.far : b.farL) ?? 1), FORE * ((s > 0 ? b.far : b.farL) ?? 1), hd[2] > 1.5 ? [...turn(-.5, s * .9, shA), -.1] : [out[0], out[1], -.3]);
       parts.push({ y: (el[1] + end[1]) / 2, a, el, end, s, in: o.back && !flat && hd[0] > 1 && Math.cos(shA * RAD) > .45 && Math.abs(end[0] - chest[0]) < 2.8 });   // in: his hands are in front of him and we see his back
     }
     const [l, r, la, ra] = parts, mid = (hips[1] + chest[1]) / 2, face = Math.cos(shA * RAD), wide = Math.abs(face);
@@ -375,10 +377,10 @@ export function bodies(sp) {
         for (let t = -n; t <= n; t += .5) { const q = at([c[0] + w[0] * t, c[1] + w[1] * t, c[2]]); box(q[0] - .5, q[1] - 1, 1, 3, u < .2 ? "P" : "J"); if (t === -n && u >= .2) px(q[0] - .5, q[1] + 1, "j"); }
       }
     };
-    const under = flat && chest[1] > hips[1] + 4.6;   // facing away and bent over: his helmet is behind his back
+    const under = flat && !b.view && chest[1] > hips[1] + 4.6;   // facing away and bent over: his helmet is behind his back
     let hat = null;
     const head = () => {
-      let d = ((eyes - shA) % 360 + 540) % 360 - 180; d = clamp(d, -98, 98); const a = ((Math.round((shA + d) / 45) % 8) + 8) % 8, v = ["b", "bs", "s", "fs", "f", "fs", "s", "bs"][a], flip = a > 4, c = at(chest), f = turn(lerp(.2, 1.2, Math.min(1, Math.max(0, b.lean) / 30)), 0, yaw);
+      let d = ((eyes - shA) % 360 + 540) % 360 - 180; d = clamp(d, -98, 98); const a = ((Math.round((shA + d) / 45) % 8) + 8) % 8, v = b.view ?? ["b", "bs", "s", "fs", "f", "fs", "s", "bs"][a], flip = a > 4, c = at(chest), f = turn(lerp(.2, 1.2, Math.min(1, Math.max(0, b.lean) / 30)), 0, yaw);
       let x = c[0] + f[0] - 3.4, y = c[1] - 5 + (b.lean > 26 ? 1 : 0) + b.nod;
       if (flat) { const z = at(hips), dx = c[0] - z[0], dy = c[1] - z[1], l = Math.hypot(dx, dy) || 1; const far = under ? .4 : 3; x = c[0] + dx / l * far - 3.4; y = c[1] + dy / l * far - 3.6; }
       x = Math.round(x); y = Math.round(y); art(HEAD[v], x, y, flip); hat = [x, y, flip];
@@ -551,7 +553,7 @@ function __bdPlay(e, P, s, T, wall, pose, n, hold, ball, pre, over) {
     const x = T - (G.tA ?? T); if (x < .42) { p = "wrap"; f = x < .06 ? 0 : x < .16 ? 1 : x < .28 ? 2 : 3; face = s.hitA ??= __bdNear(q, e.p) > .2 ? toQb : 180; if (f > 2) face = __bdLie(s, face); } else lying(s.hitA ?? 180);
     quick = 900;
   } else if (pose === "fall" && P.ru?.slide && P.ru.who === e) {
-    s.fallW ??= T - P.ru.done.t > 1.5 ? wall - 9 : wall; p = "feetfirst"; f = Math.min(3, Math.floor((wall - s.fallW) / .11)); const a = __bdLie(s, s.yaw ?? go); face = Math.sign(a) * Math.max(60, Math.abs(a)); quick = 500;   // turned a little, so you see his legs
+    s.fallW ??= T - P.ru.done.t > 1.5 ? wall - 9 : wall; p = "feetfirst"; f = Math.min(3, Math.floor((wall - s.fallW) / .11)); const a = __bdLie(s, s.yaw ?? go); face = (Math.sign(a) || 1) * Math.max(75, Math.abs(a)); quick = 500;   // turned a little, so you see his legs
   } else if (pose === "fall") {
     const sack = qb, start = sack ? G.tA ?? T : G.car?.run?.t1 ?? T; if (s.fallW == null) { s.fallW = T - start > 1.5 ? wall - 9 : wall; const [who, d] = __bdFoe(e, P); s.fallB = who && d < 2.5 && Math.abs(__bdDiff(at(who.p), s.yaw ?? go)) < 60 && (sack || s.v < 3) ? 1 : 0; }
     const x = wall - s.fallW;
@@ -651,9 +653,13 @@ function __bdPlay(e, P, s, T, wall, pose, n, hold, ball, pre, over) {
   else if (over && s.rest && s.v < 1.2) { s.bm = "still"; idle(); }
   else move();
 
+  // Moves with the ball and what they do to the other man (carry.mjs).
+  const ca = typeof __caLook === "function" && !pre ? __caLook(e, P, s, T, wall, go, step, at, __bdLie, ball) : null, seen = ca?.eyes ?? null;
+  if (ca) { ({ p, f, m, face, quick } = ca); quick ??= 900; if (ca.exact) { exact = 1; s.yaw = s.eyes = face; } }
+
   s.jp = pose;
   // Back on his feet after being on the ground: hands, a knee, up.
-  if (["down", "dive", "lay", "crumple", "feetfirst"].includes(p) || p === "wrap" && f > 2) { s.downW = wall; if (p !== "crumple" && p !== "wrap") s.low = 1; }
+  if (["down", "dive", "lay", "crumple", "feetfirst", "plunge", "floor", "shoved", "grasp"].includes(p) || p === "wrap" && f > 2) { s.downW = wall; if (!["crumple", "wrap", "floor", "shoved", "grasp"].includes(p)) s.low = 1; }
   else if (s.downW != null && p !== "rise") { const x = wall - s.downW; if (s.low && x < .9 && s.v < 2.2) { p = "rise"; f = Math.min(3, Math.floor(x / .225)); m = ball ? { carry: s.car?.side || 1 } : {}; face = s.yaw; } else { s.downW = s.lie = null; s.low = s.over = 0; } }
   // The ball goes into the arm nearest the sideline: both hands first, eyes on it, then tucked.
   if (ball && !qb) {
@@ -661,8 +667,8 @@ function __bdPlay(e, P, s, T, wall, pose, n, hold, ball, pre, over) {
     if (!c.side) c.side = (e.p[0] > 26.65 ? 1 : -1) * (Math.abs(__bdDiff(go, 0)) > 90 ? -1 : 1);
     if (["run", "stand", "brake", "cut", "shuffle"].includes(p) && !m.reach) {
       if (T - c.t < .26 && p === "run" && side == null) { m.tuck = T - c.t < .1 ? 1 : 2; delete m.tw; }
+      else if (delete m.tw, m.carry = c.side, p === "run" && typeof __caRun === "function" && __caRun(e, P, T, m)) c.side = m.carry ?? c.side;   // carry.mjs decides about his arms
       else {
-        m.carry = c.side; delete m.tw;
         const [who, d] = __bdFoe(e, P, (o) => Math.abs(__bdDiff(at(o.p), go + -c.side * 50)) < 55); if (who && d < 1.8 && p === "run") s.stiff = wall; if (p === "run" && wall - (s.stiff ?? -9) < .25) m.stiff = 1;
       }
     } else if (p === "pedal") { p = "run"; m = { k: .33, carry: c.side }; face = go; }
@@ -676,7 +682,7 @@ function __bdPlay(e, P, s, T, wall, pose, n, hold, ball, pre, over) {
   if (face == null) face = s.yaw ?? (def ? 180 : 0);
   const fresh = s.yaw == null || pre && s.v < .3 || dt === 0 && s.bph !== G.phase || s.bph !== G.phase && G.phase === "replay"; s.bph = G.phase;
   if (fresh) s.yaw = face; else { const d = __bdDiff(face, s.yaw), st = quick * dt; s.yaw += Math.abs(d) <= st ? d : Math.sign(d) * st; }
-  const to = m.sell ? s.yaw : look && !["down", "wave", "rise"].includes(p) ? at(look) : p === "throw" || p === "move" || p === "set" || p === "drop" || p === "slide" ? face : s.yaw;
+  const to = seen != null ? seen : m.sell ? s.yaw : look && !["down", "wave", "rise"].includes(p) ? at(look) : p === "throw" || p === "move" || p === "set" || p === "drop" || p === "slide" ? face : s.yaw;
   if (fresh || s.eyes == null) s.eyes = to; else { const d = __bdDiff(to, s.eyes), st = 700 * dt; s.eyes += Math.abs(d) <= st ? d : Math.sign(d) * st; }   // the head gets there before the body
   // Drawn in steps, and a step is only taken once he is clearly past it.
   const off = s.yq == null ? 0 : __bdDiff(s.yaw, s.yq);
