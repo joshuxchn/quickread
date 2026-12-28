@@ -4,6 +4,7 @@ Player vs Computer only. The code is `stars.mjs`. The picks, the card and the fi
 
 - Each team has two stars: one on offense, one on defense. You pick yours on the start screen. The computer's two are drawn again for every game and shown there too.
 - "No stars" means neither team has any. A game saved before there were stars goes on without them.
+- Mike Macdonald: when you have the ball all eleven on his defense are stars, see below. On his own drives he has one star on offense like everybody else.
 - All names are made up. The first name in each list is yours, the computer uses the other two.
 
 ## Numbers
@@ -26,6 +27,19 @@ The best read, the trap, the odds and the marks are worked out with the stars in
 - Runs use the star who has the ball: a star back, a star receiver on a jet sweep or end around, a star quarterback on a draw, a sneak or a scramble. He is faster and harder to bring down, and the yards go on his line. A deep threat gets those sweeps a bit more often.
 - Star defenders get off run blocks sooner, tackle better, swat more when they dive, and are faster with a pick in their hands.
 - Play fakes: linebackers bite a bit more on a star back, and a star linebacker bites less (PLAYS.md).
+
+## All eleven (Mike Macdonald)
+
+`all` in the table at the top of `stars.mjs`.
+
+- The star on the card leads them. The rules above (who follows, who doubles, who leans, the name tag) stay his or the scheme's. The others only play their own job better.
+- A man's numbers come from his job on this snap (`__asJob`): corner, nickel or extra back, safety, linebacker, edge rusher, inside lineman. So a man who comes on for somebody else is a star too. Each is up to two points above or below that row.
+- Names are drawn once a game (`v.stars.all`) and stay with the spot. When the leader lines up in another man's spot, they trade.
+- `share` is how much of a lone star's edge each of them gets, `lead` the same for the leader. Eleven at full strength would be hopeless. These two and `open` and `rush` are the numbers to change if the level is too hard or too easy.
+- Every man who rushes takes a little time away from the passer, so a blitz takes more.
+- The odds after a play have their own row, `macAll` in `grades.mjs`.
+- All of them wear the gold star. Only the leader has a name tag. The words after a play name the man who made it.
+- "No stars" takes them off this level too.
 
 ## Where he lines up
 

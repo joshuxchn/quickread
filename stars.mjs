@@ -19,6 +19,15 @@ export const stars = {
     rusher: { n: "Pass rusher", full: "pass rusher", w: "Gets to the passer sooner.", names: ["Stormont", "Brandle", "Krell"], speed: 90, hands: 70, skill: 60, power: 97 },
     lb: { n: "Linebacker", full: "linebacker", w: "Tackles, and covers the middle.", names: ["Garrick", "Hollern", "Thornby"], speed: 93, hands: 78, skill: 90, power: 95 },
   },
+  // Mike Macdonald's defense when you have the ball: every man is a star at his own job. The one shown on the card (def) leads them.
+  all: {
+    level: "mac",
+    more: { nickel: { n: "Nickel back", full: "nickel", speed: 94, hands: 86, skill: 94, power: 82 }, inside: { n: "Inside lineman", full: "inside lineman", speed: 86, hands: 70, skill: 60, power: 98 } },
+    share: { corner: .34, nickel: .34, safety: .34, lb: .34, rusher: .36, inside: .36 }, lead: .65,   // eleven of them together: each gets this much of what a lone star would, the leader more
+    names: { back: ["Averley", "Brockhurst", "Caddick", "Dellaway", "Eastham", "Fallowby"], safety: ["Gadsby", "Harcastle", "Inchley", "Jarrold"], lb: ["Kettleby", "Lindrick", "Marrick", "Netherby"], edge: ["Ormsby", "Pickerill", "Quenby", "Ravensby"], inside: ["Stainmore", "Tunstead", "Ulverby", "Vexford"] },
+    open: { man: .05, zone: .03, deep: .02 },    // how much less open everybody is
+    rush: { clock: .23, beat: .55, most: .35, sooner: .28 },   // for every point of power of the men who rush: seconds less for you, and how often one of them gets there even sooner
+  },
   spots: {   // how much each route suits him, to decide where he lines up
     deep: { go: 1, post: 1, corner: .9, seam: .95, sluggo: 1, outup: 1, wheel: .8, fade: .9, deepover: .9, sail: .6, xcross: .5, dig: .45, comeback: .4 },
     hands: { dig: 1, curl: .95, xcross: 1, out: .9, comeback: .9, slant: .85, stick: .8, sail: .8, shallow: .7, hitch: .7, deepover: .7, corner: .6, post: .5, seam: .4 },
@@ -68,7 +77,7 @@ export function addStars(js) {
   put("man coverage, after a move", "lag = __mg2.follow(r, t, P), u", "lag = __wrGap(e, r, t, __mg2.follow(r, t, P)), u");
   put("man coverage", "to = [lag[0] + (r.p[0] - lag[0]) * u, lag[1] + (r.p[1] - lag[1]) * u], was = e.mt", "to = __stClose(e, r, [lag[0] + (r.p[0] - lag[0]) * u, lag[1] + (r.p[1] - lag[1]) * u]), was = e.mt");
   put("second man", "if(__mvLive(e,t,n))", "if(__wrDef(e,t,n)||__stDouble(e,t,n)||__mvLive(e,t,n))");
-  put("man coverage speed", "/ c.pull, c.top, c.a);", "/ c.pull, c.top * __stTop(e), c.a * (e.star === \"corner\" ? 1.25 : 1));");
+  put("man coverage speed", "/ c.pull, c.top, c.a);", "/ c.pull, c.top * __stTop(e), c.a * __stTurn(e));");
   put("on the back", "/ .35, 7.8, __mv.def.a", "/ .35, 7.8 * __stTop(e), __mv.def.a");
   put("reaction", "return { d, lab, mine, wait,", "return { d, lab, mine, wait: wait * __stQuick(d) * (d === P.two && P.rec[P.st.id] === goal.o ? .45 : 1),");
   put("defender's speed", "top = c.top[k.lab] * __pbSlow(P, k.d), a = c.a[k.lab]", "top = c.top[k.lab] * __pbSlow(P, k.d) * __stTop(k.d), a = c.a[k.lab]");
@@ -99,10 +108,12 @@ export function addStars(js) {
   put("designed wind-up", "if(w<.02)return;\n  r.hw=w;", "w*=__stArm(sn);if(w<.02)return;\n  r.hw=w;");
   edit("drag wind-up", `const set = (Math\\.max\\(\\.3, run < \\.3[^\\n]*\\));`, (m) => `const set = G.t + (${m[1]} - G.t) * __stArm(P.sn);`);
   put("drag aim", "// Close to the sideline, a receiver can still keep his feet in.", "__stAim(P, to, T, wild);\n  // Close to the sideline, a receiver can still keep his feet in.");
-  put("chasing him", "Math.max(0, late) * __pk.mad); }", "Math.max(0, late) * __pk.mad) + (d.star === \"rusher\" ? .8 : 0); }");
+  put("chasing him", "Math.max(0, late) * __pk.mad); }", "Math.max(0, late) * __pk.mad) + __stAfter(d); }");
+  put("who gets free", "r.star === \"rusher\" ? luck(5 + i) * (P.beat ? 0 : .5) : luck(5 + i), r]", "r.sk ? luck(5 + i) * __stPush(r) : r.star === \"rusher\" ? luck(5 + i) * (P.beat ? 0 : .5) : luck(5 + i), r]");
   put("scramble drill", "const deep = g[1] > 40;", "const deep = g[1] > 40, run = c.run * __stFast(r);");
   put("scramble drill speed", ": c.run, w = l > .1 ? [x / l * Math.min(pace, c.run), y / l * Math.min(pace, c.run)]", ": run, w = l > .1 ? [x / l * Math.min(pace, run), y / l * Math.min(pace, run)]");
   // ---- words
+  edit("who broke it up", `(__dvSay\\((${N}),)(${N}\\(${N}\\[\\2\\.pm\\.lab\\]\\?\\?"defender"\\))\\)`, (m) => `${m[1]}__stBy(${m[2]}.pm)||${m[3]})`);
   put("motion words", "function __moName(P, id) { const l = P.lab?.[id];", "function __moName(P, id) { const l = (P.lab0 ?? P.lab)?.[id];");
   put("coach", `coach = coach.filter(Boolean).join(" ");`, `coach = [coach[0], __wrNote(P, t, done), ...coach.slice(1), __stNote(P, t, done)].filter(Boolean).join(" ");`);
 
@@ -113,10 +124,10 @@ export function addStars(js) {
 
 /* eslint-disable */
 function helpers() {
-function __stOf(k) { return k ? __stT.off[k] ?? __stT.def[k] : null; }
+function __stOf(k) { return k ? __stT.off[k] ?? __stT.def[k] ?? __stT.all.more[k] : null; }
 function __stLuck(sn, n) { return Math.abs(Math.sin((sn.seed || 1) * 3.917 + n * 57.31) * 43758.5453) % 1; }
 // How far a number is above an ordinary player's, in points out of 100.
-function __stUp(e, what) { const s = e?.star && __stT.off[e.star] || __stT.def[e?.star]; return s?.[what] ? (s[what] - __stT.base[what]) / 100 : 0; }
+function __stUp(e, what) { const s = e?.nums ?? (e?.star && __stT.off[e.star] || __stT.def[e?.star]); const u = s?.[what] ? (s[what] - __stT.base[what]) / 100 : 0; return e?.sk != null ? Math.max(0, u) * e.sk : u; }
 
 // ---- who they are
 // The computer's two, drawn anew for every game. Yours keep their names.
@@ -131,7 +142,37 @@ function __stSnap(v, sn, routes) {
   let id = o.k === "te" ? "Y" : o.k === "rb" ? "R" : null, best = -1;
   if (fit) ["X", "H", "Y", "Z"].forEach((k, i) => { if (k === "Y" || k === "H" && (sn.fm === "heavy" || sn.two)) return; const s = (fit[routes[i]] ?? .2) + .25 * __stLuck(sn, i + 1); if (s > best) { best = s; id = k; } });
   const last = (v.poss === "you" ? v.hist : []).slice(-6), often = last.length ? last.filter((x) => x.st).length / Math.max(4, last.length) : 0;
-  return { o, d, id, trav: __stLuck(sn, 6) < (__stT.follow[lv] ?? .6) ? 1 : 0, dbl: o.k !== "qb" && __stLuck(sn, 7) < (__stT.double[lv] ?? .2) + __stT.doubleMore * Math.max(0, often - .25) ? 1 : 0 };
+  const all = v.poss === "you" && v.level === __stT.all.level ? (v.stars.all ??= 1 + Math.floor(Math.random() * 1e6)) : 0;   // which names they have, for the whole game
+  return { o, d, ...(all ? { all } : {}), id, trav: __stLuck(sn, 6) < (__stT.follow[lv] ?? .6) ? 1 : 0, dbl: o.k !== "qb" && __stLuck(sn, 7) < (__stT.double[lv] ?? .2) + __stT.doubleMore * Math.max(0, often - .25) ? 1 : 0 };
+}
+// ---- all eleven (Mike Macdonald). His job on this snap decides his numbers, so a man who came on for somebody else has them too.
+function __asJob(P, d) {
+  if (d.lab !== "DL") return d.lab === "LB" ? "lb" : /^C[LR]$/.test(d.id) ? "corner" : /^[FS]S$/.test(d.id) ? "safety" : "nickel";
+  const x = (e) => e.pre[0] - 26.65, s = Math.sign(x(d)); return Math.abs(x(d)) > 2.6 && !P.defs.some((e) => e !== d && e.lab === "DL" && x(e) * s > Math.abs(x(d))) ? "rusher" : "inside";
+}
+function __asHash(s) { let n = 7; for (const c of s) n = (n * 31 + c.charCodeAt(0)) % 99991; return n; }
+function __asAll(P, seed) {
+  const T = __stT.all, spot = { CL: ["back", 0], CR: ["back", 1], NB: ["back", 2], FS: ["safety", 0], SS: ["safety", 1], M: ["lb", 0], W: ["lb", 1], D0: ["edge", 0], D3: ["edge", 1], D1: ["inside", 0], D2: ["inside", 1] }, count = {}, lists = {};
+  const mix = (g) => lists[g] ??= [...T.names[g]].map((n) => [__asHash(n + seed), n]).sort((a, b) => a[0] - b[0]).map((x) => x[1]);
+  const at = (d) => { if (spot[d.id]) return spot[d.id]; const g = { DL: "inside", LB: "lb" }[d.lab] ?? "back", n = count[g] ??= g === "back" ? 3 : 2; count[g]++; return [g, n]; };
+  // The leader has a place of his own. When he lines up in somebody else's, they trade.
+  const L = P.std, [lg, li] = L ? at(L) : [], home = { corner: 1, rusher: L?.id === "D3" ? 1 : 0 }[P.st.d.k] ?? 0; for (const g in count) delete count[g];
+  for (const d of P.defs) {
+    const k = __asJob(P, d), [g, i] = at(d); if (d === L) { d.sk = T.lead; continue; }
+    const l = mix(g); d.star = k; d.sk = T.share[k]; d.who = l[(g === lg && i === home ? li : i) % l.length];
+    // Everybody a little different: up to two points either way.
+    const n = __asHash(d.who); d.nums = Object.fromEntries(["speed", "hands", "skill", "power"].map((q, j) => [q, Math.min(99, __stOf(k)[q] + Math.floor(n / 5 ** j) % 5 - 2)]));
+  }
+}
+// Part of something a lone star has in full.
+function __asPart(d, full, none = 1) { return none + (full - none) * (d.sk ?? 1); }
+// His name, for the words after a play. Only when all of them are stars.
+function __stBy(d) { return d?.sk ? d.who : ""; }
+function __stMade(P, e) {
+  if (!P.st?.all) return "";
+  if (e.kind === "sack") { const near = (x) => Math.hypot(x.p[0] - P.qb.p[0], x.p[1] - P.qb.p[1]), d = P.defs.find((x) => x.pl) ?? P.defs.filter((x) => x.role.r).sort((a, b) => near(a) - near(b))[0]; return d?.who ? ` ${d.who} got the sack.` : ""; }
+  if (e.kind === "int" && e.pm?.who) return ` ${e.pm.who} picked it off.`;
+  return e.kind === "pbu" && e.pm?.who ? ` ${e.pm.who} broke it up.` : e.run && e.yds <= 2 && !e.td && e.tk?.who ? ` ${e.tk.who} made the tackle.` : "";
 }
 // What the defense likes to play against him. It goes into the odds you are shown, too.
 function __stCalls(pr, st) {
@@ -155,9 +196,11 @@ function __stOpen(sn, r, call) {
   const s = sn.st; if (!s || r.blk || call.hot === r.id) return;
   const out = { X: "CL", Z: "CR", H: "NB" }[r.id], long = r.depth >= 14, late = r.a <= .25; let a = r.a;
   if (r.star && !late) a += long ? .9 * __stUp(r, "speed") + .3 * __stUp(r, "skill") : .25 * __stUp(r, "speed") + .8 * __stUp(r, "skill");
-  if (r.cb && !call.rush.includes(out)) a -= .16 * (__stIsMan(sn) ? __stT.man : __stT.zone);
-  if (s.d?.k === "safety" && long && sn.cov !== "c0") { a -= .06; r.hawk = 1; }
-  if (s.d?.k === "lb" && !long && /^(SLANT|CROSS|DIG|HITCH)$/.test(r.key) && /^[HY]$/.test(r.id)) a -= .14;
+  const all = s.all ? __stT.all : null; if (all) a -= (__stIsMan(sn) ? all.open.man : all.open.zone) + (long && sn.cov !== "c0" ? all.open.deep : 0);
+  if (r.cb && !call.rush.includes(out)) a -= .16 * (__stIsMan(sn) ? __stT.man : __stT.zone) * (all ? all.lead - all.share.corner : 1);
+  if (all) r.hawk = 1;
+  else if (s.d?.k === "safety" && long && sn.cov !== "c0") { a -= .06; r.hawk = 1; }
+  if (!all && s.d?.k === "lb" && !long && /^(SLANT|CROSS|DIG|HITCH)$/.test(r.key) && /^[HY]$/.test(r.id)) a -= .14;
   r.dbl = 0; if (s.dbl && sn.cov !== "c0") { if (r.star) { r.dbl = 1; a = Math.min(a, .3); } else if (!late) a += .05; }
   r.a = Math.max(.05, Math.min(1, a));
 }
@@ -185,6 +228,7 @@ function __stDone0(P) {
   if (me) me.star = s.o.k; if (s.o.k === "rb") P.rb.star = "rb"; if (s.o.k === "qb") P.qb.star = "qb";
   const k = s.d.k, id = k === "corner" ? { X: "CL", Z: "CR", H: "NB" }[__stCorner(P.sn)] : k === "safety" ? (rush("FS") ? "SS" : "FS") : k === "lb" ? (rush("M") && !rush("W") ? "W" : "M") : ((__stLuck(P.sn, 9) < .5) === rush("D0") || !rush("D3") ? "D0" : "D3");
   const d = P.std = by(id); if (d) { d.star = k; d.who = s.d.n; }
+  if (s.all) __asAll(P, s.all);
   // The second man: whoever plays an area near his route leaves it for him. Before the snap he already leans that way.
   if (me?.dbl && !me.blk) {
     const at = $route(me, me.o + .15), list = P.defs.filter((x) => x.role.z && !x.role.r && x.lurk == null).map((x) => [x, Math.hypot(x.role.z[0] - at[0], x.role.z[1] - at[1]) + (x.close == null || P.recs[x.close] === me ? 0 : 3)]).sort((a, b) => a[1] - b[1]).map((x) => x[0]), h = list[0];
@@ -192,7 +236,8 @@ function __stDone0(P) {
     else me.dbl = 0;
   }
   // The rush gets home sooner. Seven blockers can handle him.
-  if (k === "rusher" && P.prot !== "max") { P.beat = __stLuck(P.sn, 10) < .4 ? 1 : 0; P.clockT = Math.max(1.7, P.clockT - (P.beat ? .5 : .15)); }
+  if (s.all) { if (P.prot !== "max") { const c = __stT.all.rush, u = P.defs.reduce((a, x) => a + (x.role.r ? Math.max(0, __stUp(x, "power")) : 0), 0); P.beat = __stLuck(P.sn, 10) < Math.min(c.most, c.beat * u) ? 1 : 0; P.clockT = Math.max(1.7, P.clockT - Math.min(.2, c.clock * u) - (P.beat ? c.sooner : 0)); } }   // every man who rushes adds his part
+  else if (k === "rusher" && P.prot !== "max") { P.beat = __stLuck(P.sn, 10) < .4 ? 1 : 0; P.clockT = Math.max(1.7, P.clockT - (P.beat ? .5 : .15)); }
   if (s.o.k === "qb") P.clockT += .15;
   return P;
 }
@@ -200,10 +245,14 @@ function __stDone0(P) {
 // ---- how they play
 function __stFast(o) { return o.star ? 1 + .55 * __stUp(o, "speed") : 1; }
 function __stRec(o, r) { return o.star ? { ...r, top: r.top * __stFast(o), a: r.a * (1 + .8 * Math.max(0, __stUp(o, "skill"))) } : r; }
-function __stTop(d) { return d.star ? 1 + ({ rusher: .8, lb: 1 }[d.star] ?? .5) * __stUp(d, "speed") : 1; }
-function __stQuick(d) { return d.star ? { corner: .7, safety: .65, lb: .5 }[d.star] ?? 1 : 1; }
-function __stEyes(e) { return e.star === "safety" ? 1.3 : 1; }
-function __stClose(e, r, to) { return e.star === "corner" ? [r.p[0] + (to[0] - r.p[0]) * .75, r.p[1] + (to[1] - r.p[1]) * .75] : to; }
+function __stTop(d) { return d.star ? 1 + ({ rusher: .8, inside: .8, lb: 1 }[d.star] ?? .5) * __stUp(d, "speed") : 1; }
+function __stQuick(d) { return d.star ? __asPart(d, { corner: .7, nickel: .7, safety: .65, lb: .5 }[d.star] ?? 1) : 1; }
+function __stTurn(d) { return d.star === "corner" || d.star === "nickel" ? __asPart(d, 1.25) : 1; }
+function __stAfter(d) { return d.star === "rusher" ? .8 * (d.sk ?? 1) : d.star === "inside" ? .6 * d.sk : 0; }
+// All stars up front: the better one gets free first, and the next one is not far behind.
+function __stPush(d) { return 1 - (d.star === "rusher" ? 2 : 1.7) * Math.max(0, __stUp(d, "power")); }
+function __stEyes(e) { return e.star === "safety" ? __asPart(e, 1.3) : 1; }
+function __stClose(e, r, to) { if (e.star !== "corner" && !e.sk) return to; const k = __asPart(e, e.star === "corner" || e.star === "nickel" ? .75 : .85); return [r.p[0] + (to[0] - r.p[0]) * k, r.p[1] + (to[1] - r.p[1]) * k]; }
 function __stBall(o) { return o.star ? .7 * __stUp(o, "hands") + .6 * __stUp(o, "power") : 0; }
 function __stReach(o) { return o.star && !o.dbl ? Math.max(0, .9 * __stUp(o, "hands")) : 0; }
 // Above 0: he takes that much of the defender's part away in a contested catch.
@@ -302,6 +351,6 @@ function __stBadges(list, high) {
 function __stFeet() { const P = __stShow(); if (P) P.stOn = P.stTags = null;
 }
 function __stHelp(J) {
-  return J.jsxs("details", { className: "fold", children: [J.jsx("summary", { children: "Stars" }), J.jsx("p", { children: "In Player vs Computer each team has two star players, one on offense and one on defense. You pick yours. The computer gets two new ones every game. A small gold star marks them." }), J.jsx("p", { children: "They are faster, stronger or surer than the rest. The defense knows it: it can put its best corner or a second man on your star. When it does, somebody else has more room." })] }, "stars");
+  return J.jsxs("details", { className: "fold", children: [J.jsx("summary", { children: "Stars" }), J.jsx("p", { children: "In Player vs Computer each team has two star players, one on offense and one on defense. You pick yours. The computer gets two new ones every game. A small gold star marks them. Against Mike Macdonald all eleven on his defense are stars." }), J.jsx("p", { children: "They are faster, stronger or surer than the rest. The defense knows it: it can put its best corner or a second man on your star. When it does, somebody else has more room." })] }, "stars");
 }
 }

@@ -256,7 +256,7 @@ export function versus(G) {
       const sn = best.sn ?? best.any;
       if (sn.dc) { v.calls.push(sn.dc); if (v.calls.length > 8) v.calls.shift(); }
       v.quality = best.q; show(sn, "you");
-      if (v.stars && !v.told) { v.told = 1; const s = v.stars.cpu.d; h.chip = `Watch their ${{ corner: "corner", safety: "safety", rusher: "pass rusher", lb: "linebacker" }[s.k]}, ${s.n}`; }
+      if (v.stars && !v.told) { v.told = 1; const s = v.stars.cpu.d; h.chip = v.level === __stT.all.level ? `Eleven stars, led by ${s.n}` : `Watch their ${{ corner: "corner", safety: "safety", rusher: "pass rusher", lb: "linebacker" }[s.k]}, ${s.n}`; }
       mark(); save();
       return;
     }
@@ -373,7 +373,7 @@ export function versus(G) {
     if (p === "you" && typeof __grTrue === "function") __grTrue(P, v.level);
     v.drv.n++; v.drv.y += yds;
     const name = `${P.con.n} against ${P.pk.name || coverName(P)}`;
-    v.lastPlay = e.run ? `${p === "you" ? "You" : "They"} ran ${e.scr ? "with the quarterback" : (e.play ?? "it")} against ${P.pk.name || coverName(P)}.` : `${p === "you" ? "You ran" : "They ran"} ${name}.${__blLine(P, e, p === "you")}`;
+    v.lastPlay = e.run ? `${p === "you" ? "You" : "They"} ran ${e.scr ? "with the quarterback" : (e.play ?? "it")} against ${P.pk.name || coverName(P)}.` : `${p === "you" ? "You ran" : "They ran"} ${name}.${__blLine(P, e, p === "you")}`; if (v.stars && hasStars()) v.lastPlay += __stMade(P, e);
     let used = 6, over = false; v.msg = "";
     const hurry = (v.q === 2 || v.q === 4) && v.clk <= 120, sent = `${v.drv.n} play${v.drv.n === 1 ? "" : "s"}, ${v.drv.y} yards`;
     if (e.td || (!sack && !inc && e.kind !== "int" && yds >= d.g)) { score(p, 7, `Touchdown, ${sent}`); turnover(70, p === "you" ? "Touchdown!" : "Touchdown, computer."); over = true; }
@@ -502,7 +502,7 @@ export function versus(G) {
     return J.jsxs(J.Fragment, { children: [
       seg(J, "Stars", [[1, "On"], [0, "No stars"]], x.on ? 1 : 0, (k) => { set.star = { ...set.star, on: k }; }),
       !!x.on && row("Your star on offense", "o", t.off), !!x.on && row("Your star on defense", "d", t.def),
-      !!x.on && J.jsx("div", { className: "vs-line", children: `They have ${set.them.o.n}, ${__stWhat(set.them.o)}, and ${set.them.d.n}, ${__stWhat(set.them.d)}.` }),
+      !!x.on && J.jsx("div", { className: "vs-line", children: set.level === __stT.all.level ? `They have ${set.them.o.n}, ${__stWhat(set.them.o)}. All eleven on defense are stars, led by ${set.them.d.n}, ${__stWhat(set.them.d)}.` : `They have ${set.them.o.n}, ${__stWhat(set.them.o)}, and ${set.them.d.n}, ${__stWhat(set.them.d)}.` }),
     ] }, "stars");
   }
   function card(J) {
@@ -511,7 +511,7 @@ export function versus(G) {
       J.jsxs("div", { className: "vs-top", children: [J.jsx("h3", { children: "Player vs Computer" }), wxButton(J)] }),
       J.jsx("p", { children: "A full game. You throw against the computer’s defense, then call the defense when it has the ball. Offense only plays the computer’s drives out for you." }),
       seg(J, "Defense", Object.entries(levels).map(([k, l]) => [k, l.n]), set.level, (k) => (set.level = k)),
-      J.jsx("p", { className: "vs-note", children: levels[set.level].t }),
+      hasStars() && set.level === __stT.all.level ? J.jsx("div", { className: "vs-line", children: set.star.on ? "His defense, and every man on it is a star." : "His defense, but without its stars." }) : J.jsx("p", { className: "vs-note", children: levels[set.level].t }),
       seg(J, "You play", [[true, "Offense and defense"], [false, "Offense only"]], set.def, (k) => (set.def = k)),
       seg(J, "Length", [[120, "Short"], [240, "Normal"]], set.len, (k) => (set.len = k)),
       starPick(J),

@@ -9,6 +9,7 @@ export const odds = {
     pro: { deep: [.33, .67, .32], cross: [.74, .74, .74], stop: [.47, .76, .36], short: [.74, .8, .62] },
     allpro: { deep: [.26, .54, .2], cross: [.6, .6, .6], stop: [.4, .74, .25], short: [.7, .74, .5] },
     mac: { deep: [.25, .55, .12], cross: [.63, .63, .47], stop: [.35, .68, .2], short: [.65, .67, .45] },
+    macAll: { deep: [.18, .52, .12], cross: [.48, .63, .42], stop: [.34, .67, .2], short: [.63, .66, .45] },   // all eleven of his men are stars
   },
   pick: { deep: [.42, .8], cross: [.15, .15], stop: [.42, .85], short: [.15, .4] },      // share of the site's number: anybody, the trap
   first: { deep: 0, cross: .05, stop: .7, short: .87 },                                  // caught but short of the first down, share of the site's number
@@ -64,7 +65,7 @@ function __grCap(s) { return s ? s[0].toUpperCase() + s.slice(1) : s; }
 
 // The odds on the card, after a play in Player vs Computer (see `odds` at the top). A man who was not the read is never shown with a better chance of the first down than the read.
 function __grTrue(P, level) {
-  const T = __grOdds.cat[level]; if (!T || !P?.recs || P.odds2) return; P.odds2 = 1;
+  const T = __grOdds.cat[P?.st?.all ? "macAll" : level]; if (!T || !P?.recs || P.odds2) return; P.odds2 = 1;
   for (const r of P.recs) {
     if (r.blk || !(r.cat > 0)) continue;
     const k = r.depth >= 17 ? "deep" : /^(curl|hitch|comeback|hook|stick|snagsit|sit|teback)$/.test(r.route) ? "stop" : r.depth >= 9 ? "cross" : "short", c = T[k], trap = r.g === "T" && !r.free ? 1 : 0, u = Math.min(1, Math.max(0, (r.cat - .13) / .76)), o = __grOdds;
