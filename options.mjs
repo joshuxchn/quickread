@@ -196,7 +196,7 @@ function __scoList(sn, G) {
   __scoMemo.set(sn, out); return out;
 }
 if (typeof document !== "undefined" && document.head) {
-  const css = document.createElement("style"); css.textContent = "#root .ctrl .sc-keep{display:block;margin:4px auto 0;min-width:150px;min-height:46px;touch-action:none}@media (max-height:480px){#root .ctrl .sc-keep{min-height:38px;padding-top:4px;padding-bottom:4px}}"; document.head.append(css);
+  const css = document.createElement("style"); css.textContent = "#root .ctrl .sc-keep{display:block;margin:4px auto 0;min-width:150px;min-height:46px;touch-action:none}@media (max-height:480px){#root .ctrl .sc-keep{min-height:34px;height:34px;margin-top:0;padding-top:2px;padding-bottom:2px}}"; document.head.append(css);
   window.addEventListener("keydown", (e) => { if (e.repeat || e.metaKey || e.ctrlKey || e.altKey || e.key.toLowerCase() !== "e" || e.target?.closest?.("input,textarea,select") || document.querySelector("[role=dialog],.modal")) return; if (__scoAsk()) { e.preventDefault(); e.stopImmediatePropagation(); } }, true);
 }
 }
