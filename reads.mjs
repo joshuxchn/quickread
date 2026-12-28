@@ -95,7 +95,9 @@ function __rrFly(far, bul) {   // the pull that goes this far
 // Where he will be when the ball gets there: [spot, the pull, how far off]
 function __rrLead(at, q, t, bul) {
   let f = __rrFly(15, bul), s = at(t + f.f); for (let i = 0; i < 6; i++) { f = __rrFly(Math.hypot(s[0] - q[0], s[1] - q[1]), bul); s = at(t + f.f); }
-  return [s, f, Math.abs(Math.hypot(s[0] - q[0], s[1] - q[1]) - f.far)];
+  const gap = (g, p) => Math.abs(Math.hypot(p[0] - q[0], p[1] - q[1]) - g.far); let off = gap(f, s);
+  if (off > .5) for (let far = 3; far <= 62; far++) { const g = __rrFly(far, bul), p = at(t + g.f), e = gap(g, p); if (e < off) { off = e; f = g; s = p; } }   // he is turning: every distance is tried
+  return [s, f, off];
 }
 function __rrAim(P, dir, fly, bul) {   // the finger where it has to be for this throw
   const q = P.qb.p, o = $proj(q[0], q[1], 0), i = $proj(q[0] + .01, q[1], 0), j = $proj(q[0], q[1] + .01, 0), x = (i[0] - o[0]) * dir[0] + (j[0] - o[0]) * dir[1], y = (i[1] - o[1]) * dir[0] + (j[1] - o[1]) * dir[1], l = Math.hypot(x, y) || 1;
