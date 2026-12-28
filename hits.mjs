@@ -4,13 +4,13 @@
 // Drawing only. What happens is decided elsewhere (runs.mjs, movement.mjs, pocket.mjs); this looks at who brought him down, from where and how fast, and picks the pictures.
 // All of it runs on the game clock, so a replay shows the same. After the whistle the wall clock takes over, and the next snap cuts it off at any time.
 export const hits = {
-  hit: { speed: 5.6, gain: .7 },              // a big hit: how fast the tackler is, and the most yards the runner still falls forward
+  hit: { speed: 5.2, gain: .7, odds: .75 },              // a big hit: how fast the tackler is, and the most yards the runner still falls forward
   ankle: 5.2,                                 // slower than this nobody is tripped up by the ankles
   join: 2.7,                                  // a second man this close joins in (yards)
-  pancake: .16, room: 1.9,                    // how often a run block ends with the defender on his back, and the seconds of block that takes
-  finish: .24,                                // the same for blocks still going when the runner is down
+  pancake: .2, finish: .2, each: .5, room: 1.9,   // share of runs where a blocker may put his man on his back (never more than one): in the middle of it, or as the runner goes down. Then the odds for each block, and the seconds of block it takes
+  clear: { x: 1.9, back: 2.6, over: .5, pace: 3 },  // men this close in front of somebody who celebrates walk out of the way (yards, yards a second)
   up: { second: .95, tackler: 1.2, runner: 1.5, slow: .6 },   // seconds after the hit until each starts to get up; the runner takes longer after a short gain
-  help: { odds: .5, far: 6.5, walk: 3.4 },    // a teammate pulls him up: how often, from how far, how fast he walks over
+  help: { odds: .35, far: 6.5, walk: 3.4 },    // a teammate pulls him up: how often, from how far, how fast he walks over
 };
 
 // ---- the poses. Goes into the table in bodies.mjs. kit: that file's own tools.
@@ -157,12 +157,13 @@ export function hitPoses(kit) {
       { z: 5.8, lean: 18, L: [.4, -2.1, 0], R: [-.2, 2.1, 0], la: [.8, -.6, -5.2], ra: tuck },
     ]),
     // Pulled up by a teammate: sits, takes the hand, leans back on it, up.
-    pullup: play([
+    pullup: (b, n, m) => play([
+      m.back ? { z: 1.4, lean: -44, L: [4.6, -2, 0], R: [3.4, 1.9, 0], la: [3.4, .4, 2.2], ra: tuck } : { z: 1.8, lean: 56, L: [-2.6, -2, 0], R: [-3.6, 1.9, .2], la: [2.6, -1, -4], ra: tuck },
       { z: 1.8, lean: 20, L: [4, -2, 0], R: [2.6, 1.9, 0], la: [4.8, .4, .8], ra: tuck },
       { z: 2.4, lean: 10, L: [3, -2, 0], R: [2, 1.9, 0], la: [5.4, .4, 1.4], ra: tuck },
       { z: 4, lean: 16, L: [1.6, -2, 0], R: [.8, 1.9, 0], la: [5.4, .4, .6], ra: tuck },
       { z: 5.8, lean: 10, L: [.2, -2, 0], R: [0, 2, 0], la: [4.6, .2, -.4], ra: tuck },
-    ]),
+    ])(b, n, m),
     // The teammate: wide feet, bends down with a hand out, leans back, and a pat on the shoulder.
     lend: play([
       { z: 5.6, lean: 34, L: [1.6, -2.4, 0], R: [-1.4, 2.4, 0], la: [1.4, -.6, -4.2], ra: [4.6, .4, -3.4] },
@@ -218,7 +219,7 @@ export function hitPoses(kit) {
 /* eslint-disable */
 export function hitHelpers() {
 Object.assign(__bd.POSE, __hiPoses(__bd.kit)); __bdSoft.add("close");
-const __hiPlans = new WeakMap(), __hiBury = new WeakMap(), __hiEase = (u) => { u = __bdLim(u, 0, 1); return u * u * (3 - 2 * u); };
+const __hiAway = new WeakMap(), __hiPlans = new WeakMap(), __hiBury = new WeakMap(), __hiEase = (u) => { u = __bdLim(u, 0, 1); return u * u * (3 - 2 * u); };
 const __hiMix = (a, b, u) => [a[0] + (b[0] - a[0]) * u, a[1] + (b[1] - a[1]) * u], __hiWay = (a, l = 1) => [Math.sin(a * Math.PI / 180) * l, Math.cos(a * Math.PI / 180) * l];
 // Luck of its own, from the play's seed: it never touches the numbers the play itself uses.
 function __hiLuck(P, n) { return Math.abs(Math.sin((P.sn?.seed || 1) * 2.39 + n * 23.71) * 43758.5453) % 1; }
@@ -235,7 +236,7 @@ const __hiWhen = {
   fallon: [0, .1, .2, .3, .4, .52], trip: [0, .07, .16, .26, .36, .5], flat: [0, .06, .14, .24, .36, .62], pulled: [0, .1, .2, .31, .42, .56],
   form: [0, .08, .18, .3, .42, .56], ankles: [0, .06, .16, .34], lay_out: [0, .06, .15, .32, .55, .9], hang: [0, .1, .2, .31, .42, .56], pile: [0, .14, .26, .4, .56],
   bury: [0, .1, .22, .38, .58, .85, 1.1], buried: [0, .08, .18, .3, .42, .7],
-  situp: [0, .16, .36, .56, .78], slow: [0, .3, .62, 1.05, 1.35], pullup: [0, .22, .5, .8], lend: [0, .22, .5, .8, 1],
+  situp: [0, .16, .36, .56, .78], slow: [0, .3, .62, 1.05, 1.35], pullup: [0, .2, .36, .6, .88], lend: [0, .22, .5, .8, 1],
   spike: [0, .22, .42, .56, .68, .95], pump: [0, .2, .42], bump: [0, .16, .3, .5], swipe: [0, .16, .5],
 };
 
@@ -257,7 +258,7 @@ function __hiTackle(P, H, k) {
   const w = __bdDiff(from, go), a = Math.abs(w), side = w < 0 ? -1 : 1, gain = H.b ? __bdNear(H.a, H.b) : sack ? 0 : .3, down = __hiDown(P, d, H.t), dl = d.lab === "DL", db = d.lab === "CB" || d.lab === "S";
   H.kind = down ? "ankles" : a > 112 ? (sp > c.ankle && L(1) < (db ? .5 : .25) ? "ankles" : "hang")
     : a > 55 ? (sp > c.ankle && L(1) < (db ? .5 : .2) ? "ankles" : "hang")
-    : !dl && fast > c.hit.speed && gain < c.hit.gain && L(2) < .6 ? "hit" : sp > c.ankle && L(1) < (db ? .3 : .08) ? "ankles" : "form";
+    : !dl && d.k !== "qb" && fast > c.hit.speed && gain < c.hit.gain && L(2) < c.hit.odds ? "hit" : sp > c.ankle && L(1) < (db ? .3 : .08) ? "ankles" : "form";
   if (sack && a < 60 && fast > 3 && L(2) < .4) H.kind = "hit";
   // The runner's part of it.
   H.fall = H.kind === "hit" ? "flat" : H.kind === "ankles" ? "trip" : H.kind === "hang" ? "pulled" : sack || gain < .3 ? "flat" : "fallon";
@@ -266,9 +267,9 @@ function __hiTackle(P, H, k) {
   H.end = H.kind === "hang" ? H.lie : H.kind === "form" ? __hiLie(H.face, -s) : __hiLie(H.face, s); const q = Math.sign(H.end);
   H.off = H.kind === "form" ? [-q * 1.05, .58] : H.kind === "hang" ? [-s * 1, .36] : H.kind === "ankles" ? [-s * 1.8, .12] : [__bdLim(H.at[0] - H.a[0], -.7, .7) || side * .5, .55];
   if (H.kind === "ankles") H.end = __hiLie(s * 90, s);
-  // Somebody else close by joins in, from his own side.
-  let o = null, best = c.join; for (const x of P.defs) { if (x === d || k?.st?.get(x)?.held || __hiDown(P, x, H.t) || x.whiff && H.t < x.whiff.up) continue; const g = __bdNear(__hiAt(P, x, H.t), H.a); if (g < best) { best = g; o = x; } }
-  if (e.side === "off" && o && L(3) < .75) { const z = __hiAt(P, o, H.t); H.two = o; H.twoAt = z; const f = __bdAng(H.a[0] - z[0], H.a[1] - z[1]); H.twoFace = f; H.twoEnd = __hiLie(f, -s); H.twoOff = [-s * 1.2, .1]; }   // across his legs
+  // Somebody else close by joins in, from his own side. Not on a big hit or a grab at the ankles: you would not see them any more.
+  let o = null, best = c.join; for (const x of P.defs) { if (x === d || k?.st?.get(x)?.held || __hiDown(P, x, H.t + .1) || x.whiff && H.t < x.whiff.up) continue; const g = __bdNear(__hiAt(P, x, H.t), H.a); if (g < best) { best = g; o = x; } }
+  if (e.side === "off" && o && (H.kind === "form" || H.kind === "hang") && L(3) < .75) { const z = __hiAt(P, o, H.t); H.two = o; H.twoAt = z; const f = __bdAng(H.a[0] - z[0], H.a[1] - z[1]); H.twoFace = f; H.twoEnd = __hiLie(f, -s); H.twoOff = [-s * 1.2, .1]; }   // across his legs
   // Getting up: the man on top first. After a short gain or a sack the runner takes his time; now and then a teammate walks over and pulls him up.
   const slow = sack || H.b && $game.ev.yds <= 1; H.up = c.up.runner + (slow ? c.up.slow : 0); H.how = H.fall === "flat" ? "situp" : slow ? "slow" : "rise";
   if (e.side === "off" && L(4) < c.help.odds) {
@@ -281,10 +282,10 @@ function __hiPath(H, T) { return H.b ? __hiMix(H.a, H.b, 1 - (1 - __bdLim((T - H
 // ---- blocks that end with a man on his back. In the middle of a run only when the block still holds long enough for him to be up again when he is let go.
 function __hiBlock(P, e) {
   const k = P.ru; if (!k?.blk) return null; let m = __hiBury.get(k); if (!m) __hiBury.set(k, m = new Map());
-  for (let i = 0; i < k.blk.length; i++) {
+  const luck = __hiLuck(P, 13); for (let i = 0; i < k.blk.length; i++) {
     const x = k.blk[i]; if (x.e !== e && x.d !== e || !x.d || !x.t && !x.until) continue; const end = Math.min(x.until || 0, k.done?.t ?? 1e9), l = (n) => __hiLuck(P, i * 3.1 + n);
-    if (!m.has(x) && x.t) m.set(x, x.until - x.t > __hi.room + .3 && l(11) < __hi.pancake ? { x, t: x.t + .3, up: x.until - .8 } : null);
-    if (!m.get(x) && k.done && !m.done?.has(x)) { (m.done ??= new Set()).add(x); if (x.t && x.until > k.done.t && k.done.t - x.t > .2 && l(12) < __hi.finish && $game.ev.kind !== "sack" && $game.ev.yds > 0 && !x.d.pl) m.set(x, { x, t: k.done.t + .04, up: 1e9 }); }
+    if (!m.has(x) && x.t) m.set(x, !m.one && luck < __hi.pancake && x.until - x.t > __hi.room + .3 && l(11) < __hi.each ? { x, t: x.t + .3, up: x.until - .8 } : null), m.get(x) && (m.one = 1);
+    if (!m.get(x) && k.done && !m.done?.has(x)) { (m.done ??= new Set()).add(x); if (x.t && x.until > k.done.t && k.done.t - x.t > .2 && !m.one && luck > 1 - __hi.finish && l(12) < __hi.each && $game.ev.kind !== "sack" && $game.ev.yds > 0 && !x.d.pl) { m.one = 1; m.set(x, { x, t: k.done.t, up: 1e9 }); } }
     if (x.t && $game.t >= x.t) return { x, end, bury: m.get(x) };
   }
   return null;
@@ -303,27 +304,46 @@ function __hiMove(e, P, s, T, wall) {
     const x = C - H.t, at = __hiPath(H, C) ?? [H.run.p[0], H.run.p[1]], to = e === H.run ? at : e === H.by ? __hiMix([at[0] + H.at[0] - H.a[0], at[1] + H.at[1] - H.a[1]], [at[0] + H.off[0], at[1] + H.off[1]], __hiEase(x / .34)) : e === H.two ? __hiMix(e.p, [at[0] + H.twoOff[0], at[1] + H.twoOff[1]], __hiEase((x - .04) / .5)) : null;
     if (to) return [to[0] - e.p[0], to[1] - e.p[1]];
   }
+  const z = $game.ev && __hiClear(P, e, H, C); if (z) { const u = __hiEase((C - z.t) / z.dt); return [z.v[0] * u, z.v[1] * u]; }
   const w = s.rest ? __hiWalk(P, e, H) : null; if (w) { const q = __hiMix(w.a, w.b, __hiEase((C - w.t) / w.dt)); return [q[0] - w.a[0], q[1] - w.a[1]]; }
   // A man on his back stays where he fell, a little to one side so the blocker does not hide him, and finds his way back while he gets up.
   const q = P.ru ? __hiBlock(P, e) : null, b = q?.bury; if (!b || T < b.t) return null;
-  const out = b.up > 1e8 ? 1 : 1 - __hiEase((T - b.up) / .8), pin = __hiAt(P, e, Math.min(T, b.t + .3)), g = e === b.x.d ? __hiEase((C - b.t - .04) / .32) : 0, side = -Math.sign(__hiFell(P, b).lie);
+  const out = b.up > 1e8 ? 1 : 1 - __hiEase((T - b.up - .25) / .7), pin = __hiAt(P, e, Math.min(T, b.t + .3)), g = e === b.x.d ? __hiEase((C - b.t - .04) / .32) : 0, side = -Math.sign(__hiFell(P, b).lie);
   return [(pin[0] + side * g - e.p[0]) * out, (pin[1] + .35 * g - e.p[1]) * out];
 }
 // Walking over after the whistle: to pull somebody up, or to meet the man who scored.
 function __hiWalk(P, e, H) {
   const G = $game; if (!H) return null;
   if (H.pal === e && G.whistle < 1e8) {
-    if (H.walk === undefined) { const on = H.b ?? H.run.p, sd = Math.sign(e.p[0] - on[0]) || 1, to = [on[0] + sd * 1.7, on[1] + .1], l = __bdNear(e.p, to), t = Math.max(H.t + .85, G.whistle), dt = Math.max(.35, l / __hi.help.walk); H.walk = { a: [e.p[0], e.p[1]], b: to, t, dt, sd, on: t + dt }; if (H.walk.on > H.t + 3.4) { H.walk = null; H.pal = null; } }
+    if (H.walk === undefined) { const on = H.b ?? H.run.p, sd = Math.sign(H.lie), to = [on[0] + sd * 1.7, on[1] + .1], l = __bdNear(e.p, to), t = Math.max(H.t + .85, G.whistle), dt = Math.max(.35, l / __hi.help.walk); H.walk = { a: [e.p[0], e.p[1]], b: to, t, dt, sd, on: t + dt }; if (H.walk.on > H.t + 3.4) { H.walk = null; H.pal = null; } }
     return H.walk;
   }
-  const c = __hiParty(P, H); return c?.pal === e ? c.walk : null;
+  const c = __hiParty(P, H); if (!c) return null;
+  if (c.pal === undefined) {   // only now, not when he scored: until the whistle everybody was still moving
+    c.pal = null; const on = H.run, t = Math.max(G.whistle, c.t + (c.kind === "spike" ? .4 : 0)), m = __hiAway.get(G.ev);
+    const o = P.ents.filter((z) => z.side === on.side && z !== on && z.k !== "qb" && !m?.has(z) && !__hiFlat(P, z)).map((z) => { const sd = Math.sign(z.p[0] - on.p[0]) || 1, to = [on.p[0] + sd * 1.2, on.p[1] - .05]; return { z, sd, to, dt: Math.max(.4, __bdNear(z.p, to) / 5.6) }; }).sort((x, y) => x.dt - y.dt)[0];
+    if (o && o.dt < 1.4 && __hiLuck(P, 32) < .75) { c.pal = o.z; c.sd = o.sd; c.walk = { a: [o.z.p[0], o.z.p[1]], b: o.to, t, dt: o.dt, sd: o.sd }; c.meet = t + o.dt; }
+  }
+  if (c.pal !== e) return null;
+  return c.walk;
+}
+// Whoever stands in front of the man everybody should see (he scored, or he just threw it to them) walks off to the side.
+function __hiClear(P, e, H, C) {
+  const G = $game, ev = G.ev, td = ev?.td || ev?.six, who = td ? H?.run : ev && (ev.kind === "int" || ev.kind === "pbu") ? P.qb : null; if (!who || e === who || G.whistle > 1e8) return null;
+  const t = td ? H.still : G.whistle; if (t == null || C < t) return null;   // still: when he who scored has slowed down
+  let m = __hiAway.get(ev), z; if (!m) __hiAway.set(ev, m = new Map());
+  const c = __hi.clear, dx = e.p[0] - who.p[0], dy = e.p[1] - who.p[1], i = P.ents.indexOf(e); z = m.get(e);
+  if (!z) {
+    if (G.phase === "replay" || Math.abs(dx) > c.x || dy > c.over || dy < -c.back || e === H?.party?.pal || e === H?.run || e === H?.by || e === H?.two || __hiFlat(P, e) || e.whiff && C < e.whiff.up) return null;
+    m.set(e, z = { t: C + i % 4 * .06, sd: Math.sign(dx) || (i % 2 ? 1 : -1), far: c.x + .3 + i % 3 * .35 }); z.dt = Math.max(.35, (z.far - Math.abs(dx)) / c.pace);
+  }
+  z.v = [z.sd * Math.max(0, z.far - z.sd * dx), -.3]; return z;   // from where he is right now: some are still running when it starts
 }
 // The man who scored: what he does, and who comes to jump with him.
 function __hiParty(P, H) {
   const G = $game, ev = G.ev; if (H.party !== undefined) return H.party; if (!ev.td && !ev.six || G.whistle > 1e8) return null;
-  const x = __hiLuck(P, 31), on = H.run, t = H.t + (P.mv?.k?.coast ? .95 : ev.six ? .75 : .45), o = P.ents.filter((z) => z.side === on.side && z !== on && z.k !== "qb").map((z) => [z, __bdNear(__hiAt(P, z, 1e9), on.p)]).sort((a, b) => a[1] - b[1])[0];
+  const x = __hiLuck(P, 31), on = H.run, t = H.t + (P.mv?.k?.coast ? .95 : ev.six ? .75 : .45);
   const c = H.party = { t, kind: x < .36 ? "spike" : x < .6 ? "show" : x < .8 ? "sway" : "wide" };
-  if (o && o[1] < 9 && __hiLuck(P, 32) < .6 && G.phase !== "replay") { const sd = Math.sign(o[0].p[0] - on.p[0]) || 1, to = [on.p[0] + sd * 1.2, on.p[1] - .05], dt = Math.max(.4, __bdNear(o[0].p, to) / 5.6), s = Math.max(G.whistle, t + (c.kind === "spike" ? .4 : 0)); c.pal = o[0]; c.sd = sd; c.walk = { a: [o[0].p[0], o[0].p[1]], b: to, t: s, dt, sd }; c.meet = s + dt; }
   return c;
 }
 const __hiTop = (e) => {
@@ -347,18 +367,18 @@ function __hiRunner(P, H, s, C) {
   const up = H.walk ? Math.max(H.up, H.walk.on - H.t + .1) : H.up;
   if (x < up) return { p: H.fall, f: __hiStep(x, __hiWhen[H.fall]), m, face: __hiTurn(H.go, H.lie, (x - .08) / .26), exact: 1, eyes, low: x > .3 ? 1 : 0 };
   const y = x - up;
-  if (H.walk) { if (y < 1.15) return { p: "pullup", f: __hiStep(y, __hiWhen.pullup), m: { ball: 1, c: -1 }, face: H.walk.sd * 90, exact: 1 }; }   // the ball goes to the arm away from the hand he takes
+  if (H.walk) { if (y < 1.2) return { p: "pullup", f: __hiStep(y, __hiWhen.pullup), m: { ball: 1, c: -1, ...(back ? { back: 1 } : {}) }, face: H.walk.sd * 90, exact: 1 }; }   // the ball goes to the arm away from the hand he takes
   else if (H.how === "rise") { if (y < .8) return { p: "rise", f: Math.min(3, Math.floor(y / .2)), m: { carry: side }, face: H.lie, quick: 420 }; }
   else { const w = __hiWhen[H.how]; if (y < w[w.length - 1] + .2) return { p: H.how, f: __hiStep(y, w), m, face: H.lie, exact: 1 }; }
-  H.stood = 1; return __hiDone(P, H, s, y - (H.walk ? 1.15 : H.how === "slow" ? 1.55 : H.how === "situp" ? .98 : .8));
+  H.stood = 1; return __hiDone(P, H, s, y - (H.walk ? 1.2 : H.how === "slow" ? 1.55 : H.how === "situp" ? .98 : .8));
 }
 // Back on his feet: the first down, a fist, or just a man standing there with the ball.
 function __hiDone(P, H, s, y) {
   const ev = $game.ev, e = H.run, good = !ev.td && ev.kind !== "sack" && ev.kind !== "int" && ev.yds >= (P.need ?? 1e9), hold = { p: "stand", f: 0, m: { carry: s.car?.side || 1 }, face: s.yaw, quick: 300 };
-  if (e.k === "qb" && ev.kind === "sack") return y < .4 ? hold : { p: "stand", f: 0, m: { hips: 1 }, face: 180, quick: 300, ball: 0, drop: 1 };
+  if (e.k === "qb" && ev.kind === "sack") return y < .4 ? hold : { p: "stand", f: 0, m: { hips: 1 }, face: 180, quick: 300, ball: 0, drop: 1, fell: y - .4 };
   if (ev.kind === "int") return y < .1 ? hold : y < 2.6 ? { p: "show", f: Math.floor(y * 4) % 2, m: { ball: 1 }, face: 180, quick: 500, ball: 1 } : { ...hold, face: 180 };
   if (!good || y < .1) return hold;
-  const x = __hiLuck(P, 41), a = { quick: 500, face: 180, m: {}, ball: 0, drop: 1 };
+  const x = __hiLuck(P, 41), a = { quick: 500, face: 180, m: {}, ball: 0, drop: 1, fell: y - .1 };
   if (x < .55) return { ...a, p: "point", f: y < .3 ? 1 : 2 };
   if (y < .9 || y > 1.8 && y < 2.2) return x < .8 ? { ...a, p: "flex", f: Math.min(3, Math.floor(y % 1.8 / .16)) } : { ...a, p: "pump", f: __hiStep(y % 1.8, __hiWhen.pump) };
   return { ...a, p: "stand", f: 0 };
@@ -393,7 +413,7 @@ function __hiBlocker(e, P, s, T, C) {
       return y < up + .8 ? { p: "situp", f: __hiStep(y - up, __hiWhen.situp), face: lie, exact: 1 } : null;
     }
     if (y < 1.3) return { p: "bury", f: __hiStep(y, __hiWhen.bury), face: way, exact: 1 };
-    return b.up > 1e8 ? (y < 2.6 && __hiLuck(P, 8) < .5 ? { p: "flex", f: Math.floor((y - 1.3) / .16) % 4, face: 180, quick: 500 } : null) : T < q.end ? { p: "stand", f: 0, m: { wait: 1 }, face: way, quick: 300 } : null;
+    return b.up > 1e8 ? (y < 2.6 && __hiLuck(P, 8) < .5 ? { p: "flex", f: Math.floor((y - 1.3) / .16) % 4, face: 180, quick: 500 } : null) : T < Math.min(q.end, b.up) ? { p: "stand", f: 0, m: { wait: 1 }, face: way, quick: 300 } : null;
   }
   // A blocker who is clearly winning: the defender is upright and going backward.
   if (def && x.might > 1 && T > x.t + .22 && T < q.end) return { p: "driven", f: Math.floor((T - x.t) * 6 + s.id) % 8, face: 180 + __bdLim(__bdDiff(face, 180), -60, 60), quick: 400 };
@@ -402,13 +422,14 @@ function __hiBlocker(e, P, s, T, C) {
 // A deep ball to a man running away from it: hands out over the shoulder it comes over, no jump.
 function __hiBasket(e, P, s, T, ball, go, step) {
   const G = $game, ev = G.ev, b = __bdBall(P, T); if (!b || !ev || !["comp", "check"].includes(ev.kind) || ev.contest || (ev.kind === "check" ? e !== P.rb : P.recs[ev.ri] !== e) || ev.dv?.rec) return null;
-  if (s.over1 !== ev) { const q = P.qb.p, w = __bdAng(b.to[0] - q[0], b.to[1] - q[1]); s.over1 = ev; s.basket = s.v > 5 && Math.abs(__bdDiff(go, w)) < 48 && __bdNear(b.to, q) > 14 ? (Math.sign(__bdDiff(__bdAng(q[0] - e.p[0], q[1] - e.p[1]), go)) || 1) : 0; }
+  if (s.over1 !== ev) { const q = P.qb.p, w = __bdAng(b.to[0] - q[0], b.to[1] - q[1]); s.over1 = ev; s.basket = s.v > 4.6 && Math.abs(__bdDiff(go, w)) < 55 && __bdNear(b.to, q) > 12 ? (Math.sign(__bdDiff(__bdAng(q[0] - e.p[0], q[1] - e.p[1]), go)) || 1) : 0; }
   return s.basket && s.v > 2 && T > b.t1 - .3 && T < b.t1 + .14 ? { p: "basket", f: step, m: { k: 1, d: s.basket, ...(ball ? { got: 1 } : {}) }, face: go, quick: 560, eyes: ball ? void 0 : go + s.basket * 110 } : null;
 }
 // ---- after the play. Everybody has his own moment, so they do not move like one man.
 function __hiAfter(e, P, H, s, T, C, pose) {
   const G = $game, ev = G.ev, i = P.ents.indexOf(e), x = __hiLuck(P, 60 + i), off = e.side === "off", W = G.whistle < 1e8 ? C - G.whistle - .15 - __hiLuck(P, 90 + i) * .5 : -1, won = ev.td ? "off" : ev.six ? "def" : "";
   const stand = (m, face = s.yaw) => ({ p: "stand", f: 0, m, face, quick: 300 }), cam = 180;
+  const z = __hiClear(P, e, H, C); if (z && C >= z.t && C < z.t + z.dt) return { p: "run", f: Math.floor(Math.hypot(...z.v) * __hiEase((C - z.t) / z.dt) / 1.9 * 8 + i) % 8, m: { k: 0, lean: 6 }, face: __bdAng(...z.v), quick: 700 };
   // Somebody on his way over.
   const c = H && won ? __hiParty(P, H) : null, w = s.rest && H ? __hiWalk(P, e, H) : null;
   if (w && C >= w.t) {
@@ -417,12 +438,12 @@ function __hiAfter(e, P, H, s, T, C, pose) {
     const y = C - c.meet; return y < .7 ? { p: "bump", f: __hiStep(y, __hiWhen.bump), face: -w.sd * 90, quick: 900 } : { p: x < .5 ? "clap" : "cheer", f: x < .5 ? Math.floor(y * 5) % 2 : 0, face: cam, quick: 500 };
   }
   if (c && e === H.run) {
-    const y = C - c.t; if (y < 0 || s.v > 3) return null; const z = c.meet != null ? C - c.meet : -1;
-    if (z > -.12 && z < .7) return { p: "bump", f: __hiStep(Math.max(0, z), __hiWhen.bump), face: c.sd * 90, quick: 900, ball: 0, drop: c.kind === "spike" ? 2 : 1 };
+    const y = C - c.t; if (s.v > 3) return null; H.still ??= C; if (y < 0) return { p: "stand", f: 0, m: { carry: s.car?.side || 1 }, face: s.yaw, quick: 300, ball: 1 }; const z = c.meet != null ? C - c.meet : -1;
+    if (z > -.12 && z < .7) return { p: "bump", f: __hiStep(Math.max(0, z), __hiWhen.bump), face: c.sd * 90, quick: 900, ball: 0, drop: c.kind === "spike" ? 2 : 1, fell: c.kind === "show" ? z + .12 : y };
     if (c.kind === "spike") return y < 1.7 || z > 0 ? { p: "spike", f: __hiStep(y, __hiWhen.spike), m: y < .56 ? { ball: 1 } : {}, face: cam, quick: 700, ball: y < .56 ? 1 : 0, spike: y - .56 } : { p: "cheer", f: 0, face: cam, ball: 0, spike: y - .56 };
     if (z >= .7) return { p: "cheer", f: 0, face: cam, quick: 500, ball: 0, drop: 1 };
     if (c.kind === "show") return { p: "show", f: Math.floor(y * 4) % 2, m: { ball: 1 }, face: cam, quick: 700, ball: 1 };
-    return { p: c.kind, f: c.kind === "sway" ? Math.floor(y * 5) % 4 : Math.floor(y * 4) % 2, face: cam, quick: 700, ball: 0, drop: 1 };
+    return { p: c.kind, f: c.kind === "sway" ? Math.floor(y * 5) % 4 : Math.floor(y * 4) % 2, face: cam, quick: 700, ball: 0, drop: 1, fell: y };
   }
   if (!s.rest || W < 0 || s.v > 1.2 || e === H?.run || e === H?.by && e.side === "def" || e === H?.two || e.whiff && C < e.whiff.up || __hiFlat(P, e)) return null;
   if (won) {
@@ -435,7 +456,7 @@ function __hiAfter(e, P, H, s, T, C, pose) {
     return !off && x < .5 && W < 2 ? { p: x < .25 ? "clap" : "wide", f: Math.floor(W * 5) % 2, face: s.yaw, quick: 300 } : null;
   }
   if (ev.kind === "pbu") {
-    if (e.k === "qb") return x < .4 && W < 1.4 ? { p: "swipe", f: __hiStep(W, __hiWhen.swipe), face: 135, quick: 300 } : x < .8 && W < 1.6 ? { p: "clap", f: Math.floor(W * 5) % 2, face: 150, quick: 300 } : null;
+    if (e.k === "qb") return x < .4 && W < 1.4 ? { p: "swipe", f: __hiStep(W, __hiWhen.swipe), face: 135, quick: 300, eyes: 135 } : x < .8 && W < 1.6 ? { p: "clap", f: Math.floor(W * 5) % 2, face: 150, quick: 300, eyes: 135 } : null;
     return null;
   }
   if (ev.kind === "sack") return !off && x < .55 && W < 2 ? { p: x < .3 ? "clap" : "pump", f: x < .3 ? Math.floor(W * 5) % 2 : __hiStep(W % 1, __hiWhen.pump), face: __bdAng(P.qb.p[0] - e.p[0], P.qb.p[1] - e.p[1]), quick: 300 } : null;
@@ -450,7 +471,7 @@ function __hiNear(e, P, s, T) {
 // The ball once nobody has it: thrown down and bouncing, or lying next to him. at: his spot on the field.
 function __hiBall(hi, at) {
   let x = .5, y = -.25, u = 0, turn = 1; if (hi.spike != null) { const t = hi.spike; if (t < 0) return; [x, y, u, turn] = t < .09 ? [.35, -.7, 2.1 * (1 - t / .09), 6] : t < .75 ? [.35 + (t - .09) * .9, -.7 - (t - .09) * .9, 1.7 * Math.sin(Math.PI * (t - .09) / .66), Math.floor(t * 26)] : t < 1.15 ? [.95 + (t - .75) * .6, -1.3 - (t - .75) * .5, .45 * Math.sin(Math.PI * (t - .75) / .4), Math.floor(t * 20)] : [1.19, -1.5, 0, 1]; }
-  else if (hi.drop > 1) { x = 1.19; y = -1.5; } else if (!hi.drop) return;
+  else if (hi.drop > 1) { x = 1.19; y = -1.5; } else if (!hi.drop) return; else if (hi.fell < .2) { u = 1.1 * (1 - (hi.fell / .2) ** 2); x = .35 + .75 * hi.fell; }   // it drops out of his hand
   const g = $proj(at[0] + x, at[1] + y, 0), px = __rbPx(g[2]), dir = ((turn % 32) + 32) % 32, pic = __rbPic("ball" + dir + ".2.2", __rb.BALL, __rb.BALL, () => __rb.rasterBall(dir, 2, 2), { F: "#9a5428", f: "#6b3514", l: "#b9703c", L: "#ffffff", o: "rgba(12,28,16,.85)" });
   __rbShadow(g[0], g[1], px, 3); __rbBlit(pic, g[0], g[1] - 2 * px / $dpr - u * g[2], px, 7, 7);
 }

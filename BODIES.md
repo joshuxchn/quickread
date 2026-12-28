@@ -60,12 +60,12 @@ Code: `hits.mjs`, with its numbers at the top. It only draws. Who makes the tack
 | Coached: near shoulder in, head to one side, arms wrap, five hard steps through him. | The usual tackle. The runner still gets his last yards, falling forward with both arms on the ball. |
 | Coached: from the side or behind, swing the hips down and roll with him. | From more than 55 degrees off the front the tackler hangs on and both roll over. |
 | Coached: low and at full stretch, hands on an ankle. | Only on a runner at speed, mostly by corners and safeties. The runner trips and goes down long. |
-| Estimate: a man at full speed who meets a stopped runner knocks him back. | The big hit: over 5.6 yards a second and almost no gain. The runner lands on his back, the tackler stays up. |
-| Estimate: most inside runs end with more than one tackler. | A second man within 2.7 yards often joins in, high, across the runner's legs. |
-| Coached: the pancake is a finish: hips through, arms long, until he is on his back. | About one long run block in six. If the block still matters, he is up again before he would have been let go, so runs gain the same. A block that is clearly winning drives the defender back upright. |
-| Coached: a ball over the shoulder is caught palms up, little fingers together, still running. | On throws over 14 yards to a man running away from it. |
-| Seen: spikes, a ball held high, dances, two men jumping into each other. | One of four after a touchdown, and often a teammate comes over. First downs get a point, a flex or a fist. |
-| Estimate: the man on top is up first. After a short gain or a sack it takes longer. | About 1 to 2 seconds. Half the time a teammate walks over and pulls him up. |
+| Estimate: a man at full speed who meets a stopped runner knocks him back. | The big hit: over 5.2 yards a second and almost no gain. The runner lands on his back, the tackler stays up. |
+| Estimate: most inside runs end with more than one tackler. | A second man within 2.7 yards often joins in, high, across the runner's legs. Not on a big hit or an ankle tackle, or you would not see those any more. |
+| Coached: the pancake is a finish: hips through, arms long, until he is on his back. | About one run in four, never more than one man a play. If the block still matters, he is up again before he would have been let go, so runs gain the same. A block that is clearly winning drives the defender back upright. |
+| Coached: a ball over the shoulder is caught palms up, little fingers together, still running. | On throws over 12 yards to a man running away from it. |
+| Seen: spikes, a ball held high, dances, two men jumping into each other. | One of four after a touchdown, and often a teammate comes over. Men standing in front of him walk out of the way, so you can see it. First downs get a point, a flex or a fist. |
+| Estimate: the man on top is up first. After a short gain or a sack it takes longer. | About 1 to 2 seconds. About one time in three a teammate walks over and pulls him up. |
 | Estimate: a passer after an interception holds his helmet. | Same, then hands on hips. After a ball knocked down: an angry swipe or a clap. Rushers show off a sack. |
 
 Nothing here waits: the next snap cuts it off at any moment. Cut blocks are left out, because a defender on the ground early would change how far runs go.
