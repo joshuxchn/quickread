@@ -267,7 +267,7 @@ function __mvThrow(P, o) {
   if (cut) { o = { ...o, to: cut.to, fly: cut.fly }; T = r + cut.f; }
   const res = cut ? cut.res : __mvResult(P, f, rec, o.to, o.type, o.out, cd), d = res.d;
   if ((o.say || o.back) && res.kind === "int" && __mvLuck(P, 22) > (o.say || o.jump ? .35 : .15)) Object.assign(res, { kind: "pbu", off: "Covered" });   // a jumped checkdown is mostly knocked down, not picked
-  if (back && res.kind === "pbu") { const x = P.recs.map((e, i) => ({ e, i })).filter((x) => !x.e.blk).sort((a, b) => gap(a.e.p, o.to) - gap(b.e.p, o.to))[0]; res.ri = x.i; res.back = o.say || o.jump ? 2 : 1; }
+  if (back && (res.kind === "pbu" || res.kind === "int")) { const x = P.recs.map((e, i) => ({ e, i })).filter((x) => !x.e.blk).sort((a, b) => gap(a.e.p, o.to) - gap(b.e.p, o.to))[0]; res.ri = x.i; res.rbk = o.say || o.jump ? 2 : 1; }
   const ri = back ? res.ri ?? 0 : P.recs.indexOf(rec.o), R = P.recs[ri], nat = __mvRec(P, rec.o).at(T), off = [o.to[0] - nat[0], o.to[1] - nat[1]];
   const along = off[0] * f.fwd[0] + off[1] * f.fwd[1], side = Math.sqrt(Math.max(0, off[0] ** 2 + off[1] ** 2 - along ** 2));
   const was = o.drag ? T - $engine(q, R, r, R.tch === "lob", P.g, !!P.sn.fc, 0, !!P.sn.rz)[1] : r, judged = o.drag ? (r + was) / 2 : r;   // a faster ball than usual gives him a little more time: halfway between when it left and when a usual ball would have left to arrive then
@@ -278,7 +278,7 @@ function __mvThrow(P, o) {
   const e = G.ev = {
     kind: res.kind, ri, tRel: judged, at: r, to, tc: o.type, right: !!o.drag || o.type === R.tch, clean: res.kind === "comp" && !res.contest && !res.dive, eyeT: 0, lock: 0, lookoff: false, readers: false, needLO: false, auto: 1,
     hw: !o.drag && P.hw0 != null ? r - P.hw0 : 0, sep: Math.round((f.defs.length ? Math.min(...f.defs.map((k) => gap(k.p, rec.p))) : 99) * 10) / 10, sep0: Math.min(99, ...f.defs.map((k) => k.sep)), spot: o.to, mv: 1, by: Math.max(1, Math.round(rec.gap)),
-    ...(res.back ? { back: res.back } : {}), ...(cd ? { cd: cd.e } : {}),
+    ...(res.rbk ? { rbk: res.rbk } : {}), ...(cd ? { cd: cd.e } : {}),
     ...(o.drag ? { drag: 1, ran: o.ran, ...(o.ran && typeof __pkAcross === "function" && __pkAcross(P, [(o.to[0] - q[0]) / (gap(o.to, q) || 1), 0]) > .45 ? { across: 1 } : {}) } : {}), ...(R.scr && r > R.scr ? { drill: 1 } : judged < R.o - .25 ? { early: 1 } : judged > R.o + R.w ? { late: 1 } : {}),
   };
   if (res.kind === "comp" && res.contest) { e.contest = 1; if (d.gap < .8) e.won = 1; }
@@ -425,7 +425,7 @@ function __mvArrive(t) {
   if (e.kind !== "comp" && e.kind !== "check") return false;
   const b = m.who, s = m.st.get(b), g = P.g, c = __ru; G.phase = "after"; G.tA = t; G.whistle = 1e9; G.car = b;
   let r = (P.sn.seed || 1) % 2147483646 + Math.round(t * 120) + 1; for (let i = 0; i < 5; i++) r = (r * 16807) % 2147483647;
-  const hot = b === P.rb && e.cd && !e.back ? __cd.after : null;   // the back takes it on the move (checkdown.mjs)
+  const hot = b === P.rb && e.cd ? __cd.after : null;   // the back takes it on the move (checkdown.mjs)
   const k = m.k = { rnd: () => (r = (r * 16807) % 2147483647) / 2147483647, who: b, t0: t, top: __mvRec(P, b).top / __mv.rec.top * __mv.yac, st: new Map(), tries: 0, steer: 0, cut: -9, aim: s.p[0], v: m.type === "bullet" ? (b === P.rb && e.cd ? s.v : s.v.map((x) => x * __mv.hot.gather)) : s.v, dir: null, pass: 1, slow: hot ? 0 : t + .12 };
   const lv = (c.levels[__mvLevel()] ?? [1])[0];
   for (const d of P.defs) { const q = m.st.get(d); if (!q) continue; const lab = c.def[d.lab] ? d.lab : "S"; k.st.set(d, { lab, wait: hot ? t + hot[e.cd.type] * (e.drag || P.sl ? hot.drag : 1) * Math.min(1, Math.max(0, (Math.hypot(d.p[0] - b.p[0], d.p[1] - b.p[1]) - hot.from) / (hot.full - hot.from))) : 0, man: null, v: q.v, sp: __mv.chase[lab] * (__mvCpu() ? __mv.yours.chase[__mvLevel()] ?? .97 : lv), miss: -9, tried: t + .1 }); }

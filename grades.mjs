@@ -171,15 +171,15 @@ function __grFine(P, e, hint, g) {
     const fix = { time: `You threw it ${sec(Math.abs(d))} too ${d < 0 ? "early" : "late"}.`, kind: t.tch === "lob" ? `A ${__grWord("lob")} was better here: more air, and he runs onto it.` : "A bullet was better here: it gets there before the defender does.", aim: `The ball was ${lost ? "too far away" : spot}.`, eyes: "You looked at him too long, and the defense saw it." }[bad];
     coach = done ? [other, poor ? "It worked this time." : "", fix ?? (first ? "" : "Short of the first down.")] : [other, e.kind === "int" ? "The defender got to the ball first." : e.off === "Dropped" ? "The ball was there and he dropped it." : e.off && e.off !== "Covered" ? (typeof __slWhy === "function" ? __slWhy(P, e).replace(/^Incomplete\. /, "") : "The ball missed him.") : "The defender got there with the ball.", e.kind !== "int" && e.off && !/^(Covered|Dropped)$/.test(e.off) ? "" : fix ?? ""];
     coach = coach.filter(Boolean).join(" ");
-    if (e.back && !done && G.mode === "vs") {   // it was for the running back, not for the receiver next to him
+    if (e.rbk && !done && G.mode === "vs") {   // it was for the running back, not for the receiver next to him
       const wide = e.off && !/^(Covered|Dropped)$/.test(e.off), what = e.kind === "int" ? "picked off" : e.off === "Dropped" ? "dropped" : wide ? "off target" : "broken up"; poor = false; rank = "the safe throw"; title = `Checkdown, ${what}`;
       say.read = "running back, the safe throw"; say.timing = "quick"; say.ball = what; say.eyes = "short throw, matters less"; read = Math.min(read, 14); timing = Math.min(timing, 10); ball = Math.min(ball, 6); eyes = Math.min(eyes, 6);
-      coach = e.cd && e.back < 2 && __cdSay(P, e) ? __cdSay(P, e) : e.back > 1 ? "You keep throwing it to the back, and they were waiting for it. Look downfield first." : e.kind === "int" ? "The defender got there first." : e.off === "Dropped" ? "The ball was there and he dropped it." : wide ? "The ball missed the back." : "The man on the back got there with the ball.";
+      coach = e.cd && e.rbk < 2 && __cdSay(P, e) ? __cdSay(P, e) : e.rbk > 1 ? "You keep throwing it to the back, and they were waiting for it. Look downfield first." : e.kind === "int" ? "The defender got there first." : e.off === "Dropped" ? "The ball was there and he dropped it." : wide ? "The ball missed the back." : "The man on the back got there with the ball.";
     }
     base = { ...g, timing: Math.abs(d) < .12 ? 40 : Math.round(40 * time) };
     if (e.kind === "int") {   // A pick always hurts. Throwing it to a covered man hurts the most.
-      const pts = -Math.round(20 + 38 * (1 - q));
-      return { ...g, read: pts, pts: pts + extra, sub: sign(pts + extra), title, coach, say, rank, poor, base: { ...base, title, coach, pts: pts + extra }, lost: `A pick is ${sign(pts)}, and nothing else counts. ${q < .48 ? "It costs more when he was the wrong man." : "It costs less when he was the right man."}` };
+      if (e.rbk) q = .5; const pts = -Math.round(20 + 38 * (1 - q));
+      return { ...g, read: pts, pts: pts + extra, sub: sign(pts + extra), title, coach, say, rank, poor, base: { ...base, title, coach, pts: pts + extra }, lost: `A pick is ${sign(pts)}, and nothing else counts.${e.rbk ? "" : ` ${q < .48 ? "It costs more when he was the wrong man." : "It costs less when he was the right man."}`}` };
     }
   }
   let sum = read + timing + ball + eyes + conv + g.mot + (g.hint ?? 0) + (g.hit ?? 0); const most = g.hint ? 200 + g.hint : 200;
@@ -195,7 +195,7 @@ function __grFine(P, e, hint, g) {
 function __grWhy(x, c, r) {
   if (!r?.say?.eyes || c.e.kind === "check") return x;
   const P = c.P, t = P.recs[c.e.ri], b = P.recs.find((o) => o.g === "B"), pc = (v) => `${Math.max(1, Math.round(v * 100))}%`, end = (s) => `${__grCap(s)}.`, int = r.tag === "X";
-  const mark = (v, most) => (v >= most * .8 ? "+" : v < most * .55 ? "−" : ""), rows = x.rows.filter((o) => !["Timing", "Eyes", "Ball"].includes(o.k)).map((o) => o.k !== "Reads" ? o : { ...o, m: t === b ? "+" : r.poor ? "−" : "", t: o.t.replace(/ You .*$/, "") + (t === b ? "" : ` You threw to ${$who(t.id, P.lab)}, ${r.rank}.`) }), at = Math.max(0, rows.findIndex((o) => o.k === "Reads") + 1);
+  const mark = (v, most) => (v >= most * .8 ? "+" : v < most * .55 ? "−" : ""), rows = x.rows.filter((o) => !["Timing", "Eyes", "Ball"].includes(o.k)).map((o) => o.k !== "Reads" ? o : { ...o, m: t === b ? "+" : r.poor ? "−" : "", t: o.t.replace(/ You .*$/, "") + (!t ? " You threw to the running back, the safe throw." : t === b ? "" : ` You threw to ${$who(t.id, P.lab)}, ${r.rank}.`) }), at = Math.max(0, rows.findIndex((o) => o.k === "Reads") + 1);
   rows.splice(at, 0, { m: int ? "" : mark(r.timing, 40), k: "Timing", t: end(r.say.timing) }, { m: int ? "" : mark(r.touch, 20), k: "Ball", t: end(r.say.ball) }, { m: int ? "" : mark(r.eyes, 20), k: "Eyes", t: end(r.say.eyes) });
   const odds = b ? `${t === b ? "On time, his" : `The best throw was ${$who(b.id, P.lab)}, whose`} ${b.rn.toLowerCase()} gets the first down ${pc(b.conv)} of the time, 20 yards or more ${pc(b.big)}, and is picked off ${pc(b.pick)}.` : "";
   return { lead: `${r.coach ?? x.lead} ${odds}`.trim(), rows };

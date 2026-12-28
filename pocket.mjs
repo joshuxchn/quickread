@@ -310,12 +310,12 @@ function __pkTap(P, i, type) {
   const q = P.qb.p, fast = type === "bullet", aim = $route(o, G.t + .8), al = Math.hypot(aim[0] - q[0], aim[1] - q[1]) || 1, most = __sl.max * __pkWeak(P, [(aim[0] - q[0]) / al, (aim[1] - q[1]) / al]);
   let f = .8, fly, to;
   for (let n = 0; n < 6; n++) {
-    to = $route(o, G.t + f); const far = Math.hypot(to[0] - q[0], to[1] - q[1]);
+    to = $route(o, G.t + f + (i === "R" ? __pk.set * u : 0)); const far = Math.hypot(to[0] - q[0], to[1] - q[1]);
     let lo = 8, hi = most; for (let j = 0; j < 14; j++) { const m = (lo + hi) / 2; __slFly(m, fast).far < far ? lo = m : hi = m; }
     fly = __slFly(hi, fast); f = fly.f;
   }
   const l = Math.hypot(to[0] - q[0], to[1] - q[1]) || 1;
-  G.aim = null; __slSettle(P, [(to[0] - q[0]) / l, (to[1] - q[1]) / l], fly, type); return true;
+  G.aim = null; __slSettle(P, [(to[0] - q[0]) / l, (to[1] - q[1]) / l], fly, type); if (i === "R") P.slWait.back = i; return true;
 }
 
 // ---- keys

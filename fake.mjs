@@ -295,7 +295,7 @@ function __paButton(J, kbd) {
 // One plain line after the play, from what really happened.
 function __paSay(P, e, cpu) {
   const k = P.pa, G = P.pa.gain ?? [], lbs = P.defs.filter((d) => d.bite && d.lab === "LB"), step = lbs.length ? lbs.reduce((a, d) => a + d.bite.y, 0) / lbs.length : 0, blitz = P.pk.fam === "blitz";
-  const them = cpu ? "Your" : "The", start = cpu ? "They faked the run. " : k.same > 1 && step >= .9 ? `It looked like the ${__rk[k.like].n.toLowerCase()} you ran before. ` : "", i = e.ri, t = P.recs[i], open = (n) => G[n] >= .8 && P.pa.sep[n] >= 2.2;
+  const them = cpu ? "Your" : "The", start = cpu ? "They faked the run. " : k.same > 1 && step >= .9 ? `It looked like the ${__rk[k.like].n.toLowerCase()} you ran before. ` : "", i = e.rbk ? -1 : e.ri, t = P.recs[i], open = (n) => G[n] >= .8 && P.pa.sep[n] >= 2.2;
   const place = (r) => { const x = r.path[r.path.length - 1][0], y = r.depth; return y >= 18 ? "deep" : Math.abs(x - 26.65) < 13 ? "the middle" : "the outside"; };
   if (step < .9) {
     if (e.kind === "sack" && blitz) return `${start}${them === "Your" ? "Your blitz" : "They blitzed and"} did not care about the fake.`;
