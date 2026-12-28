@@ -197,6 +197,8 @@ function __wrSquat(e, t, P) {
 function __wrGap(e, r, t, at) {
   const w = e.wr, o = r.wr; if (!w || !o?.man) return at;
   if (!o.won) { const c = 1 - __wrEase((t - r.o + .15) / .4); if (c > 0 && r.p[1] < r.s[2 * Math.round(r.o / __wrK) + 1] + .5) at = [at[0], Math.max(at[1], at[1] + (r.p[1] + .7 - at[1]) * c)]; }   // he stays on top of him until the break
+  // Behind him he runs at his hip, on one side, not hidden in his shadow. The distance stays the same.
+  { const x = at[0] - r.p[0], y = at[1] - r.p[1], l = Math.hypot(x, y), u = __wrEase((-y - .1) / .5) * Math.min(1, l / .7); w.hip ??= Math.abs(x) > .3 ? Math.sign(x) : __wrMid(r.p[0]); const want = Math.min(l * .8, .65); if (u && l > .1 && x * w.hip < want) { const X = x + (want * w.hip - x) * u; at = [r.p[0] + X, r.p[1] - Math.sqrt(Math.max(0, l * l - X * X))]; } }
   if (t < w.t0) return at;
   const x = at[0] - r.p[0], y = at[1] - r.p[1], l = Math.hypot(x, y) || .01, on = __wrEase((t - w.t0) / .3) * (1 - __wrEase((t - r.o - r.w - .1) / .45)), far = o.won ? Math.max(l, __wr.gap[0]) : Math.min(l, __wr.gap[1]), k = (l + (far - l) * on) / l;
   return [r.p[0] + x * k, r.p[1] + y * k];
@@ -232,11 +234,11 @@ function __wrPoses(K) {
   // The way each of them runs.
   wrap("run", (b, n, m) => {
     const s = m.st; if (m.on) { b[m.on > 0 ? "ra" : "la"] = [2.6, m.on * 4.6, -.6]; b.sh *= .4; } if (!s) return; const a = Math.sin(2 * Math.PI * (n / 8 + .1));
-    if (s === "glide") { b.z = 6.35; b.lean = Math.min(b.lean, 8); b.sh *= .3; b.la[0] *= .8; b.ra[0] *= .8; }             // level, quiet arms
-    else if (s === "dance") { b.z += .7; b.lean = Math.min(b.lean, 5); b.tilt += 5 * a; b.la[1] -= .7; b.ra[1] += .7; }          // tall and loose
-    else if (s === "sudden") { b.z += .3; b.lean *= .45; b.sh *= .5; b.la = [b.la[0] * .7, b.la[1] - .3, b.la[2] - 1]; b.ra = [b.ra[0] * .7, b.ra[1] + .3, b.ra[2] - 1]; }   // easy, hands low
-    else if (s === "speed") { b.lean += 9; b.sh *= 1.4; for (const k of ["la", "ra"]) if (b[k][0] > 2) b[k][2] += 1.2; for (const k of ["L", "R"]) if (b[k][2] > .8) b[k][2] += .9; }   // leaning, big arms, knees up
-    else if (s === "power" || s === "big") { b.lean += 4; b.z -= .45; b.L[1] -= .5; b.R[1] += .5; b.la[1] -= .5; b.ra[1] += .5; }   // low and broad
+    if (s === "glide") { b.z = 6.3; b.lean = Math.min(b.lean, 8); b.sh *= .3; b.la = [2.8 - a, .9, -2.4]; b.ra = [2.8 + a, -.9, -2.4]; }   // level, elbows in, nothing gives him away
+    else if (s === "dance") { b.z += .7; b.lean = Math.min(b.lean, 5); b.tilt += 11 * a; b.la = [1.6 - 1.8 * a, -2.3, -3]; b.ra = [1.6 + 1.8 * a, 2.3, -3]; }   // tall and loose, arms away from him
+    else if (s === "sudden") { b.z += .4; b.lean *= .4; b.sh *= .4; b.la = [.6 - 1.5 * a, -1.5, -5.4]; b.ra = [.6 + 1.5 * a, 1.5, -5.4]; }   // easy, hands low
+    else if (s === "speed") { b.z -= .5; b.lean += 14; b.sh *= 1.5; b.la = a < 0 ? [3.4, -1.8, 1.4] : [-2, -1.6, -2.6]; b.ra = a < 0 ? [-2, 1.6, -2.6] : [3.4, 1.8, 1.4]; for (const k of ["L", "R"]) if (b[k][2] > .8) b[k][2] += 1; }   // leaning, big arms, knees up
+    else if (s === "power" || s === "big") { b.lean += 8; b.z -= 1; b.L[1] -= .9; b.R[1] += .9; b.la = [2.4 - 1.2 * a, -2.4, -2]; b.ra = [2.4 + 1.2 * a, 2.4, -2]; }   // low and broad
   });
   for (const k of ["shuffle", "pedal"]) wrap(k, (b, n, m) => { if (m.on) b[m.on > 0 ? "ra" : "la"] = [3.2, m.on * 4, -.6]; });
   wrap("split", (b, n, m) => {
@@ -288,13 +290,14 @@ function __wrBreak(r) { const T = __pbT.routes[r.route], at = Math.min(T?.ov ?? 
 // Puts one script on his own route: real times, real spots on the grass.
 function __wrStage(r, m) {
   const d = __wrScripts[m.id], tb = m.id === "double" ? m.t1 - .15 : __wrBreak(r) ?? m.t1, o = d.u ? m.t0 : tb, w = d.u ? m.t1 - m.t0 : 1, S = m.side || __wrMid(r.path[0][0]), when = (u) => o + u * w, rel = m.ph === "rel";
-  const st = d.st.map(([u, f, x, y]) => [when(u), f * S, x * S, y]).sort((a, b) => a[0] - b[0]), feet = { [-1]: [], 1: [] };
+  const st = d.st.map(([u, f, x, y]) => [when(u), f * S, x * S, y]).sort((a, b) => a[0] - b[0]), feet = { [-1]: [], 1: [] }, z0 = when(d.end);
   if (rel) { const p = __wrAt(r, 0); feet[-1].push({ t: -1, up: 0, p: [p[0] - .2, p[1] + .43] }); feet[1].push({ t: -1, up: 0, p: [p[0] + .2, p[1] - .58] }); }
   st.forEach(([t, f, x, y], i) => { let j = i + 1; while (j < st.length && st[j][1] === f) j++; const to = j < st.length ? st[j][0] : t + .22 * (d.stop ? 0 : 1), off = Math.max(t, to) + (d.stop && j >= st.length ? 9 : .02), p = __wrAt(r, d.stop ? t : (t + Math.min(to, t + .3)) / 2); feet[f].push({ t, up: off, p: [p[0] + x, p[1] + y] }); });
   if (rel) for (const f of [-1, 1]) feet[f][0].up = f === st[0][1] ? .02 : Math.max(.02, st[0][0]);
   if (m.id === "hop") for (const f of [-1, 1]) feet[f][0].up = when(.2); if (m.id === "split") feet[-1][0].up = feet[1][0].up = .02;
+  for (const f of [-1, 1]) for (const q of feet[f]) if (q.t >= 0) for (let t = Math.max(q.t, (q.t + Math.min(q.up, z0)) / 2); t < Math.min(q.up, z0); t += .01) if (Math.hypot(...__wrAt(r, t).map((v, i) => v - q.p[i])) > 1.03) { q.up = t; break; }   // he has run past it: it comes off the grass
   // Which way he faces: up the field while he sells it, then where he goes. To the passer when he stops.
-  const go = (t) => { const a = __wrAt(r, t - .06), b = __wrAt(r, t + .06); return Math.hypot(b[0] - a[0], b[1] - a[1]) > .15 ? __bdAng(b[0] - a[0], b[1] - a[1]) : null; }, a = rel ? 0 : when(d.a ?? 0), z = when(d.end);
+  const go = (t) => { const a = __wrAt(r, t - .06), b = __wrAt(r, t + .06); return Math.hypot(b[0] - a[0], b[1] - a[1]) > .15 ? __bdAng(b[0] - a[0], b[1] - a[1]) : null; }, a = rel ? 0 : when(d.a ?? 0), z = z0;
   return { S, a, z, tb, rel, stop: d.stop, st, feet, k: d.k.map((q) => [when(q[0]), ...q.slice(1)]), eyes: (d.eyes ?? []).map(([x, y, q]) => [when(x), when(y), q]), f0: rel ? 0 : go(a) ?? 0, f1: d.stop ? null : go(z) ?? 0, turn: rel || m.ph === "stem" && d.u ? a : m.id === "even" ? tb - .02 : tb + .04, whip: r.route === "whip" };
 }
 function __wrNow(r, T) { const o = r.wr; if (!o?.moves?.length || r.blk) return null; o.sc ??= o.moves.filter((m) => __wrScripts[m.id]).map((m) => __wrStage(r, m)); return o.sc.findLast((c) => T >= c.a && T <= c.z) ?? null; }

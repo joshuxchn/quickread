@@ -37,6 +37,7 @@ How sure each fact is: **measured** (a study or league data), **coached** (what 
 | Coached: eyes come round last out of a break; on a deep route not until late. | The head turns after the feet and hips. |
 | Coached: keep the arms pumping, hands up at the last moment. | Hands go up just before the ball arrives, high or low to match it. The ball flies into the hands. Jumps are about two feet, not four. |
 | Coached: look the ball in, then tuck it high and tight in the arm nearest the sideline (search summary). | Catch, look down, tuck to the outside arm. That arm stops swinging. |
+| Coached: hips sink and one foot plants wide before a hard cut; the head and shoulders sell a fake. | Moves on routes have their own steps, with each foot fixed to its spot. See ROUTES.md. |
 | Coached: the runner's near elbow is up and he lets the ball come to him. | Same at the handoff. |
 
 ## Linemen and defenders

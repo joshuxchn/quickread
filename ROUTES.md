@@ -30,7 +30,39 @@ The moves are built into the route before anything is worked out from it. The be
 
 The card after the play says it in a few words: "Head fake inside, and the corner bit."
 
-## For the drawing
+## How it looks
+
+Each move is a short script in `routes.mjs` (`__wrScripts`): when and where every foot comes down, how low he is, how he leans, what his arms do, where he looks. A foot that is down stays on its spot of grass until the next one lands or he has run past it. Everything comes from the time on the play clock and his route, so the replay looks the same.
+
+You can tell the styles apart by how they run:
+
+| Style | On the field |
+| --- | --- |
+| Smooth | Level, elbows in, hands hidden |
+| Dancer | Tall, arms loose, sways a little |
+| Sudden | Upright, hands low, then drops and is gone |
+| Fast | Leans far, big arm swing |
+| Strong, tight end | Low and wide, fists out |
+
+| Move | What you see |
+| --- | --- |
+| Hop | Both feet off the grass, lands wide, waits, goes |
+| Quick feet | Three wide steps in place, a jab, goes. Only against a man right on him |
+| Jab step, shimmy at the line | Wide step to one side with his weight on it, then the other way |
+| Split release | Feet level, arms ready, a nod, one long step |
+| Slow start, hesitation, change of pace | Tall and easy, then he drops low and drives |
+| Knocked hands, rip | Arm chops down and goes over, or a shoulder dips and the arm comes through |
+| Head fake | Head and shoulders go one way, feet keep going, then a hard step |
+| Shoulder fake, shimmy | Whole upper body over one foot (or one, then the other), an arm out, then the hard step |
+| Hard step | One very wide foot, hips almost to the grass |
+| Stop on a dime | Long flat steps, sits down low, head comes round first, then his body, hands up |
+| Double move | Eyes on the passer and hands up for a ball that is not coming, then up the field. On a whip he turns back facing the passer |
+
+The man on him, when beaten: hips and head turn the wrong way with a wide step, then a late plant (now and then he stumbles); or he stands up flat-footed; or he runs on and has to brake; or his hands hit air. Not beaten: he stays with him, a hand on him.
+
+The body itself is in `bodies.mjs`, with two small hooks: `__wrLook` for the pose, `__wrEyes` for the head.
+
+## Data
 
 - `r.wr` on every receiver: `bag`, `man` (1: somebody has him alone), `press`, `won`, and `moves`: `{ id, ph, side, t0, t1, won }`. `side` is -1 or 1 across the field, the way of the fake. Times are seconds after the snap. The names are in `__wr.moves`.
 - `d.wr` on the defender (the same as `r.wr.def`): `kind` is `bite`, `stop`, `past`, `miss` or `stay`, with `side`, `t0`, `t1`.
