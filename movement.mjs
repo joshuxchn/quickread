@@ -171,7 +171,7 @@ function __mvKind(r, sn) {
   if (!__hwOn || !(sn.hz || (__slOn && !/^(tutorial|mesh)$/.test($game.mode)))) return null;
   return /^(go|seam|fade|sluggo|outup|wheel|corner|post|deepover|shallow|shallow6|hotseam|hothitch|sail)$/.test(r.route) ? "lob" : "bullet";
 }
-function __mvRec(P, o) { const c = __mv.rec; return { top: o === P.rb ? c.rb : o.id === "Y" ? c.te : c.top, a: c.a, at: o === P.rb ? (t) => $route(P.ck, t - P.ck.t0) : (t) => $route(o, t) }; }
+function __mvRec(P, o) { const c = __mv.rec; return { top: o === P.rb ? c.rb : o.te || o.id === "Y" ? c.te : c.top, a: c.a, at: o === P.rb ? (t) => $route(P.ck, t - P.ck.t0) : (t) => $route(o, t) }; }
 // Plays the flight ahead for one receiver: his path to the spot, and how far from it he ends up (lead.mjs).
 function __mvCatch(P, o, to, t0, T) { return __ldMeet(P, o, to, t0, T); }
 // Everybody for the length of the flight. goal: the receiver the ball is for.

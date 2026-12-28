@@ -656,14 +656,15 @@ function __bdPlay(e, P, s, T, wall, pose, n, hold, ball, pre, over) {
   else if (pose === "swat" || pose === "rip") { p = "swat"; f = n; m = { how: pose }; const r = P.recs[G.ev?.ri]; face = s.hitA ??= pose === "rip" && r ? at(r.p) : G.ev?.to && __bdNear(G.ev.to, e.p) > .4 ? at(G.ev.to) : go; }
   else if (pose === "hit") { p = "hit"; f = n; const r = P.recs[G.ev?.ri]; face = s.hitA ??= r ? at(r.p) : go; quick = 900; }
   else if (qb && P.ru && !P.ru.qbr) {   // a handoff: turns to the runner, reaches the ball out, rides him, then sells the fake
-    const c = P.ru.who.p;
+    const c = P.ru.keep ? P.rb.p : P.ru.who.p;
     if (T < .1) { p = under ? "under" : "gun"; f = T < .05 ? 1 : 2; face = 0; }
-    else if (P.ru.who === e) { p = P.ru.id === "sneak" ? "gun" : "drop"; f = p === "gun" ? 2 : Math.floor((T - .1) * 9) % 8; face = 0; }
+    else if (P.ru.who === e && !P.ru.keep) { p = P.ru.id === "sneak" ? "gun" : "drop"; f = p === "gun" ? 2 : Math.floor((T - .1) * 9) % 8; face = 0; }
     else if (side < -.2 && s.v > 1.4) { feet(null, idle); m = { ...m, two: 1 }; }
     else if (P.ru.toss && side > -.6 && side < .5) { const x = T - P.ru.toss; p = "give"; f = x < -.06 ? 0 : x < 0 ? 1 : 2; face = s.give = x < 0 ? at(c) : s.give ?? at(c); quick = 700; }
     else if (side < .14) { p = "give"; f = side < -.17 ? 0 : side < .03 ? 1 : 2; face = side < .03 ? s.give = __bdOpen(at(c), under ? P.ru.s : Math.sign(c[0] - q[0]) || 1, under ? 150 : 115) : s.give ?? 0; quick = 700; }
     else if (side < .2 || s.v < 1) { if (side < .7) { p = "give"; f = 3; face = s.yaw ?? 0; } else feet(null, () => { p = "stand"; f = 0; face = G.car ? at(G.car.p) : s.yaw ?? 0; quick = 200; }); }
     else { feet(null, idle); if (p === "run" && side < .9) m.sell = 1; }
+  } else if (qb && P.scro && T > .12 && !P.hitch) { const l = P.scro.k.mesh - T; p = "give"; f = l > .3 ? 0 : 1; face = __bdOpen(at(P.rb.p), Math.sign(P.rb.p[0] - q[0]) || 1, 115); quick = 700;   // run or pass: the ball is in the back's belly until he decides
   } else if (qb) {
     const again = G.phase === "replay" && G.ev?.kind !== "sack" && G.ev?.to ? P.sl?.t0 ?? G.thr?.t0 ?? null : null;
     const [who, near] = __bdFoe(e, P); s.legs = s.v > (s.legs ? 1.3 : 2.1);   // still running while he throws
@@ -712,7 +713,7 @@ function __bdPlay(e, P, s, T, wall, pose, n, hold, ball, pre, over) {
     if (!b) s.back = p === "throw" && f > 3 ? 1 : 0;
   } else if (P.ru?.toss && P.ru.who === e && side > -.3 && side < 0) { feet(null, idle); if (p === "run") m = { k: m.k ?? .67, lean: 6, reach: 1 }; }
   else if (P.ru && P.ru.who === e && !keeps && !P.ru.toss && side > -.2 && side < .18) { p = "take"; f = side < 0 ? 0 : 1; m = { f: step, d: __bdDiff(toQb, s.yaw ?? go) > 0 ? 1 : -1 }; face = s.v > 1.5 && side > 0 ? go : s.takeA ??= __bdLim(go, -70, 70); quick = 420; }
-  else if (e.k === "rb" && P.pa && !P.ru && !pre && !b && T > __paTm(P).mesh - .16 && T < __paTm(P).out - .05) {   // play action: folds up over nothing and runs as if he had it
+  else if (e.k === "rb" && (P.scro ? T > P.scro.k.mesh - .5 : P.pa && T > __paTm(P).mesh - .16 && T < __paTm(P).out - .05) && !P.ru && !pre && !b) {   // play action: folds up over nothing and runs as if he had it
     if (T < __paTm(P).pull + .04) { p = "take"; f = T < __paTm(P).mesh ? 0 : 2; m = { f: step, d: __bdDiff(toQb, s.yaw ?? go) > 0 ? 1 : -1 }; face = s.v > 1.5 ? go : s.takeA ??= __bdLim(go, -70, 70); quick = 420; }
     else { feet(null, idle); if (p === "run") { m.sell = 1; delete m.tw; } }
   }

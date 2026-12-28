@@ -11,7 +11,7 @@ function __rcPre() { return ["pre", "intro", "motion"].includes($game.phase); }
 // The run on the field: called and not snapped yet, or being played. null on a pass. The computer's run stays hidden until its snap.
 function __rcCall(P = $game.P) {
   const G = $game; if (!P || G.mode !== "vs") return null;
-  if (P.ru) return P.ru.qbr || P.ru.pass ? null : { id: P.ru.id, s: P.ru.s };
+  if (P.ru) return P.ru.qbr || P.ru.pass ? null : { id: P.ru.id, s: P.ru.s0 ?? P.ru.s };
   if (!__rcMine()) return null; if (P.ruCall) return P.ruCall;
   return __rcPre() && G.snaps?.[G.i]?.rc ? __rkNow(P) : null;
 }
@@ -40,8 +40,9 @@ function __rcPlan(P, c) {
     for (const q of k.play.who === "qb" ? k.qb.map((q) => [q[1], q[2]]) : k.way) add(k.X(q[0]), q[1]);
     for (const v of k.via) add(k.X(v[0]), v[1]);
     pts.push([k.X(a), 0], [end(far), far]);
-    const pull = k.blk.filter((x) => x.pull || x.lead).map((x) => ({ e: x.e, path: [[x.e.p[0], x.e.p[1]], ...(x.via ?? []).map((v) => [k.X(v[0]), v[1]]), [k.X(a + (x.lead ? (a > 6 ? 1.2 : 0) : k.play.pull?.BG === "trap" ? 1.3 : 1.8)), x.lead ? 3.2 : .8]] }));
-    return (m[key] = { who: k.who, path: pts, pull, play: k.play, s: k.s });
+    const pull = k.blk.filter((x) => (x.pull || x.lead) && !x.fake).map((x) => { const z = x.via?.at(-1)?.[0] ?? a; return { e: x.e, path: [[x.e.p[0], x.e.p[1]], ...(x.via ?? []).map((v) => [k.X(v[0]), v[1]]), x.out && x.d ? [x.d.p[0] - k.s * x.out * .5, .1] : [k.X(a > 6 ? z + 1.2 : a), a > 6 ? 2.6 : 3.2]] }; });   // the man left alone for him stands there for everybody to see
+    const crack = k.blk.find((x) => x.crack)?.e, f = k.fake, fake = f && { e: f, path: [f.p, [f.p[0] + (26.65 - f.p[0]) * .4, -3.4], [k.X(-6), -3.4], [k.X(-10), -1.6]] };
+    const keep = k.read ? [[P.qb.p[0], P.qb.p[1]], [k.X(-3.4), -4.6], [k.X(-6.4), -1.8], [k.X(-7), 3.4]] : null; return (m[key] = { who: k.who, path: pts, pull, crack, fake, play: k.play, s: k.s, read: k.read?.d ?? null, keep });
   } finally { all.forEach((e, i) => (e.p = was[i])); P.jet = jet; }
 }
 function __rcCurve(p, n = 2) { for (; n > 0; n--) p = p.flatMap((q, i) => (i === p.length - 1 ? [q] : i === 0 ? [q, [(q[0] + p[1][0]) / 2, (q[1] + p[1][1]) / 2]] : [[q[0] * .75 + p[i + 1][0] * .25, q[1] * .75 + p[i + 1][1] * .25], ...(i === p.length - 2 ? [] : [[q[0] * .25 + p[i + 1][0] * .75, q[1] * .25 + p[i + 1][1] * .75]])])); return p; }
@@ -60,17 +61,19 @@ function __rcHead(p, size, col) {
 const __rcGold = "#ffd53d", __rcDark = "rgba(12,28,18,.75)";
 // True when a run is on the field: then the pass routes are not drawn at all.
 function __rcField() {
-  const G = $game, P = G.P, c = __rcCall(P); if (!c) return false; const pre = __rcPre(); if (!__rcMine() || !pre && !(P.ru && G.t < P.ru.mesh + .5)) return true;
+  const G = $game, P = G.P, c = __rcCall(P); __scoField(); if (!c) return false; const pre = __rcPre(); if (!__rcMine() || !pre && !(P.ru && !P.ru.keep && G.t < P.ru.mesh + .5)) return true;
   const q = __rcPlan(P, c), C = $ctx, s = $proj(26.65, 8, 0)[2], u = pre ? Math.min(1, (performance.now() - G.drawT0) / 700) : 1, block = "rgba(255,255,255,.9)", w = Math.max(2, .2 * s); C.save(); C.globalAlpha = pre ? 1 : .4;
   const mark = (x, y, dx, dy) => { const e = [x + dx, y + dy], l = Math.hypot(dx, dy), n = [-dy / l * .75, dx / l * .75], bar = [[e[0] + n[0], e[1] + n[1]], [e[0] - n[0], e[1] - n[1]]]; for (const [k, col] of [[w + 2, __rcDark], [w, block]]) { __rcStroke([[x, y], e], k, col); __rcStroke(bar, k, col); } };
   // Everybody else blocks: a short line with a bar. Pulling men get their way drawn. Neither says whom, so it never gives a blitz away.
   const gone = new Set(q.pull.map((x) => x.e)), lean = { zone: .7, reach: 1.1, away: -.5, gap: -.7 }[q.play.block] ?? 0;
   for (const e of P.ol) if (!gone.has(e)) mark(e.x0 ?? e.p[0], .3, q.s * lean, 1.7);
   const H = __rcHelper(P), way = { over: [q.s * .4, 2.6], wing: [q.s * .4, 2.6], crack: [-q.s * 2.4, 1.9], cut: [q.s * 1.9, 1.7], lead: [q.s * .2, 2.6], keep: [0, 2] };
-  for (const o of P.recs) if (o !== q.who && !gone.has(o)) mark(o.path[0][0], o.path[0][1] + 1.2, ...(H?.e === o ? way[H.how] : [0, 1.9]));
+  if (q.fake) { gone.add(q.fake.e); const p = __rcPart(__rcCurve(q.fake.path), u); __rcStroke(p, w + 2, __rcDark, [w * 2, w * 2.6]); __rcStroke(p, w, block, [w * 2, w * 2.6]); }   // only pretends to get it
+  for (const o of P.recs) if (o !== q.who && !gone.has(o)) mark(o.path[0][0], o.path[0][1] + 1.2, ...(H?.e === o ? way[H.how] : q.crack === o ? way.crack : [0, 1.9]));
   for (const x of q.pull) { const p = __rcCurve(x.path), z = p.at(-1), y = p.at(-3) ?? p[0], l = Math.hypot(z[0] - y[0], z[1] - y[1]) || 1, n = [-(z[1] - y[1]) / l * .9, (z[0] - y[0]) / l * .9]; for (const [k, col] of [[w + 2, __rcDark], [w, block]]) { __rcStroke(__rcPart(p, u), k, col); if (u >= 1) __rcStroke([[z[0] + n[0], z[1] + n[1]], [z[0] - n[0], z[1] - n[1]]], k, col); } }
   const p = __rcPart(__rcCurve(q.path), u), b = Math.max(4, .42 * s); __rcStroke(p, b + 4, __rcDark); __rcHead(p, 1.75, __rcDark); __rcStroke(p, b, __rcGold); __rcHead(p, 1.5, __rcGold);
-  C.restore(); return true;
+  if (q.keep && pre) { const p = __rcPart(__rcCurve(q.keep), u); __rcStroke(p, w + 2, __rcDark, [w * 2, w * 2.6]); __rcStroke(p, w, __rcGold, [w * 2, w * 2.6]); }
+  C.restore(); __scoRing(); return true;
 }
 // The name tags keep off the arrow, the same way they keep off routes.
 function __rcSegs() {
@@ -84,16 +87,17 @@ function __rcTags(list) {
   const G = $game, P = G.P, c = __rcCall(P); if (!c) return list; const pre = __rcPre(), who = P.ru?.who ?? __rcPlan(P, c).who, id = __rcId(who), lab = (k) => (k === "Q" ? "QB" : P.lab[k] ?? k), does = __rcStraight(c) ? "Runs straight" : `Runs ${__rkDir(c.s)}`;
   const help = pre && __rcHelper(P)?.e.id;
   const out = list.map((x) => (x.id === help && x.id !== id ? { ...x, t: `${lab(x.id)}  Blocks`, short: lab(x.id), col: "#3d4a52" } : x.id === id ? { ...x, t: pre ? `${lab(id)}  ${does}` : lab(id), short: pre ? does : lab(id), col: "#a8740f" } : { ...x, t: lab(x.id), short: lab(x.id), col: "#5d666e" }));
-  if (id === "Q" && pre) { const p = $proj(who.p[0], who.p[1], 0), u = __rbPx(p[2]) / $dpr; if (p[3] >= 1) out.push({ id, t: `QB  ${does}`, short: "QB", ax: p[0], ay: p[1] - 17 * u, fy: p[1], col: "#a8740f" }); }
+  if (id === "Q" && (pre || P.ru?.keep)) { const p = $proj(who.p[0], who.p[1], 0), u = __rbPx(p[2]) / $dpr; if (p[3] >= 1) out.push({ id, t: pre ? `QB  ${does}` : "QB", short: "QB", ax: p[0], ay: p[1] - 17 * u, fy: p[1], col: "#a8740f" }); }
   return out;
 }
 // The run in big letters in the corner of the field, until the snap.
 function __rcBanner() {
   __rgTop();
-  const c = __rcMine() && __rcPre() ? __rcCall() : null; if (!c) return;
+  const c = __rcMine() && __rcPre() ? __rcCall() : null; if (!c) return __scoWords();
   // The tip of the arrow once more, on top of the players, so nobody hides which way it goes.
   if (performance.now() - $game.drawT0 > 700) { const p = __rcCurve(__rcPlan($game.P, c).path), z = p.at(-1), y = p.slice(0, -1).reverse().find((q) => Math.hypot(q[0] - z[0], q[1] - z[1]) > .4) ?? p[0], q = [y, z]; __rcHead(q, 1.75, __rcDark); __rcHead(q, 1.5, __rcGold); }
-  const C = $ctx, W = C.canvas.width / $dpr, small = W < 560, a = small ? 19 : 27, b = small ? 12 : 14.5, one = __rcName(c), two = __rcWho($game.P, c); C.save(); C.setLineDash([]); C.globalAlpha = 1; C.shadowBlur = 0; C.textAlign = "left"; C.textBaseline = "alphabetic";
+  if (__scoWatch()) return __scoWords();   // options.mjs: his name and what to watch
+  const C = $ctx, W = C.canvas.width / $dpr, small = W < 560 || C.canvas.height / $dpr < 300, one = __rcName(c), a = small ? (W < 360 && one.length > 18 ? 15 : 19) : 27, b = small ? 12 : 14.5, two = __rcWho($game.P, c); C.save(); C.setLineDash([]); C.globalAlpha = 1; C.shadowBlur = 0; C.textAlign = "left"; C.textBaseline = "alphabetic";
   C.font = `700 ${a}px "Departure Mono",sans-serif`; const w1 = C.measureText(one).width; C.font = `600 ${b}px "Departure Mono",sans-serif`; const w = Math.max(w1, C.measureText(two).width) + (small ? 18 : 26), x = small ? 6 : 10, y = small ? 6 : 10, h2 = a + b + (small ? 17 : 23);
   C.fillStyle = "rgba(20,26,24,.88)"; C.fillRect(x, y, w, h2); C.fillStyle = __rcGold; C.fillRect(c.s > 0 ? x + w - 5 : x, y, 5, h2);
   C.font = `700 ${a}px "Departure Mono",sans-serif`; C.fillText(one, x + (small ? 9 : 13), y + a + (small ? 2 : 4)); C.fillStyle = "#fff"; C.font = `600 ${b}px "Departure Mono",sans-serif`; C.fillText(two, x + (small ? 9 : 13), y + h2 - (small ? 8 : 11)); C.restore();
@@ -102,11 +106,12 @@ function __rcBanner() {
 // ---- in words
 function __rcName(c) { return __rkName(c); }
 function __rcMan(P, e) { return e.k === "rb" ? (P.st?.id === "R" ? P.st.o.n : "The back") : e.k === "qb" ? "The quarterback" : P.st?.id === e.id ? P.st.o.n : `The ${__moName(P, e.id)}`; }
-function __rcWho(P, c) { const m = __rcMan(P, __rcPlan(P, c).who); return c.id === "jet" || c.id === "around" ? `${m} gets the ball` : `${m} runs it`; }
+function __rcWho(P, c) { const m = __rcMan(P, __rcPlan(P, c).who); return /^(jet|around|hide)$/.test(c.id) ? `${m} gets the ball` : `${m} runs it`; }
 function __rcSay(P, c) {
   const m = __rcMan(P, __rcPlan(P, c).who), s = __rkDir(c.s), o = __rkDir(-c.s);
   return { iz: `${m} runs just ${s} of the middle.`, oz: `${m} runs wide to the ${s} behind the whole line.`, power: `${m} runs ${s} behind a pulling lineman.`, counter: `${m} steps ${o}, then runs ${s} behind two pulling linemen.`, trap: `${m} runs up the middle past a man left open on purpose.`, toss: `A pitch to the ${s}. ${m} runs around the end.`,
-    draw: `It looks like a pass. Then ${m[0].toLowerCase() === "t" ? m[0].toLowerCase() + m.slice(1) : m} runs up the middle.`, jet: `${m} runs across before the snap, takes the ball and goes around the ${s} end.`, around: `${m} runs behind the quarterback, takes the ball and goes around the ${s} end.`, sneak: "The quarterback pushes straight ahead.", qdraw: "It looks like a pass. Then the quarterback runs up the middle." }[c.id] ?? "";
+    draw: `It looks like a pass. Then ${m[0].toLowerCase() === "t" ? m[0].toLowerCase() + m.slice(1) : m} runs up the middle.`, jet: `${m} runs across before the snap, takes the ball and goes around the ${s} end.`, around: `${m} runs behind the quarterback, takes the ball and goes around the ${s} end.`, hide: `${m} hides behind the tight end, runs across, takes the ball and goes around the ${s} end.`, sz: `${m} runs just ${s} of the middle. One blocker goes the other way and hits the end who chases.`, duo: `${m} runs straight ahead, just ${s} of the middle. Two men on one, twice.`, pin: `${m} runs wide to the ${s} behind two linemen who pull.`, wham: `${m} runs up the middle. The tight end hits a man left open on purpose.`, lead: `${m} runs just ${s} of the middle. Another man goes through the hole first.`,
+    ctr2: `${m} steps ${o}, then runs ${s} behind a guard and the tight end.`, ctoss: `A pitch to the ${s}. A receiver blocks in and ${m[0].toLowerCase() === "t" ? "t" + m.slice(1) : m} runs around him.`, zread: `Watch the end on the ${o}, the man with the ring. If he chases ${m[0].toLowerCase() === "t" ? "t" + m.slice(1) : m}, keep the ball and run ${o}. If he waits, do nothing: it is a hand off to the ${s}.`, jetin: `A receiver runs across and only pretends. ${m} runs just ${s} of the middle.`, sneak: "The quarterback pushes straight ahead.", qdraw: "It looks like a pass. Then the quarterback runs up the middle." }[c.id] ?? "";
 }
 function __rcPanel(J, P) { const c = P === $game.P && __rcMine() ? __rcCall(P) : null; return c && J.jsxs("div", { className: "rc-panel", children: [J.jsx("span", { children: "Your run" }), J.jsx("b", { children: __rcName(c) }), J.jsx("p", { children: __rcSay(P, c) })] }); }
 // Above the buttons: the call you have in bold, the other one small beside it.
@@ -173,12 +178,12 @@ function __rcMen(P, T, cpu) {
     if (cpu) { const s = __moLuck(P, 41) < .5 ? 1 : -1; if (S("Y") !== s) { add("over", f, (L) => edge(L, "Y", s)); more("Y", "over", s); } lead(s, f); if (W("H") > 7.4) { add("wing", f, (L) => edge(L, "H", s)); more("H", "wing", s); } return false; }
     if (W("H") > 7.4) { add("keep", .3, (L) => edge(L, "H", S("H"))); more("H", "keep", S("H"), 1); } return false;
   }
-  const s = P.sn.mir ? -c.s : c.s, k = __rk[c.id], runner = k.who === "jet" || k.who === "around" ? __rkRunner(P, c.s)?.id : null, wide = k.aim > 5, pass = k.block === "pass";
-  if (tight("Y") && S("Y") !== s || !tight("Y")) { add("over", 1.3, (L) => edge(L, "Y", s)); more("Y", "over", s); }
-  if (/^(iz|oz|toss)$/.test(c.id)) lead(s, 1);
+  const s = P.sn.mir ? -c.s : c.s, k = __rk[c.id], runner = __rkMan(P, k, c.s)?.id ?? null, wide = k.aim > 5, pass = k.block === "pass";
+  if ((tight("Y") && S("Y") !== s || !tight("Y")) && k.cross?.from !== -1) { add("over", 1.3, (L) => edge(L, "Y", s)); more("Y", "over", s); }
+  if (!k.who && !pass && !k.step && k.block !== "gap") lead(s, 1);
   for (const q of ["H", "Z", "X"]) if (q !== runner && !tight(q)) {
     const w = q === "H" ? 1 : .35, out2 = Math.max(...on(s).map(W));
-    if (!pass && !runner && c.id !== "counter") { add("wing", w * (S(q) === s && W(q) === out2 ? .5 : 1), (L) => edge(L, q, s)); more(q, "wing", s); }
+    if (!pass && !runner && !k.step) { add("wing", w * (S(q) === s && W(q) === out2 ? .5 : 1), (L) => edge(L, q, s)); more(q, "wing", s); }
     if (wide && !runner && S(q) === s && W(q) === out2 && W(q) > 11.5) { add("crack", 1.1, (L) => go(L, q, s, 9.4)); more(q, "crack", s); }
     if (!wide && !pass && c.id !== "sneak" && S(q) === -s) { add("cut", w * .5, (L) => edge(L, q, -s)); more(q, "cut", s); }
   }

@@ -52,7 +52,7 @@ export function addFake(js) {
   edit("line", `(e\\.ol\\.forEach\\((${N})=>\\2\\.p=)\\[(\\2\\.x0(?:\\+__blOl\\([^)]*\\))?),(-1-[^\\]]*)\\]\\)(?=,e\\.rb\\.p)`, (m) => `${m[1]}e.pa?__paLine(e,${m[2]},${m[4]},t):[${m[3]},${m[4]}])`);
   edit("back", `e\\.rb\\.p=e\\.ck\\?`, () => `e.rb.p=e.pa&&!e.ck?__paBack(e,t):e.ck?`);
   edit("defenders", `e\\.claim=\\{\\},(e\\.defs\\.forEach\\((${N})=>(${N})\\(\\2,t,e\\)\\))`, (m) => `e.claim={},e.pa&&__paSwap(e,1),${m[1]},e.pa&&__paSwap(e,0)`);
-  const move = edit("defender", `function (${N})\\(e,t,n\\)\\{const s=e\\.p,r=e\\.lp;(?=if\\((?:__wrDef\\(e,t,n\\)\\|\\|)?(?:__stDouble\\(e,t,n\\)\\|\\|)?__mvLive)`, (m) => `${m[0]}if(n.pa&&__paDef(e,t,n))return void(e.lp=s);`)[1];
+  const move = edit("defender", `function (${N})\\(e,t,n\\)\\{const s=e\\.p,r=e\\.lp;(?=if\\((?:__wrDef\\(e,t,n\\)\\|\\|)?(?:__stDouble\\(e,t,n\\)\\|\\|)?__mvLive)`, (m) => `${m[0]}if((n.pa||n.scro)&&__paDef(e,t,n))return void(e.lp=s);`)[1];
   edit("back's label", `(${N})\\.ck&&${h}\\.t>=\\1\\.ck\\.t0(?=\\))`, (m) => `${m[1]}.ck&&${H}.t>=(${m[1]}.pa?__paTm(${m[1]}).out-.15:${m[1]}.ck.t0)`);
   // ---- nothing leaves his hand before the fake is over; it waits instead
   // Bullet or Lob is picked and the fake is still going: another touch on a name does not stop the play again.
@@ -100,7 +100,7 @@ const __paLim = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v)), __paEase = (u)
 // The run it looks like: the last one they saw that you can fake, or an ordinary one.
 function __paTm(P) { return __pa.time[__bfS(P.sn)] ?? __pa.time.g; }
 function __paLike(sn, cpu) {
-  const l = ((cpu ? __vs.v?.crl : __vs.v?.rl) ?? []).slice(-5).filter((x) => /^(iz|oz|power|counter|trap|toss)$/.test(x) && __rk[x].from.includes(__bfS(sn))), id = l.at(-1);
+  const l = ((cpu ? __vs.v?.crl : __vs.v?.rl) ?? []).slice(-5).filter((x) => __rk[x] && !__rk[x].who && !__rk[x].mo && __rk[x].block !== "pass" && __rk[x].from.includes(__bfS(sn))), id = l.at(-1);
   return { id: id ?? ((sn.seed || 1) % 5 < 3 ? "iz" : "oz"), n: Math.min(3, l.filter((x) => x === id).length) };
 }
 function __paNew(sn, cpu, boot) {
@@ -159,7 +159,7 @@ function __paGrade(sn, want, grade, G) {
 // ---- where the quarterback, the back and the line are
 // Spots by time: [seconds, across the field, yards]. The first part is the same as on a real run (runbook.mjs), so nothing gives it away.
 function __paWay(P) {
-  const c = __paTm(P), bf = __bfS(P.sn), m = 26.65, s = P.pa.s, X = (u) => m + s * u, wide = /oz|toss/.test(P.pa.like) ? 1 : 0, b = P.rb.p0, q0 = __bfQ(P.sn), slip = !!P.ck;
+  const c = __paTm(P), bf = __bfS(P.sn), m = 26.65, s = P.pa.s, X = (u) => m + s * u, wide = __rk[P.pa.like]?.aim > 5 ? 1 : 0, b = P.rb.p0, q0 = __bfQ(P.sn), slip = !!P.ck;
   if (bf === "g") {   // the back comes across in front of him
     const k = [[0, b[0], b[1]], [.07, b[0], b[1]], [c.mesh, X(-.95), -4.5], [c.pull, X(.2), -3.75], [1.02, X(.95), -2.1]];
     if (slip) k.push([1.3, X(1.35), -.2], [1.65, X(2.6), 1.3], [2.2, X(5.6), 2.3], [2.8, X(9), 2.9], [3.3, X(11.4), 3.1], [3.8, X(12.4), 3.2], [9, X(12.4), 3.2]); else k.push([1.3, X(1.15), -1.8], [1.6, X(1.1), -2.1], [9, X(1.1), -2.3]);
@@ -282,7 +282,7 @@ function __paTick(t) {
 }
 
 // ---- the button and the words
-function __paCan() { return __ruMine() && !$game.P.ru && __paReady($game.snaps[$game.i]) && !!$game.P.rb && Math.abs($game.P.rb.p0[0] - 26.65) <= 6; }
+function __paCan() { return __ruMine() && !$game.P.con?.ro && !$game.P.ru && __paReady($game.snaps[$game.i]) && !!$game.P.rb && Math.abs($game.P.rb.p0[0] - 26.65) <= 6; }
 function __paFlip() {
   const G = $game; if (!__paCan()) return; if (__rcOn()) { __rcSet(0); if (G.P.pa) return; }   // a fake is a pass: with a run called you get the pass, with the fake on
   const at = __ruAt(), sn = G.snaps[G.i], prot = G.prot, chip = G.chip; sn.paNo = sn.pa ? 1 : undefined; sn.pa = sn.pa ? undefined : { ...__paNew(sn, 0, __paBk?.[sn.ck]?.boot), me: 1 };

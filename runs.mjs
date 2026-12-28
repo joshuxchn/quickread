@@ -3,19 +3,23 @@ import { backfield, runBook, engine } from "./runbook.mjs";
 import { eyes, sight } from "./eyes.mjs";
 import { carry, moves } from "./carry.mjs";
 import { tuck, tuckRun } from "./tuck.mjs";
+import { schemes, moreRuns, blocking } from "./schemes.mjs";
 import { calls } from "./runcall.mjs";
 import { grading, runGrades } from "./rungrade.mjs";
+import { options, optionRuns, optionPasses, optionCode } from "./options.mjs";
 export const run = {
   speed: 8.2, start: 7, turn: 22,             // running back: top speed and speed behind the line, yards a second; how sharply he changes direction
   steer: 2.6,                                 // how much your steering counts against his own choice of lane
   def: { DL: 4.5, LB: 6.8, S: 8.25, CB: 8.4 }, // defenders' speed
   wait: { DL: .1, LB: .5, S: .78, CB: .9 },   // seconds before each sees it is a run; a man chasing a receiver may need longer (eyes.mjs)
   hold: [1.5, 1.7], holdDown: [.8, 1],       // how long a lineman holds his block, and a block farther downfield: at least, plus up to
-  tackle: { DL: .8, LB: .82, S: .7, CB: .66 }, second: .1, juke: .28,   // chance the tackle sticks, more for each man after the first, less right after a sharp cut
+  tackle: { DL: .8, LB: .82, S: .7, CB: .66 }, second: .1, last: .12, juke: .28,   // chance the tackle sticks, more for each man after the first, less right after a sharp cut, more for a deep safety on a run: he waits for him
   reach: .95,
+  angle: 1.7,                                 // a deep safety runs to where the runner will be this many seconds from now, so he cuts him off
   levels: { rookie: [.985, 1.03], pro: [1, 1], allpro: [1.01, .99], mac: [1.015, .98] },   // defenders' speed, length of the blocks
   levelsCpu: { rookie: [1, 1.02], pro: [1.01, 1], allpro: [1.02, .97], mac: [.98, 1.05] },      // the same when the computer has the ball and these are your men
   qb: { top: 7, near: 1.7, see: { spy: 0, zone: 0, deep: .15 }, eyes: .75 },   // the quarterback past the line: top speed, how close a man is when he slides, seconds before each kind of zone defender comes for him (man: eyes.mjs); eyes: how much faster those who watched him come
+  walkTop: 21,                                // before the snap: the fastest anybody goes to his new spot, yards a second
   keyed: .5,                                  // how much sooner they react if you run nearly every play
 };
 
@@ -69,10 +73,10 @@ export function addRuns(js) {
   edit("routes on the field", `function ${N}\\(e\\)\\{(?=const t=${h}\\.P,n=${N}\\(\\(performance\\.now\\(\\)-${h}\\.drawT0\\)/900)`, (m) => `${m[0]}if(__rcField())return;`);
   edit("routes and tags", `(function ${N}\\(\\)\\{const e=${h}\\.P,t=\\[\\];)(?=if\\(!e\\|\\|!\\["pre","motion","intro"\\])`, (m) => `${m[1]}const rc=__rcSegs();if(rc)return rc;`);
   edit("snap a run", `(${h}\\.mode==="tutorial"&&${h}\\.coach\\?\\.need==="next"\\)return ${N}\\(\\);)(?=${h}\\.phase="live")`, (m) => `${m[1]}if(__rcSnap())return;`);
-  edit("snap button", `(disabled:e\\.phase==="motion","aria-keyshortcuts":"Space",children:\\[)"Snap ",`, (m) => `${m[1]}e.mode==="vs"&&__rcOn()?"Snap run ":"Snap ",`);
+  edit("snap button", `(disabled:e\\.phase==="motion","aria-keyshortcuts":"Space",children:\\[)"Snap ",`, (m) => `${m[1]}e.mode==="vs"&&__rcOn()?${J}.jsxs(${J}.Fragment,{children:["Snap ",${J}.jsx("span",{className:"rc-snr",children:"run "})]}):"Snap ",`);
   edit("side panel", `(${N})\\.jsxs\\("p",\\{className:"call",children:\\[\\1\\.jsx\\("span",\\{children:"Your play"\\}\\)`, (m) => `__rcPanel(${m[1]},e)||${m[0]}`);
 
-  const code = `\nvar __ruJ;const __rr={get rec(){return ${keep}},get end(){return ${whistle}},get cheer(){return ${cheer}},get protect(){return ${prot}}};\nconst __ru=${JSON.stringify(run)},__bf=${JSON.stringify(backfield)},__rk=${JSON.stringify(runBook)},__ey=${JSON.stringify(eyes)},__ca=${JSON.stringify(carry)},__tk=${JSON.stringify(tuck)},__rg=${JSON.stringify(grading)};\n${[helpers, engine, sight, moves, tuckRun, calls, runGrades].map((f) => f.toString().replace(/^function \w+\(\) \{\n|\n\}$/g, "")).join("\n").replace(/\$(rec|end|cheer|protect)\b/g, "__rr.$1").replace(/\$(game|hike|draw|route|proj|ctx|dpr)\b/g, "__sg.$1")}\n`;
+  const code = `\nvar __ruJ;const __rr={get rec(){return ${keep}},get end(){return ${whistle}},get cheer(){return ${cheer}},get protect(){return ${prot}}};\nconst __ru=${JSON.stringify(run)},__bf=${JSON.stringify(backfield)},__rk=${JSON.stringify({ ...runBook, ...moreRuns, ...optionRuns })},__ey=${JSON.stringify(eyes)},__ca=${JSON.stringify(carry)},__tk=${JSON.stringify(tuck)},__rg=${JSON.stringify(grading)},__sc=${JSON.stringify(schemes)},__so=${JSON.stringify(options)},__sop=${JSON.stringify(optionPasses)};\n${[helpers, engine, sight, moves, tuckRun, calls, runGrades, blocking, optionCode].map((f) => f.toString().replace(/^function \w+\(\) \{\n|\n\}$/g, "")).join("\n").replace(/\$(rec|end|cheer|protect)\b/g, "__rr.$1").replace(/\$(game|hike|draw|route|proj|ctx|dpr)\b/g, "__sg.$1")}\n`;
   const end = js.lastIndexOf("export{");
   return js.slice(0, end) + code + js.slice(end);
 }
@@ -95,7 +99,7 @@ function __ruCarry(P, k, t, dt) {
   const c = __ru, b = k.who || P.rb, G = $game, keys = typeof __pkKeys !== "undefined" && !__ruTheirs() && !G.sim ? __pkKeys : new Set(); if (__ruTheirs()) k.steer = 0;
   const want = Math.max(-1, Math.min(1, (keys.has("r") ? 1 : 0) - (keys.has("l") ? 1 : 0) + k.steer));
   if (Math.abs(want) > .3 && Math.sign(want) !== k.last) { if (k.last) k.cut = t; k.last = Math.sign(want); }
-  let pace = 0; const own = k.qbr && __ruKeep(P, k, t); if (own === true) return;
+  let pace = 0; const own = (k.qbr || k.keep) && __ruKeep(P, k, t); if (own === true) return;
   if (want && !k.qbr) k.free = t + .35;
   if (own) ; else if (k.play && !k.qbr && !want && t >= (k.free ?? 0) && b.p[1] < 1.2) pace = __ruAim(P, k, t);
   else if (t >= (k.think ?? 0)) {
@@ -122,12 +126,13 @@ function __ruCarry(P, k, t, dt) {
   const top = (k.top ? Math.min(k.top, Math.max(5.5, Math.hypot(k.v[0], k.v[1]) + 1)) : pace || (b.p[1] < 0 ? c.start : Math.min(c.speed + (b.k === "rec" ? .5 : 0), c.start + b.p[1] * .55))) * (t < (k.slow ?? 0) ? .55 : 1), dx = k.dir[0] * top - k.v[0], dy = k.dir[1] * top - k.v[1], l = Math.hypot(dx, dy), a = Math.min(1, c.turn * dt / (l || 1));
   if (!__caStep(P, k, t, dt)) { k.v[0] += dx * a; k.v[1] += dy * a; }   // a jump cut sets his speed itself (carry.mjs)
   b.p = [b.p[0] + k.v[0] * dt, b.p[1] + k.v[1] * dt];
+  if (k.cross == null && k.U && b.p[1] > .2) k.cross = k.U(b.p);
   if (b.p[1] >= P.g) return __ruStop(P, k, t, null, "td");
   if (b.p[0] < .4 || b.p[0] > 52.9) return __ruStop(P, k, t, null, "out");
   // Anybody close enough gets one try.
   for (const [d, m] of k.st) {
     if (t < m.miss || t < m.tried || Math.hypot(d.p[0] - b.p[0], d.p[1] - b.p[1]) > (m.held ? .95 : c.reach)) continue;
-    const p = (c.tackle[m.lab] + c.second * k.tries - (t - k.cut < .35 ? c.juke : 0)) * (m.held ? .25 : 1); k.tries += m.held ? 0 : 1; m.tried = t + .5;
+    const p = (c.tackle[m.lab] + c.second * k.tries - (t - k.cut < .35 ? c.juke : 0) + (m.lab === "S" && b.p[1] > 4 && !k.pass && !k.qbr ? c.last : 0)) * (m.held ? .25 : 1); k.tries += m.held ? 0 : 1; m.tried = t + .5;
     if (k.rnd() < p) return __ruStop(P, k, t, d);
     if (m.held) { __caGrab(P, k, t); continue; }
     m.miss = t + 1.1; k.slow = t + .3; d.whiff = { a: [d.p[0], d.p[1]], b: [d.p[0], d.p[1]], t0: t, t1: t + .12, up: t + 1.1 };
@@ -136,6 +141,7 @@ function __ruCarry(P, k, t, dt) {
   if (t > 14) __ruStop(P, k, t, null);
 }
 function __ruStop(P, k, t, by, how) {
+  __scNote(P, k, by);
   const G = $game, b = k.who || P.rb, e = G.ev, td = how === "td", l = Math.hypot(k.v[0], k.v[1]) || 1, on = td ? 2.2 : how === "out" ? .8 : how === "down" ? l * .11 : how === "slide" ? 1.7 : .35 + k.rnd() * .8, fwd = by && k.v[1] < 0 ? -.4 : on;
   k.done = { t, ...(how === "slide" ? { slow: .55, soft: 1 } : {}), a: [b.p[0], b.p[1]], b: [b.p[0] + k.v[0] / l * on * (td || how ? 1 : .5), Math.max(P.g - 109, b.p[1] + (td || how ? Math.abs(k.v[1]) / l * on : fwd))] };
   if (!td && k.done.b[1] >= P.g) k.done.b[1] = P.g - .4;
@@ -154,8 +160,9 @@ function __ruStop(P, k, t, by, how) {
 function __ruTo(p, to, sp, dt) { const x = to[0] - p[0], y = to[1] - p[1], l = Math.hypot(x, y), g = Math.min(l, sp * dt); return l < 1e-6 ? p : [p[0] + x / l * g, p[1] + y / l * g]; }
 function __ruSpan(k, x, t) { for (const e of [x.d, x.e]) { const l = k.spans.get(e)?.at(-1); if (l && l[1] > 1e8) l[1] = t; } }
 function __ruChase(P, k, t, dt) {
-  const b = (k.who || P.rb).p;
+  const b0 = (k.who || P.rb).p;
   for (const [d, m] of k.st) {
+    if (k.read && __scoEnd(P, k, d, m, t, dt)) continue; const b = t < (m.fool ?? 0) ? P.rb.p : b0;   // options.mjs: he follows the man without the ball
     __eyStep(P, k, d, m, t, dt); __caShove(d, m, t, dt);
     if (m.held || t < m.miss) continue;
     if (d.pl && k.done) { d.p = __ruTo(d.p, d.pl.b, 6, dt); continue; }
@@ -166,7 +173,7 @@ function __ruChase(P, k, t, dt) {
       else { const f = Math.exp(-dt / .22); m.v = [m.v[0] * f, m.v[1] * f]; d.p = [d.p[0] + m.v[0] * dt, d.p[1] + (m.v[1] + (m.lab === "DL" ? 0 : .7)) * dt]; }   // he pulls up, he does not stop dead
       continue;
     }
-    const gap = Math.hypot(b[0] - d.p[0], b[1] - d.p[1]), lead = Math.min(k.pass ? 1.5 : .9, gap / (m.sp + 3)), v = !k.pass && t < k.mesh ? [0, 1.5] : k.v;
+    const gap = Math.hypot(b[0] - d.p[0], b[1] - d.p[1]), lead = Math.min(k.pass ? 1.5 : m.lab === "S" && gap > 6 && !k.qbr ? __ru.angle : .9, gap / (m.sp + 3)), v = !k.pass && t < k.mesh || b !== b0 ? [0, 1.5] : k.v;
     // The front men hold their ground until he picks a lane. The others fill the gap he is heading for, and only go behind the line for him from close by.
     const fit = k.play && !k.qbr && m.lab !== "DL" && !d.role.r && b[1] < -.5 && gap > 2.4, sp = fit ? m.sp * .72 : m.sp, to = [b[0] + v[0] * lead * (fit ? 1.3 : 1), Math.max(b[1] + v[1] * lead, m.lab === "DL" && b[1] < -1 ? -1.6 : fit ? 1.3 : -9)], l = Math.hypot(to[0] - d.p[0], to[1] - d.p[1]) || 1;
     const ax = (to[0] - d.p[0]) / l * sp - m.v[0], ay = (to[1] - d.p[1]) / l * sp - m.v[1], al = Math.hypot(ax, ay), g = Math.min(1, 21 * dt / (al || 1));
@@ -177,6 +184,7 @@ function __ruChase(P, k, t, dt) {
 // ---- how they look
 function __ruPose(e, P, s, T, wall, since, at, loop, run) {
   const k = P.ru, m = k.mesh; if (!$game.ev?.run) return null;
+  if (k.keep && e.k === "qb" && T < m) return ["give", T < m - .04 ? 0 : 1];
   if (e === k.who && e.k === "qb") { const end = e.run && k.done ? e.run.t1 : 1e9; return T < m ? ["ready", 0] : T < end ? run() : $game.ev.td ? ["td", Math.floor(wall * 2) % 2] : since > .9 ? ["stand", 0] : ["fall", at("fall", T - end + since)]; }
   if (e.k === "qb") return T < m - .04 ? ["give", 0] : T < m + .35 ? ["give", 1] : ["stand", 0];
   if (e === k.who) return T < m ? (T > m - .14 ? ["take", 0] : run()) : null;
@@ -196,7 +204,8 @@ function __ruSay(P, e) {
   if (P.rg?.out) return P.rg.out.coach;
   const saw = __eySay(P, e); if (e.scr) return `${__ruYards(e)}. ${e.tuck ? __tkSay(P, e) : saw || "You ran it yourself. Man coverage is the time for it: their backs are turned."}${matchMedia("(pointer:coarse)").matches || e.tuck && !e.by ? "" : " Slide with S before somebody hits you."}`;
   const n = e.box ?? 6, b = e.have ?? 5;
-  return `${saw}${n <= b ? `They had ${n} men up close and you had ${b} to block them, so a run made sense.` : `They had ${n} men up close and you could only block ${b}.`}${typeof __blRunSay === "function" ? __blRunSay(P) : ""}`;
+  if (P.ru?.ro) return `${__scoSay(P, e).trim()}${P.ru.ro.go ? "" : n <= b ? ` They had ${n} men up close and you had ${b} to block them.` : ` But they had ${n} men up close and you could only block ${b}.`}`;
+  return `${__scoSay(P, e)}${saw}${P.ru?.cutSay ?? ""}${n <= b ? `They had ${n} men up close and you had ${b} to block them, so a run made sense.` : `They had ${n} men up close and you could only block ${b}.`}${typeof __blRunSay === "function" ? __blRunSay(P) : ""}`;
 }
 function __ruCard(J, P, e, R, row) {
   if (P.rg?.out) return __rgCard(J, P, e, P.rg.out, row);
@@ -211,14 +220,17 @@ function __ruTape(P, e, end) {
   if (e.scr) return [{ t: Math.max(0, ((e.tuck ? P.tk.t : e.at) ?? 1) - .05), title: e.tuck ? "You tucked it" : "You took off", text: e.tuck ? "The ball goes into one arm and he runs. The defense sees it too." : "Past the line you are a runner. You cannot throw any more.", marks: [{ kind: "ring", at: { k: "qb" }, color: "#ffd84d" }] }, { t: Math.max(.2, end - .4), title: __ruYards(e), text: __ruSay(P, e), marks: [] }];
   const m = P.ru?.mesh ?? .5, ring = (d, col, label) => ({ kind: "ring", at: { k: "def", id: d.id }, color: col, ...(label ? { label } : {}) });
   const box = P.defs.filter((d) => d.pre[1] < 7.5 && Math.abs(d.pre[0] - 26.65) < 8.5);
+  // The ring goes on the man who really has the ball. On an option there is one look more: the man you watched.
+  const w = P.ru?.who, me = [{ kind: "ring", at: w?.k === "qb" ? { k: "qb" } : w?.k === "rec" ? { k: "rec", id: w.id } : { k: "rb" }, color: "#ffd84d" }], rd = P.ru?.read, ro = P.ru?.ro, man = rd?.d ?? ro?.man, went = rd ? rd.chase : ro?.go;
   const beats = [{ t: 0, title: "Count the men up close", text: `${box.length} defenders are near the line. You have ${e.have ?? 5} blockers there. Run when you have at least as many blockers as they have men up close.`, marks: box.map((d) => ring(d, "#ffd400")) },
-    { t: Math.min(end - .05, m + .1), title: e.play ?? "The handoff", text: "Everybody has a job: some block, some pull. He follows the play to its spot and takes the best gap there, unless you steer him.", marks: [{ kind: "ring", at: { k: "rb" }, color: "#ffd84d" }] },
-    { t: Math.max(.2, end - .5), title: __ruYards(e), text: __ruSay(P, e), marks: [{ kind: "ring", at: { k: "rb" }, color: "#ffd84d" }] }];
+    ...(man ? [{ t: Math.min(end - .06, m - .04), title: "The man you watched", text: rd ? (went ? "He chases your back, so nobody is left outside. That is the time to keep the ball." : "He waits for your quarterback, so he cannot stop the back. That is the time to hand off.") : went ? "He goes to the run, so the man behind him is open. That is the time to throw." : "He stays with the pass, so there is one man fewer against the run. That is the time to hand off.", marks: [ring(man, "#ffffff")] }] : []),
+    { t: Math.min(end - .05, m + .1), title: e.play ?? "The handoff", text: P.ru?.keep ? "The back only pretends to have the ball. Your quarterback runs outside, where the end came from." : "Everybody has a job: some block, some pull. He follows the play to its spot and takes the best gap there, unless you steer him.", marks: me },
+    { t: Math.max(.2, end - .5), title: __ruYards(e), text: __ruSay(P, e), marks: me }];
   return beats;
 }
 
 // ---- buttons, and changing the play
-function __ruAudible() { if (!__ruMine() || $game.P.ru) return; __ruOpen = __ruShown() ? null : $game.snaps[$game.i]; if (__ruOpen) __vs.audibles(__rcOn() ? "run" : void 0); $draw(); }
+function __ruAudible() { if (!__ruMine() || $game.P.ru) return; __ruOpen = __ruShown() ? null : $game.snaps[$game.i]; if (__ruOpen) __vs.audibles(__rcOn() ? (__rk[__rkNow().id].opt ? "run3" : __rkWide(__rkNow().id) ? "run2" : "run") : void 0); $draw(); }
 // The open group of the list. A run you pick is called at once.
 function __ruList() { return __vs.audibles(); }
 let __ruSlide = 0, __ruSet = null;
@@ -226,37 +238,44 @@ let __ruSlide = 0, __ruSet = null;
 function __ruSoon(fn) { if (!__ruSet || __ruSet.P !== $game.P || !__ruMine()) return false; __ruSet.then = fn; return true; }
 function __ruPick(i) {
   if (!__ruMine()) return; const at = __ruAt(), busy = __ruBusy();
-  const it = __ruList()[i]; if (__vs.group === "run") { if (it) { __ruOpen = null; if (__vs.audible(i)) __rcSet(1); $draw(); } return; }
+  const it = __ruList()[i]; if (/^run[2]?$/.test(__vs.group) || it?.run) { if (it) { __ruOpen = null; if (__vs.audible(i)) { __rcSet(1); __ruWalk(at, __ruOn(at, busy)); } $draw(); } return; }
   if (it?.have) { __ruOpen = null; __rcSet(0); return; }   // the pass you already have: just close the list
   if (!__vs.audible(i)) return; __rcPut({ rc: 0 });
   __ruOpen = null;   // the list covers the players
   __ruWalk(at, __ruOn(at, busy)); $draw();
 }
 // Everybody walks from where he stood (at) to his new spot.
-function __ruAt() { const P = $game.P; return [...P.recs, ...P.defs, P.rb].map((e) => e && [e.p[0], e.p[1]]); }
+function __ruAt() { const P = $game.P; return [...P.recs, ...P.defs, P.rb, P.qb].map((e) => e && [e.p[0], e.p[1]]); }
 // Changed again while they still walk, after a flip most of all: they need the time for it and go around each other, as in runcall.mjs.
 function __ruBusy() { return !!__ruSet && __ruSet.P === $game.P; }
-function __ruOn(at, busy) { const P = $game.P; return busy ? { pace: 105, max: 3600, bend: __rcWays(P, [...P.recs, ...P.defs, P.rb].map((e, i) => ({ e, a: at[i], b: [e.p[0], e.p[1]] }))) } : {}; }
+function __ruOn(at, busy) { const P = $game.P; return busy ? { pace: 105, max: 3600, bend: __rcWays(P, [...P.recs, ...P.defs, P.rb, P.qb].map((e, i) => ({ e, a: at[i], b: [e.p[0], e.p[1]] }))) } : {}; }
 // o: max milliseconds, and bend(man, from, to), which gives his way around the others.
 function __ruWalk(at, o = {}) {
-  const P = $game.P, set = [...P.recs, ...P.defs, P.rb].map((e, n) => [e, at[n], e && [e.p[0], e.p[1]]]).filter(([e, a]) => e && a), id = ++__ruSlide, t0 = performance.now();
+  const P = $game.P, set = [...P.recs, ...P.defs, P.rb, P.qb].map((e, n) => [e, at[n], e && [e.p[0], e.p[1]]]).filter(([e, a]) => e && a), id = ++__ruSlide; let seen = performance.now(), gone = 0;
   if (!set.some(([, a, b]) => Math.hypot(a[0] - b[0], a[1] - b[1]) > .03)) { const f = __ruSet?.then; __ruSet = null; f && f(); return; } __ruSet = { P, set, then: __ruSet?.then };
-  const ms = Math.min(o.max ?? 2000, Math.max(500, (o.pace ?? 70) * Math.max(...set.map(([, a, b]) => Math.hypot(a[0] - b[0], a[1] - b[1])))));   // a long way takes longer
+  let ms = Math.min(o.max ?? 2000, Math.max(500, (o.pace ?? 70) * Math.max(...set.map(([, a, b]) => Math.hypot(a[0] - b[0], a[1] - b[1])))));   // a long way takes longer
   if (o.bend) for (const x of set) x[3] = o.bend(x[0], x[1], x[2]);
+  // Nobody ever goes faster than walkTop on his way, bends included: then everybody takes a little longer.
+  const spot = ([, a, b, f], u) => { const w = u * u * (3 - 2 * u), x = a[0] + (b[0] - a[0]) * w, y = a[1] + (b[1] - a[1]) * w, k = f ? f(w, x, y) : [0, 0]; return [x + k[0], y + k[1]]; }; let far = 0;
+  for (const x of set) for (let i = 0, p = spot(x, 0); i < 40; i++) { const q = spot(x, (i + 1) / 40); far = Math.max(far, Math.hypot(q[0] - p[0], q[1] - p[1])); p = q; } ms = Math.min(4300, Math.max(ms, far * 40 / __ru.walkTop * 1e3));
   const go = () => {
     if (id !== __ruSlide) return; if ($game.P !== P || !["pre", "motion"].includes($game.phase)) { __ruSet = null; return; }
-    const u = Math.min(1, (performance.now() - t0) / ms), w = u * u * (3 - 2 * u);
+    const n = performance.now(); gone += Math.min(34, n - seen); seen = n; const u = Math.min(1, gone / ms), w = u * u * (3 - 2 * u);   // a slow picture never makes anybody jump
     for (const [e, a, b, f] of set) { const x = a[0] + (b[0] - a[0]) * w, y = a[1] + (b[1] - a[1]) * w, k = f ? f(w, x, y) : [0, 0]; e.p = [x + k[0], y + k[1]]; }
     if (u < 1) return void requestAnimationFrame(go); $game.msShift = performance.now(); const then = __ruSet?.then; __ruSet = null; then && then();
   };
   go();
 }
-// Groups in the menu: Quick, Deep, Screen and Run.
+// Groups in the menu: Quick, Deep, Screen, Run (through the middle), Wide and Option.
 function __ruTab(x) { const l = __vs.groups(), i = l.findIndex((g) => g.k === __vs.group); __vs.audibles(typeof x === "string" ? x : l[(i + x + l.length) % l.length].k); $draw(); }
 function __ruArt(J, art) {
   if (!art) return null;
   const pt = (q) => `${q[0].toFixed(1)},${(25 - q[1]).toFixed(1)}`, men = [...art.recs, ...(art.rb ? [art.rb] : []), ...(art.qb ? [{ at: art.qb[0], path: art.qb }] : [])], out = [];
   for (const [i, p] of (art.pull ?? []).entries()) out.push(J.jsx("polyline", { points: p.map(pt).join(" "), strokeDasharray: "1 .6" }, "p" + i));
+  if (art.eye) out.push(J.jsx("circle", { cx: art.eye[0], cy: 25 - art.eye[1], r: 1.5, strokeWidth: .7 }, "ey"));   // the man to watch
+  if (art.keep) out.push(J.jsx("polyline", { points: art.keep.map(pt).join(" "), strokeDasharray: ".5 1" }, "kp"));
+  if (art.gold) { const p = art.gold, z = p.at(-1), y = p.at(-2), l = Math.hypot(z[0] - y[0], z[1] - y[1]) || 1, a = (z[0] - y[0]) / l, b = (z[1] - y[1]) / l; out.push(J.jsx("polyline", { points: p.map(pt).join(" "), strokeWidth: 1.7 }, "gd"), J.jsx("path", { d: `M${pt([z[0] + a * 2.2, z[1] + b * 2.2])}L${pt([z[0] - b * 1.9, z[1] + a * 1.9])}L${pt([z[0] + b * 1.9, z[1] - a * 1.9])}Z`, fill: "currentColor", stroke: "none" }, "gh")); }
+  if (art.fake) out.push(J.jsx("polyline", { points: art.fake.map(pt).join(" "), strokeDasharray: ".5 1", opacity: .8 }, "fk"));
   for (const [i, [a, b]] of (art.blocks ?? []).entries()) out.push(J.jsx("path", { d: `M${pt(a)}L${pt(b)}M${pt([b[0] - .8, b[1]])}L${pt([b[0] + .8, b[1]])}`, opacity: .6 }, "b" + i));
   // A curl or comeback turns back only a little. Drawn that small it is a blot, so open the hook up.
   const hook = (p) => {
@@ -277,11 +296,11 @@ function __ruArt(J, art) {
 }
 // The button for E (tuck.mjs), also on a phone: there you drag to steer him.
 function __ruTake(J) {
-  const G = $game, P = G.P; if (G.mode !== "vs" || G.phase !== "live" || !P || P.ru || P.ruCall || !__pkCan()) return null;
+  const G = $game, P = G.P; if (P?.ru?.read) return __scoButton(J); if (G.mode !== "vs" || G.phase !== "live" || !P || P.ru || P.ruCall || !__pkCan()) return null;
   return J.jsxs("button", { type: "button", className: "btn ghost ru-go", disabled: !!P.tk, "aria-keyshortcuts": "E", onPointerDown: (e) => { e.stopPropagation(); if (G.P === P) __tkGo(); }, onClick: (e) => { if (!e.detail && G.P === P) __tkGo(); }, children: ["Tuck and run ", J.jsx("kbd", { "aria-hidden": "true", children: "E" })] }, "rugo");
 }
 // One button instead of the site's Base and Max protect pair: dark when they stay in.
-function __ruProtCan() { const G = $game, wait = typeof __moMay === "function" && __moMay(); return (G.phase === "pre" || wait) && !__rcOn() && (G.prot === "max" || G.P.look !== "empty"); }
+function __ruProtCan() { const G = $game, wait = typeof __moMay === "function" && __moMay(); return (G.phase === "pre" || wait) && !__rcOn() && (G.prot === "max" || G.P.look !== "empty" && !G.P.con?.ro); }
 function __ruProt() { const G = $game, go = () => { const at = __ruAt(), busy = __ruBusy(); $protect(G.prot === "max" ? "base" : "max"); __ruWalk(at, __ruOn(at, busy)); $draw(); }; if (!__ruProtCan()) return; typeof __moWait === "function" && __moWait(go, "Protection") || go(); }
 function __ruButtons(J) {
   if (!__ruMine() && $game.phase !== "motion") return null;
@@ -303,6 +322,8 @@ function __ruHelp(J) {
     li("Play fake.", "Fakes the run, then passes. It pulls the linebackers up, but you throw later."),
     li("Tuck and run.", "During a pass play, press E or the button. He puts the ball under his arm and runs, and cannot throw any more. Steer with W, A, S and D, or drag."),
     li("Audible.", "Other plays for the men on the field: quick, deep, screens and runs."),
+    li("Big.", "Three tight ends come in. Good for short yards. If big men come to stop them (LB), throw. If small men stay, run."),
+    li("Option.", "You decide after the snap. Watch the man with the white ring. On a read option, press E or Keep it if he chases your back. On a run or pass play, throw if he goes to the run. Do nothing and it is a hand off."),
     li("Max protect.", "The tight end and the back stay in to block. More time, fewer men to throw to."),
     li("Their ball.", "Pick a defense and watch, or skip the drive."),
   ] })] }, "vshelp");
@@ -313,15 +334,16 @@ const __ruCss = "#root .ctrl .pre{flex-wrap:wrap}html.qfs #root .ctrl .pre>.btn{
   + "@media (min-width:641px) and (min-height:521px){html:not(.qfs) #root .game .stage:has(.ru-menu) .screen{max-height:calc(100vh - 476px);min-height:160px}}"
   + "@media (min-width:761px) and (min-height:481px){html.qfs #root .stage:has(.ru-menu){--strip:292px}html.qfs #root .stage>.ctrl .pre:has(.ru-menu){flex:1 1 100%;max-width:900px}html.qfs #root .stage>.ctrl:has(.ru-menu){align-items:flex-end}}"
   + "@media (min-width:761px) and (max-width:1100px) and (min-height:481px){html.qfs #root .stage:has(.ru-menu){--strip:336px}}"
-  + "@media (max-width:640px){#root .ctrl .pre{gap:6px}#root .ctrl .pre>.btn{padding-left:4px;padding-right:4px;font-size:clamp(12px,3.6vw,15px)!important;white-space:nowrap;flex:1 1 auto!important}.ru-menu{order:9;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px 6px}.ru-menu>button{padding:6px 6px 8px;gap:3px}.ru-menu b,.ru-menu small{font-size:12px}.ru-menu kbd{display:none}html:not(.qfs) #root .stage:has(.ru-menu) .screen{width:calc(100% + 28px);max-height:max(166px,calc(100vh - 560px))}#root .stage:has(.ru-menu) .prot{display:none}}"
+  + "@media (max-width:640px){#root .ctrl .pre{gap:6px}#root .ctrl .pre>.btn{padding-left:4px;padding-right:4px;font-size:clamp(12px,3.6vw,15px)!important;white-space:nowrap;flex:1 1 auto!important}.ru-menu{order:9;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px 6px}.ru-menu>button{padding:6px 6px 8px;gap:3px}.ru-menu b,.ru-menu small{font-size:12px}.ru-menu kbd{display:none}html:not(.qfs) #root .stage:has(.ru-menu) .screen{width:calc(100% + 28px);max-height:max(166px,calc(100vh - 582px))}#root .stage:has(.ru-menu) .prot{display:none}}"
+  + "@media (max-width:480px){.ru-tabs{gap:1px;justify-content:space-between}.ru-tabs button{padding:8px 5px}}@media (max-width:640px) and (min-height:701px){.ru-menu:has(>button:nth-of-type(4):last-of-type){grid-template-columns:repeat(2,minmax(0,1fr))}}"
   + "@media (max-width:640px) and (max-height:700px){.ru-menu small,#root .vs-opts small{display:none}.ru-menu .ru-art{height:42px}.ru-menu>button{padding:4px 6px}#root .stage .whistle .wcoach{line-height:1.25}.ru-tabs{padding-bottom:0}html.qfs #root .game .stage:has(.ru-menu){--strip:304px}}"
-  + "@media (max-width:400px) and (max-height:600px){.ru-menu .ru-art{height:30px}.ru-menu b{line-height:1.12}.ru-tabs button{min-height:28px;padding:6px 12px}html:not(.qfs) #root .stage:has(.vs-opts) .screen{width:calc(100% + 28px);max-height:calc(100vh - 384px)}#root .ctrl:has(.whistle){margin-top:4px;padding-top:0}#root .whistle{gap:8px 10px!important;margin-top:0;padding-top:0}#root .whistle .wcoach{margin:0!important;font-size:14px}}"
+  + "@media (max-width:400px) and (max-height:600px){.ru-menu .ru-art{height:30px}.ru-menu b{line-height:1.12}.ru-tabs{gap:0;justify-content:space-between}.ru-tabs button{min-height:28px;padding:6px 3px;font-size:12px}html:not(.qfs) #root .stage:has(.vs-opts) .screen{width:calc(100% + 28px);max-height:calc(100vh - 384px)}#root .ctrl:has(.whistle){margin-top:4px;padding-top:0}#root .whistle{gap:8px 10px!important;margin-top:0;padding-top:0}#root .whistle .wcoach{margin:0!important;font-size:14px}}"
   + "@media (max-width:760px) and (min-height:481px){html.qfs #root .stage:has(.ru-menu){--strip:424px}html.qfs #root .stage>.ctrl:has(.ru-menu){max-height:none}html.qfs .ru-menu{order:9}}"
   + "@media (max-height:480px) and (min-width:641px){html:not(.qfs) #root .game .stage.stage:has(.ru-go) .screen{max-height:calc(100vh - 209px)!important;min-height:140px!important}}"   // a phone on its side: the button to tuck the ball stays in sight
-  + ".ru-tabs .ru-shut{display:none}@media (max-height:480px){.ru-tabs .ru-shut{display:block}#root .ctrl .ru-go{min-height:38px!important;height:38px;padding-top:4px;padding-bottom:4px}#root .ctrl .pre>.btn{padding-left:4px;padding-right:4px;font-size:14px;white-space:nowrap;min-width:max-content}.ru-menu{order:9;grid-template-columns:auto repeat(5,minmax(0,1fr))}.ru-tabs{grid-column:1;grid-row:1/span 3;flex-direction:column;align-items:stretch;gap:0;padding:0}.ru-tabs button{min-height:0;flex:1 1 0;padding:0 10px;text-align:left}.ru-tabs kbd{display:none}.ru-menu>button{padding:4px 8px}.ru-menu small{display:none}.ru-menu b{font-size:12px}.ru-menu .ru-art{height:54px}html.qfs #root .stage:has(.ru-menu){--strip:122px}html.qfs #root .stage>.ctrl:has(.ru-menu){flex-wrap:wrap;max-height:none}html.qfs #root .stage>.ctrl .pre:has(.ru-menu){flex:1 1 100%;max-width:none;order:-2}#root .stage>.ctrl:has(.ru-menu) .prot,#root .ctrl .pre:has(.ru-menu)>.btn{display:none}}"
+  + ".ru-tabs .ru-shut{display:none}@media (max-height:480px){.ru-tabs .ru-shut{display:block}#root .ctrl .ru-go{min-height:38px!important;height:38px;padding-top:4px;padding-bottom:4px}#root .ctrl .pre>.btn{padding-left:4px;padding-right:4px;font-size:14px;white-space:nowrap;min-width:max-content}.ru-menu{order:9;grid-template-columns:auto repeat(5,minmax(0,1fr))}.ru-tabs{grid-column:1;grid-row:1/span 3;display:grid;grid-template-columns:auto auto;grid-auto-rows:1fr;align-items:stretch;gap:0;padding:0}.ru-tabs button{min-height:0;padding:0 7px;text-align:left}.ru-tabs kbd{display:none}.ru-menu>button{padding:4px 8px}.ru-menu small{display:none}.ru-menu b{font-size:12px}.ru-menu .ru-art{height:54px}html.qfs #root .stage:has(.ru-menu){--strip:122px}html.qfs #root .stage>.ctrl:has(.ru-menu){flex-wrap:wrap;max-height:none}html.qfs #root .stage>.ctrl .pre:has(.ru-menu){flex:1 1 100%;max-width:none;order:-2}#root .stage>.ctrl:has(.ru-menu) .prot,#root .ctrl .pre:has(.ru-menu)>.btn{display:none}}"
   // On a phone "Next snap" comes first and the words below it, so a long text never pushes it off the screen.
   + "@media (max-width:640px) and (min-height:481px){html.vs #root .whistle{display:flex;flex-direction:column;align-items:stretch}html.vs #root .whistle .wbtn{order:-1}html.vs #root .whistle .wsum{flex-wrap:nowrap;gap:8px}html.vs #root .whistle .wtag{flex:1 1 0;min-width:0}html.vs #root .whistle .wsum .lnk{white-space:nowrap;padding-inline:0}}"
-  + "@media (max-width:374px){html.vs #root .whistle .wtag{display:none}}"
+  + "@media (max-width:374px){html.vs #root .whistle .wtag{display:none}}@media (max-width:480px){#root .ctrl .pre:has(.ru-menu) .rc-snr{display:none}}"
   + "@media (max-width:640px){html.vs #root .throws b{font-size:clamp(11px,3.5vw,17px)!important;letter-spacing:-.3px}html.vs #root .throws small{font-size:11px;line-height:1.1;white-space:normal;overflow:visible}html.vs #root .throws button{padding-left:2px;padding-right:2px}}"
   // Six buttons: one row where there is room, else three over three.
   + "html.vs #root .ctrl .prot{display:none!important}#root .ctrl .pre>.pr-b[aria-pressed=true]{background:var(--ink)!important;color:var(--bg)!important;border-color:var(--ink)!important}#root .ctrl .pre>.pr-b[aria-pressed=true] kbd{color:inherit;border-color:currentColor}"

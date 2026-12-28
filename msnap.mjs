@@ -22,7 +22,7 @@ export function addMotionSnap(js) {
   edit("his route", `(Object\\.assign\\((${N}),)(__pbRun\\(${N}\\((${N}),(\\((${N})\\.v\\?\\?8\\.4\\)\\*__stPace\\(e,\\2\\))\\),\\6\\))(\\),\\6\\.od\\))`, (m) => `${m[1]}__msRun(e,${m[2]},${m[4]},${m[5]},${m[3]},${m[6]})${m[7]}`);
   edit("his block", `(\\.depth0=0,Object\\.assign\\((${N}),)(${N}\\(\\2\\.path,4\\))\\)`, (m) => `${m[1]}__msRun(e,${m[2]},${m[2]}.path,4,${m[3]}))`);
   let who = "";
-  edit("short one", `(,${N}=)(${N}===(${N})\\?${N}:(${N})\\.r\\[(${N})\\])(,${N}=(${N})\\[${N}\\],${N}=\\7\\[)(\\4\\.r\\[\\5\\])\\]`, (m) => { who = m[3]; return `${m[1]}__msRoute(e,${who},${m[2]})${m[6]}__msRoute(e,${who},${m[8]})]`; });
+  edit("short one", `(,${N}=)(${N}===(${N})\\?${N}:(?:__scgPick\\(e,)?(${N})\\.r\\[(${N})\\]\\)?)(,${N}=(${N})\\[${N}\\],${N}=\\7\\[)(\\4\\.r\\[\\5\\])\\]`, (m) => { who = m[3]; return `${m[1]}__msRoute(e,${who},${m[2]})${m[6]}__msRoute(e,${who},${m[8]})]`; });
   edit("his route's kind", `(key0:${N}\\[)(${N}\\.r\\[${N}\\])\\]`, (m) => `${m[1]}__msRoute(e,${who},${m[2]})]`);
   edit("room", `((${N})\\.g="C",__stOpen\\(e,\\2,${N}\\),)`, (m) => `${m[1]}__msOpen(e,${m[2]}),`);
   edit("the back", `(__pbBack\\(a,${N},${N},${N}\\(e,${N},${N}\\),n,e\\.mir,e\\))`, (m) => `__msBack(e,${m[1]})`);

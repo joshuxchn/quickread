@@ -24,10 +24,10 @@ export function addMotion(js) {
   edit("motion", `(if\\(${h}\\.phase==="motion"\\)\\{${h}\\.mt\\+=${N};)const s=${N}\\(${h}\\.mt/1\\.5,0,1\\),r=e\\.rec\\.H,.{0,420}?${h}\\.phase="pre",${esc(render)}\\(\\)\\);return\\}`,
     (m) => `${m[1]}__moStep(e);return}`);
   // The same play with the slot starting on the other side. A man defender goes with him; zones and a blitzer stay where they were.
-  edit("slot spot", `(c=n==="eleven"(?:\\|\\|a\\.f==="W")?\\?a\\.f:${N}\\[n\\],d=)(${N}\\[c\\])`, (m) => `${m[1]}__moForm(e,${m[2]})`);
+  edit("slot spot", `(c=n==="eleven"(?:\\|\\|__scgForm\\(a\\.f\\)\\.big)?\\?a\\.f:${N}\\[n\\],d=)(${N}\\[c\\])`, (m) => `${m[1]}__moForm(e,${m[2]})`);
   // The defense is drawn up against the first line-up, so its call never changes. After that, men with a man go with him (__moMan).
   const flipped = find("mirrored defenders", `(${N})(\\.forEach\\((${N})=>\\{\\3\\.pre\\[0\\]=)(${N})\\(\\3\\.pre\\[0\\]\\),\\3\\.role\\.z&&`), clock = find("time to throw", `\\*\\(${N}\\.fm\\.ttt\\[n\\]\\/${N}\\.fm\\.ttt\\.eleven\\)`);
-  edit("defenders", esc(flipped[0]).replace(/[.*+?^{}()|[\]]/g, "\\$&"), (m) => `__moMan(e,d,${flipped[1]}),${m[0]}`);
+  edit("defenders", esc(flipped[0]).replace(/[.*+?^{}()|[\]]/g, "\\$&"), (m) => `__scgMen(e,d,${flipped[1]},A),__moMan(e,d,${flipped[1]}),${m[0]}`);
   // With the back out wide nobody stays in to help, and the clock is the one for an empty backfield.
   edit("protection", `(=t==="max"&&)n!=="empty"`, (m) => `${m[1]}__moBack(e,n)`);
   edit("clock", clock[0].replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), (m) => m[0].replace("ttt[n]", 'ttt[__moBack(e,n)?n==="empty"?"eleven":n:"empty"]'));
@@ -77,11 +77,12 @@ function __moLegal(L, was) {
     const men = __moIds.filter((k) => __moSide(L[k][0]) === s && L[k][1] > -3.5).sort((a, b) => Math.abs(L[a][0] - __moMid) - Math.abs(L[b][0] - __moMid)); if (!men.length) return false;
     if (was && L.bunch === (was.bunch ?? 0) && __moIds.every((k) => (__moSide(was[k][0]) === s && was[k][1] > -3.5) === men.includes(k) && (!men.includes(k) || was[k][0] === L[k][0]))) continue;
     if (L.bunch === s && men.length === 3) { men.forEach((k, i) => (L[k] = [L[k][0], i === 1 ? -.4 : -1.6, s])); continue; }
-    const tight = men.filter((k) => Math.abs(L[k][0] - __moMid) < 7.4), end = tight.length ? tight[tight.length - 1] : men[men.length - 1];
-    for (const k of men) L[k] = [L[k][0], k === end ? (tight.length ? -.4 : 0) : -1, s];
+    const hid = (k) => L[k][1] < -2.2, tight = men.filter((k) => Math.abs(L[k][0] - __moMid) < 7.4 && !hid(k)), end = tight.length ? tight[tight.length - 1] : men[men.length - 1];
+    for (const k of men) if (!hid(k)) L[k] = [L[k][0], k === end ? (tight.length ? -.4 : 0) : -1, s];
   }
+  const ok = (i) => i < 4 && was[__moIds[i]][0] === L[__moIds[i]][0];   // two who did not move stay as they were drawn
   const all = [...__moIds.map((k) => L[k]), ...(L.rb ? [L.rb] : [])];
-  return all.every((a, i) => a[0] > 2.4 && a[0] < 50.9 && all.every((b, j) => j <= i || Math.abs(a[0] - b[0]) >= (L.bunch === __moSide(a[0]) && L.bunch === __moSide(b[0]) ? 1.7 : 2.8)));
+  return all.every((a, i) => a[0] > 2.4 && a[0] < 50.9 && all.every((b, j) => j <= i || (was && ok(i) && ok(j)) || (a[1] < -2.2 || b[1] < -2.2) && Math.hypot(a[0] - b[0], a[1] - b[1]) >= 1.9 || Math.abs(a[0] - b[0]) >= (L.bunch === __moSide(a[0]) && L.bunch === __moSide(b[0]) ? 1.7 : 2.8)));
 }
 function __moForm(e, d) {
   const m = e.mo; if (!m?.at) return d;
@@ -138,11 +139,12 @@ function __moList(P, cpu) {
   const go = (L, k, s, want, skip = [k]) => { const x = __moSpot(L, s, want, skip); if (x == null || Math.abs(x - L0[k][0]) < 1.5) return false; L[k] = [x, -1, s]; };
   if (typeof __rcMen === "function" && __rcMen(P, { L0, W, S, on, add, go, out }, cpu)) return out;   // a run is called: men who come to block (runcall.mjs)
   for (const k of ["H", "Z", "X"]) if (on(S(k)).length > 1 && W(k) > 7.4) {
-    const w = k === "H" ? 1 : .35, to = k === "H" ? Math.min(W(k), 17) : 11;
+    const w = k === "H" ? 1 : .35, to = P.moD.te?.includes(k) ? 8.6 : k === "H" ? Math.min(W(k), 17) : 11;
     add("jet", w * (1 + .4 * cross), (L) => go(L, k, -S(k), to), "jet");
     add("orbit", w * (.3 + .3 * deep), (L) => go(L, k, -S(k), to + 2), "orbit");
   }
   const tight = W("Y") < 7.4, y = S("Y"), other = on(-y);
+  if (tight && !D.te && W("H") > 7.4 && L0.H[1] > -3.5 && P.look !== "empty") for (const s of [y]) add("hide", .7 + .2 * cross, (L) => { L.H = [__moMid + s * 6.95, -2.6, s]; });   // he goes and hides behind the tight end
   if (tight && on(y).length > 1) add("trade", .7, (L) => { L.Y = [__moMid - y * 6.2, -.4, -y]; });
   if (tight && S("H") !== y && W("H") > 7.4) add("swap", .8 + .25 * cross, (L) => { L.Y = [__moMid - y * 6.2, -.4, -y]; return go(L, "H", y, W("H")); });
   if (!tight && S("H") !== y) add("swap", .8 + .25 * cross, (L) => { if (go(L, "Y", -y, W("Y"), ["Y", "H"]) === false) return false; return go(L, "H", y, W("H"), ["H"]); });

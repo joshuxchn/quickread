@@ -117,7 +117,7 @@ ${T.beat}.t2n={_:"A safety holds the deep middle and the seams are gone: attack 
 ${T.open}.t2n=${T.open}.t2;
 function __dcSide(v){return id=>v>0?id:({CL:"CR",CR:"CL",FS:"SS",SS:"FS",D0:"D3",D3:"D0",D1:"D2",D2:"D1"}[id]??id)}
 function __dcPack(sn){
-  const c=__dc.calls[sn.dc],fm=sn.fm??"eleven",S=c.fixed?i=>i:__dcSide(${forms}[fm==="eleven"?${G.book}[sn.ck].f:${formOf}[fm]].H[0]>${mid}?1:-1);
+  const c=__dc.calls[sn.dc],fm=sn.fm??"eleven",S=c.fixed?i=>i:__dcSide(${forms}[fm==="eleven"||__scgForm(${G.book}[sn.ck].f).big?${G.book}[sn.ck].f:${formOf}[fm]].H[0]>${mid}?1:-1);
   return{look:c.look??"base",mac:sn.diff===6||!c.g,rush:(c.rush??[]).map(S),drop:Object.keys(c.drop??{}).map(S),hot:c.hot==="C"?{CL:"X",CR:"Z"}[S(c.rush[0])]:c.hot??null,k:c.k??1,fam:c.fam??"base",name:c.name,dc:sn.dc}
 }
 function __dcJobs(pk,x,v,m,max){

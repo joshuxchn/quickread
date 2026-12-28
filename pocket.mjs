@@ -128,7 +128,7 @@ function __pkFollow(s, to, top, a) {
 function __pkCalm(P, t) {
   const G = $game; if (G.mode !== "vs" || !P) return;
   if (P.mv?.ret && P.calm) for (const o of P.ol) { const s = P.calm.m.get(o); if (s) o.p = [s.p[0], s.p[1]]; }
-  if (P.ru || P.mv?.ret || !["live", "flight", "after"].includes(G.phase)) { P.calm = null; return; }
+  if (P.ru || P.scro || P.mv?.ret || !["live", "flight", "after"].includes(G.phase)) { P.calm = null; return; }
   const c = __pk.calm, dt = 1 / 120, live = G.phase === "live", L = P.pkL, S = P.calm && t > P.calm.t ? P.calm : (P.calm = { m: new Map() }); S.t = t;
   const of = (e) => { let s = S.m.get(e); if (!s) S.m.set(e, s = { p: [e.p[0], e.p[1]], v: [0, 0] }); return s; };
   const rush = P.defs.filter((d) => d.role.r || d.lab === "DL");
@@ -242,7 +242,7 @@ function __pkBlock(P, t, live) {
 function __pkStep(P, t) {
   const G = $game, c = __pk, dt = 1 / 120, live = G.phase === "live", has = (k) => __pkKeys.has(k) ? 1 : 0;
   if (live && P.tk) __tkTick(P, t);
-  let wx = 0, wy = 0, k = P.pkMove;
+  let wx = 0, wy = 0, k = P.pkMove; if (typeof __scoStep === "function" && __scoStep(P, t)) return;   // still deciding between run and pass (options.mjs)
   if (live && !P.hitch && t > (P.sn.bf ? .3 : .1) && (P.goRun || __pkCan())) { if (P.goRun && !has("d")) { wx = has("r") - has("l") || __ruGap(P, t); wy = 1; } else { wx = has("r") - has("l"); wy = has("u") - has("d"); } const l = Math.hypot(wx, wy) || 1; wx *= c.speed / l; wy *= c.speed / l; }
   if (live && P.tk?.t != null) [wx, wy] = __tkWay(P, t);
   if (!k) { if (t < .3 || !["live", "flight", "after"].includes(G.phase)) return; if (!wx && !wy || !live) return __pkBlock(P, t, live); } if (!k) { k = P.pkMove = { x: 0, y: 0, vx: 0, vy: 0, tv: [0, 1], u: 0, at: new Map() }; P.bfStop ??= t; }

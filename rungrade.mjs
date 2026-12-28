@@ -25,9 +25,10 @@ const __rgLim = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v)), __rgLen = (a, 
 // ---- notes during the play. P.rg: at: everybody at the snap, log: one line every .05 seconds.
 let __rgMs = 0;   // what a bit costs on this machine, on average
 function __rgStep(P, t) {
-  const G = $game; if (G.mode !== "vs" || __vs.v?.poss !== "you" || !P || P.ru?.pass) return; const k = P.ru ?? P.tk?.k; if (!k) return;
+  const G = $game; if (G.mode !== "vs" || __vs.v?.poss !== "you" || !P || P.ru?.pass || P.ru?.ro) return;   // ro: a hand off on a run or pass play. What mattered there was the choice (options.mjs)
+  const k = P.ru ?? P.tk?.k; if (!k) return;
   // What else was there is worked out bit by bit while he runs and while the men get up, so nothing stutters.
-  if (P.rg?.call && !P.rg.out) { const now = performance.now(), n = now < (P.rg.free ?? 0) && __rg.slice > 0 ? 0 : k.done ? 2 : 1; for (let i = 0; i < n; i++) __rgWork(P).next(); if (n) { const ms = performance.now() - now; __rgMs += (ms / n - __rgMs) * .15; P.rg.free = now + Math.max(__rg.slice, ms / __rg.share[k.done ? 1 : 0]); } }
+  if (P.rg?.call && !P.rg.out && (!k.read || k.kept != null)) { const now = performance.now(), n = now < (P.rg.free ?? 0) && __rg.slice > 0 ? 0 : k.done ? 2 : 1; for (let i = 0; i < n; i++) __rgWork(P).next(); if (n) { const ms = performance.now() - now; __rgMs += (ms / n - __rgMs) * .15; P.rg.free = now + Math.max(__rg.slice, ms / __rg.share[k.done ? 1 : 0]); } }
   if (k.done) return;
   const r = P.rg ??= __rgOpen(P, k, t); if (P.ru) { const s = (__pkKeys.has("r") ? 1 : 0) - (__pkKeys.has("l") ? 1 : 0) + k.steer; r.way.push([t, Math.max(-1, Math.min(1, s))]); } if (t < r.next) return; r.next = t + __rg.every - .001;
   const b = k.who, L = P.ru ? null : __pkLine(P), D = P.defs.map((d) => { const m = k.st.get(d), rush = !m && L, held = m ? m.held?.e ?? null : __pkStuck(P, d, t) ? L.man.get(d) ?? 1 : null, v = m?.v ?? [0, 0]; return { d, p: [d.p[0], d.p[1]], v: [v[0], v[1]], held, sp: m ? m.sp : 5.5, lag: m ? (m.eye && m.saw == null ? .6 : Math.max(0, m.wait - t, m.miss - t)) : 0 }; });
@@ -85,7 +86,7 @@ function* __rgAgain(P, c, luck, o = {}) {
           const late = t >= o.from, p = k.who.p, x = o.x - p[0]; if (late && !rnd && luck) { rnd = (P.sn.seed || 1) % 1e6 * 31 + luck * 7919; k.rnd = () => (rnd = (rnd * 16807) % 2147483647) / 2147483647; }
           k.steer = !late || o.x == null ? r.way[n]?.[1] ?? 0 : p[1] > 1.2 || Math.abs(x) < .35 ? 0 : Math.max(-1, Math.min(1, x / 1.2));
         }
-        __ruStep(t); const q = Q.ru; if (!hit && t >= q.mesh && q.who.p[1] > .3) hit = { b: [...q.who.p], O: [...Q.ol, ...Q.recs].map((e) => [...e.p]) }; end = !!q.done || q.who.p[1] > __rg.cap + 3;
+        __ruStep(t); const q = Q.ru; if (q.read && P.ru.read && c.id === P.ruCall.id && q.kept == null) { Object.assign(q.read, { chase: P.ru.read.chase, lie: P.ru.read.lie, show: P.ru.read.show }); q.ask = P.ru.keep; } if (!hit && t >= q.mesh && q.who.p[1] > .3) hit = { b: [...q.who.p], O: [...Q.ol, ...Q.recs].map((e) => [...e.p]) }; end = !!q.done || q.who.p[1] > __rg.cap + 3;
       }
     } finally { mine = { ...G }; for (const k of Object.keys(G)) if (!(k in was)) delete G[k]; Object.assign(G, was); v.poss = poss; }
     yield;
@@ -195,6 +196,8 @@ function __rgSee(P, e) {
     const pass = P.recs.find((o) => o.g === "B" && !o.blk && o.conv >= .45); A.pass = pass; const look = __rgLim((me - c.good[0]) / (c.good[1] - c.good[0])), last = sit.down >= 3, reach = .5 / (1 + Math.exp((sit.togo - me - .4) / 1.6)) + .5 * S.me.filter((y) => y >= sit.togo).length / S.me.length;
     A.late = sit.q >= 4 && sit.sd < 0 && sit.hs <= 120 && sit.togo > 2 && P.g > 5; A.far = last && reach < .3 && sit.togo > 5; A.look = look;
     A.q = __rgLim((last ? .3 * look + .7 * Math.max(reach, sit.down === 3 && sit.togo <= 4 ? .35 : 0) : .22 + .78 * look) * (1 - .3 * k.seen) * (A.late ? .48 : 1) * (k.share > .8 ? .85 : 1));
+    // The read option: what counts most is whether he watched the end (options.mjs).
+    if (k.read) { A.pick = !!k.read.chase === !!k.keep; A.q = A.pick ? .6 + .4 * A.q : .15 + .3 * A.q; A.flip = A.alt = A.pass = null; A.far = A.late = false; }
   } else {
     const o = r.open?.[0], best = r.open?.find((x) => x.o.g === "B") ?? o, room = A.lane ? A.lane.best[1] : 0, need = Math.min(P.need, 8), lane = __rgLim(room / need), hot = __rgLim((4.5 - r.rush) / 3), open = best ? __rgLim(best.room / 5) * (best.y >= P.need ? 1 : .25 + .6 * best.y / P.need) : 0;
     A.o = best; A.hot = hot; A.room = room; A.q = best ? __rgLim(.72 - .55 * open + .42 * lane + .15 * hot, .1, .95) : __rgLim((r.soon && r.soon.dt < .7 && hot < .3 && lane < .7 ? .4 : .62) + .3 * Math.max(lane, hot * .8), 0, 1);
@@ -243,6 +246,9 @@ function __rgWords(P, e, A) {
     else if (short) { why = "stop"; first = blitz ? stop : A.q >= .7 ? V(12, "Right call.", "Good call.", "The call was fine.") + " " + stop : stop; then = blitz && T.d.pre[1] > 3.5 ? "You could not see that coming." : clear ? hole : ""; if (first.split(/\. (?=[A-Z])/).length > 2) then = ""; }
     else { why = "good"; fix = ""; first = A.beat.length && V(13, 1, 0) ? `${cap(__rgFoe(P, A.beat[0]))} missed ${him === "you" ? "you" : "him"}${L ? ` after the run ${L.a.t}` : ""}.` : L?.steered && L.lost < 1.5 && !/open$/.test(L.a.t) ? `You took it ${L.a.t}, right where the room was.` : made || (L ? `The hole opened ${L.a.t}.` : `${ok}.`); then = made && first === made && L ? `That opened the lane ${L.a.t}.` : e.td ? stop : A.deep && A.deep.ok < .4 && T ? `Then you steered back toward ${T.who}.` : V(14, stop, `${ok}.`) || stop; }
   }
+  if (k.read) {   // the choice comes first, then how it went
+    const s = __scoSay(P, e).trim(), i = s.indexOf(". "); first = s; then = i > 0 ? "" : clear && L.steered ? hole : e.td ? "Touchdown." : stop; if (!A.pick) { why = "call"; fix = "Watch the marked man: if he chases, keep it. If he waits, do nothing."; }
+  }
   return { first, then, fix, why, other, stop, hole, went, more, clear, made, pass: !A.qb && A.q < .5 && !!A.pass && (A.far || A.late || !A.flip && !A.alt), say: [first, then].filter(Boolean).join(" ").split(/(?<=\.) (?=[A-Z])/).slice(0, 2).join(" ") };
 }
 function __rgGrade(P, e) {
@@ -254,13 +260,13 @@ function __rgGrade(P, e) {
   else if (A.qb) [end, note] = [gone ? .7 : y > 2 ? .45 : .6, A.tk ? `hit by ${A.tk.who}` : "brought down"];
   else { const d = A.deep; end = d ? .3 + .6 * d.ok : .7; if (!A.over) end = .6; end = lim(end + .15 * A.beat.length); note = A.beat.length ? `got past ${A.beat.length === 1 ? __rgFoe(P, A.beat[0]) : `${__rgNum(A.beat.length)} men`}` : d ? (d.ok >= .6 ? "you steered him into open grass" : "you steered him toward their men") : e.out ? "out of bounds" : A.over ? (A.qb || L?.steered ? "ran it out" : "you let him run") : "never got past the line"; }
   end = Math.round(M[2] * end); const conv = e.td ? M[3] : gone ? Math.round(M[3] * (.85 + .15 * lim((y - P.need) / 8))) : Math.round(M[3] * .7 * lim(y / P.need)), pts = call + lane + end + conv;
-  const f = A.looks?.me; say.call = A.qb ? (A.o ? `${__rgMan(P, A.o.o)} was open, ${Math.round(A.o.y)} yards downfield` : "nobody was open") + (r.rush < 5 ? `, rush ${r.rush.toFixed(1)} yards away` : ", no rush close") : `${f.box} up close, ${f.have} to block them${A.q < .5 && w.pass ? ", a pass was better" : A.q >= .7 ? ", a good look" : ""}`;
+  const f = A.looks?.me; say.call = k.read ? `the end ${k.read.chase ? "chased" : "waited"}, you ${k.keep ? "kept it" : "handed off"}` : A.qb ? (A.o ? `${__rgMan(P, A.o.o)} was open, ${Math.round(A.o.y)} yards downfield` : "nobody was open") + (r.rush < 5 ? `, rush ${r.rush.toFixed(1)} yards away` : ", no rush close") : `${f.box} up close, ${f.have} to block them${A.q < .5 && w.pass ? ", a pass was better" : A.q >= .7 ? ", a good look" : ""}`;
   say.lane = !L ? "caught before he could pick one" : `${L.a.t}${L.lost < 1.5 ? ", the best one" : `, ${Math.abs(L.dx) >= 1.2 && L.best[1] >= 2.5 ? `better ${L.a.t === L.b.t ? __rgFar(L.a, L.b, L.dx) : L.b.t}` : "nothing much better"}`}${L.steered || A.qb ? "" : ", his own choice"}`;
   say.end = note; say.chains = e.td ? "touchdown" : gone ? `${y > 0 ? "+" : ""}${y}, ${y > P.need ? `${y - P.need} more than needed` : "just enough"}` : `${y < 0 ? "−" : "+"}${Math.abs(y)}, needed ${P.need}`;
   const works = gone || P.sit.down < 3 && y >= 4, great = pts >= 185 && works, g = A.q >= .7 ? "Good" : A.q >= .5 ? "Fair" : "Bad", title = great ? "Great run" : A.qb ? (w.why === "run" ? (w.clear ? "Right to run, wrong lane" : works ? "Right to run, good run" : y < 0 ? "Right to run, stopped" : "Right to run, short") : w.why === "early" ? (works ? "Ran early, but it worked" : "Ran too early") : works ? "Throw was there, but it worked" : "Throw was there")
-    : `${g} call, ${g === "Bad" ? (works ? "but it worked" : w.clear && L.steered ? "wrong lane" : "stopped") : w.clear && L.steered ? "wrong lane" : works ? "good run" : A.tk?.hit && A.tk.how === "free" ? "hit by a blitz" : y <= 1 ? "stuffed" : "short"}`;
+    : `${k.read ? (A.pick ? "Right choice" : "Wrong choice") : `${g} call`}, ${g === "Bad" ? (works ? "but it worked" : w.clear && L.steered ? "wrong lane" : "stopped") : w.clear && L.steered ? "wrong lane" : works ? "good run" : A.tk?.hit && A.tk.how === "free" ? "hit by a blitz" : y <= 1 ? "stuffed" : "short"}`;
   const first = gone; r.A = A; r.w = w;
-  return (r.out = { tag: great ? "P" : pts >= 120 ? "G" : "M", dime: false, read: call, timing: 0, touch: 0, eyes: 0, conv, mot: 0, hit: 0, prot: 0, pts, head: `${e.play ?? "Handoff"}. ${__ruYards(e)}.`, ban: e.td ? "Touchdown" : first ? "First down" : __ruYards(e), sub: `${pts < 0 ? "−" : "+"}${Math.abs(pts)}`, title, coach: w.say, rows: [[A.qb ? "Decision" : "Call", call, M[0], say.call], ["Lane", lane, M[1], say.lane], ["Finish", end, M[2], say.end], ["First down", conv, M[3], say.chains]] });
+  return (r.out = { tag: great ? "P" : pts >= 120 ? "G" : "M", dime: false, read: call, timing: 0, touch: 0, eyes: 0, conv, mot: 0, hit: 0, prot: 0, pts, head: `${e.play ?? "Handoff"}. ${__ruYards(e)}.`, ban: e.td ? "Touchdown" : first ? "First down" : __ruYards(e), sub: `${pts < 0 ? "−" : "+"}${Math.abs(pts)}`, title, coach: w.say, rows: [[A.qb ? "Decision" : k.read ? "Choice" : "Call", call, M[0], say.call], ["Lane", lane, M[1], say.lane], ["Finish", end, M[2], say.end], ["First down", conv, M[3], say.chains]] });
 }
 // ---- the panel, built from the same parts as the one for a throw
 function __rgCard(J, P, e, R, row) {

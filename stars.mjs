@@ -60,7 +60,7 @@ export function addStars(js) {
   edit("covered", `(${N})\\.a=Math\\.min\\(\\1\\.a,\\.45\\)`, (m) => `${m[1]}.a=Math.min(${m[1]}.a,.45+__stEdge(${m[1]}))`);
   edit("play", `(return)(\\{ok:${N},prot:${N}\\?"max":"base",look:[\\s\\S]{0,700}?ents:\\[[^\\]]*\\]\\})(\\}function)`, (m) => `${m[1]} __stDone(${m[2]})${m[3]}`);
   edit("his name", `(=\\(e,t=${N}\\)=>)(e==="X"\\|\\|e==="Z"\\?e:)`, (m) => `${m[1]}t._?.[e]?t._[e]:${m[2]}`);
-  edit("back's tag", `t:(P\\?t\\.ck\\?t\\.look==="empty"\\?"RB  Quick out":"RB  Checkdown":"RB  Block":"RB"),short:"RB"`, (m) => `t:(${m[1]}).replace("RB",t.lab.R),short:t.lab.R`);
+  edit("back's tag", `t:(P\\?t\\.ck\\?t\\.look==="empty"\\?"RB  Quick out":"RB  Checkdown":"RB  Block":"RB"),short:"RB"`, (m) => `t:(${m[1]}).replace("Block",t.con?.ro?__scoTag(t):"Block").replace("RB",t.lab.R),short:t.lab.R`);
   edit("stars on tags", `(\\.fillText\\(${N}\\.t,${N}\\.x,${N}\\.y\\+\\.5\\)\\}\\)),(${N}=e\\.filter\\(${N}=>${N}\\.id\\))`, (m) => `${m[1]},__stBadges(e,n),${m[2]}`);
   put("stars at their feet", "__moTags();__slAir();", "__moTags();__stFeet();__slAir();");
   edit("help", `(${N})\\.jsxs\\("details",\\{className:"fold",children:\\[\\1\\.jsxs\\("summary",\\{children:\\["Reading the defense "`, (m) => `__wrHelp(${m[1]}),__stHelp(${m[1]}),${m[0]}`);
@@ -140,7 +140,7 @@ function __stSnap(v, sn, routes) {
   if (!__stGood(v.stars)) return undefined;
   const them = v.poss === "you" ? "cpu" : "you", o = v.stars[v.poss].o, d = v.stars[them].d, fit = __stT.spots[o.k], lv = v.poss === "you" ? v.level : "yours";
   let id = o.k === "te" ? "Y" : o.k === "rb" ? "R" : null, best = -1;
-  if (fit) ["X", "H", "Y", "Z"].forEach((k, i) => { if (k === "Y" || k === "H" && (sn.fm === "heavy" || sn.two)) return; const s = (fit[routes[i]] ?? .2) + .25 * __stLuck(sn, i + 1); if (s > best) { best = s; id = k; } });
+  if (fit) ["X", "H", "Y", "Z"].forEach((k, i) => { if (k === "Y" || k === "H" && (sn.fm === "heavy" || sn.two) || k === "Z" && sn.two === "big") return; const s = (fit[routes[i]] ?? .2) + .25 * __stLuck(sn, i + 1); if (s > best) { best = s; id = k; } });
   const last = (v.poss === "you" ? v.hist : []).slice(-6), often = last.length ? last.filter((x) => x.st).length / Math.max(4, last.length) : 0;
   const all = v.poss === "you" && v.level === __stT.all.level ? (v.stars.all ??= 1 + Math.floor(Math.random() * 1e6)) : 0;   // which names they have, for the whole game
   return { o, d, ...(all ? { all } : {}), id, trav: __stLuck(sn, 6) < (__stT.follow[lv] ?? .6) ? 1 : 0, dbl: o.k !== "qb" && __stLuck(sn, 7) < (__stT.double[lv] ?? .2) + __stT.doubleMore * Math.max(0, often - .25) ? 1 : 0 };
@@ -226,7 +226,7 @@ function __stDone0(P) {
   if (typeof __adDone === "function") __adDone(P);
   const s = P.sn.st; if (!s) return P;
   P.st = s; const by = (id) => P.defs.find((d) => d.id === id), rush = (id) => !!by(id)?.role.r, me = P.rec[s.id];
-  P.lab0 = P.lab; if (s.id) P.lab = { ...P.lab, [s.id]: s.o.n, _: { [s.id]: s.o.n } };
+  P.lab0 = P.lab; if (s.id) P.lab = { ...P.lab, [s.id]: s.o.n, _: { ...P.lab._, [s.id]: s.o.n } };
   if (me) me.star = s.o.k; if (s.o.k === "rb") P.rb.star = "rb"; if (s.o.k === "qb") P.qb.star = "qb";
   const k = s.d.k, id = k === "corner" ? { X: "CL", Z: "CR", H: "NB" }[__stCorner(P.sn)] : k === "safety" ? (rush("FS") ? "SS" : "FS") : k === "lb" ? (rush("M") && !rush("W") ? "W" : "M") : ((__stLuck(P.sn, 9) < .5) === rush("D0") || !rush("D3") ? "D0" : "D3");
   const d = P.std = by(id); if (d) { d.star = k; d.who = s.d.n; }
@@ -264,11 +264,11 @@ function __stPick(d) { return d.star ? .8 * Math.max(0, __stUp(d, "hands")) : 0;
 function __stMiss(P) { return P.st?.o?.k === "qb" ? .6 : 1; }
 // Whoever carries it: the back, a receiver on a jet sweep or end around, or the quarterback.
 function __stRun(b) { return b.star ? 1 + .6 * Math.max(0, __stUp(b, "speed")) : 1; }
-function __stRunner(P, c) { const w = __rk[c.id]?.who; return w === "qb" ? P.qb : w === "jet" || w === "around" ? __rkRunner(P, c.s) : P.rb; }
+function __stRunner(P, c) { const w = __rk[c.id]?.who; return w === "qb" ? P.qb : w ? __rkMan(P, __rk[c.id], c.s) : P.rb; }
 // A star they key on is read sooner.
 function __stKeyed(P, c) { const n = c.share ?? 0; return P.st?.dbl && __stRunner(P, c)?.star ? Math.min(1, n + .3) : n; }
 // Runs that give it to the star come up more often.
-function __stLike(P, k, s) { const o = P.st?.o?.k; return k.who === "jet" || k.who === "around" ? (__rkRunner(P, s)?.star === "deep" ? 1.8 : 1) : k.who === "qb" ? (o === "qb" ? 1.5 : 1) : 1; }
+function __stLike(P, k, s) { const o = P.st?.o?.k; return k.who && k.who !== "qb" ? (__rkMan(P, k, s)?.star === "deep" ? 1.8 : 1) : k.who === "qb" ? (o === "qb" ? 1.5 : 1) : 1; }
 function __stHit(d, b) { return .5 * Math.max(0, __stUp(d, "power")) - (b.star ? .75 * Math.max(0, __stUp(b, "power")) : 0); }
 function __stShed(d) { return d.star ? 1 - 1.4 * Math.max(0, __stUp(d, "power")) : 1; }
 function __stArm(sn) { return sn.st?.o?.k === "qb" ? .62 : 1; }

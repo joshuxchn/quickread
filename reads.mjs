@@ -282,7 +282,7 @@ function __rrSee(P, i, f, rec, o) {
 // The usual picture out of a few throws: the one with the nearest man at the middle distance.
 function __rrMid(l) { const d = (s) => Math.min(99, ...s.near.map((k) => Math.hypot(k.b[0], k.b[1]))); return l?.length ? [...l].sort((a, b) => d(a) - d(b))[l.length >> 1] : null; }
 // ---- starting it
-function __rrMine() { const G = $game; return !__sg.safety && !__sg.duel && G.mode === "vs" && G.screen === "game" && !!G.P?.recs && !G.P.ru && !G.P.ruCall; }
+function __rrMine() { const G = $game; return !__sg.safety && !__sg.duel && G.mode === "vs" && G.screen === "game" && !!G.P?.recs && !G.P.ru && !G.P.ruCall && !G.P.con?.ro; }   // con.ro: run or pass, there one man decides what is right (options.mjs)
 function __rrJob(P = $game.P) {
   let j = __rrJobs.get(P); if (j || !__rrMine() || $game.P !== P) return j;
   if (!["pre", "intro", "motion", "live"].includes($game.phase) || $game.t > .05) return null;
@@ -293,7 +293,7 @@ function __rrGet(P = $game.P) { const j = __rrRun(__rrJob(P), 1e9); return j?.do
 // Before a play is offered: 1 it has a real answer, 0 it has none, undefined still looking.
 function __rrOffer(sn, ms) {
   let j = __rrSnaps.get(sn);
-  if (!j) { if (!sn || $game.mode !== "vs" || !$game.P) return 1; __rrSnaps.set(sn, j = {}); j.it = (function* () { const G = $game; Object.assign(G, { snaps: [sn], i: 0, res: [], picks: [], mo: null }); $setup(); G.phase = "pre"; if (G.P.ruCall) return null; j.sig = __rrSig(G.P); const W = __rrCopy(); return yield* __rrWork(W, { j }); })(); }
+  if (!j) { if (!sn || $game.mode !== "vs" || !$game.P) return 1; __rrSnaps.set(sn, j = {}); j.it = (function* () { const G = $game; Object.assign(G, { snaps: [sn], i: 0, res: [], picks: [], mo: null }); $setup(); G.phase = "pre"; if (G.P.ruCall || G.P.con?.ro) return null; j.sig = __rrSig(G.P); const W = __rrCopy(); return yield* __rrWork(W, { j }); })(); }
   __rrRun(j, ms); if (!j.done) return undefined; if (j.err || !j.val?.men.length) return j.err || !j.val ? 1 : 0;
   const T = j.val.men[0]; return T.p >= __rrC.weak[0] && T.v >= __rrC.weak[1] ? 1 : 0;
 }

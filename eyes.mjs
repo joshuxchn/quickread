@@ -29,7 +29,7 @@ function __eyLate(P, k, d, m) {
   // He looks at his man; running with him he also looks where he is going.
   const l = Math.hypot(o[0] - d.p[0], o[1] - d.p[1]) || 1, n = Math.min(1, l / 1.5), gx = (o[0] - d.p[0]) / l * n + m.v[0] / 7, gy = (o[1] - d.p[1]) / l * n + m.v[1] / 7, g = Math.hypot(gx, gy); if (g < .1) return 0;
   const a = Math.acos(Math.max(-1, Math.min(1, (gx * x + gy * y) / (g * far)))) * 57.3, u = Math.min(1, Math.max(0, (a - c.view) / (c.back - c.view)));
-  const q = k.blk.find((z) => z.e === m.man), told = q && q.d === d && $game.t >= q.t0 && l < 3 ? c.told : 1;
+  const q = k.blk.findLast((z) => z.e === m.man), told = q && q.d === d && $game.t >= q.t0 && l < 3 ? c.told : 1;
   return u * told * m.slow * (c.late + c.deep * Math.max(0, d.p[1] - b[1] - 6));
 }
 // One step for a man defender who has not noticed yet. base: the time he would need if he faced the ball.
@@ -41,7 +41,7 @@ function __eyStep(P, k, d, m, t, dt) {
 }
 // Until he knows, he stays with his man. Once he does, his hips have to come around first.
 function __eyStay(P, k, d, m, t, dt) {
-  const o = m.man, q = k.blk.find((z) => z.e === o), turned = q && t >= q.t0;
+  const o = m.man, q = k.blk.findLast((z) => z.e === o), turned = q && t >= q.t0;
   if (m.saw != null || turned) { __ruMove(d, m, d.p, 9, dt, 12); return; }
   const v = q?.v ?? [0, 0], x = d.p[0] - o.p[0], y = d.p[1] - o.p[1], l = Math.hypot(x, y) || 1, f = l > 5 ? Math.max(5, l - 1.5) / l : 1; m.off ??= [x * f, y * f];
   __ruMove(d, m, [o.p[0] + m.off[0] + v[0] * .16, o.p[1] + m.off[1] + v[1] * .16], 9, dt);
@@ -55,7 +55,7 @@ function __eyOn(e, P, T, feet) {
 function __eyTurn(e, P, T) { const m = P.ru?.st.get(e); return !!m?.eye && m.saw != null && T >= m.saw && T < m.saw + .6; }
 // Said after the play, when it mattered.
 function __eySay(P, e) {
-  const k = P.ru; if (!k || e.yds < 0) return ""; const men = [...k.st].filter(([d]) => /^[XHYZ]$/.test(d.role.m ?? "") && !d.role.r), wide = e.scr || /^(oz|toss|jet|around)$/.test(e.id ?? "");
+  const k = P.ru; if (!k || e.yds < 0) return ""; const men = [...k.st].filter(([d]) => /^[XHYZ]$/.test(d.role.m ?? "") && !d.role.r), wide = e.scr || __rk[e.id]?.aim > 5;
   if (men.length > 2) { const late = men.filter(([, m]) => (m.saw ?? 99) - (e.scr ? k.mesh : 0) > (e.scr ? .55 : 1.1)).length; return late > 1 && wide && e.yds >= 6 ? (e.scr ? "They were in man, backs turned, so nobody saw you run. " : "They were in man, so the men outside saw it late. ") : ""; }
   return e.scr && !men.length && e.yds < 6 ? "They were in zone, so they all watched you. " : "";
 }

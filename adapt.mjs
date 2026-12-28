@@ -88,11 +88,12 @@ function __adOn(v, sn, call) {
   const a = __adNow(v, sn.sit, sn.fm); if (!a) return sn;
   const plain = !call || (call.fam ?? "base") === "base" && !call.look && !call.front && call.cv !== "t2n", none = sn.pz === "none" && !sn.bz, two = /^c(1|2|3|4)$/.test(sn.cov);
   const cb = sn.st?.d?.k === "corner" && typeof __stCorner === "function" && __stCorner(sn) === "H", lb = sn.st?.d?.k === "lb";
+  const three = typeof __scgSetOf === "function" && __scgSetOf(__pbT.book[sn.ck]?.f) === "big";   // three tight ends: groups.mjs decides who comes on
   if (a.m === "run") {
-    if (a.s === 2 && plain && none && two && !cb && sn.fm !== "empty") { a.big = 1; delete sn.lk; delete sn.stu; }
+    if (a.s === 2 && !three && plain && none && two && !cb && sn.fm !== "empty") { a.big = 1; delete sn.lk; delete sn.stu; }
     if (!a.lie) { if (sn.rt && plain) delete sn.dc; delete sn.rt; delete sn.lr; sn.disg = false; if (sn.lk === "corner") delete sn.lk; }
   } else if (a.m === "back") {
-    if (a.s === 2 && plain && none && two && !lb) a.db = 1;
+    if (a.s === 2 && !three && plain && none && two && !lb) a.db = 1;
     if (/^(edge|bear|creep|corner)$/.test(sn.lk ?? "")) delete sn.lk;
   }
   if (a.m === "blitz" || a.m === "back") sn.cb = 1;   // corners off the ball
