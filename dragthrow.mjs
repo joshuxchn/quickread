@@ -212,6 +212,12 @@ function __slRelease() {
 // Seconds of hitch step left after let-go, for a throw this long after pulling for this long.
 function __slLoad(held) { const c = __sl.load; return 1 - (1 - c[2]) * Math.min(1, Math.max(0, (held - c[0]) / (c[1] - c[0]))); }
 function __slStep(far, held) { const c = __sl, k = Math.min(1, (far - c.hopFrom) / (c.hopFull - c.hopFrom)); return k > 0 ? (c.hop[0] + (c.hop[1] - c.hop[0]) * k) * __slLoad(held) : 0; }
+// Seconds until the ball would leave his hand if you let go now: the rest of the wind-up or the hitch step, whichever is longer.
+function __slLeft(P, fly) {
+  const c = __hitchCfg, t = $game.t, from = __slAim.t, w = c[fly.bullet ? "bullet" : "lob"] * Math.min(1, Math.max(0, (fly.far - c.free) / (c.full - c.free))), ready = P.pa ? __paTm(P).ready : 0, now = Math.max(t, ready);
+  const set = Math.max(P.pa ? now : .3, (P.pa ? Math.max(from, ready - .2) : from) + w, now + __slStep(fly.far, t - from));
+  return Math.max(now + (set - now) * (typeof __stArm === "function" ? __stArm(P.sn) : 1), t + (typeof __bfPlant === "function" ? __bfPlant(P, t) : 0)) - t;
+}
 // On the move his feet gather for a moment before the ball goes (pocket.mjs: set). He drifts on, and the throw is as weak as when he let go.
 function __slSettle(P, dir, fly, type) {
   const G = $game, q = P.qb.p, k = P.pkMove, w = __pk.set * k.u, to = [q[0] + dir[0] * fly.far, q[1] + dir[1] * fly.far];
@@ -369,7 +375,7 @@ function __slAir() {
     const p = $proj(x, y, z + __rbLift); if (p[3] < 1) return;
     __rbBlit(__rbPic("sldot", 4, 4, () => [...".oo.oWWooWWo.oo."].map((k) => k === "." ? "" : k), { o: "#000000", W: "#ffffff" }), p[0], p[1], __rbPx(p[2]), 2, 2);
   });
-  if (dir) { const fly = __slFly(__slPull(__slAim) * __slFeet(P), !!P.slB), far = fly.far; __slYards(P.qb.p[0] + dir[0] * far, P.qb.p[1] + dir[1] * far, fly.f + (__slRun(P) >= .3 ? __pk.set * __slRun(P) : __slStep(far, $game.t - __slAim.t) * (typeof __stArm === "function" ? __stArm(P.sn) : 1))); }
+  if (dir) { const fly = __slFly(__slPull(__slAim) * __slFeet(P), !!P.slB), far = fly.far; __slYards(P.qb.p[0] + dir[0] * far, P.qb.p[1] + dir[1] * far, fly.f + (__slRun(P) >= .3 ? __pk.set * __slRun(P) : __slLeft(P, fly))); }
 }
 // The streak: the ball's last 20 positions, fading. A bullet covers more ground each step, so its streak is longer.
 function __slStreak() {

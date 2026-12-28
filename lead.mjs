@@ -14,7 +14,7 @@ export const lead = {
   room: .85,                        // a defender cannot stand where the receiver is: this far from him at least
   shield: 1,                        // how much of a swat the receiver's body takes away when it is in between
   quick: { rookie: .96, pro: .92, allpro: .9, mac: .95 },   // your ball in the air: how much of their usual reaction time the defenders need
-  rake: { rookie: .2, pro: .36, allpro: .4, mac: .47, yours: .24 }, long: [18, 36, 1],   // a man right on his back cannot reach the ball, but he rakes at the arms: how often that costs the catch. More on a long ball, which gives him time to get his hands ready: from, full (yards), how much more
+  rake: { rookie: .32, pro: .36, allpro: .47, mac: .47, yours: .24 }, long: [18, 36, 1],   // a man right on his back cannot reach the ball, but he rakes at the arms: how often that costs the catch. More on a long ball, which gives him time to get his hands ready: from, full (yards), how much more
 };
 
 /* eslint-disable */

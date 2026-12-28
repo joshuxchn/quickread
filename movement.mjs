@@ -10,7 +10,7 @@ export const movement = {
   hard: { rookie: -.08, pro: -.03, allpro: 0, mac: 0 },                    // added to a defender's part in a contested catch
   // The secondary on the harder levels. close: how much tighter he plays his man (share of the gap); zone: the same for a man in zone with a receiver near him; a, pull, top: how fast he gets back to him after a cut;
   // lay: how often he dives and swats a ball he can only just reach; from how far (yards); two: how often it is knocked away when two of them get to a long ball.
-  skill: { pro: { close: .16, zone: .12, a: 21, pull: .19, top: 9.5, lay: 0, reach: 1.3, two: 0 }, allpro: { close: .4, zone: .28, a: 24, pull: .18, top: 9.6, lay: .26, reach: 1.8, two: .34 }, mac: { close: .66, zone: .46, a: 31, pull: .13, top: 9.9, lay: .5, reach: 2.3, two: .58 } },
+  skill: { pro: { close: .16, zone: .12, a: 21, pull: .19, top: 9.5, lay: 0, reach: 1.3, two: 0 }, allpro: { close: .46, zone: .32, a: 24, pull: .18, top: 9.6, lay: .32, reach: 1.8, two: .34 }, mac: { close: .66, zone: .46, a: 31, pull: .13, top: 9.9, lay: .5, reach: 2.3, two: .58 } },
   yours: { react: { rookie: 1.1, pro: 1.25, allpro: 1.45, mac: 1.65 }, chase: { rookie: .98, pro: .96, allpro: .94, mac: .92 }, hard: { rookie: .06, pro: 0, allpro: -.06, mac: -.1 } },   // your defense, when the computer has the ball
   body: .6,                                                                  // two men cannot stand on the same spot: a defender plays the ball from this far off
   deep: .28,                                                                 // deep men read a high, long ball this much later
