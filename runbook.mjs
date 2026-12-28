@@ -27,7 +27,7 @@ export const runBook = {
   toss: { n: "Toss", fam: "wide", toss: 1, seal: 1, t: "Best with safeties deep", from: "pui", aim: 8.6, read: [-2.6, 3.6], via: [[6.4, -5.2]], block: "reach", pull: { PT: "lead", PG: "lead" }, crack: 1, slow: { LB: -.18, S: -.4, CB: -.55 }, risk: .2, w: 9 },
   draw: { n: "Draw", fam: "draw", t: "Best when they drop deep", from: "gp", aim: .8, read: [-2.8, 2.8], block: "pass", slow: { DL: .8, LB: .75, S: .5, CB: .2 }, w: 3 },
   jet: { n: "Jet sweep", fam: "jet", seal: 1, t: "Best against a packed middle", from: "gpui", aim: 8.6, read: [-3, 4], via: [[5, -3.4]], block: "reach", who: "jet", slow: { LB: -.12, S: -.35, CB: -.45 }, risk: .1, w: 7 },
-  around: { n: "End around", fam: "jet", t: "Best when they chase", from: "gpui", aim: 8.8, read: [-3, 4], via: [[5, -4.6]], block: "away", pull: { PG: "lead" }, who: "around", slow: { DL: 0, LB: -.4, S: -.6, CB: -.5 }, fool: .25, risk: .3, w: 3 },
+  around: { n: "End around", fam: "jet", t: "Best when they chase", from: "gpui", aim: 8.8, read: [-3, 4], via: [[5, -4.6]], block: "away", pull: { PG: "lead" }, who: "around", slow: { DL: .1, LB: 0, S: .05, CB: -.1 }, fool: .1, risk: .2, w: 3 },
   sneak: { n: "QB sneak", t: "Best for one yard", from: "ui", aim: .7, read: [-.8, .8], block: "wedge", who: "qb", w: 0 },
   qdraw: { n: "QB draw", fam: "draw", t: "Best when they drop deep", from: "g", aim: .8, read: [-2.8, 2.8], block: "pass", who: "qb", slow: { DL: .7, LB: .5, S: .4, CB: .2 }, w: 2 },
 };
@@ -109,7 +109,7 @@ Object.assign(__vs, {
   runBook: __rk, runName: __rkName, runArt: __rkArt, runNow: __rkNow,
   // [{ id, s: 1 right or -1 left, n, t, art }], best first, for the snap on the field
   // wide: true only runs around the end, false only runs through the middle.
-  runList: (wide, P = $game.P) => __rkList(P, __vs.v?.rl, __rkSeed(P)).filter((x) => wide == null || __rkWide(x.id) === wide).map((x) => ({ id: x.id, s: x.s, n: __rkName(x), t: x.why ?? __rk[x.id].t, art: __rkArt(P, x) })),
+  runList: (wide, P = $game.P) => { const told = new Set(); return __rkList(P, __vs.v?.rl, __rkSeed(P)).filter((x) => wide == null || __rkWide(x.id) === wide).map((x) => { const y = x.why.find((q) => !told.has(q)); told.add(y); return { id: x.id, s: x.s, n: __rkName(x), t: y ?? __rk[x.id].t, art: __rkArt(P, x) }; }); },   // the same reason is not said twice
   runPick: (id, s) => { const sn = $game.snaps?.[$game.i]; if (sn && $game.phase === "pre") { sn.rk = { id, s }; $game.P.sn.rk = sn.rk; $draw(); } },
 });
 // The computer: does it run, and what.
@@ -154,7 +154,7 @@ function __ruPlan(P, level, share, call, past = []) {
   __scPlan(P, k, front, second, gun, man);
   if (k.fake) k.blk.push({ e: k.fake, d: null, sp: 7.4, push: [.3, .3], v: [...(P.jet?.v ?? [0, 0])], t: 0, until: 0, off: 0, t0: 0, might: .8, via: [[-5, k.fake.p[1]], [-9, -2.6], [-11, .5]], deep: 1, fake: 1 });
   const pass = b.block === "pass", used = new Set(k.blk.map((x) => x.d)), add = (e, d, o) => k.blk.push({ e, d, sp: 5.4, push: [0, .45], v: [0, 0], t: 0, until: 0, off: 0, t0: 0, might: .55 + .9 * k.rnd(), ...o }), closest = (u, y, l) => l.map((d) => [Math.hypot(U(d.p) - u, (d.p[1] - y) * .7), d]).filter((x) => x[0] < 9).sort((a, z) => a[0] - z[0])[0]?.[1];
-  if (b.who === "around") for (const x of k.blk) x.long = (x.long ?? 0) + .9 * (1 - k.seen);
+  if (b.who === "around") for (const x of k.blk) x.long = (x.long ?? 0) + .4 * (1 - k.seen);
   // The back without the ball sells the fake or leads.
   if (k.who !== P.rb) { const f = b.who === "qb" ? s : -s, u = b.who === "around" ? 3 : 1; add(P.rb, b.who === "qb" ? closest(b.aim, 4, second.filter((d) => !used.has(d))) : null, { sp: 5.6, via: [[f * s * u, -3.2], [f * s * (u + .6), .4]], deep: 1, t0: b.who === "qb" ? .3 : b.who === "jet" ? k.mesh + .25 : .05, set: 3, fake: 1 }); }
   return k;

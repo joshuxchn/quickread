@@ -113,7 +113,7 @@ function __scPlan(P, k, front, second, gun, man) {
   if (cross) {
     const job = b.cross.job, u = uo(cross), deep = cross.p[1] < -3; tight.splice(tight.indexOf(cross) >>> 0, tight.includes(cross) ? 1 : 0);
     // Flat behind the line, always at the same depth, so it looks the same whatever he goes to do.
-    if ((job === "kick" || job === "trap") && across) add(cross, across, { sp: 6.9, via: job === "kick" ? (deep ? [[-1.6, -2.3]] : [[u - 1.2, -2], [.4, -2.1], [-2.6, -1.7]]) : (deep ? [[uo(across) + 1.6, -2.3]] : [[u - 1.2, -1.95], [uo(across) + 1.5, -1.7]]), push: job === "kick" ? [-1.3, .2] : [-1.5, .25], pull: 1, out: -1, long: .15 });
+    if ((job === "kick" || job === "trap") && across) add(cross, across, { sp: 6.9, via: job === "kick" ? (deep ? [[-1.6, -2.3]] : [[u - 1.3, -1.75], [.4, -1.8], [-2.8, -1.5]]) : (deep ? [[uo(across) + 1.6, -2.3]] : [[u - 1.2, -1.95], [uo(across) + 1.5, -1.7]]), push: job === "kick" ? [-1.3, .2] : [-1.5, .25], pull: 1, out: -1, long: .15 });
     else if (job === "wrap") add(cross, near(b.aim + .2, 4, free()), { sp: 7.2, t0: .12, set: 4, via: [[u + 1.4, -2.9], [b.aim - 2.2, -2.7], [b.aim - .2, -.4]], push: [.4, .6], deep: 1, pull: 1, lead: 1, long: .25 });
     else add(cross, near(b.aim + .2, 4, free()), { sp: 6.8, via: deep ? [[b.aim * .8, -2], [b.aim, -.1]] : [[Math.max(b.aim + 1.6, u - 2.6), -2], [b.aim + .1, -.3]], push: [.3, .7], deep: 1, pull: 1, lead: 1, long: .2 });
   }
@@ -160,15 +160,15 @@ function __scSee(P) {
   if (!kn) return see; return (P.scSee = see);
 }
 const __scWhy = { short: "You need only a yard or two", chase: "They chased your last run", jet: "They saw you run the sweep", man: "Man coverage: they follow your men away", zone: "Zone: they stay in their spots", crowd: "They crowd the line", loaded: "Many men inside", light: "Few men up close", thin: "Nobody wide on that side", deep: "Two men play deep" };
-const __scGood = { iz: ["light", "zone"], oz: ["man", "thin", "light"], power: ["short", "loaded"], counter: ["chase"], trap: ["crowd"], toss: ["thin", "deep"], jet: ["loaded", "thin", "man"], around: ["chase"], sz: ["chase", "man"], duo: ["light", "deep", "zone"], pin: ["thin", "loaded"], wham: ["crowd", "loaded"], lead: ["short", "light"], ctr2: ["chase", "crowd"], ctoss: ["man", "thin"], jetin: ["jet", "man"] };
-const __scBad = { iz: ["loaded"], oz: ["crowd"], sz: ["loaded"], duo: ["loaded"], toss: ["man"], ctoss: ["zone"], pin: ["crowd"], wham: ["light"] };
+const __scGood = { iz: ["light", "zone"], oz: ["man", "thin", "light"], power: ["short", "loaded"], counter: ["chase"], trap: ["crowd"], toss: ["thin", "deep"], jet: ["loaded", "thin", "man"], around: ["chase"], sz: ["chase", "man"], duo: ["light", "deep", "zone"], pin: ["thin", "loaded"], wham: ["crowd", "loaded"], lead: ["short", "light"], ctr2: ["chase", "loaded"], ctoss: ["man", "thin"], jetin: ["jet", "man"] };
+const __scBad = { iz: ["loaded"], oz: ["crowd"], sz: ["loaded"], duo: ["loaded"], toss: ["man"], ctoss: ["zone"], pin: ["crowd"], wham: ["light"], jetin: ["nojet"] };
 // w: how much likelier it is offered. why: one short reason, the one that says most.
 function __scFit(P, id, s) {
-  const e = __scSee(P), has = (x) => (x === "zone" ? e.man === false : x === "thin" ? e.out(s) < 6.9 : !!e[x]), good = (__scGood[id] ?? []).filter(has), bad = (__scBad[id] ?? []).filter(has); let w = 1.45 ** good.length * .65 ** bad.length;
+  const e = __scSee(P), has = (x) => (x === "zone" ? e.man === false : x === "thin" ? e.out(s) < 6.1 : x === "nojet" ? !e.jet : !!e[x]), good = (__scGood[id] ?? []).filter(has), bad = (__scBad[id] ?? []).filter(has); let w = 1.45 ** good.length * .65 ** bad.length;
   // The side: wide runs and counters go where their tackle stands close to the center, power where he does not, double teams to the tight end.
   if (e.one) w *= /^(oz|pin|ctoss|toss|counter|ctr2)$/.test(id) ? (e.one === s ? 1.25 : .85) : id === "power" ? (e.one === s ? .85 : 1.2) : 1;
   if (/^(duo|power)$/.test(id)) w *= P.recs.some((o) => __scTe(P, o) && (o.path[0][0] - 26.65) * s > 5 && (o.path[0][0] - 26.65) * s < 9.7) ? 1.2 : .8;
-  return { w, why: good.length ? __scWhy[good[0]] : null };
+  return { w, why: good.map((x) => __scWhy[x]) };
 }
 // Remembered for the next list: did somebody from the far side run him down?
 function __scNote(P, k, by) { const v = __vs.v; if (v && v.poss === "you" && !k.qbr && !k.pass && P.ru === k) v.rc = by && (by.pre[0] - 26.65) * k.s < -1.5 && k.play.aim > 1 && by.pre[1] < 7 ? 1 : 0; __scCut(P, k, k.cross ?? k.U(k.who.p)); }

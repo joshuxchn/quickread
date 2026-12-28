@@ -58,6 +58,16 @@ With a run called:
 | Jet sweep | a receiver runs across before the snap and takes the ball | a crowded middle |
 | End around | fake one way, a receiver comes back the other way | defenders who chase |
 | QB sneak | straight ahead behind the center | 1 yard to go |
+| Split zone | inside zone, and one blocker comes back across for the end who chases | defenders who chase |
+| Double teams | two men on one, then one goes on to a linebacker | few men up close |
+| Lead | the same, with another man through the hole first | a yard or two |
+| Tight end trap | a lineman is left alone, the tight end hits him from the side | a hard rush |
+| Tight end counter | guard kicks out, the tight end follows through the hole | defenders who chase |
+| Sweep fake | a receiver runs across and only pretends, inside zone the other way | after a jet sweep |
+| Pin and pull | whoever has a man inside blocks down, the others pull around | nobody wide on that side |
+| Crack toss | pitched wide, the first receiver outside blocks in on the end | man coverage |
+
+The audible list shows them in two groups, **Run** (through the middle) and **Wide**, five at a time, best first. The line under each says why it fits. It only uses what you can see: men up close, how wide the end stands, how many play deep, man or zone once motion has shown it, and whether your last run was chased down from behind.
 
 - The runner follows the play: through its spots, behind the pulling lineman, then into the best gap the play allows. **A**, **D** or dragging changes that. Changing direction just before a tackle makes the tackler miss more often.
 - On power and counter the runner slows down until the pulling lineman is in front of him. The puller hits whoever is closest to the hole.
@@ -71,6 +81,20 @@ With a run called:
 What is called, how it is drawn, the flip and the blockers in motion are in `runcall.mjs`. The plays are data in `runbook.mjs`, the speeds and chances are at the top of `runs.mjs`. For other parts of the game: `__vs.runBook` (all plays), `__vs.runList()` (what works on this snap, best first, with name, one line and drawing), `__vs.runPick(id, side)` (which run it is), `__vs.runNow()`, `__vs.runArt(P, call)`.
 
 Where it comes from: [snaps under center, 35% in 2025](https://abc7news.com/post/nfl-offenses-are-going-center-more-often-2026/19843021/), [zone runs](https://en.wikipedia.org/wiki/Zone_run) and [their reads](https://coachvint.blogspot.com/2020/12/teaching-running-back-to-read-1-to-2-on.html), [power](https://en.wikipedia.org/wiki/Power_run), [yards by kind of run](https://www.pff.com/news/fantasy-football-finding-an-edge-in-offensive-run-concepts-2023), [drops](https://us.humankinetics.com/blogs/excerpt/five-and-seven-step-drops), [sneaks](https://www.pff.com/news/nfl-just-fall-forward-nfl-teams-qb-sneak-underutilized). Under center is used more here than in the real game on purpose.
+
+## Blocking (all handoffs, `schemes.mjs`)
+
+- Before each run the blockers are matched to the front that is really there: even or odd, an extra big man, linebackers walked up. Nobody crosses anybody. With too few blockers the man left over is one far from the hole. If a man who was going to pull is needed at home, he stays.
+- Double teams: two men on one, shoulder to shoulder. One leaves when a linebacker comes within 3 yards, or after about a second. If the man they block has slid to the other side, they trade.
+- Pulling men go around the corner and hit the man left for them. If he has come inside, they seal him there and the runner goes around.
+- A blocker who loses his man looks for another after half a second.
+- The runner looks at one man just behind the line. If that man is outside his blocker he goes inside, if he is inside he goes around. The words after the play say "He cut it back" or "He took it outside".
+- The defense learns. The same run again tells them the most. Another run that starts the same way (`fam` in the data) tells them a little.
+- The job goes by role (`o.te`, `__scTe`), not by letter, so other line-ups can use the same runs.
+
+How a run looks is taken from real descriptions. The seconds, distances and speeds are our own estimates, tuned by playing thousands of runs: nobody publishes them. How often teams call some of these (toss, crack, counter, split zone) could not be found either. The idea of a receiver hidden behind a tight end could not be confirmed in a written source, and is not in the game yet. Neither is a line-up with three tight ends.
+
+Sources: [run concepts by the numbers](https://www.pff.com/news/fantasy-football-finding-an-edge-in-offensive-run-concepts-2023), [attacking even fronts](https://www.pff.com/news/nfl-how-to-attack-even-fronts-in-the-running-game), [double teams](https://alexbyrne.substack.com/p/duo), [zone double teams](https://blogs.usafootball.com/blog/1344/answering-the-5-most-common-questions-in-zone-combinations), [outside zone](https://viqtorysports.com/complete-outside-zone-guide-tutorial/), [pin and pull](https://viqtorysports.com/pin-pull-what-is-it-and-how-is-it-run/), [counter](https://viqtorysports.com/how-to-run-counter-in-football-complete-guide/), [split zone](https://scoutingacademy.com/itp-glossary-split-zone/), [crack toss](https://blogs.usafootball.com/blog/4521/find-out-how-nfl-teams-make-the-crack-toss-play-succeed), [two backs](https://blogs.usafootball.com/blog/5275/how-kyle-shanahan-s-21-personnel-offensive-sets-confuse-defenses).
 
 ## Man or zone (all runs, Player vs Computer)
 

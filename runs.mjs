@@ -237,7 +237,7 @@ function __ruWalk(at, o = {}) {
   };
   go();
 }
-// Groups in the menu: Quick, Deep, Screen, Run (through the middle) and Wide run.
+// Groups in the menu: Quick, Deep, Screen, Run (through the middle) and Wide.
 function __ruTab(x) { const l = __vs.groups(), i = l.findIndex((g) => g.k === __vs.group); __vs.audibles(typeof x === "string" ? x : l[(i + x + l.length) % l.length].k); $draw(); }
 function __ruArt(J, art) {
   if (!art) return null;

@@ -132,7 +132,7 @@ export function versus(G) {
   // ---- changing the play at the line. The defense keeps its call; only your play changes.
   let aud = null;
   const fits = (k) => { const w = G.works[k] ?? {}, n = { c0: "Cover 0", c1: "Cover 1", c2: "Cover 2", c2m: "2-Man", c3: "Cover 3", c4: "Quarters" }; return Object.keys(n).filter((c) => w[c] >= .2).sort((a, b) => w[b] - w[a]).slice(0, 2).map((c) => n[c]); };
-  const kind = (k) => (typeof __pbKind === "function" ? __pbKind(k) : "quick"), GROUPS = { quick: "Quick", deep: "Deep", screen: "Screen", run: "Run", run2: "Wide run" };
+  const kind = (k) => (typeof __pbKind === "function" ? __pbKind(k) : "quick"), GROUPS = { quick: "Quick", deep: "Deep", screen: "Screen", run: "Run", run2: "Wide" };
   // The Run tab shows what runs.mjs offers: __vs.runList() gives { id, s, n, t, art }, best first, and __vs.runPick(id, s) chooses the one you hand off on.
   const runBook = (g = "run") => { try { return __vs.runList && h.P && h.P.look !== "empty" ? __vs.runList(g === "run2").slice(0, 5) : []; } catch { return []; } };
   const groups = () => Object.entries(GROUPS).filter(([k]) => !/^run/.test(k) || runBook(k).length).map(([k, n]) => ({ k, n }));
