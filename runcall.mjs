@@ -117,7 +117,7 @@ function __rcPanel(J, P) { const c = P === $game.P && __rcMine() ? __rcCall(P) :
 // Above the buttons: the call you have in bold, the other one small beside it.
 function __rcNote(J, kbd) {
   const G = $game, P = G.P, on = __rcOn(), c = on ? __rcCall() : P.look === "empty" ? null : __rkNow(P), pa = P.pa, fake = pa ? `, fake first${pa.boot ? `, then roll ${pa.s > 0 ? "left" : "right"}` : ""}` : "";
-  return J.jsxs("div", { className: "ru-now" + (on ? " rc-run" : ""), children: [
+  return J.jsxs("div", { className: "ru-now" + (on ? " rc-run" : "") + (__scoWatch() ? " rc-two" : ""), children: [
     J.jsxs("p", { children: [J.jsx("span", { children: on ? "Run: " : "Pass: " }), J.jsx("b", { children: on ? __rcName(c) : P.con.n + fake }), " ", J.jsx("small", { children: on ? `Pass: ${P.con.n}` : c ? `Run: ${__rcName(c)}` : "No back, no run" })] }),
     J.jsxs("button", { type: "button", className: "rc-flip", disabled: !__rcFlipCan(), title: "Turn the play around, left for right", "aria-keyshortcuts": "X", onClick: (e) => { e.currentTarget.blur(); __rcFlip(); }, children: ["Flip ", kbd("X")] }),
   ] }, "now");
@@ -205,7 +205,7 @@ if (typeof document !== "undefined" && document.head) {
   const css = document.createElement("style");
   css.textContent = ".rc-sw{display:inline-flex;gap:2px;vertical-align:middle}.rc-sw i{font-style:normal;padding:3px 7px;opacity:.6}.rc-sw i.on{background:var(--ink);color:var(--bg);opacity:1}#root .ctrl .pre .ru-now{display:flex;align-items:center;justify-content:center;gap:12px;opacity:1}.ru-now p{margin:0;font-size:15px;line-height:1.25;min-width:0}.ru-now b{font-weight:700;font-size:17px}.ru-now small{font-size:12.5px;opacity:.7;margin-left:8px;white-space:nowrap}.ru-now.rc-run b{background:#ffd53d;color:#1b2320;padding:1px 7px}.rc-flip{font:inherit;font-size:13px;line-height:1;flex:none;border:0;border-radius:0;padding:7px 10px;min-height:32px;cursor:pointer;background:var(--soft);color:var(--ink);white-space:nowrap}.rc-flip:disabled{opacity:.45;cursor:default}"
     + ".rc-panel{margin:14px 0}.rc-panel span{font-size:14px;opacity:.8}.rc-panel b{display:block;width:fit-content;font-size:22px;line-height:1.2;background:#ffd53d;color:#1b2320;padding:3px 9px;margin:4px 0 6px}.rc-panel p{margin:0;font-size:14px;line-height:1.35}"
-    + "@media (max-width:640px){#root:has(.rc-run) .screen .chip{top:58px;bottom:auto;right:8px}#root .ctrl .pre .ru-now{gap:8px;justify-content:space-between}.ru-now p{font-size:13px}.ru-now b{font-size:15px}.ru-now small{display:block;margin:2px 0 0;font-size:12px}.rc-sw i{padding:3px 4px}.rc-sw{gap:0}}";
+    + "@media (max-width:640px){#root:has(.rc-run) .screen .chip{top:58px;bottom:auto;right:8px}#root:has(.rc-two) .screen .chip.chip{top:84px;bottom:auto;right:8px!important}#root .ctrl .pre .ru-now{gap:8px;justify-content:space-between}.ru-now p{font-size:13px}.ru-now b{font-size:15px}.ru-now small{display:block;margin:2px 0 0;font-size:12px}.rc-sw i{padding:3px 4px}.rc-sw{gap:0}}";
   document.head.append(css);
   window.addEventListener("keydown", (e) => {
     if (e.repeat || e.metaKey || e.ctrlKey || e.altKey || e.key.toLowerCase() !== "x" || !__rcFlipCan() || e.target?.closest?.("input,textarea,select") || document.querySelector("[role=dialog],.modal")) return;
