@@ -278,7 +278,7 @@ function __blLine(P, e, mine) {
 // Handoffs: a slanting line is already on its way to the next gap when the ball is handed off.
 function __blSlant(P, k, t, dt) {
   const F = P.fr; if (!F?.k || t > .5 || k.done) return;
-  for (const d of P.defs) if (d.lab === "DL" && d.gap != null && (F.k || d === F.in || d === F.in2)) { const x = __blM + d.gap - d.p[0], y = -.35 - d.p[1]; d.p = [d.p[0] + Math.sign(x) * Math.min(Math.abs(x), 5.4 * dt), d.p[1] + Math.sign(y) * Math.min(Math.abs(y), 2.4 * dt)]; }
+  for (const d of P.defs) if (d.lab === "DL" && d !== k.read?.d && d.gap != null && (F.k || d === F.in || d === F.in2)) { const x = __blM + d.gap - d.p[0], y = -.35 - d.p[1]; d.p = [d.p[0] + Math.sign(x) * Math.min(Math.abs(x), 5.4 * dt), d.p[1] + Math.sign(y) * Math.min(Math.abs(y), 2.4 * dt)]; }
 }
 // Fewer men rush than they used to, so blocks on a run hold a little shorter: yards a run stay where they were.
 function __blRunLv(P, lv) { return P.sn.bv ? [lv[0] * 1.01, lv[1] * .87] : lv; }

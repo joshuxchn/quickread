@@ -82,6 +82,10 @@ export const passPlays = {
   tescreen: ["Tight End Screen", "D", ["dig", "seam", "teback", "go"], 2, "Beats a blitz and man", { in: "e0", scr: "Y", ln: 2 }],
   bubble: ["Bubble Screen", "T", ["slant", "bubble", "block", "block"], 1, "Beats loose corners and a blitz", { scr: "H" }],
   tunnel: ["Tunnel Screen", "B", ["slant", "block", "block", "tunnel"], 3, "Beats a blitz and man", { scr: "Z" }],
+  // ---- run or pass: the line blocks a run and one man runs a quick route. Not drawn by themselves, only from the Option menu and by the computer (options.mjs).
+  ro_slant: ["Run or Slant", "D", ["slant", "flat", "protect", "hitch"], 0, "You decide after the snap", { in: "-", ro: "ro_slant", fam: "quick", pa: 0, bk: "stay" }],
+  ro_stick: ["Run or Stick", "D", ["hitch", "flat", "stick", "go"], 2, "You decide after the snap", { in: "-", ro: "ro_stick", fam: "quick", pa: 0, bk: "stay" }],
+  ro_bub: ["Run or Bubble", "T", ["hitch", "bubble", "protect", "block"], 1, "You decide after the snap", { in: "-", ro: "ro_bub", fam: "quick", pa: 0, bk: "stay", scr: "H", ln: 0 }],
   slip: ["Slip Screen", "D", ["tunnel", "block", "stick", "slant"], 0, "Beats a blitz and three deep", { in: "eh0", scr: "X", ln: 1, w: .35, bk: "flat", bs: 1 }],
   // ---- two tight ends (left tight end is the second name in the list, right tight end the third)
   h_flats: ["Slants and Flats", "D", ["slant", "flat", "flat", "slant"], 0, "Fast. Beats man", { fam: "quick", in: "eh", on: "sm", red: 1, bk: "check" }],

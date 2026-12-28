@@ -94,7 +94,7 @@ function __rkSeed(P) { return (id) => { let n = 7; for (const c of String(id)) n
 // The run you have: the one you chose, or the one that fits the situation.
 function __rkNow(P = $game.P) {
   if (!P || P.look === "empty") return null; const c = P.sn.rk; if (c && __rkOk(P, c.id, c.s)) return c;
-  if (P.rkMe === undefined) { const x = __rkList(P, __vs.v?.rl, __rkSeed(P))[0]; P.rkMe = x ? { id: x.id, s: x.s } : null; } return P.rkMe;
+  if (P.rkMe === undefined) { const x = __rkList(P, __vs.v?.rl, __rkSeed(P)).find((q) => !__rk[q.id].opt); P.rkMe = x ? { id: x.id, s: x.s } : null; } return P.rkMe;
 }
 // For a small drawing: everybody's spot, the runner's path, the pullers and who blocks where. Yards from the left sideline and the line.
 function __rkArt(P, c) {
@@ -102,14 +102,14 @@ function __rkArt(P, c) {
   const plan = __rcPlan(P, c), back = plan.path, gone = plan.pull.map((x) => x.e);
   const at = { PT: 4.4, PG: 2.2, C: 0, BG: -2.2, BT: -4.4 }, pull = plan.pull.map((x) => __rcCurve(x.path, 1)), fake = plan.fake?.path ?? null, ol = Object.keys(at).map((n) => [...P.ol].sort((a, z) => (z.p[0] - a.p[0]) * c.s)[["PT", "PG", "C", "BG", "BT"].indexOf(n)]);
   const sh = { zone: .9, reach: 1.6, gap: -.9, pin: -.9, duo: 0, pass: 0, wedge: 0 }[k.block] ?? 0, blocks = Object.entries(at).filter((_, i) => !gone.includes(ol[i])).map(([n, u]) => [[X(u), -.8], [X(u + (k.block === "gap" && u < -1 ? 0 : sh)), 1.8]]);
-  return { recs: P.recs.map((o) => ({ at: spot(o), path: o === m ? back : null })), rb: { at: [rb[0], rb[1]], path: m || k.who === "qb" ? null : back }, qb: k.who === "qb" ? back : null, pull, fake, blocks };
+  return { recs: P.recs.map((o) => ({ at: spot(o), path: o === m ? back : null })), rb: { at: [rb[0], rb[1]], path: m || k.who === "qb" ? null : back }, qb: k.who === "qb" ? back : null, pull, fake, blocks, eye: plan.read?.pre ?? null, keep: plan.keep ?? null };
 }
 // What the menu, the computer and the other parts use.
 Object.assign(__vs, {
   runBook: __rk, runName: __rkName, runArt: __rkArt, runNow: __rkNow,
   // [{ id, s: 1 right or -1 left, n, t, art }], best first, for the snap on the field
-  // wide: true only runs around the end, false only runs through the middle.
-  runList: (wide, P = $game.P) => { const told = new Set(); return __rkList(P, __vs.v?.rl, __rkSeed(P)).filter((x) => wide == null || __rkWide(x.id) === wide).map((x) => { const y = x.why.find((q) => !told.has(q)); told.add(y); return { id: x.id, s: x.s, n: __rkName(x), t: y ?? __rk[x.id].t, art: __rkArt(P, x) }; }); },   // the same reason is not said twice
+  // wide: true only runs around the end, false only runs through the middle, "opt" only those where the passer decides.
+  runList: (wide, P = $game.P) => { const told = new Set(); return __rkList(P, __vs.v?.rl, __rkSeed(P)).filter((x) => wide == null || (wide === "opt" ? !!__rk[x.id].opt : !__rk[x.id].opt && __rkWide(x.id) === wide)).map((x) => { const y = x.why.find((q) => !told.has(q)); told.add(y); return { id: x.id, s: x.s, n: __rkName(x), t: y ?? __rk[x.id].t, art: __rkArt(P, x) }; }); },   // the same reason is not said twice
   runPick: (id, s) => { const sn = $game.snaps?.[$game.i]; if (sn && $game.phase === "pre") { sn.rk = { id, s }; $game.P.sn.rk = sn.rk; $draw(); } },
 });
 // The computer: does it run, and what.
@@ -122,7 +122,8 @@ function __rkCpu(P, roll) {
 // ---- the play itself
 function __ruEase(u) { u = Math.min(1, Math.max(0, u)); return u * u * (3 - 2 * u); }
 // Who does what. Everything is worked out toward the play side: u is yards that way from the ball.
-function __ruPlan(P, level, share, call, past = []) {
+// o: { ride, out }: the passer still decides (options.mjs), and men who run a route and block only later.
+function __ruPlan(P, level, share, call, past = [], o = {}) {
   const c = __ru, lv = __blRunLv(P, (__vs.v?.poss === "cpu" ? c.levelsCpu : c.levels)[level] ?? [1, 1]); let r = (P.sn.seed || 1) % 2147483646 + 1; for (let i = 0; i < 5; i++) r = (r * 16807) % 2147483647;
   if ((__rk[call.id].who === "jet" || __rk[call.id].who === "around") && !__rkRunner(P, call.s)) call = { id: "oz", s: call.s };
   const b = __rk[call.id], s = call.s, bf = __bfS(P.sn), gun = bf === "g", U = (p) => (p[0] - 26.65) * s, X = (u) => 26.65 + s * u, seen = __scSeen(call.id, past);
@@ -139,6 +140,7 @@ function __ruPlan(P, level, share, call, past = []) {
     k.mesh = (gun ? .5 : bf === "p" ? .6 : bf === "u" ? .68 : .78) + late + step; k.way = [from, ...(b.step ? [[from[0] - (gun ? .5 : .9), from[1] + .25]] : []), to]; k.wait = late + .08;
     const y = gun ? -5.5 : to[1] + .35; k.qb = [[0, ...q0], ...(late ? [[.4, 0, gun ? -5.9 : -5.4]] : []), [k.mesh, to[0] - (gun ? -1 : .95), y], [k.mesh + .16, to[0] - (gun ? -1 : .95), y - .1]];
   }
+  if (o.out) k.out = o.out; if (b.opt || o.ride) __scoRide(P, k, bf);
   // A receiver who ran across before the snap without getting the ball goes on around the other end. A sweep they saw lately sends the linebackers after him.
   const fake = b.mo ? __scJet(P, b, s) : null; if (fake) { k.fake = fake.o; k.play = { ...b, fool: (((__vs.v?.poss === "cpu" ? __vs.v?.crl : __vs.v?.rl) ?? []).includes("jet") ? .45 : .2) }; }
   // The defense: how fast each man is and how long he needs to see it is a run. Pullers and a play they know give it away.
@@ -151,7 +153,7 @@ function __ruPlan(P, level, share, call, past = []) {
     const has = it ?? __eyHas(d, P), eye = has && has !== k.who ? { eye: 1, base: Math.max(.2, wait - Math.min(0, slow)), slow: __eyLevel() * (1 - c.keyed * Math.max(0, share - .35) / .65) * (.8 + .4 * k.rnd()) } : null;
     k.st.set(d, { lab, wait, man: it, ...eye, ...(eye ? { man: has } : {}), v: [...(P.jet?.w.get(d)?.v ?? [0, 0])], sp: c.def[lab] * lv[0] * (.96 + .08 * k.rnd()), miss: -9, tried: -9 });
   }
-  __scPlan(P, k, front, second, gun, man);
+  __scPlan(P, k, front, second, gun, man); if (b.opt) __scoRead(P, k);
   if (k.fake) k.blk.push({ e: k.fake, d: null, sp: 7.4, push: [.3, .3], v: [...(P.jet?.v ?? [0, 0])], t: 0, until: 0, off: 0, t0: 0, might: .8, via: [[-5, k.fake.p[1]], [-9, -2.6], [-11, .5]], deep: 1, fake: 1 });
   const pass = b.block === "pass", used = new Set(k.blk.map((x) => x.d)), add = (e, d, o) => k.blk.push({ e, d, sp: 5.4, push: [0, .45], v: [0, 0], t: 0, until: 0, off: 0, t0: 0, might: .55 + .9 * k.rnd(), ...o }), closest = (u, y, l) => l.map((d) => [Math.hypot(U(d.p) - u, (d.p[1] - y) * .7), d]).filter((x) => x[0] < 9).sort((a, z) => a[0] - z[0])[0]?.[1];
   if (b.who === "around") for (const x of k.blk) x.long = (x.long ?? 0) + .4 * (1 - k.seen);
@@ -163,15 +165,15 @@ function __ruStep(t) {
   const G = $game, P = G.P; if (!P || !["live", "after"].includes(G.phase)) return false;
   if (!P.ru && P.ruCall && G.phase === "live") P.ru = __ruPlan(P, __vs.v?.level, P.ruCall.share ?? 0, P.ruCall, P.ruCall.past);
   if (!P.ru && G.phase === "live" && __ruCross(P, t)) return true;
-  const k = P.ru; if (!k) return false;
+  const k = P.ru; if (!k) return false; if (k.on) __scoKeep(P, k, t);
   const c = __ru, dt = 1 / 120, b = k.who, X = k.X, qb = b === P.qb;
   if (!k.on) {
-    k.on = 1; k.from = [b.p[0], b.p[1]]; k.v = [0, 0]; for (const [d, m] of k.st) { m.at = [d.p[0], d.p[1]]; } G.aim = null; G.call = null; G.ball = null; G.bp = null; G.thr = null; G.slo = null; G.brk = null; G.hint = null; if (typeof __slAim !== "undefined") __slAim = null;
+    k.on = 1; k.from = [b.p[0], b.p[1]]; k.v = k.v0 ?? [0, 0]; for (const [d, m] of k.st) { m.at = [d.p[0], d.p[1]]; } G.aim = null; G.call = null; G.ball = null; G.bp = null; G.thr = null; G.slo = null; G.brk = null; G.hint = null; if (typeof __slAim !== "undefined") __slAim = null;
     G.ev = { kind: "check", run: 1, tRel: 0, at: 0, to: [k.aim, 0], yds: 0, td: false, box: k.box, have: k.have, play: k.name, id: k.id, ...(qb ? { qb: 1 } : {}) }; G.phase = "after"; G.tA = k.mesh; G.whistle = 1e9; G.car = null; G.chip = k.name; $draw();
   }
   // The passer: to the exchange, then two hard steps the other way as if he still had it.
   if (!qb) {
-    const l = k.qb, i = l.findIndex((x) => x[0] > t), z = l[l.length - 1];
+    P.qb.lq = P.qb.p; const l = k.qb, i = l.findIndex((x) => x[0] > t), z = l[l.length - 1];
     if (i > 0) { const a = l[i - 1], e = l[i], u = __ruEase((t - a[0]) / (e[0] - a[0])); P.qb.p = [X(a[1] + (e[1] - a[1]) * u), a[2] + (e[2] - a[2]) * u]; }
     else { const u = Math.min(1, (t - z[0]) / 1.1), w = 1 - (1 - u) * (1 - u); P.qb.p = [X(z[1] - 2.8 * w), z[2] - .7 * w]; }
   }

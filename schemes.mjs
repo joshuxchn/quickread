@@ -75,7 +75,7 @@ function __scPlan(P, k, front, second, gun, man) {
   } else for (const [n, how] of Object.entries(b.pull ?? {})) { pull[n] = ol[names.indexOf(n)]; (k.pullHow ??= {})[n] = how; }
   // A second back goes first, whatever the run is.
   const lead = own?.how === "lead" ? own.e : cross || pass || kind === "wedge" ? null : P.recs.find((o) => o !== k.who && o !== k.fake && o.p[1] < -3 && Math.abs(uo(o)) < 5) ?? null, cracker = b.crack || own?.how === "crack" ? P.recs.filter((x) => x !== k.who && x !== cross && uo(x) >= 7.8 && uo(x) < 15.6).sort((a, z) => uo(a) - uo(z))[0] : null;
-  const tight = P.recs.filter((o) => o !== k.who && o !== k.fake && o !== lead && o !== cracker && (Math.abs(uo(o)) < (o === own?.e || __scTe(P, o) && uo(o) > 0 ? 9.6 : 7.8)) && o.p[1] > -3);
+  const tight = P.recs.filter((o) => o !== k.who && !k.out?.has(o) && o !== k.fake && o !== lead && o !== cracker && (Math.abs(uo(o)) < (o === own?.e || __scTe(P, o) && uo(o) > 0 ? 9.6 : 7.8)) && o.p[1] > -3);
   // How far each man reaches toward the play for his first man.
   const shift = (u) => away ? (u > 3 ? .6 : -.3) : zone ? .7 : reach ? 1.3 : duo ? .1 : b.pin ? (u > .5 ? -1.6 : -.2) : gap ? (u > 5.4 ? 0 : u > .5 ? -.7 : u > -1 ? -1.2 : -.4) : 0;
   const end = [...front].filter((d) => uo(d) > 3)[0], bend = [...front].reverse().find((d) => uo(d) < -3);
@@ -171,7 +171,7 @@ function __scFit(P, id, s) {
   return { w, why: good.map((x) => __scWhy[x]) };
 }
 // Remembered for the next list: did somebody from the far side run him down?
-function __scNote(P, k, by) { const v = __vs.v; if (P.ru !== k || !k.U || k.qbr || k.pass) return; if (v && v.poss === "you") v.rc = by && (by.pre[0] - 26.65) * k.s < -1.5 && k.play.aim > 1 && by.pre[1] < 7 ? 1 : 0; __scCut(P, k, k.cross ?? k.U(k.who.p)); }
+function __scNote(P, k, by) { const v = __vs.v; if (P.ru !== k || !k.U || k.qbr || k.pass || k.keep) return; if (v && v.poss === "you") v.rc = by && (by.pre[0] - 26.65) * k.s < -1.5 && k.play.aim > 1 && by.pre[1] < 7 ? 1 : 0; __scCut(P, k, k.cross ?? k.U(k.who.p)); }
 
 // ---- the blocks, one step
 function __scBlocks(P, k, t, dt) {
@@ -185,7 +185,7 @@ function __scBlocks(P, k, t, dt) {
   const find = (x) => {   // the man who can hurt the runner most, near enough to get to
     const p = x.e.p; let best = 1e9, to = null;
     for (const [q, n] of k.st) {
-      if (n.held || t < n.miss || q.p[1] < b[1] - .8 || n.beat?.e === x.e && t < n.beat.t + 1.1) continue; const g = Math.hypot(q.p[0] - p[0], q.p[1] - p[1]); if (g > z.again[1]) continue;
+      if (n.held || t < n.miss || k.read?.d === q && t < k.mesh + .55 || q.p[1] < b[1] - .8 || n.beat?.e === x.e && t < n.beat.t + 1.1) continue; const g = Math.hypot(q.p[0] - p[0], q.p[1] - p[1]); if (g > z.again[1]) continue;
       if (k.blk.some((o) => o !== x && !o.off && o.d === q && Math.hypot(o.e.p[0] - q.p[0], o.e.p[1] - q.p[1]) < g + .5)) continue;
       const v = g + .6 * Math.hypot(q.p[0] - b[0], q.p[1] - b[1]); if (v < best) { best = v; to = q; }
     }
@@ -224,7 +224,7 @@ function __scBlocks(P, k, t, dt) {
     if (m?.held && m.held !== x) { d = x.d = null; }
     if (m && d && !m.held && (d.p[1] < b[1] - 1.2 || t < m.miss && !x.until)) d = x.d = null;
     // Through the hole a pulling man takes whoever is closest to him and the runner.
-    if (x.lead && !x.until && (k.play.block !== "reach" || !d)) { let best = d ? Math.hypot(d.p[0] - p[0], d.p[1] - p[1]) + .5 * Math.hypot(d.p[0] - b[0], d.p[1] - b[1]) - .8 : 1e9; for (const [q, n] of k.st) if (q !== d && !n.held && t >= n.miss && q.p[1] > p[1] - .6 && !k.blk.some((o) => o !== x && !o.off && o.lead && o.d === q)) { const g = Math.hypot(q.p[0] - p[0], q.p[1] - p[1]) + .5 * Math.hypot(q.p[0] - b[0], q.p[1] - b[1]); if (g < best && g < 9) { best = g; d = x.d = q; m = n; } } }
+    if (x.lead && !x.until && (k.play.block !== "reach" || !d)) { let best = d ? Math.hypot(d.p[0] - p[0], d.p[1] - p[1]) + .5 * Math.hypot(d.p[0] - b[0], d.p[1] - b[1]) - .8 : 1e9; for (const [q, n] of k.st) if (q !== d && !n.held && t >= n.miss && !(k.read?.d === q && t < k.mesh + .55) && q.p[1] > p[1] - .6 && !k.blk.some((o) => o !== x && !o.off && o.lead && o.d === q)) { const g = Math.hypot(q.p[0] - p[0], q.p[1] - p[1]) + .5 * Math.hypot(q.p[0] - b[0], q.p[1] - b[1]); if (g < best && g < 9) { best = g; d = x.d = q; m = n; } } }
     if (!d && t >= (x.look ?? 0)) { x.look = t + .1; d = x.d = find(x); m = d && k.st.get(d); }
     if (!d) { const far = Math.hypot(b[0] - p[0], b[1] - p[1]); __ruMove(e, x, far < 2.4 && b[1] < p[1] ? [p[0], p[1] + 1] : [p[0] + (b[0] - p[0]) * .3, Math.max(p[1] + .4, b[1] - 2.5)], 2.8, dt, 12); continue; }
     if (!m.held) {

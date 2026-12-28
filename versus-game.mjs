@@ -105,7 +105,7 @@ export function versus(G) {
   // 0 is a clean play, 1 has small flaws, 2 is only playable, null is no good.
   function grade(sn, want) {
     const P = G.build(sn);
-    if (!P.ok) return null;
+    if (!P.ok) return null; if (G.book[sn.ck].ro) return 1;
     const b = P.recs.find((r) => r.g === "B");
     if (want && !G.book[sn.ck].scr && (b.depth < want[0] || b.depth > want[1])) return null;
     if (G.sackAt(P) - b.ideal - b.hw < .19 || b.ideal - b.hw < .45) return null;   // the wind-up has to fit
@@ -132,15 +132,15 @@ export function versus(G) {
   // ---- changing the play at the line. The defense keeps its call; only your play changes.
   let aud = null;
   const fits = (k) => { const w = G.works[k] ?? {}, n = { c0: "Cover 0", c1: "Cover 1", c2: "Cover 2", c2m: "2-Man", c3: "Cover 3", c4: "Quarters" }; return Object.keys(n).filter((c) => w[c] >= .2).sort((a, b) => w[b] - w[a]).slice(0, 2).map((c) => n[c]); };
-  const kind = (k) => (typeof __pbKind === "function" ? __pbKind(k) : "quick"), GROUPS = { quick: "Quick", deep: "Deep", screen: "Screen", run: "Run", run2: "Wide" };
+  const kind = (k) => (G.book[k].ro ? "run3" : typeof __pbKind === "function" ? __pbKind(k) : "quick"), GROUPS = { quick: "Quick", deep: "Deep", screen: "Screen", run: "Run", run2: "Wide", run3: "Option" };
   // The Run tab shows what runs.mjs offers: __vs.runList() gives { id, s, n, t, art }, best first, and __vs.runPick(id, s) chooses the one you hand off on.
-  const runBook = (g = "run") => { try { return __vs.runList && h.P && h.P.look !== "empty" ? __vs.runList(g === "run2").slice(0, 5) : []; } catch { return []; } };
+  const runBook = (g = "run") => { try { return __vs.runList && h.P && h.P.look !== "empty" ? g === "run3" ? __scoList(h.snaps[h.i], G).slice(0, 5) : __vs.runList(g === "run2").slice(0, 5) : []; } catch { return []; } };
   const groups = () => Object.entries(GROUPS).filter(([k]) => !/^run/.test(k) || runBook(k).length).map(([k, n]) => ({ k, n }));
   // One group of the menu, up to five plays that suit the down. The play you have comes first in its own group.
   function audibles(group) {
     const sn = h.snaps[h.i];
     if (!aud || !Object.values(aud.by).flat().includes(sn) && aud.sn !== sn) aud = { sn, by: {}, all: [], g: null };
-    if (aud.sn !== sn) aud.runs = null; aud.sn = sn; const g = (aud.g = group ?? aud.g ?? kind(sn.ck)); if (/^run/.test(g)) { const now = __vs.runNow?.(); return ((aud.runs ??= {})[g] ??= runBook(g)).map((x) => ({ ck: "run" + x.id + x.s, n: x.n, t: x.t, art: x.art, on: !!sn.rc && now?.id === x.id && now.s === x.s })); }
+    if (aud.sn !== sn) aud.runs = null; aud.sn = sn; const g = (aud.g = group ?? aud.g ?? kind(sn.ck)); if (/^run/.test(g)) { const now = __vs.runNow?.(); return ((aud.runs ??= {})[g] ??= runBook(g)).map((x) => ({ ck: x.ck ?? "run" + x.id + x.s, n: x.n, t: x.t, art: x.art, run: !x.sn || !!x.run, on: x.sn && !x.run ? x.sn.ck === sn.ck && !sn.rc : !!sn.rc && now?.id === (x.run ?? x).id && now.s === (x.run ?? x).s, have: x.sn && !x.run && x.sn.ck === sn.ck })); }
     if (!aud.by[g]) {
       const fm = sn.fm ?? "eleven", at = sn.sit.g, form = G.book[sn.ck].f, list = kind(sn.ck) === g ? [sn] : [], names = new Set([G.book[sn.ck].n]), end = performance.now() + 200, recent = v.used.slice(-8);
       const all = pool(sn.sit, fm, form === "P" ? "back" : fm).filter((k) => k !== sn.ck && kind(k) === g && !(at < 14 && G.book[k].deep)).map((k) => [k, rnd() ** (1 / (typeof __pbFit === "function" ? __pbFit(k, sn.sit) : 1)) + (G.book[k].f === form ? .2 : 0) - (recent.includes(k) ? .8 : 0)]).sort((a, b) => b[1] - a[1]).map((x) => x[0]);
@@ -166,9 +166,13 @@ export function versus(G) {
     } catch { return null; }
   }
   function audible(i) {
-    if (/^run/.test(aud?.g)) { const r = aud.runs?.[aud.g]?.[i]; if (!r || h.phase !== "pre") return false; __vs.runPick(r.id, r.s); return true; }
+    if (/^run/.test(aud?.g)) { const r = aud.runs?.[aud.g]?.[i]; if (!r || h.phase !== "pre") return false; if (r.sn && r.sn !== h.snaps[h.i]) { const sn = r.run ? { ...r.sn, rk: { id: r.run.id, s: r.run.s } } : r.sn; put(sn); aud.sn = sn; return true; } const q = r.run ?? r; __vs.runPick(q.id, q.s); return true; }
     const x = { sn: aud?.by[aud.g]?.[i] }, old = h.snaps[h.i]; if (!x.sn || x.sn === old || h.phase !== "pre") return false;
-    const prot = h.prot, chip = h.chip, seen = h.mo === old;
+    put(x.sn); return true;
+  }
+  // Another play on the same snap.
+  function put(to) {
+    const x = { sn: to }, old = h.snaps[h.i], prot = h.prot, chip = h.chip, seen = h.mo === old;
     h.snaps[h.i] = x.sn; h.prot = ""; G.prot(prot || "base"); if (!h.prot) { h.prot = " "; G.prot("base"); }
     if (seen) h.mo = x.sn; h.chip = chip; G.render(); return true;
   }
@@ -266,7 +270,7 @@ export function versus(G) {
       v.stage = "call"; return skip();
     }
     v.stage = "call"; at = performance.now(); const sit = situation();
-    const sn = draw({ sit, plan: __pbPlan(sit, false) }, 120); v.cpuSn = sn.sn ?? sn.any;
+    const sn = draw({ sit, plan: __pbPlan(sit, false) }, 120); v.cpuSn = typeof __scoCpu === "function" ? __scoCpu(sn.sn ?? sn.any, G) : sn.sn ?? sn.any;
     show(v.cpuSn, "cpu"); mark(); G.render();
   }
 
@@ -289,6 +293,7 @@ export function versus(G) {
     const moves = typeof __moCpu === "function" && __moCpu(rnd());   // motion first: what follows is worked out from the new line-up
     // Now and then it turns the play around instead. That says nothing about the call: it is not made yet.
     if (!moves && typeof __rcTurn === "function" && __moLuck(h.P, 77) < .07) __rcTurn();
+    if (G.book[sn.ck].ro) { ai = { to: null, press: 1e9, hike: performance.now() + (moves ? 1500 : 1100), moves }; return waitSnap(ai); }   // it decides after the snap (options.mjs)
     const run = typeof __rkCpu === "function" ? __rkCpu(h.P, rnd) : null;
     if (run) { const r = (v.crn ?? []).slice(-6); h.P.ruCall = { ...run, share: r.reduce((a, b) => a + b, 0) / Math.max(4, r.length), past: v.crl ?? [] }; ai = { to: null, press: 1e9, hike: performance.now() + (moves ? 1500 : 1100), moves }; return waitSnap(ai); }
     const P = h.P, L = levels[v.level], cov = sn.cov, fit = G.works[sn.ck]?.[cov] ?? .3;
@@ -325,6 +330,7 @@ export function versus(G) {
 
   // ---- after the whistle
   function record(e, P, yds) {
+    if (typeof __scoNote === "function") __scoNote(v, P, e);
     const s = v.st[v.poss], a = P.recs[e.ri];
     if (v.poss === "you") { v.runs = [...(v.runs ?? []), e.run && !e.scr ? 1 : 0].slice(-6); v.qr = [...(v.qr ?? []), e.scr ? 1 : 0].slice(-6); v.chk = [...(v.chk ?? []), e.kind === "check" ? 1 : 0].slice(-5); v.pl = [...(v.pl ?? []), e.run ? "run" : P.sn.ck].slice(-5); if (e.id) v.rl = [...(v.rl ?? []), e.id].slice(-8); }
     else { v.crn = [...(v.crn ?? []), e.run && !e.scr ? 1 : 0].slice(-6); if (e.id) v.crl = [...(v.crl ?? []), e.id].slice(-8); }
@@ -374,7 +380,7 @@ export function versus(G) {
     if (p === "you" && typeof __grTrue === "function") __grTrue(P, v.level);
     v.drv.n++; v.drv.y += yds;
     const name = `${P.con.n} against ${P.pk.name || coverName(P)}`;
-    v.lastPlay = e.run ? `${p === "you" ? "You" : "They"} ran ${e.scr ? "with the quarterback" : (e.play ?? "it")} against ${P.pk.name || coverName(P)}.` : `${p === "you" ? "You ran" : "They ran"} ${name}.${__blLine(P, e, p === "you")}`;
+    v.lastPlay = e.run ? `${p === "you" ? "You" : "They"} ran ${e.scr ? "with the quarterback" : (e.play ?? "it")} against ${P.pk.name || coverName(P)}.` : `${p === "you" ? "You ran" : "They ran"} ${name}.${__blLine(P, e, p === "you")}${p === "you" && P.scoP ? " " + __scoSay(P, e).trim() : ""}`;
     let used = 6, over = false; v.msg = "";
     const hurry = (v.q === 2 || v.q === 4) && v.clk <= 120, sent = `${v.drv.n} play${v.drv.n === 1 ? "" : "s"}, ${v.drv.y} yards`;
     if (e.td || (!sack && !inc && e.kind !== "int" && yds >= d.g)) { score(p, 7, `Touchdown, ${sent}`); turnover(70, p === "you" ? "Touchdown!" : "Touchdown, computer."); over = true; }
