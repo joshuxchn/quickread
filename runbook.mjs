@@ -335,7 +335,7 @@ function __ruJet(P) {
     if (d.lab === "DL" || d.role.r) continue; const m = z.w.get(d) ?? { v: [0, 0] }; z.w.set(d, m); if (G.mt < .16) continue;
     if (d.role.m === o.id) __ruMove(d, m, [o.p[0] - s * .8, Math.max(d.pre[1], 4.6)], 7, dt, 14); else if (!P.defs.some((x) => x.role.m === o.id)) __ruMove(d, m, [d.pre[0] + s * (d.lab === "LB" ? 1.3 : d.lab === "CB" ? 0 : 1), d.pre[1]], 2.4, dt);
   }
-  if (U(o.p) > -3.6) { G.phase = "pre"; $hike(); }
+  if (U(o.p) > (__rk[c.id].mo ? 1.2 : -3.6)) { G.phase = "pre"; $hike(); }
 }
 // Snap it: a jet sweep needs the motion first.
 function __ruHike() { const G = $game, P = G.P; if (G.phase !== "pre") return; if (P.ruCall && __scJet(P, __rk[P.ruCall.id], P.ruCall.s)) { G.phase = "motion"; G.mt = 0; $draw(); } else $hike(); }

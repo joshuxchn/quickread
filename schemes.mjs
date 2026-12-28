@@ -171,7 +171,7 @@ function __scFit(P, id, s) {
   return { w, why: good.map((x) => __scWhy[x]) };
 }
 // Remembered for the next list: did somebody from the far side run him down?
-function __scNote(P, k, by) { const v = __vs.v; if (v && v.poss === "you" && !k.qbr && !k.pass && P.ru === k) v.rc = by && (by.pre[0] - 26.65) * k.s < -1.5 && k.play.aim > 1 && by.pre[1] < 7 ? 1 : 0; __scCut(P, k, k.cross ?? k.U(k.who.p)); }
+function __scNote(P, k, by) { const v = __vs.v; if (P.ru !== k || !k.U || k.qbr || k.pass) return; if (v && v.poss === "you") v.rc = by && (by.pre[0] - 26.65) * k.s < -1.5 && k.play.aim > 1 && by.pre[1] < 7 ? 1 : 0; __scCut(P, k, k.cross ?? k.U(k.who.p)); }
 
 // ---- the blocks, one step
 function __scBlocks(P, k, t, dt) {
