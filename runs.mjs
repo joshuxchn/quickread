@@ -207,7 +207,7 @@ function __ruTape(P, e, end) {
 }
 
 // ---- buttons, and changing the play
-function __ruAudible() { if (!__ruMine() || $game.P.ru) return; __ruOpen = __ruShown() ? null : $game.snaps[$game.i]; if (__ruOpen) __vs.audibles(__rcOn() ? "run" : void 0); $draw(); }
+function __ruAudible() { if (!__ruMine() || $game.P.ru) return; __ruOpen = __ruShown() ? null : $game.snaps[$game.i]; if (__ruOpen) __vs.audibles(__rcOn() ? (__rkWide(__rkNow().id) ? "run2" : "run") : void 0); $draw(); }
 // The open group of the list. A run you pick is called at once.
 function __ruList() { return __vs.audibles(); }
 let __ruSlide = 0, __ruSet = null;
@@ -215,7 +215,7 @@ let __ruSlide = 0, __ruSet = null;
 function __ruSoon(fn) { if (!__ruSet || __ruSet.P !== $game.P || !__ruMine()) return false; __ruSet.then = fn; return true; }
 function __ruPick(i) {
   if (!__ruMine()) return; const at = __ruAt();
-  const it = __ruList()[i]; if (__vs.group === "run") { if (it) { __ruOpen = null; if (__vs.audible(i)) __rcSet(1); $draw(); } return; }
+  const it = __ruList()[i]; if (/^run/.test(__vs.group)) { if (it) { __ruOpen = null; if (__vs.audible(i)) __rcSet(1); $draw(); } return; }
   if (it?.have) { __ruOpen = null; __rcSet(0); return; }   // the pass you already have: just close the list
   if (!__vs.audible(i)) return; __rcPut({ rc: 0 });
   __ruOpen = null;   // the list covers the players
@@ -237,12 +237,13 @@ function __ruWalk(at, o = {}) {
   };
   go();
 }
-// Groups in the menu: Quick, Deep, Screen and Run.
+// Groups in the menu: Quick, Deep, Screen, Run (through the middle) and Wide run.
 function __ruTab(x) { const l = __vs.groups(), i = l.findIndex((g) => g.k === __vs.group); __vs.audibles(typeof x === "string" ? x : l[(i + x + l.length) % l.length].k); $draw(); }
 function __ruArt(J, art) {
   if (!art) return null;
   const pt = (q) => `${q[0].toFixed(1)},${(25 - q[1]).toFixed(1)}`, men = [...art.recs, ...(art.rb ? [art.rb] : []), ...(art.qb ? [{ at: art.qb[0], path: art.qb }] : [])], out = [];
   for (const [i, p] of (art.pull ?? []).entries()) out.push(J.jsx("polyline", { points: p.map(pt).join(" "), strokeDasharray: "1 .6" }, "p" + i));
+  if (art.fake) out.push(J.jsx("polyline", { points: art.fake.map(pt).join(" "), strokeDasharray: ".5 1", opacity: .8 }, "fk"));
   for (const [i, [a, b]] of (art.blocks ?? []).entries()) out.push(J.jsx("path", { d: `M${pt(a)}L${pt(b)}M${pt([b[0] - .8, b[1]])}L${pt([b[0] + .8, b[1]])}`, opacity: .6 }, "b" + i));
   // A curl or comeback turns back only a little. Drawn that small it is a blot, so open the hook up.
   const hook = (p) => {

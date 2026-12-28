@@ -40,8 +40,9 @@ function __rcPlan(P, c) {
     for (const q of k.play.who === "qb" ? k.qb.map((q) => [q[1], q[2]]) : k.way) add(k.X(q[0]), q[1]);
     for (const v of k.via) add(k.X(v[0]), v[1]);
     pts.push([k.X(a), 0], [end(far), far]);
-    const pull = k.blk.filter((x) => x.pull || x.lead).map((x) => ({ e: x.e, path: [[x.e.p[0], x.e.p[1]], ...(x.via ?? []).map((v) => [k.X(v[0]), v[1]]), [k.X(a + (x.lead ? (a > 6 ? 1.2 : 0) : k.play.pull?.BG === "trap" ? 1.3 : 1.8)), x.lead ? 3.2 : .8]] }));
-    return (m[key] = { who: k.who, path: pts, pull, play: k.play, s: k.s });
+    const pull = k.blk.filter((x) => (x.pull || x.lead) && !x.fake).map((x) => { const z = x.via?.at(-1)?.[0] ?? a; return { e: x.e, path: [[x.e.p[0], x.e.p[1]], ...(x.via ?? []).map((v) => [k.X(v[0]), v[1]]), x.out && x.d ? [x.d.p[0] - k.s * x.out * .5, .1] : [k.X(a > 6 ? z + 1.2 : a), a > 6 ? 2.6 : 3.2]] }; });   // the man left alone for him stands there for everybody to see
+    const crack = k.blk.find((x) => x.crack)?.e, f = k.fake, fake = f && { e: f, path: [f.p, [f.p[0] + (26.65 - f.p[0]) * .4, -3.4], [k.X(-6), -3.4], [k.X(-10), -1.6]] };
+    return (m[key] = { who: k.who, path: pts, pull, crack, fake, play: k.play, s: k.s });
   } finally { all.forEach((e, i) => (e.p = was[i])); P.jet = jet; }
 }
 function __rcCurve(p, n = 2) { for (; n > 0; n--) p = p.flatMap((q, i) => (i === p.length - 1 ? [q] : i === 0 ? [q, [(q[0] + p[1][0]) / 2, (q[1] + p[1][1]) / 2]] : [[q[0] * .75 + p[i + 1][0] * .25, q[1] * .75 + p[i + 1][1] * .25], ...(i === p.length - 2 ? [] : [[q[0] * .25 + p[i + 1][0] * .75, q[1] * .25 + p[i + 1][1] * .75]])])); return p; }
@@ -67,7 +68,8 @@ function __rcField() {
   const gone = new Set(q.pull.map((x) => x.e)), lean = { zone: .7, reach: 1.1, away: -.5, gap: -.7 }[q.play.block] ?? 0;
   for (const e of P.ol) if (!gone.has(e)) mark(e.x0 ?? e.p[0], .3, q.s * lean, 1.7);
   const H = __rcHelper(P), way = { over: [q.s * .4, 2.6], wing: [q.s * .4, 2.6], crack: [-q.s * 2.4, 1.9], cut: [q.s * 1.9, 1.7], lead: [q.s * .2, 2.6], keep: [0, 2] };
-  for (const o of P.recs) if (o !== q.who && !gone.has(o)) mark(o.path[0][0], o.path[0][1] + 1.2, ...(H?.e === o ? way[H.how] : [0, 1.9]));
+  if (q.fake) { gone.add(q.fake.e); const p = __rcPart(__rcCurve(q.fake.path), u); __rcStroke(p, w + 2, __rcDark, [w * 2, w * 2.6]); __rcStroke(p, w, block, [w * 2, w * 2.6]); }   // only pretends to get it
+  for (const o of P.recs) if (o !== q.who && !gone.has(o)) mark(o.path[0][0], o.path[0][1] + 1.2, ...(H?.e === o ? way[H.how] : q.crack === o ? way.crack : [0, 1.9]));
   for (const x of q.pull) { const p = __rcCurve(x.path), z = p.at(-1), y = p.at(-3) ?? p[0], l = Math.hypot(z[0] - y[0], z[1] - y[1]) || 1, n = [-(z[1] - y[1]) / l * .9, (z[0] - y[0]) / l * .9]; for (const [k, col] of [[w + 2, __rcDark], [w, block]]) { __rcStroke(__rcPart(p, u), k, col); if (u >= 1) __rcStroke([[z[0] + n[0], z[1] + n[1]], [z[0] - n[0], z[1] - n[1]]], k, col); } }
   const p = __rcPart(__rcCurve(q.path), u), b = Math.max(4, .42 * s); __rcStroke(p, b + 4, __rcDark); __rcHead(p, 1.75, __rcDark); __rcStroke(p, b, __rcGold); __rcHead(p, 1.5, __rcGold);
   C.restore(); return true;
@@ -105,7 +107,8 @@ function __rcWho(P, c) { const m = __rcMan(P, __rcPlan(P, c).who); return c.id =
 function __rcSay(P, c) {
   const m = __rcMan(P, __rcPlan(P, c).who), s = __rkDir(c.s), o = __rkDir(-c.s);
   return { iz: `${m} runs just ${s} of the middle.`, oz: `${m} runs wide to the ${s} behind the whole line.`, power: `${m} runs ${s} behind a pulling lineman.`, counter: `${m} steps ${o}, then runs ${s} behind two pulling linemen.`, trap: `${m} runs up the middle past a man left open on purpose.`, toss: `A pitch to the ${s}. ${m} runs around the end.`,
-    draw: `It looks like a pass. Then ${m[0].toLowerCase() === "t" ? m[0].toLowerCase() + m.slice(1) : m} runs up the middle.`, jet: `${m} runs across before the snap, takes the ball and goes around the ${s} end.`, around: `${m} runs behind the quarterback, takes the ball and goes around the ${s} end.`, sneak: "The quarterback pushes straight ahead.", qdraw: "It looks like a pass. Then the quarterback runs up the middle." }[c.id] ?? "";
+    draw: `It looks like a pass. Then ${m[0].toLowerCase() === "t" ? m[0].toLowerCase() + m.slice(1) : m} runs up the middle.`, jet: `${m} runs across before the snap, takes the ball and goes around the ${s} end.`, around: `${m} runs behind the quarterback, takes the ball and goes around the ${s} end.`, sz: `${m} runs just ${s} of the middle. One blocker goes the other way and hits the end who chases.`, duo: `${m} runs straight ahead, just ${s} of the middle. Two men on one, twice.`, pin: `${m} runs wide to the ${s} behind two linemen who pull.`, wham: `${m} runs up the middle. The tight end hits a man left open on purpose.`, lead: `${m} runs just ${s} of the middle. Another man goes through the hole first.`,
+    ctr2: `${m} steps ${o}, then runs ${s} behind a guard and the tight end.`, ctoss: `A pitch to the ${s}. A receiver blocks in and ${m[0].toLowerCase() === "t" ? "t" + m.slice(1) : m} runs around him.`, jetin: `A receiver runs across and only pretends. ${m} runs just ${s} of the middle.`, sneak: "The quarterback pushes straight ahead.", qdraw: "It looks like a pass. Then the quarterback runs up the middle." }[c.id] ?? "";
 }
 function __rcPanel(J, P) { const c = P === $game.P && __rcMine() ? __rcCall(P) : null; return c && J.jsxs("div", { className: "rc-panel", children: [J.jsx("span", { children: "Your run" }), J.jsx("b", { children: __rcName(c) }), J.jsx("p", { children: __rcSay(P, c) })] }); }
 // Above the buttons: the call you have in bold, the other one small beside it.
@@ -173,11 +176,11 @@ function __rcMen(P, T, cpu) {
     if (W("H") > 7.4) { add("keep", .3, (L) => edge(L, "H", S("H"))); more("H", "keep", S("H"), 1); } return false;
   }
   const s = P.sn.mir ? -c.s : c.s, k = __rk[c.id], runner = k.who === "jet" || k.who === "around" ? __rkRunner(P, c.s)?.id : null, wide = k.aim > 5, pass = k.block === "pass";
-  if (tight("Y") && S("Y") !== s || !tight("Y")) { add("over", 1.3, (L) => edge(L, "Y", s)); more("Y", "over", s); }
-  if (/^(iz|oz|power|toss)$/.test(c.id)) lead(s, 1);
+  if ((tight("Y") && S("Y") !== s || !tight("Y")) && k.cross?.from !== -1) { add("over", 1.3, (L) => edge(L, "Y", s)); more("Y", "over", s); }
+  if (!k.who && !pass && !k.step && k.block !== "gap" || c.id === "power") lead(s, 1);
   for (const q of ["H", "Z", "X"]) if (q !== runner && !tight(q)) {
     const w = q === "H" ? 1 : .35, out2 = Math.max(...on(s).map(W));
-    if (!pass && !runner && c.id !== "counter") { add("wing", w * (S(q) === s && W(q) === out2 ? .5 : 1), (L) => edge(L, q, s)); more(q, "wing", s); }
+    if (!pass && !runner && !k.step) { add("wing", w * (S(q) === s && W(q) === out2 ? .5 : 1), (L) => edge(L, q, s)); more(q, "wing", s); }
     if (wide && !runner && S(q) === s && W(q) === out2 && W(q) > 11.5) { add("crack", 1.1, (L) => go(L, q, s, 9.4)); more(q, "crack", s); }
     if (!wide && !pass && c.id !== "sneak" && S(q) === -s) { add("cut", w * .5, (L) => edge(L, q, -s)); more(q, "cut", s); }
   }

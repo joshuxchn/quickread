@@ -21,13 +21,13 @@ export const backfield = {
 export const runBook = {
   iz: { n: "Inside zone", fam: "in", t: "Best against few up front", from: "gpui", aim: 1.5, read: [-3.6, 3.2], block: "zone", slow: { LB: -.12, S: -.25 }, w: 24 },
   oz: { n: "Outside zone", fam: "wide", t: "Best against man coverage", from: "gpui", aim: 5.4, read: [-4.8, 4.6], via: [[2.6, -4.3]], block: "reach", slow: { S: -.15, CB: -.4 }, risk: .08, w: 20 },
-  power: { n: "Power", fam: "down", t: "Best against a loaded front", from: "gpui", aim: 4, read: [-2.2, 2.4], block: "gap", pull: { BG: "lead" }, slow: { DL: .2, LB: .3, S: .1 }, risk: .08, w: 15 },
-  counter: { n: "Counter", fam: "back", t: "Best when they chase", from: "gpui", aim: 4.4, read: [-2, 2.2], block: "gap", pull: { BG: "kick", BT: "lead" }, step: 1, slow: { DL: .25, LB: .5, S: .3 }, fool: .55, risk: .04, w: 12 },
-  trap: { n: "Trap", fam: "trap", t: "Best against a hard rush", from: "gpui", aim: .9, read: [-1.2, 1.4], block: "gap", pull: { BG: "trap" }, slow: { DL: .3, LB: .45 }, w: 7 },
+  power: { n: "Power", fam: "down", t: "Best against a loaded front", from: "gpui", aim: 4, read: [-2.2, 2.4], block: "gap", pull: { BG: "lead" }, slow: { DL: .2, LB: .08, S: -.1 }, risk: .1, w: 15 },
+  counter: { n: "Counter", fam: "back", t: "Best when they chase", from: "gpui", aim: 4.4, read: [-2, 2.2], block: "gap", pull: { BG: "kick", BT: "lead" }, step: 1, slow: { DL: .25, LB: .4, S: .2 }, fool: .5, risk: .04, w: 12 },
+  trap: { n: "Trap", fam: "trap", t: "Best against a hard rush", from: "gpui", aim: .9, read: [-1.2, 1.4], block: "gap", pull: { BG: "trap" }, slow: { DL: .3, LB: .65, S: .1 }, w: 7 },
   toss: { n: "Toss", fam: "wide", toss: 1, seal: 1, t: "Best with safeties deep", from: "pui", aim: 8.6, read: [-2.6, 3.6], via: [[6.4, -5.2]], block: "reach", pull: { PT: "lead", PG: "lead" }, crack: 1, slow: { LB: -.18, S: -.4, CB: -.55 }, risk: .2, w: 9 },
   draw: { n: "Draw", fam: "draw", t: "Best when they drop deep", from: "gp", aim: .8, read: [-2.8, 2.8], block: "pass", slow: { DL: .8, LB: .75, S: .5, CB: .2 }, w: 3 },
   jet: { n: "Jet sweep", fam: "jet", seal: 1, t: "Best against a packed middle", from: "gpui", aim: 8.6, read: [-3, 4], via: [[5, -3.4]], block: "reach", who: "jet", slow: { LB: -.12, S: -.35, CB: -.45 }, risk: .1, w: 7 },
-  around: { n: "End around", fam: "jet", t: "Best when they chase", from: "gpui", aim: 8.8, read: [-3, 4], via: [[5, -4.6]], block: "away", pull: { PG: "lead" }, who: "around", slow: { DL: .25, LB: 0, S: 0 }, fool: .6, risk: .1, w: 3 },
+  around: { n: "End around", fam: "jet", t: "Best when they chase", from: "gpui", aim: 8.8, read: [-3, 4], via: [[5, -4.6]], block: "away", pull: { PG: "lead" }, who: "around", slow: { DL: 0, LB: -.4, S: -.6, CB: -.5 }, fool: .25, risk: .3, w: 3 },
   sneak: { n: "QB sneak", t: "Best for one yard", from: "ui", aim: .7, read: [-.8, .8], block: "wedge", who: "qb", w: 0 },
   qdraw: { n: "QB draw", fam: "draw", t: "Best when they drop deep", from: "g", aim: .8, read: [-2.8, 2.8], block: "pass", who: "qb", slow: { DL: .7, LB: .5, S: .4, CB: .2 }, w: 2 },
 };
@@ -89,6 +89,7 @@ function __rkList(P, past = [], roll = () => .5) {
   }
   return out.map((x) => ({ ...x, r: Math.pow(Math.max(1e-6, roll(x.id)), 1 / Math.max(.01, x.w)) })).sort((a, b) => b.r - a.r);
 }
+function __rkWide(id) { return __rk[id].aim > 5; }
 function __rkSeed(P) { return (id) => { let n = 7; for (const c of String(id)) n = (n * 31 + c.charCodeAt(0)) % 9973; return Math.abs(Math.sin((P.sn.seed || 1) * .00017 + n * 12.9898) * 43758.5453) % 1; }; }
 // The run you have: the one you chose, or the one that fits the situation.
 function __rkNow(P = $game.P) {
@@ -98,16 +99,17 @@ function __rkNow(P = $game.P) {
 // For a small drawing: everybody's spot, the runner's path, the pullers and who blocks where. Yards from the left sideline and the line.
 function __rkArt(P, c) {
   const k = __rk[c.id], X = (u) => 26.65 + c.s * u, spot = (o) => [o.path[0][0], o.path[0][1]], rb = P.rb.p0 ?? P.rb.p, m = k.who === "jet" || k.who === "around" ? __rkRunner(P, c.s) : null;
-  const back = __rcPlan(P, c).path;
-  const at = { PT: 4.4, PG: 2.2, C: 0, BG: -2.2, BT: -4.4 }, pull = Object.entries(k.pull ?? {}).map(([n, how]) => { const to = how === "kick" ? k.aim + 1.8 : how === "trap" ? k.aim + 1.3 : k.aim; return [[X(at[n]), -1], [X(at[n] + (at[n] < to ? .6 : 0)), -3], [X(to - .8), -3], [X(to), how === "lead" ? 3.4 : .6]]; });
-  const sh = { zone: .9, reach: 1.6, gap: -.9, pass: 0, wedge: 0 }[k.block], blocks = Object.entries(at).filter(([n]) => !k.pull?.[n]).map(([n, u]) => [[X(u), -.8], [X(u + (k.block === "gap" && u < -1 ? 0 : sh)), 1.8]]);
-  return { recs: P.recs.map((o) => ({ at: spot(o), path: o === m ? back : null })), rb: { at: [rb[0], rb[1]], path: m || k.who === "qb" ? null : back }, qb: k.who === "qb" ? back : null, pull, blocks };
+  const plan = __rcPlan(P, c), back = plan.path, gone = plan.pull.map((x) => x.e);
+  const at = { PT: 4.4, PG: 2.2, C: 0, BG: -2.2, BT: -4.4 }, pull = plan.pull.map((x) => __rcCurve(x.path, 1)), fake = plan.fake?.path ?? null, ol = Object.keys(at).map((n) => [...P.ol].sort((a, z) => (z.p[0] - a.p[0]) * c.s)[["PT", "PG", "C", "BG", "BT"].indexOf(n)]);
+  const sh = { zone: .9, reach: 1.6, gap: -.9, pin: -.9, duo: 0, pass: 0, wedge: 0 }[k.block] ?? 0, blocks = Object.entries(at).filter((_, i) => !gone.includes(ol[i])).map(([n, u]) => [[X(u), -.8], [X(u + (k.block === "gap" && u < -1 ? 0 : sh)), 1.8]]);
+  return { recs: P.recs.map((o) => ({ at: spot(o), path: o === m ? back : null })), rb: { at: [rb[0], rb[1]], path: m || k.who === "qb" ? null : back }, qb: k.who === "qb" ? back : null, pull, fake, blocks };
 }
 // What the menu, the computer and the other parts use.
 Object.assign(__vs, {
   runBook: __rk, runName: __rkName, runArt: __rkArt, runNow: __rkNow,
   // [{ id, s: 1 right or -1 left, n, t, art }], best first, for the snap on the field
-  runList: (P = $game.P) => __rkList(P, __vs.v?.rl, __rkSeed(P)).map((x) => ({ id: x.id, s: x.s, n: __rkName(x), t: x.why ?? __rk[x.id].t, art: __rkArt(P, x) })),
+  // wide: true only runs around the end, false only runs through the middle.
+  runList: (wide, P = $game.P) => __rkList(P, __vs.v?.rl, __rkSeed(P)).filter((x) => wide == null || __rkWide(x.id) === wide).map((x) => ({ id: x.id, s: x.s, n: __rkName(x), t: x.why ?? __rk[x.id].t, art: __rkArt(P, x) })),
   runPick: (id, s) => { const sn = $game.snaps?.[$game.i]; if (sn && $game.phase === "pre") { sn.rk = { id, s }; $game.P.sn.rk = sn.rk; $draw(); } },
 });
 // The computer: does it run, and what.

@@ -15,14 +15,14 @@ export const schemes = {
 
 // More runs, in the same form as in runbook.mjs.
 export const moreRuns = {
-  sz: { n: "Split zone", fam: "in", t: "Best when they chase", from: "gpui", aim: 1.2, read: [-4.6, 2.4], block: "zone", cross: { job: "kick" }, slow: { LB: .15, S: -.1 }, risk: .06, w: 13 },
+  sz: { n: "Split zone", fam: "in", t: "Best when they chase", from: "gpui", aim: 1.2, read: [-4.6, 2.4], block: "zone", cross: { job: "kick" }, long: .35, slow: { LB: .22, S: .15 }, risk: .06, w: 13 },
   duo: { n: "Double teams", fam: "down", t: "Best with few men up close", from: "gpui", aim: 2.4, read: [-2.6, 5], block: "duo", hold: 1.15, slow: { LB: .1, S: -.1 }, risk: .03, w: 14 },
-  pin: { n: "Pin and pull", fam: "wide", t: "Best when the edge is thin", from: "gpui", aim: 7.6, read: [-2.8, 3.2], via: [[4.6, -4.6]], block: "pin", pin: 1, te: 1, seal: 1, slow: { DL: .1, LB: .25, CB: -.3 }, risk: .05, w: 9 },
-  wham: { n: "Tight end trap", fam: "trap", t: "Best against a hard rush", from: "gpui", aim: .9, read: [-1.4, 1.8], block: "gap", cross: { job: "trap" }, slow: { DL: .25, LB: .4 }, risk: .05, w: 5 },
+  pin: { n: "Pin and pull", fam: "wide", t: "Best when the edge is thin", from: "gpui", aim: 7.6, read: [-2.8, 3.2], via: [[4.6, -4.6]], block: "pin", pin: 1, te: 1, seal: 1, long: .2, slow: { DL: .15, LB: .45, CB: -.1, S: .25 }, risk: .05, w: 9 },
+  wham: { n: "Tight end trap", fam: "trap", t: "Best against a hard rush", from: "gpui", aim: .9, read: [-1.4, 1.8], block: "gap", cross: { job: "trap" }, slow: { DL: .3, LB: .4 }, risk: .03, w: 5 },
   lead: { n: "Lead", fam: "down", t: "Best for a yard or two", from: "gpui", aim: 1.7, read: [-1.8, 2.2], block: "duo", cross: { job: "insert" }, slow: { LB: -.05, S: -.15 }, risk: .06, w: 9 },
-  ctr2: { n: "Tight end counter", fam: "back", t: "Best when they chase", from: "gpui", aim: 4.2, read: [-2, 3.4], block: "gap", pull: { BG: "kick" }, cross: { job: "wrap", from: -1 }, step: 1, slow: { DL: .25, LB: .68, S: .4 }, fool: .5, w: 8 },
+  ctr2: { n: "Tight end counter", fam: "back", t: "Best when they chase", from: "gpui", aim: 4.2, read: [-2, 3.4], block: "gap", pull: { BG: "kick" }, cross: { job: "wrap", from: -1 }, step: 1, long: .8, slow: { DL: .35, LB: 1.05, S: .6 }, fool: .65, w: 8 },
   ctoss: { n: "Crack toss", fam: "wide", t: "Best against man coverage", from: "pui", aim: 9, read: [-3, 3.6], via: [[6.6, -5.2]], block: "reach", pull: { PT: "lead" }, crack: "edge", seal: 1, toss: 1, slow: { DL: .05, LB: -.12, S: -.3, CB: -.45 }, risk: .16, w: 7 },
-  jetin: { n: "Sweep fake", fam: "in", t: "Best after a jet sweep", from: "gpui", aim: 1.4, read: [-2.8, 2.8], block: "zone", mo: "jet", slow: { LB: .24, S: .25 }, risk: .03, w: 6 },
+  jetin: { n: "Sweep fake", fam: "in", t: "Best after a jet sweep", from: "gpui", aim: 1.4, read: [-2.8, 2.8], block: "zone", mo: "jet", long: .2, slow: { LB: .36, NB: .8, S: .4 }, risk: .03, w: 6 },
 };
 
 /* eslint-disable */
@@ -105,7 +105,7 @@ function __scPlan(P, k, front, second, gun, man) {
   const y = gun ? -2.5 : -2.3; let nth = 0;
   for (const [n, e] of Object.entries(pull)) {
     const how = k.pullHow[n], u = uo(e);
-    if (how === "kick" || how === "trap") { if (kick) add(e, kick, { sp: 6.8, via: [[u + .5, y]], push: [how === "trap" ? 1.5 : 1.3, .2], pull: 1, long: .1, out: 1 }); else add(e, near(b.aim + 2, 3, free()), { sp: 6.8, via: [[u + .5, y], [b.aim + .4, -1.2]], push: [.6, .5], deep: 1, pull: 1, lead: 1 }); continue; }
+    if (how === "kick" || how === "trap") { if (kick) add(e, kick, { sp: 6.8, via: [[u + .5, y]], push: [how === "trap" ? 1.5 : 1.3, .2], pull: 1, long: .1 + (b.long ?? 0), out: 1 }); else add(e, near(b.aim + 2, 3, free()), { sp: 6.8, via: [[u + .5, y], [b.aim + .4, -1.2]], push: [.6, .5], deep: 1, pull: 1, lead: 1 }); continue; }
     const wide = b.aim > 6, out = n === "PT" || how === "wide", l = P.defs.filter((d) => !used.has(d) && d.lab !== "DL" && d.p[1] < 11), to = wide ? near(out ? b.aim + 2 : b.aim - 1.4, 3.6, out ? l : l.filter((d) => uo(d) < b.aim + 2), 14) : near(b.aim + .4, 4, free());
     const back = nth++ * .35; add(e, to, { sp: wide ? 6.9 : 7.3, via: wide ? [[u + 1, (k.who === P.rb ? -2.2 : -2.6) - back], [b.aim - (out ? .2 : 1.6), -1.8 - back]] : [[u + .5, y - back], [b.aim - 1.3, y + .1], [b.aim - .1, -.2]], push: wide ? [out ? 1 : .4, .6] : [.4, .6], deep: 1, pull: 1, lead: 1, long: .25 });
   }
@@ -117,7 +117,7 @@ function __scPlan(P, k, front, second, gun, man) {
     else if (job === "wrap") add(cross, near(b.aim + .2, 4, free()), { sp: 7.2, t0: .12, set: 4, via: [[u + 1.4, -2.9], [b.aim - 2.2, -2.7], [b.aim - .2, -.4]], push: [.4, .6], deep: 1, pull: 1, lead: 1, long: .25 });
     else add(cross, near(b.aim + .2, 4, free()), { sp: 6.8, via: deep ? [[b.aim * .8, -2], [b.aim, -.1]] : [[Math.max(b.aim + 1.6, u - 2.6), -2], [b.aim + .1, -.3]], push: [.3, .7], deep: 1, pull: 1, lead: 1, long: .2 });
   }
-  if (lead) { const wide = b.aim > 5, d = near(b.aim + (wide ? .8 : .3), 4, free()); if (d) add(lead, d, { sp: 6.6, via: wide ? [[b.aim - .6, -1.4]] : [[b.aim + .1, -1]], push: [.35, .6], deep: 1, pull: 1, lead: 1, long: .1 }); }
+  if (lead && lead !== cross) { const wide = b.aim > 5, d = near(b.aim + (wide ? .8 : .3), 4, free()); if (d) add(lead, d, { sp: 6.6, via: wide ? [[b.aim - .6, -1.4]] : [[b.aim + .1, -1]], push: [.35, .6], deep: 1, pull: 1, lead: 1, long: .1 }); }
   if (cracker) { const d = b.crack === "edge" && keep.includes(end) ? end : near(b.crack === "edge" ? 6 : 5.5, 3, [...front, ...second].filter((x) => !used.has(x) && x !== kick && uo(x) > 1.5), 9); if (d) add(cracker, d, { sp: 6.8, push: [-.7, .25], deep: 1, long: .2, crack: 1 }); }
   // The rest: help next door first, then on to a linebacker, again without crossing.
   const rest = line.filter((e) => !busy.has(e)).sort((a, z) => uo(z) - uo(a)), low = [...free(), ...front.filter((d) => !used.has(d) && !keep.includes(d) && d.lab !== "DL")].filter((d) => d.p[1] < 9).sort((a, z) => uo(z) - uo(a));
@@ -179,7 +179,7 @@ function __scBlocks(P, k, t, dt) {
   const span = (e, on) => { const l = k.spans.get(e) ?? k.spans.set(e, []).get(e), q = l.at(-1); if (on) { if (!q || q[1] < 1e8) l.push([t, 1e9]); } else if (q && q[1] > 1e8) q[1] = t; };
   const next = (x, o = {}) => { x.off = 1; const n = { ...x, d: null, help: null, two: null, via: null, set: 0, t: 0, until: 0, off: 0, hit: 0, deep: 1, sp: 5.2, look: 0, long: 0, lead: 0, pull: 0, out: 0, crack: 0, push: [0, .5], v: [0, 0], ...o }; k.blk.push(n); return n; };
   const take = (x, d, m) => {   // he has him
-    const q = x.deep ? c.holdDown : c.hold; m.held = x; x.t = t; x.until = t + (q[0] + q[1] * k.rnd()) * k.lv[1] * __blHold(P, d) * (1 - .12 * k.seen) + (x.long ?? 0) + (m.eye && m.saw == null ? __ey.shed * m.slow : 0); if (k.play.risk && !x.deep && !x.two?.hit && !x.helped && d.lab === "DL" && k.rnd() < k.play.risk) x.until = t + .2 + .45 * k.rnd(); span(d, 1);   // now and then one of them is beaten at once span(x.e, 1);
+    const q = x.deep ? c.holdDown : c.hold; m.held = x; x.t = t; x.until = t + (q[0] + q[1] * k.rnd()) * k.lv[1] * __blHold(P, d) * (1 - .12 * k.seen) + (x.long ?? 0) + (m.eye && m.saw == null ? __ey.shed * m.slow : 0); if (k.play.risk && !x.deep && !x.two?.hit && !x.helped && d.lab === "DL" && k.rnd() < k.play.risk) x.until = t + .2 + .45 * k.rnd(); span(d, 1); span(x.e, 1);   // now and then one of them is beaten at once
     if (x.out && Math.sign(k.U(d.p) - k.play.aim) !== x.out && Math.abs(k.U(d.p) - k.play.aim) > .3 && x.out > 0) { x.push = [-x.push[0], x.push[1]]; k.log = 1; }   // he came inside: seal him there, and the runner goes around
   };
   const find = (x) => {   // the man who can hurt the runner most, near enough to get to

@@ -98,7 +98,7 @@ const __paLim = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v)), __paEase = (u)
 // The run it looks like: the last one they saw that you can fake, or an ordinary one.
 function __paTm(P) { return __pa.time[__bfS(P.sn)] ?? __pa.time.g; }
 function __paLike(sn, cpu) {
-  const l = ((cpu ? __vs.v?.crl : __vs.v?.rl) ?? []).slice(-5).filter((x) => /^(iz|oz|power|counter|trap|toss)$/.test(x) && __rk[x].from.includes(__bfS(sn))), id = l.at(-1);
+  const l = ((cpu ? __vs.v?.crl : __vs.v?.rl) ?? []).slice(-5).filter((x) => __rk[x] && !__rk[x].who && !__rk[x].mo && __rk[x].block !== "pass" && __rk[x].from.includes(__bfS(sn))), id = l.at(-1);
   return { id: id ?? ((sn.seed || 1) % 5 < 3 ? "iz" : "oz"), n: Math.min(3, l.filter((x) => x === id).length) };
 }
 function __paNew(sn, cpu, boot) {
@@ -156,7 +156,7 @@ function __paGrade(sn, want, grade, G) {
 // ---- where the quarterback, the back and the line are
 // Spots by time: [seconds, across the field, yards]. The first part is the same as on a real run (runbook.mjs), so nothing gives it away.
 function __paWay(P) {
-  const c = __paTm(P), bf = __bfS(P.sn), m = 26.65, s = P.pa.s, X = (u) => m + s * u, wide = /oz|toss/.test(P.pa.like) ? 1 : 0, b = P.rb.p0, q0 = __bfQ(P.sn), slip = !!P.ck;
+  const c = __paTm(P), bf = __bfS(P.sn), m = 26.65, s = P.pa.s, X = (u) => m + s * u, wide = __rk[P.pa.like]?.aim > 5 ? 1 : 0, b = P.rb.p0, q0 = __bfQ(P.sn), slip = !!P.ck;
   if (bf === "g") {   // the back comes across in front of him
     const k = [[0, b[0], b[1]], [.07, b[0], b[1]], [c.mesh, X(-.95), -4.5], [c.pull, X(.2), -3.75], [1.02, X(.95), -2.1]];
     if (slip) k.push([1.3, X(1.35), -.2], [1.65, X(2.6), 1.3], [2.2, X(5.6), 2.3], [2.8, X(9), 2.9], [3.3, X(11.4), 3.1], [3.8, X(12.4), 3.2], [9, X(12.4), 3.2]); else k.push([1.3, X(1.15), -1.8], [1.6, X(1.1), -2.1], [9, X(1.1), -2.3]);

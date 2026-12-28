@@ -132,15 +132,15 @@ export function versus(G) {
   // ---- changing the play at the line. The defense keeps its call; only your play changes.
   let aud = null;
   const fits = (k) => { const w = G.works[k] ?? {}, n = { c0: "Cover 0", c1: "Cover 1", c2: "Cover 2", c2m: "2-Man", c3: "Cover 3", c4: "Quarters" }; return Object.keys(n).filter((c) => w[c] >= .2).sort((a, b) => w[b] - w[a]).slice(0, 2).map((c) => n[c]); };
-  const kind = (k) => (typeof __pbKind === "function" ? __pbKind(k) : "quick"), GROUPS = { quick: "Quick", deep: "Deep", screen: "Screen", run: "Run" };
+  const kind = (k) => (typeof __pbKind === "function" ? __pbKind(k) : "quick"), GROUPS = { quick: "Quick", deep: "Deep", screen: "Screen", run: "Run", run2: "Wide run" };
   // The Run tab shows what runs.mjs offers: __vs.runList() gives { id, s, n, t, art }, best first, and __vs.runPick(id, s) chooses the one you hand off on.
-  const runBook = () => { try { return __vs.runList && h.P && h.P.look !== "empty" ? __vs.runList().slice(0, 5) : []; } catch { return []; } };
-  const groups = () => Object.entries(GROUPS).filter(([k]) => k !== "run" || runBook().length).map(([k, n]) => ({ k, n }));
+  const runBook = (g = "run") => { try { return __vs.runList && h.P && h.P.look !== "empty" ? __vs.runList(g === "run2").slice(0, 5) : []; } catch { return []; } };
+  const groups = () => Object.entries(GROUPS).filter(([k]) => !/^run/.test(k) || runBook(k).length).map(([k, n]) => ({ k, n }));
   // One group of the menu, up to five plays that suit the down. The play you have comes first in its own group.
   function audibles(group) {
     const sn = h.snaps[h.i];
     if (!aud || !Object.values(aud.by).flat().includes(sn) && aud.sn !== sn) aud = { sn, by: {}, all: [], g: null };
-    if (aud.sn !== sn) aud.runs = null; aud.sn = sn; const g = (aud.g = group ?? aud.g ?? kind(sn.ck)); if (g === "run") { const now = __vs.runNow?.(); return (aud.runs ??= runBook()).map((x) => ({ ck: "run" + x.id + x.s, n: x.n, t: x.t, art: x.art, on: !!sn.rc && now?.id === x.id && now.s === x.s })); }
+    if (aud.sn !== sn) aud.runs = null; aud.sn = sn; const g = (aud.g = group ?? aud.g ?? kind(sn.ck)); if (/^run/.test(g)) { const now = __vs.runNow?.(); return ((aud.runs ??= {})[g] ??= runBook(g)).map((x) => ({ ck: "run" + x.id + x.s, n: x.n, t: x.t, art: x.art, on: !!sn.rc && now?.id === x.id && now.s === x.s })); }
     if (!aud.by[g]) {
       const fm = sn.fm ?? "eleven", at = sn.sit.g, form = G.book[sn.ck].f, list = kind(sn.ck) === g ? [sn] : [], names = new Set([G.book[sn.ck].n]), end = performance.now() + 200, recent = v.used.slice(-8);
       const all = pool(sn.sit, fm, form === "P" ? "back" : fm).filter((k) => k !== sn.ck && kind(k) === g && !(at < 14 && G.book[k].deep)).map((k) => [k, rnd() ** (1 / (typeof __pbFit === "function" ? __pbFit(k, sn.sit) : 1)) + (G.book[k].f === form ? .2 : 0) - (recent.includes(k) ? .8 : 0)]).sort((a, b) => b[1] - a[1]).map((x) => x[0]);
@@ -166,7 +166,7 @@ export function versus(G) {
     } catch { return null; }
   }
   function audible(i) {
-    if (aud?.g === "run") { const r = aud.runs?.[i]; if (!r || h.phase !== "pre") return false; __vs.runPick(r.id, r.s); return true; }
+    if (/^run/.test(aud?.g)) { const r = aud.runs?.[aud.g]?.[i]; if (!r || h.phase !== "pre") return false; __vs.runPick(r.id, r.s); return true; }
     const x = { sn: aud?.by[aud.g]?.[i] }, old = h.snaps[h.i]; if (!x.sn || x.sn === old || h.phase !== "pre") return false;
     const prot = h.prot, chip = h.chip, seen = h.mo === old;
     h.snaps[h.i] = x.sn; h.prot = ""; G.prot(prot || "base"); if (!h.prot) { h.prot = " "; G.prot("base"); }

@@ -55,7 +55,7 @@ function __eyOn(e, P, T, feet) {
 function __eyTurn(e, P, T) { const m = P.ru?.st.get(e); return !!m?.eye && m.saw != null && T >= m.saw && T < m.saw + .6; }
 // Said after the play, when it mattered.
 function __eySay(P, e) {
-  const k = P.ru; if (!k || e.yds < 0) return ""; const men = [...k.st].filter(([d]) => /^[XHYZ]$/.test(d.role.m ?? "") && !d.role.r), wide = e.scr || /^(oz|toss|jet|around)$/.test(e.id ?? "");
+  const k = P.ru; if (!k || e.yds < 0) return ""; const men = [...k.st].filter(([d]) => /^[XHYZ]$/.test(d.role.m ?? "") && !d.role.r), wide = e.scr || __rk[e.id]?.aim > 5;
   if (men.length > 2) { const late = men.filter(([, m]) => (m.saw ?? 99) - (e.scr ? k.mesh : 0) > (e.scr ? .55 : 1.1)).length; return late > 1 && wide && e.yds >= 6 ? (e.scr ? "They were in man, backs turned, so nobody saw you run. " : "They were in man, so the men outside saw it late. ") : ""; }
   return e.scr && !men.length && e.yds < 6 ? "They were in zone, so they all watched you. " : "";
 }
