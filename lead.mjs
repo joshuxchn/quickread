@@ -54,7 +54,7 @@ function __ldMeet(P, o, to, t0, T) {
     else {
       const left = Math.max(K, T - t + K), gx = aim[0] - s.p[0], gy = aim[1] - s.p[1];
       if (far || Math.hypot(gx, gy) / left > .95 * m.top) __mvGo(s, gx / left, gy / left, m.top, m.a);
-      else { const a = at(t - K), b = at(t), g = Math.max(.04, Math.min(.12, left)); __mvGo(s, (b[0] - a[0]) / K + (a[0] - s.p[0]) / g, (b[1] - a[1]) / K + (a[1] - s.p[1]) / g, m.top, m.a * 1.6); }
+      else { const a = at(t - K), b = at(t), z = at(t - 2 * K), g = Math.max(.04, Math.min(.12, left)); __mvGo(s, (b[0] - a[0]) / K + (a[0] - s.p[0]) / g, (b[1] - a[1]) / K + (a[1] - s.p[1]) / g, m.top, m.a * 1.6 + Math.hypot(b[0] - 2 * a[0] + z[0], b[1] - 2 * a[1] + z[1]) / K / K); }   // he cuts as sharply as his route does, ball in the air or not
     }
     if (i > n * .4) { low = Math.min(low, Math.hypot(...s.v)); free = Math.min(free, Math.hypot(...__ldPace(r.at, t))); }
     out.push(s.p);
