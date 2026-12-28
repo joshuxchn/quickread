@@ -337,7 +337,7 @@ export function bodies(sp) {
     const edge = g.map((c, i) => c ? "" : (i % W && g[i - 1]) || (i % W < W - 1 && g[i + 1]) || g[i - W] || g[i + W] ? "o" : ""), h = at(ra.end), t = at(chest);
     const out = g.map((c, i) => c || edge[i]); out.hand = [h[0] - CX, h[1] - FOOT]; out.top = t[1] - 6 - FOOT; return out;
   }
-  return { raster };
+  return { raster, POSE, kit: { lerp, mix, clamp, stride, tuck, put } };   // other files add their poses to the table
 }
 
 // Pasted into the game: decides which pose each player is in, which way he faces and where he looks. $names are the game's own.
@@ -376,6 +376,7 @@ function __bdEyes(e, P, s, T, wall, pre, over) {
   if (over) return e === car ? null : car ? car.p : G.bp ?? null;
   if (e.k === "ol") return null;
   if (e.lab === "DL") return air ? (T > b.t0 + .25 ? air : q) : q;
+  const move = typeof __wrEyes === "function" && !air ? __wrEyes(e, P, T) : undefined; if (move !== undefined) return move;   // a head fake, or a beaten man (routes.mjs)
   if (e.k === "rec" || e.k === "rb") {
     if (air) { const me = G.ev?.kind === "check" ? e.k === "rb" : P.recs[G.ev?.ri] === e; return T > b.t0 + (me ? .12 : .35) && (!me || rem < 1.6) ? air : null; }
     // Eyes come around last: he gets out of his break first. On a deep route he runs a while before he looks.
@@ -592,6 +593,8 @@ function __bdPlay(e, P, s, T, wall, pose, n, hold, ball, pre, over) {
   // No way of moving lasts less than a blink.
   if (!pre && !ball && !qb && s.lp && p !== s.lp.p && wall - s.lpT < .1 && __bdSoft.has(p) && __bdSoft.has(s.lp.p)) ({ p, f, m } = s.lp); else if (p !== s.lp?.p) s.lpT = wall;
   s.lp = { p, f, m };
+  // Moves on routes, and what they do to the man on him (routes.mjs).
+  const wr = typeof __wrLook === "function" ? __wrLook(e, P, s, T, p, m, go, ball, pre, over) : null; if (wr) { p = wr.p; m = wr.m; f = wr.f ?? f; face = wr.face ?? face; quick = wr.quick ?? quick; }
 
   // ---- turning: his body swings around, it does not flip
   if (face == null) face = s.yaw ?? (def ? 180 : 0);

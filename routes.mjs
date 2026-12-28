@@ -7,10 +7,10 @@ export const bags = {
   // For each part of the route: how often he does something there against a man (in off and press coverage, or on the way and at the break), and which moves he likes.
   styles: {
     glide: { n: "the smooth one", rel: [.15, .5], stem: .3, brk: .85, like: { walk: 3, dart: 2, split: 1, blind: 2, tempo: 1, same: 3, dime: 5, nod: 1, hips: 5, even: 2 } },
-    dance: { n: "the dancer", rel: [.25, .65], stem: .3, brk: .95, like: { hop: 1.5, dart: 3, jab: 2, lean: 3, tempo: 2, same: 1, dime: 2.5, nod: 2.5, shoulder: 5, shimmy: 5, triple: 5 } },
+    dance: { n: "the dancer", rel: [.25, .65], stem: .3, brk: .95, like: { hop: 1.5, fire: 2, dart: 3, jab: 2, lean: 3, tempo: 2, same: 1, dime: 2.5, nod: 2.5, shoulder: 5, shimmy: 5, triple: 5 } },
     sudden: { n: "the sudden one", rel: [.4, .85], stem: .5, brk: .7, like: { hop: 5, jab: 4, split: 3, walk: 3, swipe: 2, hesi: 5, tempo: 1, dime: 4, nod: 1.5, shoulder: 3, hips: 3, triple: 2 } },
     speed: { n: "the fast one", rel: [.15, .5], stem: .5, brk: .65, like: { burst: 5, jab: 2, hesi: 2, tempo: 3, blind: 1, dime: 2, nod: 1.5, hips: 1.5, even: 5 } },
-    power: { n: "the strong one", rel: [.2, .7], stem: .35, brk: .65, like: { swipe: 4, rip: 5, jab: 1, lean: 4, dime: 3, arm: 5, hips: 2, nod: 1 } },
+    power: { n: "the strong one", rel: [.2, .7], stem: .35, brk: .65, like: { swipe: 4, rip: 5, fire: 1, jab: 1, lean: 4, dime: 3, arm: 5, hips: 2, nod: 1 } },
     big: { n: "the tight end", rel: [.1, .4], stem: .15, brk: .4, like: { swipe: 2, rip: 3, lean: 2, dime: 3, arm: 3, nod: 1 } },
   },
   star: { deep: "speed", hands: ["glide", "dance", "sudden"], te: "big" },   // a star has all of his bag: he tries more, and his odds are better
@@ -18,7 +18,7 @@ export const bags = {
   moves: {
     hop: { ph: "rel", n: "Hop at the line", gain: .22, do: "stop" }, dart: { ph: "rel", n: "Shimmy at the line", gain: .22, do: "bite" }, jab: { ph: "rel", n: "Jab step", gain: .24, do: "bite" },
     split: { ph: "rel", n: "Split release", gain: .2, do: "stop" }, walk: { ph: "rel", n: "Slow start, then a burst", gain: .26, do: "stop" }, swipe: { ph: "rel", n: "Knocked the hands away", gain: .2, do: "miss" },
-    rip: { ph: "rel", n: "Ripped through at the line", gain: .2, do: "miss" }, burst: { ph: "rel", n: "Quick off the line", gain: .18, do: "stop" },
+    rip: { ph: "rel", n: "Ripped through at the line", gain: .2, do: "miss" }, burst: { ph: "rel", n: "Quick off the line", gain: .18, do: "stop" }, fire: { ph: "rel", n: "Quick feet at the line", gain: .22, do: "stop" },
     hesi: { ph: "stem", n: "Hesitation", gain: .28, do: "stop" }, tempo: { ph: "stem", n: "Change of pace", gain: .22, do: "stop" }, lean: { ph: "stem", n: "Leaned", gain: .24, do: "bite" }, blind: { ph: "stem", n: "Ran in the blind spot", gain: .22, do: "past" },
     same: { ph: "brk", n: "Gave nothing away", gain: .2, do: "past" }, dime: { ph: "brk", n: "Stopped on a dime", gain: .28, do: "past" }, nod: { ph: "brk", n: "Head fake", gain: .24, do: "bite" },
     shoulder: { ph: "brk", n: "Shoulder fake", gain: .28, do: "bite" }, shimmy: { ph: "brk", n: "Shimmy", gain: .3, do: "bite" }, hips: { ph: "brk", n: "Hard step", gain: .28, do: "bite" },
@@ -96,7 +96,7 @@ function __wrPlan(sn, recs, call, press) {
 }
 function __wrCan(k, r, c) {
   const stop = __pbT.routes[r.route].stop;
-  if (__wr.moves[k].ph === "rel") return k === "swipe" || k === "rip" ? c.near : k === "walk" ? c.long && !c.hot : k === "hop" || k === "split" ? !c.hot && !(c.tb < .7) : !(c.tb < .5) || k === "burst";
+  if (__wr.moves[k].ph === "rel") return k === "swipe" || k === "rip" ? c.near : k === "fire" ? c.near && !c.hot && !(c.tb < .9) : k === "walk" ? c.long && !c.hot : k === "hop" || k === "split" ? !c.hot && !(c.tb < .7) : !(c.tb < .5) || k === "burst";
   if (__wr.moves[k].ph === "stem") return !c.tb ? k !== "lean" : c.tb >= (k === "lean" ? .95 : 1.15) && !(stop && (k === "lean" || k === "blind"));
   if (k === "dime") return !!stop;
   if (k === "even") return !stop && c.tb >= .7;
@@ -116,6 +116,7 @@ function __wrShape(r, o, tb, turn) {
     else if (m.id === "split") { slow(.04, .26, .5); slow(.34, 1, 1.06); [m.t0, m.t1] = [.02, .4]; }
     else if (m.id === "walk") { slow(-.1, .52, .62); slow(.6, 1.5, 1.07); [m.t0, m.t1] = [.05, .6]; }
     else if (m.id === "swipe" || m.id === "rip") { side(s * (m.id === "rip" ? .16 : .28), .1, .45, .5, 1); slow(.15, .4, .92); [m.t0, m.t1] = [.15, .5]; }
+    else if (m.id === "fire") { slow(.05, .4, .6); slow(.5, 1.3, 1.06); [m.t0, m.t1] = [.03, .46]; }
     else if (m.id === "burst") { slow(.1, 1, 1.05); [m.t0, m.t1] = [.02, .45]; }
     else if (m.id === "hesi") { slow(z, z + .24, .6); slow(z + .34, z + .95, 1.07); [m.t0, m.t1] = [z, z + .4]; }
     else if (m.id === "tempo" || m.id === "pace") { slow(z, z + .34, .78); slow(z + .44, z + 1, 1.06); [m.t0, m.t1] = [z, z + .5]; }
@@ -145,7 +146,7 @@ function __wrShape(r, o, tb, turn) {
 }
 function __wrMove(r, s, later) { const w = r.ideal - r.o; r.s = s; r.tv = r.tv.map(later); r.o = later(r.o); r.ideal = r.o + w; }
 // A play fake starts every route a little later (fake.mjs).
-function __wrLater(r, add) { if (r.wr) { for (const m of r.wr.moves) { m.t0 += add * __wrEase(m.t0 / 1.05); m.t1 += add * __wrEase(m.t1 / 1.05); } const d = r.wr.def; if (d) { d.t0 += add * __wrEase(d.t0 / 1.05); d.t1 += add * __wrEase(d.t1 / 1.05); } r.wr.line = null; } }
+function __wrLater(r, add) { if (r.wr) { for (const m of r.wr.moves) { m.t0 += add * __wrEase(m.t0 / 1.05); m.t1 += add * __wrEase(m.t1 / 1.05); } const d = r.wr.def; if (d) { d.t0 += add * __wrEase(d.t0 / 1.05); d.t1 += add * __wrEase(d.t1 / 1.05); } r.wr.line = r.wr.sc = null; } }
 // How open it leaves him. The best read, the odds and the coverage all use this number.
 function __wrOpen(sn, r) { const o = r.wr; if (!o || o.won == null || r.a <= .25) return; r.a = Math.max(.05, Math.min(1, r.a + o.up)); if (o.man && !o.won) r.a = Math.min(r.a, __wr.lost); }
 function __wrEdge(r) { return r.wr?.man && r.wr.won ? .05 : 0; }
@@ -215,4 +216,153 @@ function __wrNote(P, t, done) { return P.sn?.wr && t ? __wrSay(P, t, done) : "";
 function __wrHelp(J) {
   return J.jsxs("details", { className: "fold", children: [J.jsx("summary", { children: "Moves on routes" }), J.jsx("p", { children: "In Player vs Computer every receiver runs routes in his own way: smooth, dancing, sudden, fast or strong. Head fakes, shimmies, jab steps, sudden stops. A man who has him alone can bite, or not. The card after the play tells you." }), J.jsx("p", { children: "Against a zone fakes do little. There a receiver looks for the open spot. A defender who has seen a move a few times falls for it less." })] }, "routes");
 }
+
+// ---- how it looks. Every move is a short script: when and where each foot comes down, how he holds himself, which way he looks.
+// A foot that is down stays on its spot of grass until the other one lands. x is to the side of the fake, y ahead, both in yards from under him.
+function __wrPoses(K) {
+  const run = {}, turnIn = (p, a) => { const c = Math.cos(a), q = Math.sin(a); return [p[0] * q + p[1] * c, p[0] * c - p[1] * q, p[2]]; };
+  const wrap = (k, f) => { const was = K.POSE[k]; run[k] = (b, n, m, yaw) => { was(b, n, m, yaw); f(b, n, m, yaw); }; };
+  // One foot in front of the other or far to the side: his hips have to come down so his legs reach.
+  run.route = (b, n, m, yaw) => {
+    for (const k of ["z", "lean", "tilt", "sh", "hip", "up", "nod"]) if (m[k] != null) b[k] = m[k]; b.la = m.la.slice(); b.ra = m.ra.slice();
+    const a = (yaw + b.hip) * Math.PI / 180; let far = 0;
+    for (const [k, s] of [["L", -1.9], ["R", 1.9]]) { b[k] = turnIn(m[k], a); if (m[k][2] < .3) far = Math.max(far, Math.hypot(b[k][0], b[k][1] - s)); }
+    b.z = Math.max(3.4, Math.min(b.z, Math.sqrt(Math.max(9, 6.55 * 6.55 - far * far)) + .3));
+  };
+  // The way each of them runs.
+  wrap("run", (b, n, m) => {
+    const s = m.st; if (m.on) { b[m.on > 0 ? "ra" : "la"] = [2.6, m.on * 4.6, -.6]; b.sh *= .4; } if (!s) return; const a = Math.sin(2 * Math.PI * (n / 8 + .1));
+    if (s === "glide") { b.z = 6.35; b.lean = Math.min(b.lean, 8); b.sh *= .3; b.la[0] *= .8; b.ra[0] *= .8; }             // level, quiet arms
+    else if (s === "dance") { b.z += .7; b.lean = Math.min(b.lean, 5); b.tilt += 5 * a; b.la[1] -= .7; b.ra[1] += .7; }          // tall and loose
+    else if (s === "sudden") { b.z += .3; b.lean *= .45; b.sh *= .5; b.la = [b.la[0] * .7, b.la[1] - .3, b.la[2] - 1]; b.ra = [b.ra[0] * .7, b.ra[1] + .3, b.ra[2] - 1]; }   // easy, hands low
+    else if (s === "speed") { b.lean += 9; b.sh *= 1.4; for (const k of ["la", "ra"]) if (b[k][0] > 2) b[k][2] += 1.2; for (const k of ["L", "R"]) if (b[k][2] > .8) b[k][2] += .9; }   // leaning, big arms, knees up
+    else if (s === "power" || s === "big") { b.lean += 4; b.z -= .45; b.L[1] -= .5; b.R[1] += .5; b.la[1] -= .5; b.ra[1] += .5; }   // low and broad
+  });
+  for (const k of ["shuffle", "pedal"]) wrap(k, (b, n, m) => { if (m.on) b[m.on > 0 ? "ra" : "la"] = [3.2, m.on * 4, -.6]; });
+  wrap("split", (b, n, m) => {
+    if (m.st === "sudden") { b.z = 6.1; b.lean = 11; b.la = [.4, -.6, -5.4]; b.ra = [.8, .6, -5.3]; } else if (m.st === "dance") { b.z = 6; b.lean = 15; b.la = [1.6, -1.6, -4]; b.ra = [1.6, 1.6, -4]; }
+    else if (m.st === "power" || m.st === "big") { b.z = 5.3; b.lean = 22; b.la = [3, .4, -2]; b.ra = [3, -.4, -2]; } else if (m.st === "speed") { b.z = 5.2; b.lean = 34; b.la = [2.4, 0, -4.6]; b.ra = [-1.6, .6, -3.4]; }
+  });
+  return run;
+}
+if (typeof __bd !== "undefined" && __bd.POSE) Object.assign(__bd.POSE, __wrPoses({ ...__bd.kit, POSE: __bd.POSE }));
+
+// Arms, for a fake to the right: [left, right].
+const __wrArms = {
+  ready: [[2.4, .4, -3.2], [2.4, -.4, -3.2]], low: [[.6, -.9, -5.2], [.6, .9, -5.2]], wide: [[1.6, -3.6, -2.6], [1.6, 3.6, -2.6]], flash: [[1.4, .6, -3.8], [2.2, 4.4, -.6]], back: [[2.6, .8, -2.4], [-1.4, 1.2, -3.4]],
+  go: [[4.2, .6, -.6], [-1.6, 2, -3]], og: [[-1.6, -2, -3], [4.2, -.6, -.6]], coil: [[-1.2, -2.6, -2.8], [-1.2, 2.6, -2.8]], show: [[4, 1, -.6], [4, -1, -.6]], hands: [[3.4, 1, -1.6], [3.4, -1, -1.6]],
+  chop1: [[2.6, -1.6, 1.2], [1.8, 0, -3.4]], chop2: [[2.6, 2.6, -4], [1.2, 1, 3.6]], over: [[.6, .4, -3.8], [4.6, -1.6, 1]], dip: [[3, 2, -3.6], [.4, 1, -5]], scoop: [[1.4, .2, -3.6], [4.4, -2, 1.4]], push: [[4.8, -2.6, .2], [1, 1, -3.6]],
+};
+// k: [time, height of his hips, lean ahead, lean to the side, turn of the shoulders, arms, off the ground]. st: [time, foot (1: the one on the side of the fake), x, y]. eyes: [from, to, where].
+// Times: rel and stem moves in shares of the move, moves at the break in seconds from the break.
+const __wrScripts = {
+  hop: { u: 1, end: 1.7, st: [[.62, 1, .5, .1], [.62, -1, -.5, .1], [1.2, -1, -.1, .3], [1.6, 1, .1, .2]], k: [[0, 5.2, 24, 0, 0, "ready"], [.16, 4.4, 26, 0, 0, "ready"], [.34, 6.4, 6, 0, 0, "wide", 3.6], [.5, 6.4, 6, 0, 0, "wide", 2.6], [.62, 4.2, 20, 0, 0, "wide"], [.92, 4.2, 20, 8, 0, "wide"], [1.15, 5, 32, -8, 0, "go"], [1.6, 5.8, 22, 0, 0, "og"]] },
+  jab: { u: 1, end: 1.6, st: [[.34, 1, .55, .2], [1, -1, -.15, .3], [1.45, 1, .1, .2]], k: [[0, 5.2, 24, 0, 0, "ready"], [.34, 4.4, 22, 24, 16, "flash"], [.78, 4.3, 22, 26, 18, "flash"], [1, 4.8, 28, -16, -10, "go"], [1.5, 5.8, 20, 0, 0, "og"]], eyes: [[.15, .8, "s"]] },
+  dart: { u: 1, end: 1.6, st: [[.3, 1, .38, .15], [.85, -1, -.3, .25], [1.35, 1, .1, .2]], k: [[0, 5.2, 24, 0, 0, "ready"], [.3, 5, 16, 20, 10, "wide"], [.62, 4.9, 16, 20, 10, "wide"], [.9, 5, 24, -18, -10, "go"], [1.4, 5.8, 18, 0, 0, "og"]] },
+  fire: { u: 1, end: 1.65, st: [[.12, -1, -.44, .1], [.36, 1, .44, .1], [.6, -1, -.44, .1], [.82, 1, .55, .1], [1.2, -1, -.1, .3], [1.55, 1, .1, .2]], k: [[0, 5.2, 24, 0, 0, "ready"], [.12, 4.6, 16, 0, 0, "wide"], [.74, 4.6, 16, 0, 0, "wide"], [.86, 4.5, 20, 20, 10, "flash"], [1.05, 4.6, 24, 18, 8, "flash"], [1.25, 5, 30, -14, 0, "go"], [1.6, 5.8, 20, 0, 0, "og"]] },
+  split: { u: 1, end: 1.7, st: [[.3, -1, -.45, 0], [.3, 1, .45, 0], [1.12, -1, -.1, .4], [1.55, 1, .1, .2]], k: [[0, 5.2, 24, 0, 0, "ready"], [.3, 4.5, 14, 0, 0, "wide"], [.5, 4.5, 14, 0, 0, "wide"], [.66, 4.4, 14, 20, 12, "wide"], [.88, 4.4, 16, 20, 12, "wide"], [1.12, 4.9, 34, -10, 0, "go"], [1.6, 5.8, 22, 0, 0, "og"]], eyes: [[.5, .9, "s"]] },
+  walk: { u: 1, end: 1.75, st: [[.3, -1, -.12, .1], [.78, 1, .12, .1], [1.15, -1, -.1, .35], [1.5, 1, .1, .3]], k: [[0, 6, 8, 0, 0, "low"], [.2, 6.6, 0, 0, 0, "low"], [.76, 6.6, 0, 0, 0, "low"], [.94, 3.7, 34, 0, 0, "coil"], [1.08, 3.9, 38, 0, 0, "coil"], [1.25, 4.8, 38, 0, 0, "go"], [1.6, 5.7, 24, 0, 0, "og"]] },
+  swipe: { u: 1, end: 1.5, st: [[.2, 1, .2, .2], [.62, -1, -.1, .3], [1.05, 1, .15, .25], [1.45, -1, -.1, .2]], k: [[0, 5.2, 20, 0, 0, "ready"], [.2, 5.4, 12, 0, -14, "chop1"], [.46, 5.1, 16, 8, 22, "chop2"], [.62, 5.2, 18, 12, 24, "chop2"], [.86, 5.3, 24, 6, -16, "over"], [1.1, 5.4, 26, 0, -20, "over"], [1.45, 5.9, 18, 0, 0, "go"]] },
+  rip: { u: 1, end: 1.5, st: [[.2, 1, .2, .2], [.62, -1, -.1, .3], [1.05, 1, .15, .25], [1.45, -1, -.1, .2]], k: [[0, 5.2, 24, 0, 0, "ready"], [.3, 4.4, 34, 14, 18, "dip"], [.56, 4.2, 38, 16, 18, "dip"], [.85, 4.7, 32, 4, -18, "scoop"], [1.15, 5.2, 28, 0, -16, "scoop"], [1.45, 5.9, 18, 0, 0, "go"]] },
+  burst: { u: 1, end: 1.5, st: [[.2, 1, .1, .3], [.6, -1, -.1, .3], [1, 1, .1, .3], [1.4, -1, -.1, .2]], k: [[0, 4.2, 36, 0, 0, "coil"], [.2, 4.2, 42, 0, 0, "og"], [.55, 4.6, 42, 0, 0, "go"], [.95, 5.4, 32, 0, 0, "og"], [1.4, 5.9, 22, 0, 0, "go"]] },
+  hesi: { u: 1, end: 1.6, st: [[0, -1, -.15, .1], [.32, 1, .16, .05], [.9, -1, -.1, .4], [1.3, 1, .1, .3]], k: [[-.1, 6.2, 8, 0, 0, "ready"], [.16, 6.7, -6, 0, 0, "low"], [.62, 6.7, -6, 0, 0, "low"], [.84, 3.7, 34, 0, 0, "coil"], [.96, 3.9, 38, 0, 0, "coil"], [1.12, 4.8, 36, 0, 0, "go"], [1.5, 5.8, 22, 0, 0, "og"]], eyes: [[.05, .7, "q"]] },
+  tempo: { u: 1, end: 1.5, st: [[0, -1, -.12, .1], [.36, 1, .12, .1], [.78, -1, -.1, .3], [1.15, 1, .1, .3]], k: [[-.1, 6.2, 8, 0, 0, "ready"], [.2, 6.6, 0, 0, 0, "ready"], [.52, 6.6, 0, 0, 0, "ready"], [.72, 4.2, 28, 0, 0, "coil"], [.84, 4.3, 32, 0, 0, "coil"], [1, 5, 30, 0, 0, "go"], [1.45, 5.9, 18, 0, 0, "og"]] },
+  lean: { u: 0, a: -.62, end: .4, st: [[-.62, -1, 0, .1], [-.42, 1, .1, .2], [-.24, -1, 0, .2], [-.05, 1, .5, .25], [.18, -1, 0, .1], [.36, 1, 0, .1]], k: [[-.62, 6, 12, 6, 0, "ready"], [-.45, 5.5, 18, 20, 14, "flash"], [-.12, 5.3, 18, 22, 16, "flash"], [0, 4.2, 14, 6, 0, "back"], [.14, 4.8, 30, 0, 0, "go"], [.36, 5.8, 20, 0, 0, "og"]] },
+  nod: { u: 0, a: -.42, end: .36, st: [[-.42, 1, .1, .1], [-.24, -1, -.1, .1], [-.05, 1, .45, .3], [.16, -1, 0, .1], [.33, 1, 0, .1]], k: [[-.42, 6.1, 10, 0, 0, "ready"], [-.32, 6.4, 0, 24, 34, "wide"], [-.14, 6.2, 0, 26, 38, "wide"], [-.02, 4.3, 12, 4, 0, "back"], [.12, 4.8, 28, 0, 0, "go"], [.32, 5.8, 20, 0, 0, "og"]], eyes: [[-.42, -.1, "s"]] },
+  shoulder: { u: 0, a: -.52, end: .38, st: [[-.52, -1, -.1, .1], [-.34, 1, .5, .2], [-.14, -1, -.12, .15], [0, 1, .5, .25], [.2, -1, 0, .1], [.36, 1, 0, .1]], k: [[-.52, 6, 10, 0, 0, "ready"], [-.34, 4.9, 20, 30, 26, "flash"], [-.17, 4.8, 20, 30, 26, "flash"], [-.03, 4.3, 16, -4, 0, "back"], [.06, 4.3, 18, -12, -10, "back"], [.18, 4.9, 30, 0, 0, "go"], [.36, 5.8, 20, 0, 0, "og"]], eyes: [[-.42, -.16, "s"]] },
+  shimmy: { u: 0, a: -.68, end: .38, st: [[-.62, -1, -.45, .15], [-.4, 1, .48, .15], [-.17, -1, -.2, .15], [0, 1, .5, .25], [.2, -1, 0, .1], [.36, 1, 0, .1]], k: [[-.68, 6, 8, 0, 0, "ready"], [-.58, 5.2, 10, -26, -24, "wide"], [-.46, 5.2, 10, -26, -24, "wide"], [-.35, 5, 12, 28, 26, "wide"], [-.17, 5, 12, 28, 26, "wide"], [-.02, 4.3, 16, -6, 0, "back"], [.16, 4.9, 30, 0, 0, "go"], [.36, 5.8, 20, 0, 0, "og"]] },
+  hips: { u: 0, a: -.44, end: .42, st: [[-.42, 1, .1, .1], [-.26, -1, 0, .15], [-.09, 1, .72, .2], [.2, -1, 0, .1], [.38, 1, 0, .1]], k: [[-.44, 6.1, 10, 0, 0, "ready"], [-.24, 5.4, 12, 14, 10, "ready"], [-.08, 3.9, 14, 18, 10, "wide"], [.05, 3.7, 16, 6, 0, "wide"], [.16, 4.3, 26, -14, -10, "back"], [.28, 5, 30, -4, 0, "go"], [.42, 5.8, 20, 0, 0, "og"]] },
+  triple: { u: 0, a: -.7, end: .42, st: [[-.54, -1, -.6, .1], [-.3, 1, .4, .1], [-.05, 1, .72, .15], [-.17, -1, .1, .1], [.2, -1, 0, .1], [.38, 1, 0, .1]], k: [[-.7, 6, 10, 0, 0, "ready"], [-.54, 4.6, 14, -24, -20, "wide"], [-.4, 4.6, 14, -24, -20, "wide"], [-.26, 4.7, 14, 28, 24, "flash"], [-.1, 4.5, 14, 28, 24, "flash"], [.04, 3.8, 16, -4, 0, "back"], [.2, 4.7, 30, -8, 0, "go"], [.42, 5.8, 20, 0, 0, "og"]], eyes: [[-.6, -.36, "o"], [-.36, -.06, "s"]] },
+  arm: { u: 0, a: -.34, end: .38, st: [[-.34, -1, 0, .1], [-.17, 1, .15, .2], [.02, 1, .45, .2], [-.05, -1, -.1, .1], [.2, -1, 0, .1], [.36, 1, 0, .1]], k: [[-.34, 5.8, 14, 0, 0, "ready"], [-.16, 4.9, 16, -8, 0, "push"], [.05, 4.5, 14, -14, 0, "push"], [.18, 4.8, 28, 0, 0, "go"], [.36, 5.8, 20, 0, 0, "og"]] },
+  same: { u: 0, a: -.24, end: .36, st: [[-.24, -1, 0, .1], [-.05, 1, .42, .25], [.16, -1, 0, .1], [.34, 1, 0, .1]], k: [[-.24, 6.2, 8, 0, 0, "ready"], [-.1, 6, 8, 0, 0, "ready"], [0, 4.3, 12, 0, 0, "ready"], [.12, 4.8, 24, 0, 0, "go"], [.34, 5.8, 16, 0, 0, "og"]] },
+  even: { u: 0, a: -.2, end: .5, st: [[-.2, 1, .25, .2], [0, -1, .15, .15], [.2, 1, .3, .1], [.4, -1, .15, .1]], k: [[-.2, 5.7, 14, -8, 0, "og"], [0, 5.3, 16, -22, -10, "go"], [.2, 5.3, 16, -22, -10, "og"], [.38, 5.6, 16, -14, 0, "go"], [.5, 5.9, 14, 0, 0, "og"]] },
+  // Stops. The long flat foot, the sit, the head, then the body.
+  dime: { u: 0, stop: 1, a: -.4, end: .62, st: [[-.4, 1, .05, .15], [-.22, -1, -.38, .45], [-.02, 1, .55, .5], [.26, -1, -.34, .1]], k: [[-.4, 5.8, 22, 0, 0, "og"], [-.22, 5.2, 0, 0, 0, "ready"], [-.04, 3.7, -8, 0, 0, "wide"], [.16, 3.4, 14, 0, 0, "wide"], [.32, 4.6, 14, 0, 0, "ready"], [.44, 5.3, 8, 0, 0, "hands"], [.62, 5.5, 8, 0, 0, "hands"]], eyes: [[-.4, .04, "f"], [.04, .62, "q"]] },
+  settle: { u: 0, stop: 1, a: -.2, end: .7, st: [[-.2, 1, .1, .15], [0, -1, -.36, .25], [.2, 1, .38, .15]], k: [[-.2, 5.9, 8, 0, 0, "ready"], [0, 5.1, 0, 0, 0, "ready"], [.2, 4.8, 8, 0, 0, "wide"], [.4, 5, 8, 0, 0, "hands"], [.7, 5.3, 8, 0, 0, "hands"]], eyes: [[0, .7, "q"]] },
+  // Selling the short route: eyes on the passer, hands up for a ball that is not coming. Then a hard step and up the field.
+  double: { u: 0, a: -.4, end: .46, st: [[-.4, -1, 0, .1], [-.2, 1, .15, .1], [.03, 1, .5, .1], [-.05, -1, -.05, .1], [.24, -1, 0, .2], [.42, 1, 0, .2]], k: [[-.4, 6, 8, 0, 0, "ready"], [-.26, 6, 2, 0, 0, "show"], [-.05, 5.4, 2, 6, 0, "show"], [.06, 4, 18, 8, 0, "back"], [.2, 4.7, 36, 0, 0, "go"], [.44, 5.7, 24, 0, 0, "og"]], eyes: [[-.4, 0, "q"], [0, .46, "f"]] },
+};
+__wrScripts.pace = __wrScripts.tempo;
+function __wrAt(r, t) { const n = r.s.length / 2, x = Math.min(n - 1.001, Math.max(0, t / __wrK)), i = Math.floor(x), u = x - i; return [r.s[2 * i] + (r.s[2 * i + 2] - r.s[2 * i]) * u, r.s[2 * i + 1] + (r.s[2 * i + 3] - r.s[2 * i + 1]) * u]; }
+function __wrBreak(r) { const T = __pbT.routes[r.route], at = Math.min(T?.ov ?? -1, r.path.length - 2); return at > 0 ? r.tv[at] : null; }
+// Puts one script on his own route: real times, real spots on the grass.
+function __wrStage(r, m) {
+  const d = __wrScripts[m.id], tb = m.id === "double" ? m.t1 - .15 : __wrBreak(r) ?? m.t1, o = d.u ? m.t0 : tb, w = d.u ? m.t1 - m.t0 : 1, S = m.side || __wrMid(r.path[0][0]), when = (u) => o + u * w, rel = m.ph === "rel";
+  const st = d.st.map(([u, f, x, y]) => [when(u), f * S, x * S, y]).sort((a, b) => a[0] - b[0]), feet = { [-1]: [], 1: [] };
+  if (rel) { const p = __wrAt(r, 0); feet[-1].push({ t: -1, up: 0, p: [p[0] - .2, p[1] + .43] }); feet[1].push({ t: -1, up: 0, p: [p[0] + .2, p[1] - .58] }); }
+  st.forEach(([t, f, x, y], i) => { let j = i + 1; while (j < st.length && st[j][1] === f) j++; const to = j < st.length ? st[j][0] : t + .22 * (d.stop ? 0 : 1), off = Math.max(t, to) + (d.stop && j >= st.length ? 9 : .02), p = __wrAt(r, d.stop ? t : (t + Math.min(to, t + .3)) / 2); feet[f].push({ t, up: off, p: [p[0] + x, p[1] + y] }); });
+  if (rel) for (const f of [-1, 1]) feet[f][0].up = f === st[0][1] ? .02 : Math.max(.02, st[0][0]);
+  if (m.id === "hop") for (const f of [-1, 1]) feet[f][0].up = when(.2); if (m.id === "split") feet[-1][0].up = feet[1][0].up = .02;
+  // Which way he faces: up the field while he sells it, then where he goes. To the passer when he stops.
+  const go = (t) => { const a = __wrAt(r, t - .06), b = __wrAt(r, t + .06); return Math.hypot(b[0] - a[0], b[1] - a[1]) > .15 ? __bdAng(b[0] - a[0], b[1] - a[1]) : null; }, a = rel ? 0 : when(d.a ?? 0), z = when(d.end);
+  return { S, a, z, tb, rel, stop: d.stop, st, feet, k: d.k.map((q) => [when(q[0]), ...q.slice(1)]), eyes: (d.eyes ?? []).map(([x, y, q]) => [when(x), when(y), q]), f0: rel ? 0 : go(a) ?? 0, f1: d.stop ? null : go(z) ?? 0, turn: rel || m.ph === "stem" && d.u ? a : m.id === "even" ? tb - .02 : tb + .04, whip: r.route === "whip" };
+}
+function __wrNow(r, T) { const o = r.wr; if (!o?.moves?.length || r.blk) return null; o.sc ??= o.moves.filter((m) => __wrScripts[m.id]).map((m) => __wrStage(r, m)); return o.sc.findLast((c) => T >= c.a && T <= c.z) ?? null; }
+function __wrFoot(l, T, side, p, f) {   // where a foot is: on its spot, or on the way to the next one
+  let i = l.length - 1; while (i >= 0 && l[i].t > T) i--; const c = l[i], n = l[i + 1]; if (c && (T <= c.up || !n && c.up > T)) return [...c.p, 0];
+  const q = f * Math.PI / 180, home = [p[0] + Math.cos(q) * side * .24, p[1] - Math.sin(q) * side * .24], t0 = c ? c.up : (n?.t ?? T) - .2, t1 = n ? n.t : t0 + .22, u = Math.min(1, Math.max(0, (T - t0) / Math.max(.05, t1 - t0))), e = __wrEase(u), a = c?.p ?? [home[0] - Math.sin(q) * .5, home[1] - Math.cos(q) * .5], b = n?.p ?? home;
+  return [a[0] + (b[0] - a[0]) * e, a[1] + (b[1] - a[1]) * e, 1.7 * Math.sin(Math.PI * u)];
+}
+// Spots on the grass, as the drawing wants them: in its own pixels from under him, to the right and away from the camera.
+function __wrPut(w, e, s) { const u = (s.px || 2) / __sg.dpr, a = __sg.proj(e.p[0], e.p[1], 0), b = __sg.proj(w[0], w[1], 0), r = (v) => Math.round(v * 2) / 2 + 0; return [r((b[0] - a[0]) / u), r((a[1] - b[1]) / u / .6), r(w[2])]; }
+function __wrHold(k, T, S) {   // how he holds himself at this moment, between two of the listed poses
+  let i = 0; while (i < k.length - 2 && T >= k[i + 1][0]) i++; const a = k[i], b = k[i + 1], u = __wrEase((T - a[0]) / Math.max(.01, b[0] - a[0])), mid = (x = 0, y = 0, q) => Math.round((x + (y - x) * u) / q) * q + 0;
+  const A = __wrArms[a[5]], B = __wrArms[b[5]], arm = (n) => A[n].map((v, j) => mid(v, B[n][j], .4)), l = arm(0), r = arm(1), flip = ([f, s, z]) => [f, -s + 0, z];
+  return { z: mid(a[1], b[1], .25), lean: mid(a[2], b[2], 3), tilt: S * mid(a[3], b[3], 3) + 0, sh: S * mid(a[4], b[4], 5) + 0, up: mid(a[6], b[6], .5), la: S > 0 ? l : flip(r), ra: S > 0 ? r : flip(l) };
+}
+const __wrFeet = new Set(["run", "cut", "brake", "shuffle", "pedal", "stand", "split", "ready"]);
+// Called for everybody, every time he is drawn. Null: nothing special.
+function __wrLook(e, P, s, T, p, m, go, ball, pre, over) {
+  if (__sg.game.mode !== "vs" || !P.sn?.wr || !__wrFeet.has(p) || ball || over || m.reach) return null;
+  if (e.side === "def") return pre ? null : __wrBeat(e, P, s, T, p, m, go);
+  const o = e.wr; if (e.k !== "rec" || !o || e.blk) return null;
+  const st = o.bag; if (pre) return p === "split" ? { p, m: { ...m, st } } : null;
+  const c = __wrNow(e, T), b = __bdBall(P, T), left = b && P.recs[__sg.game.ev?.ri] === e ? b.t1 - T : 9;
+  if (c && left > .3) {
+    const at = __wrAt(e, T), off = [e.p[0] - at[0], e.p[1] - at[1]]; if (Math.hypot(...off) < 1) {
+      let face = T < c.turn ? c.f0 : c.stop ? __bdAng(P.qb.p[0] - e.p[0], P.qb.p[1] - e.p[1]) : c.f1; if (c.whip && T > c.turn - .14 && T < c.turn + .1) face = 180;   // he turns back past the passer, not away from him
+      const put = (f) => { const w = __wrFoot(c.feet[f], T, f, at, face); return __wrPut([w[0] + off[0], w[1] + off[1], w[2]], e, s); };
+      const last = c.st.findLast((q) => q[0] <= T); if (last) s.bp = ((last[1] < 0 ? 0 : 4) + Math.min(3.5, (T - last[0]) * 9)) % 8;   // when it is over his legs go on from there
+      return { p: "route", f: 0, m: { ...__wrHold(c.k, T, c.S), L: put(-1), R: put(1) }, face, quick: 760 };
+    }
+  }
+  return p === "run" && !m.tw && !m.sell ? { p, m: { ...m, st } } : null;
+}
+// Where he looks, if a move decides that.
+function __wrEyes(e, P, T) {
+  if (__sg.game.mode !== "vs" || !P.sn?.wr) return undefined;
+  if (e.side === "def") { const w = e.wr; return !w || !w.ran || w.own || T < w.t0 || T >= w.t1 ? undefined : w.kind === "past" ? [e.p[0], e.p[1] + 9] : w.kind === "bite" && T < w.t1 - .06 ? [e.p[0] + w.side * 9, e.p[1] - 5] : undefined; }
+  if (e.k !== "rec" || !e.wr) return undefined; const c = __wrNow(e, T), q = c?.eyes.find((x) => T >= x[0] && T < x[1]); if (!q) return undefined;
+  return q[2] === "q" ? P.qb.p : q[2] === "f" ? [e.p[0], e.p[1] + 20] : [e.p[0] + (q[2] === "s" ? 1 : -1) * c.S * 20, e.p[1] + 5];
+}
+// ---- the man on him
+// bite: hips open the wrong way, a wide step there, then a late plant. stop: caught standing up. past: running on, then brakes. miss: hands into the air. stay: low, square, a hand on him.
+const __wrMan = {
+  bite: [[0, 5.2, 20, 0, 0, "ready"], [.1, 4.4, 32, 10, 0, "wide"], [9, 4.4, 34, 10, 0, "wide"]], stop: [[0, 5.6, 14, 0, 0, "ready"], [.08, 6.7, -6, 0, 0, "wide"], [9, 6.7, -6, 0, 0, "wide"]],
+  past: [[0, 5.4, 16, 0, 0, "ready"], [9, 5.4, 16, 0, 0, "ready"]], miss: [[0, 5.2, 22, 0, 0, "ready"], [.07, 4.8, 44, 0, 0, "show"], [9, 4.6, 48, 0, 0, "show"]],
+  late: [[0, 4.4, 24, 8, 0, "wide"], [.09, 3.8, -14, -6, 0, "wide"], [.24, 4.4, -6, -12, 0, "back"], [9, 4.4, -6, -12, 0, "back"]], brake: [[0, 4.6, -12, 0, 0, "wide"], [.12, 4, -14, 0, 0, "wide"], [.24, 4.5, 16, 0, 0, "back"], [9, 4.5, 16, 0, 0, "back"]],
+  trip: [[0, 4.2, 26, 14, 0, "wide"], [.1, 3.2, 52, 12, 0, "low"], [.24, 3.6, 46, 0, 0, "low"], [.36, 4.8, 28, 0, 0, "go"], [9, 4.8, 28, 0, 0, "go"]],
+};
+function __wrBeat(e, P, s, T, p, m, go) {
+  const w = e.wr; if (!w || __bdBall(P, T) && T > (__bdBall(P, T).t0 + .15)) return null;
+  const r = P.recs.find((r) => r.wr?.def === w); if (!r) return null; const at = (q) => __bdAng(q[0] - e.p[0], q[1] - e.p[1]), d = __bdNear(e.p, r.p);
+  if (w.kind === "stay") {   // he was not fooled: he stays low and square, and his hand is on him
+    if (T < w.t0 - .1 || T > r.o + .3 || d > 1.9 || !["run", "shuffle", "pedal"].includes(p)) return null; const face = s.yaw ?? go, k = __bdDiff(at(r.p), face); return Math.abs(k) > 150 ? null : { p, m: { ...m, tw: 0, on: k < 0 ? -1 : 1 } };
+  }
+  if (!w.ran && !(w.own && r.wr.won) || w.kind === "past" && T < w.t1) return null;
+  const S = w.side || Math.sign(e.p[0] - r.p[0]) || 1, big = !r.wr.fixed && w.kind === "bite" && ["hips", "shoulder", "shimmy", "triple", "jab"].includes(r.wr.moves.at(-1).id) && (s.id + (P.sn.seed || 0)) % 3 === 0;
+  const now = T < w.t0 ? null : T < w.t1 ? w.kind : T < w.t1 + (big ? .36 : .26) ? w.kind === "past" ? "brake" : big ? "trip" : w.kind === "stop" ? null : "late" : null; if (!now) { s.wf = null; return null; }
+  const t = T - (T < w.t1 ? w.t0 : w.t1), first = s.wf?.k !== now, v = [s.vx, s.vy], F = S;
+  if (first || t < s.wf.t - .01) {   // new spots for his feet
+    const old = s.wf, q = (x, y) => [e.p[0] + x, e.p[1] + y], l = Math.hypot(...v) || 1, n = [v[0] / l, v[1] / l], near = { [-1]: q(-.3, 0), 1: q(.3, 0) }; let f;
+    if (now === "bite") f = { [F]: q(S * 1.1, .1), [-F]: q(-S * .15, .1) }; else if (now === "stop") f = { [-1]: q(-.42 + v[0] * .05, v[1] * .05), 1: q(.42 + v[0] * .05, v[1] * .05) };
+    else if (now === "brake") f = { [-1]: q(n[0] * .8 - .3, n[1] * .8), 1: q(n[0] * 1.05 + .3, n[1] * 1.05) }; else if (now === "miss") f = { [F]: q(S * .3, -.55), [-F]: q(-S * .3, .35) }; else f = { [F]: q(S * .85, v[1] * .05), [-F]: q(-S * .1, .1) };
+    s.wf = { k: now, t, f, was: old?.f ?? near };
+  }
+  s.wf.t = t; const u = Math.min(1, t / .1), put = (f) => { const a = s.wf.was[f], b = s.wf.f[f]; let q = [a[0] + (b[0] - a[0]) * __wrEase(u), a[1] + (b[1] - a[1]) * __wrEase(u)], g = [q[0] - e.p[0], q[1] - e.p[1]], z = u < 1 ? .9 * Math.sin(Math.PI * u) : 0; if (Math.hypot(...g) > 1.15 && u >= 1) { s.wf.was = { ...s.wf.was, [f]: q }; s.wf.f[f] = [e.p[0] + s.vx * .07 + f * .25, e.p[1] + s.vy * .07]; q = s.wf.f[f]; } return __wrPut([q[0], q[1], z], e, s); };
+  const face = now === "bite" ? S * 118 : now === "stop" || now === "miss" ? at(r.p) : now === "brake" ? s.wfa ??= go : s.wf.face ??= S * 118;
+  return { p: "route", f: 0, m: { ...__wrHold(__wrMan[now], t, now === "bite" || now === "late" || now === "trip" ? __wrSide(face, S) : 1), L: put(-1), R: put(1) }, face, quick: 900 };
+}
+// A lean to the side of the field, as seen from the way he faces.
+function __wrSide(face, S) { return Math.cos(face * Math.PI / 180) * S < 0 ? -1 : 1; }
 }
