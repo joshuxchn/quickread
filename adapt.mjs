@@ -10,8 +10,8 @@ export const adapt = {
   run: [[.25, .13], [.39, .27]], pass: [[-.17, -.09], [-.225, -.15]], // step one and two: comes on past the first number, goes off below the second
   keep: { rookie: 3, pro: 2, allpro: 2, mac: 1 },               // plays an answer stays at least
   power: { rookie: .45, pro: 1, allpro: 1.1, mac: 1.1 },
-  often: { rookie: .55, pro: .85, allpro: .88, mac: .88 },      // how many snaps really show it; the others are a step milder
-  blitz: { rookie: .2, pro: .45, allpro: .55, mac: .5 },        // against throwing: how often they send more men instead of sitting back
+  often: { rookie: .55, pro: .85, allpro: .94, mac: .95 },      // how many snaps really show it; the others are a step milder
+  blitz: { rookie: .2, pro: .38, allpro: .42, mac: .4 },        // against throwing: how often they send more men instead of sitting back
   beaten: 34,                                                   // yards on the last three throws that make them change that answer
   lie: { rookie: 0, pro: .05, allpro: .12, mac: .25 },          // the safeties show one thing and do another. The number of big men is always true
   // Weights for the coverages (all out, one deep man, two deep zone, two deep man, three deep, four deep) and for blitzes.
@@ -20,9 +20,9 @@ export const adapt = {
   // How much more or less open: [short, middle, deep] by step.
   open: { run: [[.04, .07, .1], [.08, .14, .18]], back: [[-.03, -.1, -.13], [-.05, -.18, -.24]], short: [[-.1, 0, .05], [-.2, -.03, .1]], blitz: [[.12, -.03, -.09], [.22, -.05, -.18]] },
   // How tight they cover, on top of what the level has (skill in movement.mjs): man, zone, a hand on the ball, two men at a deep one. run: that much of it is left.
-  tight: { back: [[.24, .24, .2, .3], [.6, .62, .56, .8]], short: [[.12, .18, .1, 0], [.26, .36, .22, 0]], run: [.7, .35], blitz: [.5, .2], long: [[.16, .1, .16, .2], [.4, .24, .4, .45]] },   // long: with more men coming, the ones left stay on the long routes
-  react: { run: [[1.15, 1.35], [1.1, 1.25]], back: [[.94, .84], [.78, .5]], short: [[.9, .8], [1.1, 1.25]], blitz: [[1.35, 1.8], [.9, .7]] },   // seconds before they go to a thrown ball, times this: short ones, long ones
-  rush: { run: [.03, .08], back: [-.12, -.4], short: [0, 0], blitz: [-.2, -.52] },   // seconds more until the rush is there. With a blitz only when five or more come
+  tight: { back: [[.24, .24, .2, .3], [.66, .72, .68, .85]], short: [[.12, .18, .1, 0], [.26, .36, .22, 0]], run: [.7, .35], blitz: [.7, .4], long: [[.2, .14, .2, .25], [.55, .45, .55, .6]] },   // long: with more men coming, the ones left stay on the long routes
+  react: { run: [[1.15, 1.35], [1.1, 1.25]], back: [[.86, .64], [.74, .42]], short: [[.9, .8], [1.1, 1.25]], blitz: [[1.25, 1.6], [.9, .7]] },   // seconds before they go to a thrown ball, times this: short ones, long ones
+  rush: { run: [.03, .08], back: [-.12, -.4], short: [0, 0], blitz: [-.25, -.75] },   // seconds more until the rush is there. With a blitz only when five or more come
   // Runs against it, by step: how fast they are, how soon they see it, how long blocks last.
   ground: { run: [{ fast: 1.01, see: .8, block: .88 }, { fast: 1.015, see: .68, block: .82 }], back: [{ fast: .99, see: 1.2, block: 1.15 }, { fast: .98, see: 1.35, block: 1.3 }], blitz: [{ fast: 1, see: 1.1, block: 1.1 }, { fast: 1, see: 1.25, block: 1.2 }] },
   huge: .7, small: { held: 1.6, late: .25 },
@@ -50,14 +50,14 @@ function __adNote(v, e, P, yds) {
   const quick = v.hist.slice(-8), few = quick.length ? quick.filter((q) => q.air < 8).length / Math.max(5, quick.length) : 0;
   if (!run && /^t/.test(a.s)) a.g = [...(a.g ?? []), yds].slice(-3);
   const beat = (a.g ?? []).length > 2 && a.g.reduce((p, q) => p + q, 0) >= c.beaten, was2 = a.m;
-  const choose = () => { a.g = []; const r = __adLuck(a, a.n, 1), hot = c.blitz[lv] ?? .4; a.m = few >= .8 && r > hot * .35 ? "short" : __adLuck(a, a.n, 2) < hot ? "blitz" : "back"; if (beat && a.m === was2) a.m = few >= .8 ? "short" : was2 === "blitz" ? "back" : "blitz"; };
+  const choose = () => { a.g = []; const r = __adLuck(a, a.n, 1), hot = c.blitz[lv] ?? .4; a.m = few >= .9 && r > hot * .35 ? "short" : __adLuck(a, a.n, 2) < hot ? "blitz" : "back"; if (beat && a.m === was2) a.m = few >= .9 ? "short" : was2 === "blitz" ? "back" : "blitz"; };
   // The step they are on. One step at a time, and it stays a few plays.
   let s = a.s; const on = (p, i, d) => d * a.l >= d * p[i][0], off = (p, i, d) => d * a.l < d * p[i][1];
   if (a.k >= (c.keep[lv] ?? 2)) {
     if (s === "") s = on(c.run, 0, 1) ? "r1" : on(c.pass, 0, -1) ? "t1" : "";
     else { const d = s[0] === "r" ? 1 : -1, p = d > 0 ? c.run : c.pass; s = off(p, 0, d) ? "" : s[1] === "1" ? (on(p, 1, d) ? s[0] + "2" : s) : off(p, 1, d) ? s[0] + "1" : s; }
   }
-  if (s[0] === "t" && (was[0] !== "t" || v.drv.n === 0 && a.k > 2 || beat || a.m === "back" && few >= .85)) choose();
+  if (s[0] === "t" && (was[0] !== "t" || v.drv.n === 0 && a.k > 2 || beat || a.m === "back" && few >= .95)) choose();
   if (s !== was) a.k = 0;
   if (s !== was || s[0] === "t" && a.m !== was2) a.say = 1; a.s = s;
 }
@@ -85,11 +85,11 @@ function __adCalls(v, sit, w, calls) {
 // The finished snap gets its marks here. Who comes on depends on the call: nobody is taken off who has a job in the blitz.
 function __adOn(v, sn, call) {
   const a = __adNow(v, sn.sit, sn.fm); if (!a) return sn;
-  const plain = !call || call.fam === "base" && !call.look && !call.front && call.cv !== "t2n", none = sn.pz === "none" && !sn.bz, two = /^c(1|2|3|4)$/.test(sn.cov);
+  const plain = !call || (call.fam ?? "base") === "base" && !call.look && !call.front && call.cv !== "t2n", none = sn.pz === "none" && !sn.bz, two = /^c(1|2|3|4)$/.test(sn.cov);
   const cb = sn.st?.d?.k === "corner" && typeof __stCorner === "function" && __stCorner(sn) === "H", lb = sn.st?.d?.k === "lb";
   if (a.m === "run") {
     if (a.s === 2 && plain && none && two && !cb && sn.fm !== "empty") { a.big = 1; delete sn.lk; delete sn.stu; }
-    if (!a.lie) { delete sn.rt; delete sn.lr; sn.disg = false; if (sn.lk === "corner") delete sn.lk; }
+    if (!a.lie) { if (sn.rt && plain) delete sn.dc; delete sn.rt; delete sn.lr; sn.disg = false; if (sn.lk === "corner") delete sn.lk; }
   } else if (a.m === "back") {
     if (a.s === 2 && plain && none && two && !lb) a.db = 1;
     if (/^(edge|bear|creep|corner)$/.test(sn.lk ?? "")) delete sn.lk;
@@ -165,7 +165,7 @@ function __adWalk() {
     const t = performance.now(), dt = Math.min(.05, (t - last) / 1000); last = t; let left = 0;
     for (const m of set) {
       const [d, , to] = m, x = to[0] - d.p[0], y = to[1] - d.p[1], l = Math.hypot(x, y); if (l < .02) { d.p = [to[0], to[1]]; continue; }
-      left = 1; m[3] = Math.min(me.then ? 11 : 8.6, m[3] + 16 * dt, 1.2 + l * 3.2); const g = Math.min(l, m[3] * dt); d.p = [d.p[0] + x / l * g, d.p[1] + y / l * g];
+      left = 1; m[3] = Math.min(me.then ? 14 : 8.6, m[3] + (me.then ? 34 : 16) * dt, 1.2 + l * (me.then ? 6 : 3.2)); const g = Math.min(l, m[3] * dt); d.p = [d.p[0] + x / l * g, d.p[1] + y / l * g];
     }
     if (left) return void requestAnimationFrame(go);
     for (const [d] of set) d.adIn = 0; __ruSet = null; me.then && me.then();
@@ -180,12 +180,12 @@ function __adOpen(e, r, g) {
 function __adSkill(base, r) {
   const P = $game.P, a = P?.sn?.ad; if (!a) return base; const far = a.m === "blitz" && r && r.depth >= 12 ? 1 : 0, x = __ad.tight[far ? "long" : a.m][a.s - 1]; if (P.adSk?.[far]) return P.adSk[far].k;
   let k = base; const m = __mv.man;
-  if (Array.isArray(x)) { const b = base ?? { close: 0, zone: 0, a: m.a, pull: m.pull, top: m.top, lay: 0, reach: 1.7, two: 0 }, add = (n, i, most) => Math.min(most, b[n] + x[i] * a.k); k = { ...b, close: add("close", 0, .92), zone: add("zone", 1, .85), lay: add("lay", 2, .72), two: add("two", 3, .85) }; }
+  if (Array.isArray(x)) { const b = base ?? { close: 0, zone: 0, a: m.a, pull: m.pull, top: m.top, lay: 0, reach: 1.7, two: 0 }, add = (n, i, most) => Math.min(most, b[n] + x[i] * a.k); k = { ...b, close: add("close", 0, .92), zone: add("zone", 1, .9), lay: add("lay", 2, .86), two: add("two", 3, .9) }; }
   else if (base) k = { ...base, close: base.close * x, zone: base.zone * x, lay: base.lay * x, two: base.two * x };
   (P.adSk ??= [])[far] = { k }; return k;
 }
 function __adReact(P, to) { const a = P.sn?.ad; return a ? 1 + (__ad.react[a.m][to[1] < 11 ? 0 : 1][a.s - 1] - 1) * Math.min(1, a.k) : 1; }
-function __adDone(P) { const a = P.sn?.ad; if (a && P.clockT && (a.m !== "blitz" || P.defs.filter((d) => d.role.r).length > 4)) P.clockT = Math.max(1.6, P.clockT + __ad.rush[a.m][a.s - 1] * Math.min(1, a.k)); }
+function __adDone(P) { const a = P.sn?.ad; if (a && P.clockT && (a.m !== "blitz" || P.defs.filter((d) => d.role.r).length > 4)) P.clockT = Math.max(1.5, P.clockT + __ad.rush[a.m][a.s - 1] * Math.min(1, a.k)); }
 function __adBite(sn) { const a = sn.ad; return a ? 1 + (__ad.bite[a.m][a.s - 1] - 1) * Math.min(1, a.k) : 1; }
 // ---- running against it
 // Men who expect a run come up sooner and get off their blocks sooner. Men who sit back for the pass need longer to see it.
