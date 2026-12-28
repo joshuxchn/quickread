@@ -41,9 +41,9 @@ export function addCheckdown(js) {
   edit("three wide", `(${N}\\.ck&&!${N})(\\?"touch wck")`, (m) => `${m[1]}&&${H}.aim!=="R"${m[2]}`);
   edit("his quick button", `(${N}\\.ck&&!${N})(&&${N}\\.jsxs\\("button",\\{className:"ckq")`, (m) => `${m[1]}&&${H}.aim!=="R"${m[2]}`);
   for (const type of ["bullet", "lob"]) edit(`${type} label`, `children:(?=__hitchLabel\\("${type}"\\)\\?\\?)`, (m) => `style:__cdLabel("${type}")?{display:"block",whiteSpace:"nowrap",fontSize:"11px",textAlign:"center"}:void 0,${m[0]}__cdLabel("${type}")??`);
-  edit("his line on the card", `(className:"rt",children:)"Checkdown"(\\}\\),(${N})\\.jsx\\("span",\\{className:"bd",children:(${N})&&)`, (m) => `${m[1]}__cdCard(${m[3]})${m[2]}`);
+  edit("his line on the card", `(className:"rt",children:)"Checkdown"(\\}\\),(${N})\\.jsx\\("span",\\{className:"bd",children:(?:(?:${N})&&|\\[e\\.rr\\?))`, (m) => `${m[1]}__cdCard(${m[3]})${m[2]}`);
   // A ball for him that nobody caught: the card and the tape say it was for him, not for the receiver next to him.
-  edit("card, whose throw", `(${N}=${N}\\.P,${N}=)(${N}\\.ev)(,${N}=${N}\\.useMemo\\(\\(\\)=>\\(\\{P:)`, (m) => `${m[1]}__cdEv(${m[2]})${m[3]}`);
+  edit("card, whose throw", `(${N}=(?:${N}\\.P|__rrView\\(${N}\\.P\\)),${N}=)(${N}\\.ev)(,${N}=${N}\\.useMemo\\(\\(\\)=>\\(\\{P:)`, (m) => `${m[1]}__cdEv(${m[2]})${m[3]}`);
   edit("card, his row", `(mine:(${N})\\.kind==="check")(,share:)`, (m) => `${m[1]}||!!${m[2]}.rbk${m[3]}`);
   edit("card, one line", `(${N})\\.kind==="check"(\\?"You checked it down to the RB\\.")`, (m) => `(${m[1]}.kind==="check"||${m[1]}.rbk)${m[2]}`);
   edit("tape", `(else if\\()((${N})\\.kind==="check")(\\)${N}\\.push\\(\\{t:[^{}]{0,40},title:"Your throw",text:\`You checked it down to the RB)\\. Safe, and `, (m) => `${m[1]}${m[2]}||${m[3]}.rbk${m[4]}\${__cdFate(${m[3]})}`);
@@ -149,7 +149,7 @@ function __cdPlan(P, o, r) {
   if (!__cdOn() || !__cdMan(P)) return null;
   const q = P.qb.p, best = __cdBest(P), other = P.cdM[o.type === "lob" ? "bullet" : "lob"], me = __cdLook(P, o.type, o.to, o.f), lane = me.lane;
   const tip = !o.out && lane.d && __mvLuck(P, 32) < lane.p ? { d: lane.d, u: lane.u } : null;
-  return { tip, hands: me.hands.p, soft: o.jump || o.drag && !o.back ? 1 : __cd.soft, e: { type: o.type, best, tip: tip ? tip.d.lab : "", lane: P.cdM.bullet.lane.p, who: P.cdM.bullet.lane.d?.lab, near: me.hands.near, late: me.hands.late, room: me.room, more: other.room - me.room } };
+  return { tip, lane: !o.out && lane.d ? lane.p : 0, hands: me.hands.p, soft: o.jump || o.drag && !o.back ? 1 : __cd.soft, e: { type: o.type, best, tip: tip ? tip.d.lab : "", lane: P.cdM.bullet.lane.p, who: P.cdM.bullet.lane.d?.lab, near: me.hands.near, late: me.hands.late, room: me.room, more: other.room - me.room } };
 }
 // A tipped ball: everybody was still running to where it was going, so the play is cut short at the hand that hit it.
 function __cdCut(P, f, rec, o, tip) {

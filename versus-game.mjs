@@ -195,11 +195,20 @@ export function versus(G) {
     const call = pick(w); return { sit, want: deepOk(want, call), call, pr, pm, plan };
   }
   // The next play is drawn in small pieces while you read the result, so there is no wait.
+  const answer = (sn, ms) => (typeof __rrOffer === "function" ? __rrOffer(sn, ms) : 1);
+  const rightRoute = (sn) => (typeof __rrRight === "function" ? __rrRight(sn) : "");
   function prepare() {
     clearTimeout(timer); made = null;
     if (v.stage !== "play" || v.poss !== "you") return;
     const o = yourPlan(), m = (made = { o, best: { q: 9 }, t: 0 });
-    const work = () => { if (made !== m || m.best.q <= 1 || m.t++ > 60) return; draw(m.o, 12, m.best); timer = setTimeout(work, 25); };
+    const work = () => {
+      if (made !== m || m.t++ > 260) return;
+      if (m.best.q <= 1) { const k = answer(m.best.sn, 9);
+        if (k === 1) { const r = rightRoute(m.best.sn), l = v.rrR ?? []; if (m.spare || !r || !l.slice(-3).includes(r) && l.filter((x) => x === r).length < 2) return; m.spare = m.best; m.best = { q: 9, any: m.best.any }; }   // the same route was right a moment ago: one other play is tried, this one waits as the spare
+        if (k === 0) m.best = { q: 9, any: m.best.any, no: (m.best.no || 0) + 1 }; }   // the best man is looked for on the field; a play without one is thrown away
+      else if ((m.n = (m.n || 0) + 1) < 60) draw(m.o, 12, m.best); else return;
+      timer = setTimeout(work, 25);
+    };
     timer = setTimeout(work, 60);
   }
   function show(sn, side) {
@@ -246,7 +255,7 @@ export function versus(G) {
     if (v.poss === "you") {
       v.stage = "play";
       if (!made) { made = { o: yourPlan(), best: { q: 9 } }; }
-      const o = made.o; let best = made.best;
+      const o = made.o; let best = made.best.q > 1 && made.spare ? made.spare : made.best;
       if (best.q > 1) best = draw(o, 350, best);
       if (best.q > 1 && o.call) {                                                // same kind of call, so his mix stays true
         const kind = D.kind(D.calls[o.call]), mac = v.level === "mac", same = Object.keys(D.calls).filter((k) => k !== o.call && (mac ? D.calls[k].w > 0 : D.calls[k].g && D.calls[k].cls === D.calls[o.call].cls && D.calls[k].cov === o.cov) && D.kind(D.calls[k]) === kind && !v.calls.slice(-2).includes(k));
@@ -255,10 +264,11 @@ export function versus(G) {
       if (best.q > 1) best = draw({ ...o, want: null }, 250, best);
       if (!best.sn) best = draw({ ...o, want: null, plan: null }, 300, best);
       if (!best.sn) best = draw({ sit: o.sit }, 600, best);
+      if (best.sn && answer(best.sn, typeof __rrC === "object" ? __rrC.go : 0) === 0) { const b = draw(o, 200); if (b.sn) best = b; }
       made = null; clearTimeout(timer);
       const sn = best.sn ?? best.any;
       if (sn.dc) { v.calls.push(sn.dc); if (v.calls.length > 8) v.calls.shift(); }
-      v.quality = best.q; show(sn, "you");
+      v.quality = best.q; { const r = rightRoute(sn); if (r) v.rrR = [...(v.rrR ?? []), r].slice(-8); } show(sn, "you");
       if (v.stars && !v.told) { v.told = 1; const s = v.stars.cpu.d; h.chip = v.level === __stT.all.level ? `Eleven stars, led by ${s.n}` : `Watch their ${{ corner: "corner", safety: "safety", rusher: "pass rusher", lb: "linebacker" }[s.k]}, ${s.n}`; }
       __adSays(v, sn); __adWalk();
       mark(); save();
@@ -372,7 +382,7 @@ export function versus(G) {
   function dead() {
     if (!v || (v.stage !== "play" && v.stage !== "cpu") || h.phase !== "dead" || !h.ev) return;
     ai = null; v.gone = "";
-    const e = h.ev, P = h.P, d = v.d, p = v.poss, sack = e.kind === "sack", inc = e.kind === "pbu";
+    const e = h.ev, P = typeof __rrView === "function" ? __rrView(h.P) : h.P, d = v.d, p = v.poss, sack = e.kind === "sack", inc = e.kind === "pbu";
     let yds = sack ? -(e.loss ?? 7) : e.kind === "comp" || e.kind === "check" ? Math.round(e.yds ?? 0) : 0;
     if (e.td) yds = d.g;
     record(e, P, yds); __adNote(v, e, P, yds);

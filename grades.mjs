@@ -16,6 +16,7 @@ export const odds = {
   big: { deep: [.75, .25], cross: [0, 1], stop: [0, 1.2], short: [0, 1.1] },               // 20 yards or more once he has it: a fixed share, plus this much of the site's number
 };
 const N = "[\\w$]+";
+import { addReads } from "./reads.mjs";
 
 export function addGrades(js) {
   if (!js.includes("const __sg=")) throw new Error("grades: add the throwing first");
@@ -55,7 +56,7 @@ export function addGrades(js) {
   edit("day's rating", `(${N})\\.jsxs\\("p",\\{className:"fin-rating"`, (m) => `__grDay(${m[1]},e)??${m[0]}`);
   const code = `\nlet __grBusy=0;const __grOdds=${JSON.stringify(odds)};\n${helpers.toString().replace(/^function helpers\(\) \{\n|\n\}$/g, "").replace(/\$(game|route|who)\b/g, "__sg.$1")}\n`;
   const end = js.lastIndexOf("export{");
-  return js.slice(0, end) + code + js.slice(end);
+  return addReads(js.slice(0, end) + code + js.slice(end));
 }
 
 /* eslint-disable */
@@ -65,7 +66,7 @@ function __grCap(s) { return s ? s[0].toUpperCase() + s.slice(1) : s; }
 
 // The odds on the card, after a play in Player vs Computer (see `odds` at the top). A man who was not the read is never shown with a better chance of the first down than the read.
 function __grTrue(P, level) {
-  const T = __grOdds.cat[P?.st?.all ? "macAll" : level]; if (!T || !P?.recs || P.odds2) return; P.odds2 = 1;
+  const T = __grOdds.cat[P?.st?.all ? "macAll" : level]; if (!T || !P?.recs || P.odds2 || P.rrv || P.rr0) return; P.odds2 = 1;
   for (const r of P.recs) {
     if (r.blk || !(r.cat > 0)) continue;
     const k = r.depth >= 17 ? "deep" : /^(curl|hitch|comeback|hook|stick|snagsit|sit|teback)$/.test(r.route) ? "stop" : r.depth >= 9 ? "cross" : "short", c = T[k], trap = r.g === "T" && !r.free ? 1 : 0, u = Math.min(1, Math.max(0, (r.cat - .13) / .76)), o = __grOdds;
@@ -113,10 +114,12 @@ function __grFine(P, e, hint, g) {
   const G = $game, t = P.recs[e.ri], lim = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v)), cap = __grCap;
   if (G.mode === "tutorial") return g;
   const extra = g.pts - g.read;   // a pick or a sack: what the hint or the motion took on top
-  const sign = (n) => `${n >= 0 ? "+" : "−"}${Math.abs(n)}`, best = e.drill && t ? t : typeof __orBest === "function" ? __orBest(P, e, P.recs.find((r) => r.g === "B")) : P.recs.find((r) => r.g === "B"), who = (r) => $who(r.id, P.lab), sec = (v) => `${v.toFixed(2)}s`;
+  const sign = (n) => `${n >= 0 ? "+" : "−"}${Math.abs(n)}`, best = e.drill && t && !P.rr ? t : !P.rr && typeof __orBest === "function" ? __orBest(P, e, P.recs.find((r) => r.g === "B")) : P.recs.find((r) => r.g === "B"), who = (r) => (P.rr && r === best ? __rrName(P) : $who(r.id, P.lab)), sec = (v) => `${v.toFixed(2)}s`;
+  // Player vs Computer: the men, their best moments and what this throw was worth are measured on the field (reads.mjs).
+  const Z = P.rr, T = Z?.top, M = t?.rr, did = Z?.did && Z.did.i === e.ri ? Z.did : null, right = (r) => !!r && (Z ? !!r.rrOk : r === best), T0 = Z?.men.find((m) => m.i === Z.ids[0]), since = Z ? Z.men.find((m) => m.i === Z.ids[0])?.from ?? 99 : best?.o, first1 = Z ? cap(__rrWho(P, Z.ids[0])) : "", clear = !!did && (did.p >= __rrC.open || !!did.miss);
   if (g.tag === "S") {   // A sack costs more the longer the best man had been open, and the more yards it lost.
-    const at = e.ran && P.pkT ? P.pkT : P.clockT, had = Math.max(0, at - (best?.o ?? at)), pts = -Math.round(12 + 13 * lim(had / 3) + .8 * Math.max(0, (e.loss ?? 7) - 7));
-    return { ...g, read: pts, pts: pts + extra, sub: sign(pts + extra), lost: `A sack is ${sign(pts)}, and nothing else counts. ${had > .15 && best ? `${cap(who(best))} had been open for ${had.toFixed(1)}s.` : "Nobody had come open yet."}` };
+    const at = e.ran && P.pkT ? P.pkT : P.clockT, had = Math.max(0, at - (Z && Z.men[0].p < __rrC.open ? at : since ?? at)), pts = -Math.round(12 + 13 * lim(had / 3) + .8 * Math.max(0, (e.loss ?? 7) - 7));
+    return { ...g, read: pts, pts: pts + extra, sub: sign(pts + extra), lost: `A sack is ${sign(pts)}, and nothing else counts. ${had > .15 && best ? (Z ? `${first1} came open ${had.toFixed(1)}s before that.` : `${cap(who(best))} had been open for ${had.toFixed(1)}s.`) : Z && Z.men[0].p < __rrC.open ? (__rrAny(P) ? "Only a short throw was open." : "Nobody was really open.") : "Nobody had come open yet."}` };
   }
   if (!["comp", "pbu", "check", "int"].includes(e.kind) || (e.kind !== "check" && !t)) return g;
   const done = e.kind === "comp" || e.kind === "check", first = done && (e.td || e.yds >= P.need), say = {};
@@ -126,67 +129,78 @@ function __grFine(P, e, hint, g) {
   let rank, poor, read, timing, ball, eyes, title, coach, base = { ...g };
   if (e.kind === "check") {
     // The easy throw: safe, so it never scores like a good throw downfield.
-    const had = Math.max(0, (e.tRel ?? 0) - (best?.o ?? 9)), left = P.clockT - (e.tRel ?? 0);
+    const had = Math.max(0, (e.tRel ?? 0) - (since ?? 9)), left = P.clockT - (e.tRel ?? 0);
     read = Math.max(first && P.sit.down >= 3 ? g.read : 0, Math.round(20 + 20 * lim(e.yds / 10))); timing = Math.round(24 * lim(1 - had / 1.5, .2)); ball = 14; eyes = 12;
-    Object.assign(say, { read: "running back, the safe throw", timing: had > .2 && best ? `${P.lab[best.id]} had been open for ${had.toFixed(1)}s` : left < .3 ? "just before the rush" : "quick and safe", ball: "short and easy", eyes: "short throw, matters less" });
+    Object.assign(say, { read: "running back, the safe throw", timing: had > .2 && best && !(Z && Z.ids.includes("RB")) ? Z ? `${first1} came open ${had.toFixed(1)}s before` : `${P.lab[best.id]} had been open for ${had.toFixed(1)}s` : left < .3 ? "just before the rush" : "quick and safe", ball: "short and easy", eyes: "short throw, matters less" });
     if (e.cd) { const wrong = e.cd.type !== e.cd.best; ball = wrong ? 9 : 15; say.ball = `${__grWord(e.cd.type)}${wrong ? `, better as a ${__grWord(e.cd.best)}` : ", the right ball"}`; coach = __cdSay(P, e); }
     base = { ...g, timing: 40, ...(coach ? { coach } : {}) };
+    if (Z?.ids.includes("RB")) {   // this time the easy throw really was the best one
+      read = Math.max(read, 72); timing = Math.max(timing, 30); say.read = Z.ids.length > 1 ? "running back, one of the right men" : "running back, the right man here"; title = first ? "Right read, first down" : "Right read"; coach = `Right read. ${__rrSay(P)}`;
+    } else if (Z) coach = `Safe, but ${__rrName(P)} was the better throw. ${__rrSay(P)}`, title = e.td ? "Checkdown TD" : first ? "Checkdown, first down" : "Checkdown";
   } else {
     const m = P.mv, away = m?.rec?.gap ?? 0, out = e.off === "Out of bounds", low = (v) => v.replace(/^the /, "");
     // Read: how good he was next to the best choice, and how much room he had, at the throw and at the catch.
-    const g1 = e.sep ?? 2, g0 = e.sep0 ?? g1, room = lim(((g0 + g1) / 2 - .5) / 5), worth = t === best ? 1 : t.g === "T" && !e.free ? .05 : lim((t.V + .2) / (best.V + .2), .03, .95);
+    const g1 = e.sep ?? 2, g0 = e.sep0 ?? g1, room = lim(((g0 + g1) / 2 - .5) / 5), worth = right(t) ? 1 : Z ? lim(1 - (T.v - Math.max(M?.v ?? -9, did?.v ?? -9)) / 2.4, .05, .92) : t.g === "T" && !e.free ? .05 : lim((t.V + .2) / (best.V + .2), .03, .95);
     // A man who was not the plan but really was open, at the throw and at the catch, still counts for something.
-    const open = t.g === "T" && !e.free ? 0 : lim(((g0 + g1 + 3 * Math.min(g0, g1)) / 5 - .8) / 4.5);
-    let q = e.drill ? .3 + .7 * room : t === best ? .7 + .3 * room : Math.min(.95, worth * (.62 + .23 * room) + open * (.12 * worth + .5 * (1 - worth))); const shot = done && t !== best && (g.read >= 80 || (e.td && worth > .5));
+    const open = did && did.p < __rrC.open || t.g === "T" && !e.free ? 0 : lim(((g0 + g1 + 3 * Math.min(g0, g1)) / 5 - .8) / 4.5);
+    let q = e.drill && !Z ? .3 + .7 * room : right(t) ? .7 + .3 * room : Math.min(.95, worth * (.62 + .23 * room) + open * (.12 * worth + .5 * (1 - worth))); const shot = done && !right(t) && (g.read >= 80 || (e.td && worth > .5));
     if (shot) q = Math.max(q, .5 + .35 * room);                                             // a deep shot that hit
+    if (clear) q = Math.max(q, .36);                                                        // really open: never a bad read, only not the best one
+    const never = !!Z && !right(t) && !((M?.p ?? 0) >= __rrC.open); if (never && did && did.p < .35) q = Math.min(q, .42);   // he never came open, and this ball had no chance either
     // Ball: how far from his hands it came down, or how far off his run it took him. Ahead of him is fine: he runs onto it.
     let ahead = 0, side = 0, miss = away;
     if (m && (e.drag || e.ran)) {
-      const nat = t === m.rec.o ? $route(t, m.T) : null, to = e.spot ?? e.to, v = nat ? $route(t, m.T - .1) : null, l = v ? Math.hypot(nat[0] - v[0], nat[1] - v[1]) : 0;
+      const nat = (t.r0 ?? t) === m.rec.o ? $route(t, m.T) : null, to = e.spot ?? e.to, v = nat ? $route(t, m.T - .1) : null, l = v ? Math.hypot(nat[0] - v[0], nat[1] - v[1]) : 0;
       if (nat) { const x = to[0] - nat[0], y = to[1] - nat[1]; if (l > .3) { ahead = (x * (nat[0] - v[0]) + y * (nat[1] - v[1])) / l; side = Math.sqrt(Math.max(0, x * x + y * y - ahead * ahead)); } else side = Math.hypot(x, y); }
       miss = Math.max(away, Math.hypot(ahead > 0 ? .5 * Math.max(0, ahead - 1.5) : ahead * .8, side * .7));
     }
     if (!done && /thrown$|^Off target$/.test(e.off ?? "")) miss = away + .8;
-    const near = Math.hypot((e.spot ?? e.to)[0] - (m?.q?.[0] ?? 26.65), (e.spot ?? e.to)[1] - (m?.q?.[1] ?? -6)), wrong = !!e.tc && !!t.tch && e.tc !== t.tch, kind = wrong ? (near < 14 ? .88 : .72) : 1;
+    const near = Math.hypot((e.spot ?? e.to)[0] - (m?.q?.[0] ?? 26.65), (e.spot ?? e.to)[1] - (m?.q?.[1] ?? -6)), wrong = !!e.tc && !!t.tch && e.tc !== t.tch && !never && !(Z && (__rrSame(Z, t, e) || did && M && (did.p >= M.p - .1 || did.v >= M.v - __rrC.near))), kind = wrong ? (near < 14 ? .88 : .72) : 1;
     const fit = Math.exp(-((Math.max(0, miss - .25) / 2.3) ** 2)), lost = !done && (miss > 6 || out);   // lost: nowhere near anybody
     // Timing: how far from his best moment the ball came out. Nothing is lost from a beat before his break until he has been open for a moment.
-    const a = Math.max(.35, t.o - .12), z = t.ideal + .04 + (t.hl || 0), d = e.drill ? 0 : e.tRel < a ? e.tRel - a : e.tRel > z ? e.tRel - z : 0, time = Math.exp(-((Math.max(0, Math.abs(d) - .03) / .36) ** 1.3)), spoton = Math.abs(d) <= .03;
+    const rel = Z ? e.at ?? e.tRel : e.tRel, a = Z ? (M?.from ?? .35) - .08 : Math.max(.35, t.o - .12), z = Z ? (M?.to ?? 9) + .08 : t.ideal + .04 + (t.hl || 0), d = e.drill && !Z || clear && right(t) && did.v >= (M?.v ?? 9) - __rrC.near ? 0 : rel < a ? rel - a : rel > z ? rel - z : 0, time = Math.exp(-((Math.max(0, Math.abs(d) - .03) / .36) ** 1.3)), spoton = Math.abs(d) <= .03;
     // Eyes: how long he looked at the man before throwing. A normal pull costs next to nothing.
     const stare = e.gz ?? e.eyeT ?? 0; let look = e.lock || e.stared ? .2 : lim(1 - (stare - .3) / 1.4, .1); if (e.needLO && !e.auto && !e.lookoff) look *= .6;
     // Good footwork counts for less when he was covered, or when the ball missed him. The notes say so.
     const sq = lim(q / .7), kd = done ? .52 + .48 * sq : .3 + .7 * sq, km = done ? 1 : lost ? .25 : .35 + .65 * fit, k = kd * km;
     read = Math.round(80 * q * (done ? 1 : (e.off === "Dropped" ? .85 : .72) * (lost ? .2 : .4 + .6 * fit))); timing = Math.round(40 * time * k); ball = Math.round(20 * fit * kind * kd * (lost ? .1 : 1)); eyes = Math.round(20 * look * k);
-    const tight = Math.min(g0, g1) < 1.6 && room < .6, why = lost ? ", but nobody could catch it" : km < .8 ? ", but it missed him" : kd < .85 ? (tight ? ", but he was covered" : ", but he was the wrong man") : "", yd = (v) => `${v.toFixed(1)} yard${v.toFixed(1) === "1.0" ? "" : "s"}`;
+    const tight = did ? !did.miss && did.p < .5 && (done || !e.off || e.off === "Covered") : Math.min(g0, g1) < 1.6 && room < .6, why = lost ? ", but nobody could catch it" : km < .8 ? ", but it missed him" : kd < .85 ? (tight ? ", but he was covered" : ", but he was the wrong man") : "", yd = (v) => `${v.toFixed(1)} yard${v.toFixed(1) === "1.0" ? "" : "s"}`;
     const off = !done && !lost && { Overthrown: " too far", Underthrown: " too short", "Off target": " wide of him" }[e.off];
     const spot = off ? `${e.by} yard${e.by === 1 ? "" : "s"}${off}` : lost ? (out ? "out of bounds" : "nowhere near him") : miss <= .3 ? (ahead > .7 ? "led him just right" : "right on his hands") : ahead < 0 && -ahead >= side ? `${yd(-ahead)} behind him` : ahead > side && ahead > 1.5 ? `${yd(ahead)} ahead of him` : `${yd(Math.max(side, away, miss))} ${side > away ? "to the side of him" : "off"}`;
-    rank = e.drill ? "after he left his route" : t === best ? "the best choice" : t.g === "T" && !e.free ? "the trap" : shot ? "a deep shot that hit" : q >= .68 ? "nearly the best choice" : q >= .48 ? "a fair choice" : q >= .28 ? "a weak choice" : "a poor choice"; const gap = (v) => (v >= 20 ? "nobody near him" : `${v.toFixed(1)} yards of room`);
+    rank = e.drill && !Z ? "after he left his route" : right(t) ? (Z?.ids.length > 1 ? "one of the right choices" : "the best choice") : t.g === "T" && !e.free ? "the trap" : shot ? "a deep shot that hit" : q >= .68 ? "nearly the best choice" : q >= .48 ? "a fair choice" : clear ? "open, but not the best choice" : q >= .28 ? "a weak choice" : "a poor choice"; const gap = (v) => (v >= 20 ? "nobody near him" : `${v.toFixed(1)} yards of room`);
     say.read = `${P.lab[t.id]}, ${rank}, ${Math.abs(g0 - g1) > 1.2 && g0 < 20 && g1 < 20 ? `${gap(g0)} at the throw, ${g1.toFixed(1)} at the catch` : gap(g1)}`;
-    say.timing = `${spoton ? (e.tRel < t.o ? "a beat before his break" : "on time") : `${sec(Math.abs(d))} ${d < 0 ? "early" : "late"}`}${why}`;
+    say.timing = `${spoton ? (rel < t.o ? "a beat before his break" : "on time") : `${sec(Math.abs(d))} ${d < 0 ? "early" : "late"}`}${why}`;
     say.ball = `${__grWord(e.tc)}, ${spot}${wrong ? `, better as a ${__grWord(t.tch)}` : ""}${lost || km < .8 ? "" : why}${(e.part ?? 0) > .15 ? `, ${e.feet ? "feet not set yet" : e.across ? "across your body" : e.falling ? "falling away" : "on the run"}` : ""}`;
     say.eyes = `${stare < .05 ? "never gave it away" : look > .97 ? `short look, ${sec(stare)}` : `looked at him for ${sec(stare)}`}${why}`;
     // Title and coach's line: the choice first, then what happened, then the biggest thing to fix.
-    const parts = [["time", time], ["kind", kind], ["aim", fit], ["eyes", look + .2]].sort((x, y) => x[1] - y[1])[0], bad = parts[1] < .8 ? parts[0] : "", word = { time: d < 0 ? "early" : "late", kind: "wrong ball", aim: done ? "he had to reach" : "off target", eyes: "stared at him" }[bad];
-    const choice = e.drill ? (q >= .5 ? "Scramble drill" : "Forced on the run") : t === best ? "Right read" : q >= .68 ? "Good read" : q >= .28 ? "Not the best read" : "Bad read"; poor = q < .48;
+    const parts = [["time", time], ["kind", kind], ["aim", fit], ["eyes", look + .2]].filter((x) => !never || x[0] === "aim").sort((x, y) => x[1] - y[1])[0], bad = parts && parts[1] < .8 ? parts[0] : "", word = { time: d < 0 ? "early" : "late", kind: "wrong ball", aim: done ? "he had to reach" : "off target", eyes: "stared at him" }[bad];
+    const choice = e.drill && !Z ? (q >= .5 ? "Scramble drill" : "Forced on the run") : right(t) ? "Right read" : q >= .68 ? "Good read" : q >= .28 ? "Not the best read" : "Bad read"; poor = q < .48 && !clear;
     title = done ? (poor ? `${choice}, but it worked` : bad ? `${choice}, ${word}` : first ? `${choice}, good throw` : `${choice}, short`) : `${choice}, ${e.kind === "int" ? "picked off" : e.off === "Dropped" ? "dropped" : e.off && e.off !== "Covered" ? "off target" : "broken up"}`;
-    const other = best && t !== best ? (t.g === "T" && !e.free ? `That was the trap: a defender sat in his lane. ${cap(who(best))} was the throw.` : poor ? `${cap(who(t))} was ${tight ? "covered" : q < .28 ? "a poor choice" : "a weak choice"}. ${cap(who(best))} was the throw.` : `${shot ? "You took the deep shot and hit it." : q >= .68 ? "Good choice." : "Fair choice."} ${cap(who(best))} was ${q >= .68 ? "a little better" : "the better throw"}.`) : e.drill ? (q >= .5 ? "The play broke down and he worked open for you." : "The play broke down, but he was not open.") : "Right read.";
+    const other = best && !right(t) && !(e.drill && !Z) ? (t.g === "T" && !e.free ? `That was the trap: a defender sat in his lane. ${cap(who(best))} was the throw.` : poor ? `${cap(who(t))} was ${Z && !__rrAny(P) && tight ? "covered, and nobody else was really open" : tight ? "covered" : Z && !done && e.off && e.off !== "Covered" ? "not the best choice" : q < .28 ? "a poor choice" : "a weak choice"}. ${cap(who(best))} was ${Z && T0.p < __rrC.open ? "the best chance" : "the throw"}.` : `${shot ? "You took the deep shot and hit it." : q >= .68 ? "Good choice." : clear && q < .55 ? `${cap(who(t))} was open.` : "Fair choice."} ${cap(who(best))} was ${q >= .68 ? "a little better" : "the better throw"}.`) : e.drill && !Z ? (q >= .5 ? "The play broke down and he worked open for you." : "The play broke down, but he was not open.") : "Right read.";
     const fix = { time: `You threw it ${sec(Math.abs(d))} too ${d < 0 ? "early" : "late"}.`, kind: t.tch === "lob" ? `A ${__grWord("lob")} was better here: more air, and he runs onto it.` : "A bullet was better here: it gets there before the defender does.", aim: `The ball was ${lost ? "too far away" : spot}.${(e.part ?? 0) > .15 ? (e.feet ? " Your feet were not set yet." : " That is the price of throwing on the run.") : ""}`, eyes: "You looked at him too long, and the defense saw it." }[bad];
     coach = done ? [other, poor ? "It worked this time." : "", fix ?? (first ? "" : "Short of the first down.")] : [other, e.off === "Covered" && typeof __ldSay === "function" && __ldSay(e, P.lab[t.id], e.kind) ? __slWhy(P, e).replace(/^\S.*?\. /, "") : e.kind === "int" ? "The defender got to the ball first." : e.off === "Dropped" ? "The ball was there and he dropped it." : e.off && e.off !== "Covered" ? (typeof __slWhy === "function" ? __slWhy(P, e).replace(/^Incomplete\. /, "") : "The ball missed him.") : "The defender got there with the ball.", e.kind !== "int" && e.off && !/^(Covered|Dropped)$/.test(e.off) ? "" : fix ?? ""];
     coach = coach.filter(Boolean).join(" ");
     if (e.rbk && !done && G.mode === "vs") {   // it was for the running back, not for the receiver next to him
       const wide = e.off && !/^(Covered|Dropped)$/.test(e.off), what = e.kind === "int" ? "picked off" : e.off === "Dropped" ? "dropped" : wide ? "off target" : "broken up"; poor = false; rank = "the safe throw"; title = `Checkdown, ${what}`;
       say.read = "running back, the safe throw"; say.timing = "quick"; say.ball = what; say.eyes = "short throw, matters less"; read = Math.min(read, 14); timing = Math.min(timing, 10); ball = Math.min(ball, 6); eyes = Math.min(eyes, 6);
-      coach = e.cd && e.rbk < 2 && __cdSay(P, e) ? __cdSay(P, e) : e.rbk > 1 ? "You keep throwing it to the back, and they were waiting for it. Look downfield first." : e.kind === "int" ? "The defender got there first." : e.off === "Dropped" ? "The ball was there and he dropped it." : wide ? "The ball missed the back." : "The man on the back got there with the ball.";
+      const ok = Z?.ids.includes("RB"); q = ok ? .85 : .25; if (ok) { title = `Right read, ${what}`; read = e.off === "Dropped" ? 50 : 34; timing = 24; say.read = "running back, the right man here"; }
+      coach = (ok ? "Right read. " : "") + (e.cd && e.rbk < 2 && __cdSay(P, e) ? __cdSay(P, e) : e.rbk > 1 && !ok ? "You keep throwing it to the back, and they were waiting for it. Look downfield first." : e.kind === "int" ? "The defender got there first." : e.off === "Dropped" ? "The ball was there and he dropped it." : wide ? "The ball missed the back." : "The man on the back got there with the ball.");
+    }
+    if (did?.away) {   // nobody was meant to catch it
+      const had = T0.p >= __rrC.open && since < did.t; title = "Thrown away"; read = had ? 6 : 24; timing = ball = eyes = 0; poor = had; rank = "thrown away";
+      say.read = "nobody, you threw it away"; say.timing = had ? `${first1} came open ${(did.t - since).toFixed(1)}s before` : "before anybody was open"; say.ball = "out of bounds"; say.eyes = "no throw to hide";
+      coach = !__rrAny(P) ? "You threw it away. Nobody was really open, so that was the right thing to do." : had ? `You threw it away, but ${__rrWho(P, Z.ids[0])} was open.` : T0.p >= __rrC.open ? `You threw it away. ${first1} was about to come open.` : "You threw it away. Only a short throw was open.";
     }
     base = { ...g, timing: Math.abs(d) < .12 ? 40 : Math.round(40 * time) };
     if (e.kind === "int") {   // A pick always hurts. Throwing it to a covered man hurts the most.
-      if (e.rbk) q = .5; const pts = -Math.round(20 + 38 * (1 - q));
-      return { ...g, read: pts, pts: pts + extra, sub: sign(pts + extra), title, coach, say, rank, poor, base: { ...base, title, coach, pts: pts + extra }, lost: `A pick is ${sign(pts)}, and nothing else counts.${e.rbk ? "" : ` ${q < .48 ? "It costs more when he was the wrong man." : "It costs less when he was the right man."}`}` };
+      if (e.rbk && !Z) q = .5; const pts = -Math.round(20 + 38 * (1 - q));
+      return { ...g, read: pts, pts: pts + extra, sub: sign(pts + extra), title, coach, say, rank, poor, base: { ...base, title, coach, pts: pts + extra }, lost: `A pick is ${sign(pts)}, and nothing else counts.${e.rbk && !Z?.ids.includes("RB") ? "" : ` ${q < .48 ? "It costs more when he was the wrong man." : right(t) && !e.rbk || e.rbk && Z?.ids.includes("RB") ? "It costs less when he was the right man." : "It costs less when he was nearly the right man."}`}` };
     }
   }
   let sum = read + timing + ball + eyes + conv + g.mot + (g.hint ?? 0) + (g.hit ?? 0); const most = g.hint ? 200 + g.hint : 200;
   const prot = g.prot < 0 ? g.prot : P.prot === "max" && P.pk.fam === "blitz" ? lim(most - sum, 0, 10) : 0; sum += prot;
   const tag = e.kind === "check" ? g.tag : done && sum >= 185 && !g.hint ? "P" : sum >= 120 && done ? "G" : "M", dime = tag === "P" && (e.to?.[1] ?? 0) >= 12;
-  if (tag === "P") { title = dime ? "Dime" : "Great throw"; coach = sum >= 200 ? "Perfect. Nothing to fix." : `${dime ? "That’s a dime" : "Great throw"}. Right man${timing >= 36 ? ", right time" : ""}${ball >= 17 ? ", right ball" : ""}.`; if (t !== best) coach = `Great throw. ${cap(who(best))} was open too, but you hit the big one.`; }
+  if (tag === "P") { title = dime ? "Dime" : "Great throw"; coach = sum >= 200 ? "Perfect. Nothing to fix." : `${dime ? "That’s a dime" : "Great throw"}. Right man${timing >= 36 ? ", right time" : ""}${ball >= 17 ? ", right ball" : ""}.`; if (!right(t)) coach = Z && !e.td && !(e.yds >= 20) ? `Great throw. ${cap(who(best))} was worth a little more.` : `Great throw. ${Z ? cap(__rrName(P, "and")) : cap(who(best))} ${Z?.ids.length > 1 ? "were" : "was"} open too, but you hit the big one.`; }
   else if (g.hit) coach = undefined, title = undefined;   // a big hit on the receiver keeps the site's own words
   const more = title ? { title, coach } : coach && e.kind === "check" ? { coach } : {};
   Object.assign(base, { tag, dime, pts: sum }, more);
@@ -194,6 +208,11 @@ function __grFine(P, e, hint, g) {
 }
 // The "Why?" list, from the same measurements as the points.
 function __grWhy(x, c, r) {
+  if (c.P.rr) {   // the men and the words come from the field
+    const reads = __rrReads(c.P), you = __rrYours(c.P, c.e), rows = x.rows.filter((o) => o.k !== "Most open" && o.k !== "The answer").map((o) => (o.k === "Reads" ? { ...o, m: c.P.rr.did?.away ? "" : c.P.rr.ids.includes(c.P.rr.did?.i) ? "+" : c.P.rr.did ? "−" : "", t: `${reads}${you ? ` ${you}` : ""}` } : o.k === "Pressure" ? { ...o, t: __rrFits(c.P, o.t.replace(/: throw it there right away/, "")) } : typeof o.t === "string" ? { ...o, t: __rrFits(c.P, o.t) } : o));
+    if (r?.say?.eyes && c.e.kind !== "check") rows.splice(1, rows.filter((o) => ["Timing", "Eyes", "Ball"].includes(o.k)).length, ...[["Timing", r.timing, 40, r.say.timing], ["Ball", r.touch, 20, r.say.ball], ["Eyes", r.eyes, 20, r.say.eyes]].map(([k, v, most, t]) => ({ m: r.tag === "X" ? "" : v >= most * .8 ? "+" : v < most * .55 ? "−" : "", k, t: `${__grCap(t)}.` })));
+    return { lead: `${r?.coach && !r.coach.includes(__rrSay(c.P)) ? `${r.coach} ` : ""}${__rrSay(c.P)}`, rows: rows.filter((o, i) => rows.findIndex((q) => q.k === o.k) === i) };
+  }
   if (!r?.say?.eyes || c.e.kind === "check") return x;
   const P = c.P, t = P.recs[c.e.ri], b0 = P.recs.find((o) => o.g === "B"), b = typeof __orBest === "function" ? __orBest(P, c.e, b0) : b0, pc = (v) => `${Math.max(1, Math.round(v * 100))}%`, end = (s) => `${__grCap(s)}.`, int = r.tag === "X";
   const mark = (v, most) => (v >= most * .8 ? "+" : v < most * .55 ? "−" : ""), rows = x.rows.filter((o) => !["Timing", "Eyes", "Ball"].includes(o.k)).map((o) => o.k !== "Reads" ? o : { ...o, m: t === b ? "+" : r.poor ? "−" : "", t: o.t.replace(/ You .*$/, "") + (!t ? " You threw to the running back, the safe throw." : t === b ? "" : ` You threw to ${$who(t.id, P.lab)}, ${r.rank}.`) }), at = Math.max(0, rows.findIndex((o) => o.k === "Reads") + 1);
@@ -203,7 +222,7 @@ function __grWhy(x, c, r) {
 }
 // Eyes, for throws you aim yourself: seconds spent looking at the side you threw to, up to the release.
 function __grLook(t) {
-  const G = $game, P = G.P; if (!P || P.gzOff) return;
+  __rrLive(t); const G = $game, P = G.P; if (!P || P.gzOff) return;
   if (G.phase === "live") { const k = P.lk?.q; const x = k?.length ? k[k.length - 1] : null; (P.gz ??= []).push(x && x[2] ? [t, x[1]] : [t, null]); return; }
   if (G.phase !== "flight" || !G.ev || !P.gz) return;
   P.gzOff = 1; const x = (P.sl?.to ?? G.ev.to ?? [])[0]; if (x == null) return;

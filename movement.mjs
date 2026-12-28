@@ -296,7 +296,7 @@ function __mvThrow(P, o) {
   }
   if (back && res.kind !== "pbu" && res.kind !== "int") Object.assign(e, { kind: "check", ri: undefined, tRel: r, right: true, dv: null, off: undefined, pm: undefined });
   P.lead = undefined; for (const k of P.defs) if (!k.role.r) { k.pl = k.shad = k.brk = null; }
-  P.mv = { ...f, rec, q, type: o.type, who: rec.o, i: 0, st: null, dive: res.dive || dv.rec === "layout" || dv.rec === "scoop" };
+  P.mv = { ...f, rec, q, type: o.type, who: rec.o, i: 0, st: null, dive: res.dive || dv.rec === "layout" || dv.rec === "scoop", ...(cd ? { cd: { hands: cd.hands, soft: cd.soft, lane: cd.lane }, back: o.back } : {}) };
   Object.assign(G, { sel: back && cd ? null : ri, aim: null, call: null, brk: null, slo: null, thr: { t0: r, t1: T }, phase: "flight" });
   const far = gap(q, to); G.ball = { from: q, to, z0: 2.2, z1: cut ? 2.4 : 1.2, h: cut ? .2 : back && cd && o.type === "lob" ? __cd.lob.arc[0] + far * __cd.lob.arc[1] : o.type === "lob" ? .8 + Math.max(0, to[1] - q[1]) * .17 : .35 + far * .05, t0: r, t1: T, ...(cut ? { at: cut.at } : {}) };
   if (o.fly) { Object.assign(G.ball, { sl: o.fly, up: null, z1: 2, h: 0 }); P.sl = { ...G.ball }; }

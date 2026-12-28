@@ -302,6 +302,7 @@ function __paSay(P, e, cpu) {
     return start + (k.why === "long" ? `Nobody fell for it on ${["", "", "", "third", "fourth"][P.sit.down] || "a"} and ${P.sit.togo > 6 ? "long" : P.sit.togo}.` : k.why === "late" ? `Nobody fell for it. ${cpu ? "They" : "You"} had to throw.` : !lbs.length ? (blitz ? `${cpu ? "Your" : "Their"} linebackers were blitzing, so nobody was left to fool.` : P.defs.some((d) => d.lab === "LB" && d.role.m) ? `${cpu ? "You were" : "They were"} in man coverage, so ${cpu ? "your" : "their"} linebackers watched their men, not the fake.` : `${them} linebackers never moved.`) : `${them} linebackers barely moved.`);
   }
   if (e.kind === "sack") return `${start}${them} linebackers bit, but ${blitz ? "the blitz got there first" : "it took too long"}.`;
+  if (e.run) return `${start}${them} linebackers bit, but ${cpu ? "he kept it and ran" : "you kept it and ran"}.`;
   const got = e.kind === "comp" || e.kind === "check", b = P.recs.findIndex((r) => r.g === "B");
   const shut = (e.sep ?? 9) < 1.5;   // somebody was on him when the ball came down, whatever the fake opened
   if (e.kind === "comp" && open(i) && !(shut && (e.sep0 ?? 9) < 1.8)) return `${start}${them} linebackers bit. That opened ${place(t)}${place(t) === "deep" ? " throws" : ""}.`;

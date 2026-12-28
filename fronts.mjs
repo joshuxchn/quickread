@@ -264,6 +264,7 @@ function __blStunt(P) {
 }
 // After a sack.
 function __blSack(P, hot) {
+  if (P.rr && typeof __rrHot === "function") hot = __rrHot(P);
   if (!P.fr) return ""; const F = P.fr, s = __blStunt(P); if (s) return s;
   if (P.pk.fam === "blitz") return `${__blHow(P)}${hot ? `${hot} was the quick throw.` : "Get it out before they are there."}`;
   return "";
