@@ -63,7 +63,7 @@ To test after a change (from the folder with the test scripts, SITE is a built s
 - `node read_look.js SITE pro NAME 6`: pictures.
 - `node read_eye.js`, `node read_time.js SITE read_out/BASE_finn.jsonl 12`: drawings from above with the words, and how long the work takes.
 
-Measured with 101 plays of all levels and kinds (goal line, motion, fake, blitz, star, max protect), 64 throws to every man at every moment:
+Two checks were done. The first was made with the feature, on 101 plays, 64 throws to every man at every moment. It asks the same questions the feature asks, so it could share its mistakes:
 
 | | Old | New |
 |---|---|---|
@@ -71,7 +71,17 @@ Measured with 101 plays of all levels and kinds (goal line, motion, fake, blitz,
 | One of the named men is within 0.3 points of the best | 52% | 96% |
 | Called open, but caught less than half the time | 13% | 1% |
 
-The goal line is the hardest: 74% for the first named man and 95% for one of them. One yard decides there. All-Pro is 76% and 90%.
+The second one is separate. It plays the game like a person: it pulls and lets go with a mouse or a finger, or presses the keys, at every man and many moments, with its own aim, and counts what the game then does. It found real mistakes (the wind-up, throws on the run, moments that were passed over). After they were fixed:
+
+| Real throws, 59 plays | Old | New |
+|---|---|---|
+| The first named man is within 0.3 points of the best | 44% | 97% |
+| One of the named men is within 0.3 points of the best | 44% | 100% |
+| Called open, but caught less than half the time | | 2% |
+
+All ways of throwing (mouse, finger, and the three key styles), all levels, goal line, fakes, stars and max protect are in it. On 17 more plays the quarterback left the pocket: 94%, against 29% before. 59 plays is a small number, so the true share may be a few points lower.
+
+To run it again: `./read_real_run.sh SITE 1500 TAG` (seven runs side by side, SECONDS each), then `SHOW=9 node read_real_sum.js read_out/real_SITE_*_TAG_*.jsonl`. The misses are listed at the end. `MOVE=1 node read_real.js SITE retro pro,allpro 1500 TAG` leaves the pocket. `node read_real_a.js SITE FILE LINE MAN` shows what the game worked out for one of those plays. LINE counts from 0.
 
 ## QBR
 0 to 100, and 50 is average. ESPN's own formula is not public, so this one is ours, in the same spirit.
