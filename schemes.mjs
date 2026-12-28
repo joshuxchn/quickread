@@ -136,7 +136,7 @@ function __scPlan(P, k, front, second, gun, man) {
     add(o, d ?? null, { sp: 5.8, deep: 1, t0: pass ? .5 : 0, set: pass ? 2 : 0 });
   }
   if (own) for (const x of k.blk) { const u = uo(x.e), me = x.e === own.e; if (me) x.might += .3; if (me || Math.abs(u - uo(own.e)) < 4.6 || own.how === "cut" && u < 0) x.long = (x.long ?? 0) + (me || own.how === "cut" ? .35 : .2); }
-  { const a = __scgAnswer(P.sn, P.moD?.base ?? P.moD ?? {}); if (a) for (const x of k.blk) x.long = (x.long ?? 0) + __scg.hold[a]; }   // three tight ends against small men (groups.mjs)
+  { const a = __scgAnswer(P.sn, P.moD?.base ?? P.moD ?? {}); const w = a ? __scg.hold[a] : P.fk === "N" ? __scg.hold.tuck : 0; if (w) for (const x of k.blk) x.long = (x.long ?? 0) + w; }   // three tight ends against small men (groups.mjs)
   // Nobody blocks the man on the back side: he has to make sure the passer has not kept it.
   if (!pass) for (const d of front) if (!used.has(d) && uo(d) < -4) { k.st.get(d).wait += .45 * (1 - k.seen); k.left ??= d; }
 }

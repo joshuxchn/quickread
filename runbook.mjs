@@ -26,7 +26,7 @@ export const runBook = {
   trap: { n: "Trap", fam: "trap", t: "Best against a hard rush", from: "gpui", aim: .9, read: [-1.2, 1.4], block: "gap", pull: { BG: "trap" }, slow: { DL: .3, LB: .65, S: .1 }, w: 3 },
   toss: { n: "Toss", fam: "wide", toss: 1, seal: 1, t: "Best with safeties deep", from: "pui", aim: 8.6, read: [-2.6, 3.6], via: [[6.4, -5.2]], block: "reach", pull: { PT: "lead", PG: "lead" }, crack: 1, slow: { LB: -.18, S: -.4, CB: -.55 }, risk: .2, w: 5 },
   draw: { n: "Draw", fam: "draw", t: "Best when they drop deep", from: "gp", aim: .8, read: [-2.8, 2.8], block: "pass", slow: { DL: .8, LB: .75, S: .5, CB: .2 }, w: 3 },
-  hide: { n: "Hidden sweep", fam: "jet", seal: 1, t: "He comes out from behind the tight end", from: "gpui", aim: 8.2, read: [-3, 4], via: [[4.6, -3.7]], block: "reach", who: "hide", slow: { DL: .15, LB: .34, S: .16, CB: 0 }, fool: .2, risk: .1, w: 7 },
+  hide: { n: "Hidden sweep", fam: "jet", seal: 1, t: "From behind the tight end", from: "gpui", aim: 8.2, read: [-3, 4], via: [[4.6, -3.7]], block: "reach", who: "hide", slow: { DL: .15, LB: .34, S: .16, CB: 0 }, fool: .2, risk: .1, w: 7 },
   jet: { n: "Jet sweep", fam: "jet", seal: 1, t: "Best against a packed middle", from: "gpui", aim: 8.6, read: [-3, 4], via: [[5, -3.4]], block: "reach", who: "jet", slow: { LB: -.12, S: -.35, CB: -.45 }, risk: .1, w: 4 },
   around: { n: "End around", fam: "jet", t: "Best when they chase", from: "gpui", aim: 8.8, read: [-3, 4], via: [[5, -4.6]], block: "away", pull: { PG: "lead" }, who: "around", slow: { DL: .1, LB: 0, S: .05, CB: -.1 }, fool: .1, risk: .2, w: 2 },
   sneak: { n: "QB sneak", t: "Best for one yard", from: "ui", aim: .7, read: [-.8, .8], block: "wedge", who: "qb", w: 0 },

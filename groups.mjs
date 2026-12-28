@@ -87,8 +87,8 @@ export const groupWorks = {
   v_wheel: { c0: 1, c1: .9, c2: .6, c2m: .4, c3: .8, c4: .6 },
   p_choice: { c0: .1, c1: .1, c2: 1, c2m: .1, c3: 1, c4: .3 },
 };
-// How the defense answers three tight ends, in % (open: how much easier the tight ends get loose then; hold: seconds longer the blocks last on a run): a third linebacker, a third safety, or nobody new. By the down; the two hard levels keep small, fast men more often.
-export const groupRule = { first: [70, 18, 12], short: [85, 12, 3], long: [40, 25, 35], hard: [.6, 2.4, 1], open: { big: .07, safe: 0, small: -.07 }, hold: { big: -.05, safe: .08, small: .3 }, cpu: .65, run: .16 };
+// How the defense answers three tight ends, in % (open: how much easier the tight ends get loose then; hold: seconds longer the blocks last on a run; tuck: the same with the usual people and a hidden receiver): a third linebacker, a third safety, or nobody new. By the down; the two hard levels keep small, fast men more often.
+export const groupRule = { first: [70, 18, 12], short: [85, 12, 3], long: [40, 25, 35], hard: [.6, 2.4, 1], open: { big: .07, safe: 0, small: -.07 }, hold: { big: -.05, safe: .08, small: .3, tuck: .22 }, cpu: .65, run: .16 };
 
 /* eslint-disable */
 export function groupCode() {

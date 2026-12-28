@@ -122,7 +122,23 @@ It exists with three tight ends (Big Hideout) and with the usual people (Hideout
 
 **Choosing it.** The Audible menu has a part called Big: up to two runs and three passes with three tight ends, whoever is on the field now. How often a snap starts with them is the fifth number in `passbook.sets`: about 14% on first down, 26% with 3 or less to go, almost never on third and long. The computer uses them about two thirds as often.
 
-@@NUM@@
+**What we measured** (own simulations at Pro, first and 10, plays picked at random; capped = no play counts for more than 25 yards):
+
+| | plays | yards | capped | 20 yards or more |
+| --- | --- | --- | --- | --- |
+| Runs, three tight ends | 338 | 5.6 | 4.7 | 3% |
+| ... against a third linebacker | 242 | 5.8 | 4.8 | 3% |
+| ... against a third safety | 48 | 3.7 | 3.7 | 0% |
+| ... against the usual five backs | 48 | 6.6 | 5.5 | 4% |
+| Hidden sweep from Big Hideout | 83 | 6.4 | 4.2 | 7% |
+| Runs, usual people with a hidden receiver | 164 | 5.6 | 4.5 | 2% |
+| Runs, usual people | 202 | 7.5 | 5.6 | 5% |
+| Passes, three tight ends | 271 | 9.8 | 8.4 | 11% |
+| Passes, usual people | 140 | 12.5 | 9.3 | 16% |
+
+So neither the runs nor the passes beat the rest. In whole games with a mix the big passes gave less than the ordinary ones too (Pro 7.3 against 8.6, capped).
+
+Points a drive with a mix of runs and passes: Rookie 4.4, Pro 4.2, All-Pro 3.4, hardest 3.4 (147 to 288 drives each, so give or take 0.2 to 0.3). Before this part Pro was at 4.0 with the same test.
 
 What the sources say, and what they do not:
 
@@ -194,7 +210,7 @@ Real numbers: quarterbacks gain [8.8 yards a run against man and 6.9 against zon
 
 ## Audibles (Player vs Computer)
 
-Press **Q** or the button for other plays with the same players on the field, in small groups: Quick, Deep, Screen, and Run. **E** goes to the next group. Each group shows up to five plays that suit the down, and what each is best against. Pick one with **1** to **5** or a click. Each one shows a small drawing; on a run the dashed lines are the pulling linemen. A run you pick is called at once. The list sits between the field and the buttons (under the buttons on a phone) and the field makes room, so no player is covered. The dark one is the play you have; picking it closes the list. The defense keeps its call (it may flip it to match your formation), so what motion told you stays true. You can keep switching until the snap.
+Press **Q** or the button for other plays with the same players on the field, in small groups: Quick, Deep, Screen, Run, Wide, Option and Big (three tight ends come in, whoever is on the field now). **E** goes to the next group. Each group shows up to five plays that suit the down, and what each is best against. Pick one with **1** to **5** or a click. Each one shows a small drawing; on a run the dashed lines are the pulling linemen. A run you pick is called at once. The list sits between the field and the buttons (under the buttons on a phone) and the field makes room, so no player is covered. The dark one is the play you have; picking it closes the list. The defense keeps its call (it may flip it to match your formation), so what motion told you stays true. You can keep switching until the snap.
 
 ## More pass plays (Player vs Computer, `passbook.mjs`)
 
