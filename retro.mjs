@@ -130,7 +130,7 @@ function __rbPose(e, P, s, T, wall) {
   const rest = over && G.phase !== "replay" && T >= (G.whistle ?? 1e9) - .02;
   if (rest && !s.rest) s.rest = wall; if (!rest) s.rest = 0;
   const since = s.rest ? wall - s.rest : 0, go = s.v > .7 && !s.rest;
-  if (pre) return line && !(go && e.adIn) ? ["three", 0] : go ? run() : e.k === "qb" ? ["ready", 0] : e.side === "def" ? loop("ready") : ["stand", 0];
+  if (pre) return line && !(go && (e.adIn || e.xl)) ? ["three", 0] : go ? run() : e.k === "qb" ? ["ready", 0] : e.side === "def" ? loop("ready") : ["stand", 0];
 
   if (P.ru && typeof __ruPose === "function") { const p = __ruPose(e, P, s, T, wall, since, at, loop, run); if (p) return p; }   // a handoff (runs.mjs)
   else if (typeof __dvPose === "function") { const p = __dvPose(e, P, s, T, wall, since); if (p) return p; }            // dives and break-ups (dives.mjs)
@@ -181,7 +181,7 @@ function __rbPose(e, P, s, T, wall) {
 }
 
 function __rbPlayer(e, P, foot, tint, hat, x, y) {
-  const G = $game, wall = performance.now() / 1e3, T = G.phase === "motion" || e.adIn ? wall : __rbNow(), off = e.side === "off";
+  const G = $game, wall = performance.now() / 1e3, T = G.phase === "motion" || e.adIn || e.xl && G.phase === "pre" ? wall : __rbNow(), off = e.side === "off";
   let s = __rbSeen.get(e);
   if (!s) {
     const id = P.ents.indexOf(e);

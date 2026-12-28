@@ -3,7 +3,7 @@
 import { macdonald } from "./macdonald.mjs";
 import { fronts, frontsCode } from "./fronts.mjs";
 import { versus, versusCss } from "./versus-game.mjs";
-import { adaptCode } from "./adapt.mjs";
+import { adaptCode, adaptCss } from "./adapt.mjs";
 
 const N = "[\\w$]+";
 const esc = (s) => s.replace(/\$/g, "\\$");
@@ -73,6 +73,8 @@ export function addVersus(js) {
 
   // ---- what they do about your last calls (adapt.mjs)
   edit("men on the field", `=(${N})\\((e\\.cov,(${N}),(${N}),Object\\.fromEntries\\(.{20,90}?\\),(${N}),(${N}),(${N}),e\\.cv,e\\.rt,e\\.hv\\))`, (m) => `=__adMen(${m[1]},e,${m[2]}`);
+  edit("note place", `className:"chip",children:(${N}\\.chip)\\}`, (m) => `className:"chip"+(__adShow(${m[1]})?" adn":""),children:__adShow(${m[1]})||${m[1]}}`);
+  edit("note width", `measureText\\((${N}\\.chip)\\)`, (m) => `measureText(__adWide(${m[1]}))`);
   // ---- blitz times, stunts and looks (fronts.mjs)
   edit("rush time", `,w=(\\(e\\.v&&e\\.v>=4&&!s\\?(${N})\\.fam==="blitz"[^;]{10,60}?\\+\\(e\\.xt\\?\\?0\\)),M=`, (m) => `,w=__blClock(e,${m[2]},${m[1]},s),M=`);
   const posAt = name("a man on his route", `e\\.rb\\.p=e\\.ck\\?(${N})\\(e\\.ck,t-e\\.ck\\.t0\\)`);
@@ -101,7 +103,7 @@ export function addVersus(js) {
 var __wxOff;
 const __fr=(${fronts.toString()})(),__dc=(${macdonald.toString()})(__fr.calls);__dc.fronts=__fr;
 ${frontsCode(H, G.sackAt, posAt)}
-${adaptCode(H)}for(const [k,c] of Object.entries(__dc.calls)){if(c.press)${T.press}[k]=c.press;if(c.rot)${T.rot}[k]={sk:c.shell,press:c.tight??0,...c.rot}}
+${adaptCode(H, G.render)}for(const [k,c] of Object.entries(__dc.calls)){if(c.press)${T.press}[k]=c.press;if(c.rot)${T.rot}[k]={sk:c.shell,press:c.tight??0,...c.rot}}
 ${T.level}[6]={n:"Mike Macdonald",band:[.06,.24],dis:.75,trap:.8,wm:.75,ck:-.35};
 ${T.vari}.c4m={fam:"c4",n:"Quarters Match",t:"Quarters that turns into man on anyone who runs deep."};
 ${T.tip}.c4m="Four deep, and anyone who runs deep gets followed.";
@@ -132,7 +134,7 @@ function __dcJobs(pk,x,v,m,max){
   for(const [id,q] of Object.entries(c.pre??{}))x[S(id)].pre=[${mid}+v*q[0],m(q[1])];
   if(max&&pk.dc==="man2")x.W.role={z:[${mid}-v*7,m(8)],zl:"Hook"};
 }
-const __vs=(${versus.toString()})({${Object.entries(G).map(([k, v]) => `${k}:${v}`).join(",")},windup:__hitchTime,defense:__dc,setWeather:o=>{__wxOff=o},css:${JSON.stringify(versusCss)}});
+const __vs=(${versus.toString()})({${Object.entries(G).map(([k, v]) => `${k}:${v}`).join(",")},windup:__hitchTime,defense:__dc,setWeather:o=>{__wxOff=o},css:${JSON.stringify(versusCss + adaptCss)}});
 ${hook}.whistle=()=>{${whistle}();if(${H}.mode==="vs")__vs.dead()};
 `;
   const end = js.lastIndexOf("export{");

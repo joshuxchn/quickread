@@ -33,7 +33,9 @@ A play is still only dealt if it has an answer in time, the same check as before
 
 ## What you see
 
-Men stand closer or deeper. The new man runs in from the sideline; a snap pressed meanwhile waits for him and he hurries. One short line, once per change, in the usual message place. After the play one line, only when it mattered.
+Men stand closer or deeper. The new man runs in from the sideline; a snap pressed meanwhile waits for him and he hurries. A small quiet note says it when the men on the field change, and only then: "Extra lineman in", "Extra defensive back in", "Back to their usual men". It stands where the coverage note stands, fades after 3.6 seconds and gives the place back, and the labels do not move. It never says what they are up to: you see that from where they stand. `says: "all"` in `adapt.mjs` turns on lines for that too ("They are loading up for the run", "They are sending more men"). After the play one line, only when it mattered.
+
+The big lineman only comes on without a blitz. So when they are loaded up and he runs off again, watch for a blitz.
 
 `sn.ad` on the snap says what they do: `m` run, back, blitz or short; `s` step 1 or 2; `big`, `db`, `lie`. Without it every part of the game does what it did before, which is why the Daily five and the tutorial are the same.
 

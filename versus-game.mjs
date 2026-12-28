@@ -260,7 +260,7 @@ export function versus(G) {
       if (sn.dc) { v.calls.push(sn.dc); if (v.calls.length > 8) v.calls.shift(); }
       v.quality = best.q; show(sn, "you");
       if (v.stars && !v.told) { v.told = 1; const s = v.stars.cpu.d; h.chip = `Watch their ${{ corner: "corner", safety: "safety", rusher: "pass rusher", lb: "linebacker" }[s.k]}, ${s.n}`; }
-      const news = __adSays(v, sn); if (news) h.chip = news; __adWalk();
+      __adSays(v, sn); __adWalk();
       mark(); save();
       return;
     }

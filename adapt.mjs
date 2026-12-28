@@ -1,6 +1,6 @@
 // The defense answers what you call in Player vs Computer. Pasted in by versus.mjs. Written up in ADAPT.md.
 // The memory is v.ad on the saved game: l how far you lean (above 0 runs, below 0 throws), s their answer now, k plays since it last changed,
-// n plays seen, id this game's own number for luck, m how they answer throwing, g what the last throws against it gained, say the line to show.
+// n plays seen, id this game's own number for luck, m how they answer throwing, g what the last throws against it gained, say a new answer not shown yet, men who was on for the last snap (big, db or nobody extra).
 // What they do on one snap is sn.ad: { m: "run" | "back" | "blitz" | "short", s: 1 or 2, k: how strong, big, db, lie }. No sn.ad means everything as before.
 export const adapt = {
   // How often a run is called in each spot in an ordinary game. Only the surprise counts: a run on third and 1 tells them little.
@@ -26,6 +26,7 @@ export const adapt = {
   // Runs against it, by step: how fast they are, how soon they see it, how long blocks last.
   ground: { run: [{ fast: 1.01, see: .8, block: .88 }, { fast: 1.015, see: .68, block: .82 }], back: [{ fast: .99, see: 1.2, block: 1.15 }, { fast: .98, see: 1.35, block: 1.3 }], blitz: [{ fast: 1, see: 1.1, block: 1.1 }, { fast: 1, see: 1.25, block: 1.2 }] },
   huge: .7, small: { held: 1.6, late: .25 },
+  says: "men", note: 3.6,                                       // "men": the note before the snap names only a change of men. "all": also what they are up to. note: seconds it stays
   bite: { run: [1.06, 1.15], back: [.85, .7], short: [1, 1], blitz: [1, 1] },
 };
 
@@ -156,13 +157,13 @@ let __adLast = null, __adBeat = 0;
 if (typeof requestAnimationFrame === "function") { const f = () => { if (++__adBeat < 3) requestAnimationFrame(f); }; requestAnimationFrame(f); }
 function __adWalk() {
   const G = $game, P = G.P, a = P?.sn?.ad, now = { NB: a?.big ? 1 : 0, W: a?.db ? 1 : 0 }, was = __adLast; __adLast = now;
-  if (!was || __adBeat < 3 || P.look === "empty" && !a) return;
+  if (!was || __adBeat < 3) return;
   const men = P.defs.filter((d) => d.id in now && now[d.id] !== was[d.id]); if (!men.length) return;
-  const set = men.map((d) => { const to = [d.pre[0], d.pre[1]], s = Math.sign(to[0] - __adM) || (P.sn.mir ? 1 : -1), from = [__adM + s * 27.4, Math.min(13, to[1] + 9)]; d.p = from.slice(); d.adIn = 1; return [d, from, to, 0]; }), me = { P, set, then: null };
+  const set = men.map((d) => { const to = [d.pre[0], d.pre[1]], s = Math.sign(to[0] - __adM) || (P.sn.mir ? 1 : -1), from = [__adM + s * 26.4, Math.min(13, to[1] + 9)]; d.p = from.slice(); d.adIn = 1; return [d, from, to, 0]; }), me = { P, set, then: null };
   __ruSet = me; let last = performance.now();
   const go = () => {
     if (__ruSet !== me || G.P !== P || !["pre", "intro", "motion"].includes(G.phase)) { if (__ruSet === me) __ruSet = null; for (const [d] of set) d.adIn = 0; return; }
-    const t = performance.now(), dt = Math.min(.05, (t - last) / 1000); last = t; let left = 0;
+    const t = performance.now(), dt = Math.min(.05, Math.max(0, t - last) / 1000); last = t; let left = 0;
     for (const m of set) {
       const [d, , to] = m, x = to[0] - d.p[0], y = to[1] - d.p[1], l = Math.hypot(x, y); if (l < .02) { d.p = [to[0], to[1]]; continue; }
       left = 1; m[3] = Math.min(me.then ? 14 : 8.6, m[3] + (me.then ? 34 : 16) * dt, 1.2 + l * (me.then ? 6 : 3.2)); const g = Math.min(l, m[3] * dt); d.p = [d.p[0] + x / l * g, d.p[1] + y / l * g];
@@ -198,11 +199,20 @@ function __adRun(P, k) {
 // The extra big man is hard to hold. A small man in a linebacker's place is easy to hold.
 function __adShed(P, d) { return d.xl ? __ad.huge : d.db ? __ad.small.held : 1; }
 // ---- words
+// A small quiet note before the snap, only for a change you could see with your own eyes: who is on the field (__ad.says "men").
+// It takes the place of the coverage note for a few seconds, then gives it back. "all" also names what they are up to, once per change.
+let __adMsg = null;
 function __adSays(v, sn) {
-  const a = v?.ad; if (!a?.say || v.poss !== "you") return ""; const n = sn?.ad; if (a.s && !n) return "";
-  a.say = 0; const t = !a.s ? "Their defense is back to normal" : n.big ? "An extra big lineman is in" : n.db ? "Extra defensive back in" : { run: "They are loading up for the run", back: "They are dropping back for the pass", short: "They are sitting on short throws", blitz: "They are sending more men" }[n.m];
-  if (t === a.told) return ""; a.told = t; return t;
+  __adMsg = null; const a = v?.ad; if (!a || v.poss !== "you") return; const n = sn?.ad, men = n?.big ? "big" : n?.db ? "db" : ""; let t = "";
+  if (men !== (a.men ?? "")) t = { big: "Extra lineman in", db: "Extra defensive back in", "": "Back to their usual men" }[men];
+  a.men = men;
+  if (a.say && (n || !a.s)) { a.say = 0; if (__ad.says === "all") t ||= !a.s ? "" : { run: "They are loading up for the run", back: "They are dropping back for the pass", short: "They are sitting on short throws", blitz: "They are sending more men" }[n.m]; }
+  if (!t) return; const me = __adMsg = { t, base: $game.chip, till: performance.now() + __ad.note * 1000 };
+  setTimeout(() => { if (__adMsg === me) { __adMsg = null; $draw(); } }, __ad.note * 1000); $draw();
 }
+function __adShow(c) { const G = $game, m = __adMsg; return m && G.mode === "vs" && c === m.base && performance.now() < m.till && ["pre", "intro", "motion"].includes(G.phase) ? m.t : ""; }
+// The labels leave room for the longer of the two, so they do not move when the note goes.
+function __adWide(c) { const t = __adShow(c); return t.length > c.length ? t : c; }
 // One short line after the play, only when it mattered.
 function __adLine(P, e, yds) {
   const a = P.sn?.ad; if (!a) return ""; const got = e.kind === "comp" || e.kind === "check";
@@ -214,4 +224,5 @@ function __adLine(P, e, yds) {
   return "";
 }
 }
-export const adaptCode = (H) => `var __ad=${JSON.stringify(adapt)};\n${helpers.toString().replace(/^function helpers\(\) \{\n|\n\}$/g, "").replace(/\$game\b/g, () => H)}\n`;
+export const adaptCss = "#root .screen .chip.adn{opacity:.82;font-weight:400;animation:adn 3.6s linear}@keyframes adn{0%{opacity:0}8%,82%{opacity:.82}100%{opacity:0}}";
+export const adaptCode = (H, draw) => `var __ad=${JSON.stringify(adapt)};\n${helpers.toString().replace(/^function helpers\(\) \{\n|\n\}$/g, "").replace(/\$game\b/g, () => H).replace(/\$draw\b/g, () => draw)}\n`;
