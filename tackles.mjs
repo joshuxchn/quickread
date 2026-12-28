@@ -33,7 +33,7 @@ export const tackles = {
   slow: 5.2, rush: 5.2, short: .7, far: .72, edge: 2.4, late: 1.6, near: 2.7,   // what the words in "if" mean, in yards and yards a second
   out: { near: 2, hit: .3, speed: 4.6 },     // he goes over the sideline by himself with somebody this close: shown as pushed out, and this often as knocked out
   beat: { hit: .08, blind: .085, line: .075, flip: .06, fold: .07, smother: .05, stop: .05 }, after: .28,   // both men freeze this long as they meet. The time is made up again right after, so nothing ends later
-  room: [1.9, 1.25, 2.3],                     // nobody else is drawn standing closer than this to the middle of it (yards across, behind it, in front of it where he would hide it)
+  room: { side: .7, back: 1.1, front: 3.4, pace: 4 },   // nobody else is drawn standing closer than this to the men on the ground, in yards; he steps out of the way this fast (yards a second)
   miss: { air: .5 },                          // a man who was dodged dives past him instead of going to his knees
 };
 
@@ -209,21 +209,38 @@ const __tcOf = (H, w) => w === "m" ? { at: H.q.at, turn: H.q.turn, hold: H.q.hol
 function __tcYard(p, e) { const a = $proj(p[0], p[1], 0), c = $proj(p[0], p[1] + 1, 0), px = (e && __rbSeen.get(e)?.px || __rbPx(a[2])) / $dpr / (__tc.unit / __rbCfg.size), k = a[1] - c[1]; return [px / a[2], px / (Math.abs(k) < 1 ? 1 : k)]; }
 // How far the runner, or one of the others, is from where the runner really is, in yards.
 function __tcOn(H, y, p) { const u = __tcYard(p, H.run), o = __tcList(H.q.on, H.q.t, y); return [H.s * o[0] * u[0], o[1] * u[1]]; }
-function __tcOff(H, w, y, p) { const u = __tcYard(p, H.run), a = __tcList(__tcOf(H, w).at, H.q.t, y), o = __tcList(H.q.on, H.q.t, y); return [H.s * (a[0] + o[0]) * u[0], (a[1] + o[1]) * u[1]]; }
-// Somebody standing where the men on the ground are is drawn a step further out, so nobody stands in anybody.
-function __tcRoom(e, H, y, at, x) {
-  const o = __tcOn(H, y, at), m = __tcOff(H, "m", y, at), c = [at[0] + (o[0] + m[0]) / 2, at[1] + (o[1] + m[1]) / 2], w = __tc.room, dx = (e.p[0] - c[0]) / w[0], dy = (e.p[1] - c[1]) / (e.p[1] < c[1] ? w[2] : w[1]), l = Math.hypot(dx, dy); if (l >= 1) return [0, 0];
-  const k = (1 - l) / Math.max(l, .5) * __hiEase((x - .05) / .5); return [dx * k * w[0], dy * k * (dy < 0 ? w[2] : w[1])];
+function __tcOff(H, w, y, p) { const u = __tcYard(p, H.run), a = __tcList(__tcSpots(H, w), H.q.t, y), o = __tcList(H.q.on, H.q.t, y); return [H.s * (a[0] + o[0]) * u[0], (a[1] + o[1]) * u[1]]; }
+// The grass the men on the ground take up, in yards from where the runner goes down: left, right, and how far away from us.
+function __tcZone(H, at) {
+  if (H.zone) return H.zone; const u = __tcYard(at, H.run)[0], z = [0, 0, 0]; let n = 0;
+  for (const w of ["r", "m", "two", "three"]) {
+    if (w.length > 1 && !(H[w] && H.q[w])) continue; const p = w === "r" ? __tcOn(H, 9, at) : __tcOff(H, w, 9, at), end = __tcEnd(H, w), head = p[0] + (end === "up" ? 0 : (end === "back" ? -1 : 1) * Math.sign(Math.sin(__tcYaw(H, w, 9) * Math.PI / 180)) * 11 * u);
+    z[0] = Math.min(z[0], p[0], head); z[1] = Math.max(z[1], p[0], head); z[2] += p[1]; n++;
+  }
+  z[2] /= n; return H.zone = z;
+}
+// Somebody standing where the men on the ground are takes a few steps out of the way, the shortest way out, so nobody stands on anybody. C: seconds, x: since when he may.
+function __tcRoom(e, H, at, C) {
+  const z = __tcZone(H, at), r = __tc.room, L = z[0] - r.side, R = z[1] + r.side, B = z[2] + r.back, F = z[2] - r.front, dx = e.p[0] - at[0], dy = e.p[1] - at[1], out = { l: dx - L, r: R - dx, b: B - dy, f: dy - F };
+  if (Math.min(out.l, out.r, out.b, out.f) <= 0) return [0, 0];
+  let m = (H.rooms ??= new Map()).get(e); if (!m) { const w = ["b", "l", "r", "f"].sort((a, b) => out[a] - out[b])[0]; H.rooms.set(e, m = { w, t: C, dt: Math.max(.4, out[w] / r.pace) }); }
+  const side = m.w === "l" || m.w === "r", edge = side ? Math.min(out.b, out.f) : Math.min(out.l, out.r), k = out[m.w] * Math.min(1, edge / .5) * __hiEase((C - m.t) / m.dt);
+  return m.w === "l" ? [-k, 0] : m.w === "r" ? [k, 0] : [0, m.w === "b" ? k : -k];
+}
+// While he does that he takes steps.
+function __tcAside(e, H, s, C) {
+  const m = H?.rooms?.get(e); if (!m || C > m.t + m.dt || s.v > 1.5 || !["ready", "stand", "shuffle", "pedal", "slide", "brake", "set"].includes(s.now?.p)) return null;
+  const go = { l: -90, r: 90, b: 0, f: 180 }[m.w], yaw = s.yaw ?? go; return { p: "slide", f: Math.floor((C - m.t) * 13) % 8, m: { d: ((Math.round(__bdDiff(go, yaw) / 45) * 45) + 360) % 360 }, face: yaw, quick: 500 };
 }
 const __tcSnap = (a) => ((Math.round(a / 22.5) * 22.5 % 360) + 360) % 360;
 function __tcYaw(H, w, y) { return H.stage + H.s * (w === "r" ? __tcList(H.q.turnR ?? 0, H.q.t, y) : __tcList(__tcOf(H, w).turn, H.q.t, y)); }
 // The runner's picture.
 function __tcRunner(H, x, c) { const y = __tcAt(H, x); return H.q.plunge ? { p: "plunge", f: __caAt("fall", x), m: { c, out: 1 } } : { p: "duo", f: __tcPic(H.q.t, y), m: { q: H.k, w: "r", ball: 1, c } }; }
 // The hands: on the part of him the book says, wherever that is in both pictures right now. One arm goes round the near side of him, one round the far side.
-function __tcGrip(H, w, y, n, yaw, run, ryaw) {
-  const o = __tcOf(H, w), i = n >> 1, name = o.hold?.[i]; if (!name) return null;
+function __tcGrip(H, w, y, n, yaw, run, ryaw, spots = __tcSpots(H, w), gap) {
+  const o = __tcOf(H, w), i = n >> 1, name = o.hold?.[i]; if (!name || n % 2 && !o.hold[i + 1]) return null;   // about to let go
   const J = __tcBook.joints, r = __tcBase(), b = __tcBase(); __bd.POSE[run.p](r, run.f, run.m, ryaw); __bd.POSE.duo(b, n, { q: H.k, w });
-  const R = J(r, ryaw), B = J(b, yaw), at = __tcList(o.at, H.q.t, y), dx = at[0] * H.s, dy = at[1], face = Math.sign(Math.sin(yaw * Math.PI / 180)) || 1, mid = (a, c, u) => a.map((v, j) => __tcMix(v, c[j], u)), out = [];
+  const R = J(r, ryaw), B = J(b, yaw), at = __tcList(spots, H.q.t, y), dx = at[0] * H.s, dy = at[1], face = Math.sign(Math.sin(yaw * Math.PI / 180)) || 1, mid = (a, c, u) => a.map((v, j) => __tcMix(v, c[j], u)), out = [];
   const back = R.foot[0][0] * H.s < R.foot[1][0] * H.s ? 0 : 1, near = B.sho[0][1] < B.sho[1][1] ? 0 : 1;
   for (let h = 0; h < 2; h++) {
     const close = h === near, side = close ? -1 : 1; let p, wide = 1.9, round = 1.4;
@@ -232,9 +249,19 @@ function __tcGrip(H, w, y, n, yaw, run, ryaw) {
     else if (name === "thighs") p = mid(R.hip, mid(R.knee[0], R.knee[1], .5), .6); else if (name === "knees") p = mid(R.knee[0], R.knee[1], .5);
     else { p = R.foot[back]; p = [p[0], p[1], p[2] + .9]; wide = .6; round = close ? .4 : -.4; if (name === "heel" && !close) { const q = b.la; out[h] = h ? b.ra : q; continue; } }
     const z = Math.max(.3, p[2]), k = __tcMix(.6, .34, Math.min(1, z / 5)), d = p[1] + side * wide - dy / k, S = B.sho[h], X = p[0] + face * round - dx - S[0], Y = d - S[1], C = Math.cos(B.sa * Math.PI / 180), Q = Math.sin(B.sa * Math.PI / 180);
-    let v = [X * Q + Y * C, X * C - Y * Q, z - S[2]]; const l = Math.hypot(...v), most = 7.2; if (l > most) { H.miss = Math.max(H.miss ?? 0, l - most); v = v.map((q) => q * most / l); } out[h] = v;
+    let v = [X * Q + Y * C, X * C - Y * Q, z - S[2]]; const l = Math.hypot(...v), most = 7.2; if (l > most) { gap?.push([X * (1 - most / l), Y * (1 - most / l) * k, l - most]); v = v.map((q) => q * most / l); } out[h] = v;
   }
   return [...out[0], ...out[1]].map((v) => Math.round(v * 2));
+}
+// Where he stands from the runner in each picture. When his hands would not get there from the spot in the book, he comes that much closer: men are turned a little differently every time.
+function __tcSpots(H, w) {
+  const o = __tcOf(H, w); if (H.spots?.[w]) return H.spots[w]; const l = o.at.map((v) => [...v]), t = H.q.t;
+  if (o.hold) for (let i = 0; i < t.length; i++) for (let r = 0; r < 4 && o.hold[i]; r++) {
+    const gap = [], run = H.q.plunge ? { p: "plunge", f: __caAt("fall", t[i]), m: { c: 1, out: 1 } } : { p: "duo", f: 2 * i, m: { q: H.k, w: "r", ball: 1, c: 1 } };
+    __tcGrip(H, w, t[i], 2 * i, __tcSnap(__tcYaw(H, w, t[i])), run, __tcSnap(__tcYaw(H, "r", t[i])), l, gap); if (!gap.length) break;
+    const m = gap.reduce((a, b) => a[2] > b[2] ? a : b); l[i][0] += H.s * m[0]; l[i][1] += m[1];
+  }
+  return (H.spots ??= {})[w] = l;
 }
 // One of the men who bring him down: picture, hands, facing.
 function __tcMan(H, w, x, c) {

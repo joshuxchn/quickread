@@ -245,12 +245,12 @@ function __hiMove(e, P, s, T, wall) {
     const x = C - H.t, y = __tcAt(H, x), at = __hiPath(H, C) ?? [H.run.p[0], H.run.p[1]], by = (w, from, meet) => { const o = __tcOff(H, w, y, at); return __hiMix([at[0] + from[0] - H.a[0], at[1] + from[1] - H.a[1]], [at[0] + o[0], at[1] + o[1]], Math.min(1, x / meet)); };
     let to = null; if (e === H.run) { const o = __tcOn(H, y, at); to = [at[0] + o[0], at[1] + o[1]]; }
     else if (e === H.by) to = by("m", H.at, H.meet); else if (e === H.three) to = by("three", H.threeAt, H.meet + .12);
-    else if (e === H.two) { if (H.q.two) to = by("two", H.twoAt, H.meet + .12); else { const o = __tcOn(H, y, at); to = __hiMix(e.p, [at[0] + o[0] + H.twoOff[0], at[1] + o[1] + H.twoOff[1]], __hiEase((x - H.meet - .1) / .45)); const g = __tcRoom(e, H, y, at, x), l = 1 - __hiEase((x - H.meet - .1) / .45); to = [to[0] + g[0] * l, to[1] + g[1] * l]; } }
+    else if (e === H.two) { if (H.q.two) to = by("two", H.twoAt, H.meet + .12); else { const o = __tcOn(H, y, at); to = __hiMix(e.p, [at[0] + o[0] + H.twoOff[0], at[1] + o[1] + H.twoOff[1]], __hiEase((x - H.meet - .1) / .45)); } }
     if (to) return [to[0] - e.p[0], to[1] - e.p[1]];
   }
   if (e.whiff) { const m = __tcMissMove(e, P, C); if (m) return m; }
   // Whoever is just standing there makes room for the men on the ground.
-  const near = H?.by && T >= H.t && e.k !== "ol" && !__hiFlat(P, e) ? __tcRoom(e, H, __tcAt(H, C - H.t), __hiPath(H, C) ?? [H.run.p[0], H.run.p[1]], C - H.t) : [0, 0];
+  const near = H?.by && T >= H.t && (e.k !== "ol" || $game.whistle < 1e8) && !__hiFlat(P, e) ? __tcRoom(e, H, __hiPath(H, C) ?? [H.run.p[0], H.run.p[1]], C) : [0, 0];   // a lineman only once his block is over
   const z = $game.ev && __hiClear(P, e, H, C); if (z) { const u = __hiEase((C - z.t) / z.dt); return [z.v[0] * u + near[0] * (1 - u), z.v[1] * u + near[1] * (1 - u)]; }
   const w = s.rest ? __hiWalk(P, e, H) : null; if (w) { const u = __hiEase((C - w.t) / w.dt), q = __hiMix(w.a, w.b, u); return [q[0] - w.a[0] + near[0] * (1 - u), q[1] - w.a[1] + near[1] * (1 - u)]; }
   const pin = P.ru ? __hiPin(P, e, T, C, [e.p[0], e.p[1]]) : null;
@@ -311,6 +311,7 @@ function __hiPlay(e, P, s, T, wall, pose, ball, pre, go, step) {
   else if (ev && s.rest) { const r = __hiAfter(e, P, H, s, T, C, pose); if (r) return r; }
   if (e.whiff) { const r = __tcMissLook(e, P, C); if (r) return r; }
   if (P.ru) { const r = __hiBlocker(e, P, s, T, C); if (r) return r; }
+  if (H?.by && T >= H.t) { const r = __tcAside(e, H, s, C); if (r) return r; }
   return pose === "reach" || pose === "jump" || pose === "run" ? __hiBasket(e, P, s, T, ball, go, step) : null;
 }
 const __hiTurn = (a, b, u) => a + __bdDiff(b, a) * __hiEase(u);
