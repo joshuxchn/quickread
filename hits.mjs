@@ -254,7 +254,7 @@ function __hiNow(P) {
 // Which tackle: from where he comes (angle to the way the runner goes), how fast both are, and how big he is.
 function __hiTackle(P, H, k) {
   const c = __hi, e = H.run, d = H.by, L = (n) => __hiLuck(P, n + Math.round(H.t * 60) * .37), sack = $game.ev.kind === "sack"; let v = __hiVel(P, e, H.t); const u = __hiVel(P, d, H.t), sp = Math.hypot(...v), fast = Math.hypot(...u);
-  const go = sp > (sack ? 2.5 : .8) ? __bdAng(...v) : sack ? 0 : e.side === "def" ? 180 : 0; H.at = __hiAt(P, d, H.t); const from = __bdNear(H.at, H.a) > .05 ? __bdAng(H.at[0] - H.a[0], H.at[1] - H.a[1]) : go; H.go = go; H.from = from;
+  const go = sp > (sack ? 2.5 : .8) ? __bdAng(...v) : sack ? 0 : e.side === "def" ? 180 : 0; H.at = __hiAt(P, d, H.t); const lay = k?.blk ? __hiPin(P, d, H.t, H.t, H.at) : null; if (lay) H.at = [H.at[0] + lay[0], H.at[1] + lay[1]]; H.slow = lay && Math.hypot(...lay) > .4 ? .3 : 0; const from = __bdNear(H.at, H.a) > .05 ? __bdAng(H.at[0] - H.a[0], H.at[1] - H.a[1]) : go; H.go = go; H.from = from;
   const w = __bdDiff(from, go), a = Math.abs(w), side = w < 0 ? -1 : 1, gain = H.b ? __bdNear(H.a, H.b) : sack ? 0 : .3, down = __hiDown(P, d, H.t), dl = d.lab === "DL", db = d.lab === "CB" || d.lab === "S";
   H.kind = down ? "ankles" : a > 112 ? (sp > c.ankle && L(1) < (db ? .5 : .25) ? "ankles" : "hang")
     : a > 55 ? (sp > c.ankle && L(1) < (db ? .5 : .2) ? "ankles" : "hang")
@@ -296,20 +296,24 @@ function __hiFlat(P, e) { const q = P.ru && __hiBlock(P, e); return !!q?.bury; }
 // Which way the blocker drove him, and how he lies there.
 function __hiFell(P, b) { if (b.lie == null) { const a = __hiAt(P, b.x.e, b.t), c = __hiAt(P, b.x.d, b.t); b.way = __bdAng(c[0] - a[0], c[1] - a[1]); b.lie = __hiLie(b.way + 180, a[0] < c[0] - .1 ? -1 : a[0] > c[0] + .1 ? 1 : b.x.d.p[0] > 26.65 ? -1 : 1); } return b; }
 
+// A man on his back stays where he fell, a little to one side so the blocker does not hide him, and finds his way back while he gets up. now: where the game has him.
+function __hiPin(P, e, T, C, now) {
+  const b = __hiBlock(P, e)?.bury; if (!b || T < b.t) return null;
+  const out = b.up > 1e8 ? 1 : 1 - __hiEase((T - b.up - .25) / .7), pin = __hiAt(P, e, Math.min(T, b.t + .3)), g = e === b.x.d ? __hiEase((C - b.t - .04) / .32) : 0, side = -Math.sign(__hiFell(P, b).lie);
+  return [(pin[0] + side * g - now[0]) * out, (pin[1] + .35 * g - now[1]) * out];
+}
+
 // ---- where he is drawn, in yards from where he is. Always starts at nothing and never jumps.
 function __hiMove(e, P, s, T, wall) {
   if (["pre", "intro", "motion", "live", "flight"].includes($game.phase) && !P.ru) return null;
   const H = __hiNow(P), C = __hiClock(s, T, wall);
   if (H?.by && T >= H.t) {
-    const x = C - H.t, at = __hiPath(H, C) ?? [H.run.p[0], H.run.p[1]], to = e === H.run ? at : e === H.by ? __hiMix([at[0] + H.at[0] - H.a[0], at[1] + H.at[1] - H.a[1]], [at[0] + H.off[0], at[1] + H.off[1]], __hiEase(x / .34)) : e === H.two ? __hiMix(e.p, [at[0] + H.twoOff[0], at[1] + H.twoOff[1]], __hiEase((x - .04) / .5)) : null;
+    const x = C - H.t, at = __hiPath(H, C) ?? [H.run.p[0], H.run.p[1]], to = e === H.run ? at : e === H.by ? __hiMix([at[0] + H.at[0] - H.a[0], at[1] + H.at[1] - H.a[1]], [at[0] + H.off[0], at[1] + H.off[1]], __hiEase(x / (.34 + H.slow))) : e === H.two ? __hiMix(e.p, [at[0] + H.twoOff[0], at[1] + H.twoOff[1]], __hiEase((x - .04) / .5)) : null;
     if (to) return [to[0] - e.p[0], to[1] - e.p[1]];
   }
   const z = $game.ev && __hiClear(P, e, H, C); if (z) { const u = __hiEase((C - z.t) / z.dt); return [z.v[0] * u, z.v[1] * u]; }
   const w = s.rest ? __hiWalk(P, e, H) : null; if (w) { const q = __hiMix(w.a, w.b, __hiEase((C - w.t) / w.dt)); return [q[0] - w.a[0], q[1] - w.a[1]]; }
-  // A man on his back stays where he fell, a little to one side so the blocker does not hide him, and finds his way back while he gets up.
-  const q = P.ru ? __hiBlock(P, e) : null, b = q?.bury; if (!b || T < b.t) return null;
-  const out = b.up > 1e8 ? 1 : 1 - __hiEase((T - b.up - .25) / .7), pin = __hiAt(P, e, Math.min(T, b.t + .3)), g = e === b.x.d ? __hiEase((C - b.t - .04) / .32) : 0, side = -Math.sign(__hiFell(P, b).lie);
-  return [(pin[0] + side * g - e.p[0]) * out, (pin[1] + .35 * g - e.p[1]) * out];
+  return P.ru ? __hiPin(P, e, T, C, [e.p[0], e.p[1]]) : null;
 }
 // Walking over after the whistle: to pull somebody up, or to meet the man who scored.
 function __hiWalk(P, e, H) {
@@ -353,13 +357,19 @@ const __hiTop = (e) => {
   return null;
 };
 
+// No name tag over a tackle or over the man who scored.
+function __hiHush(e) {
+  const G = $game, H = G.ev && __hiPlans.get(G.ev); if (!H || !H.by && !G.ev.td || ["live", "flight", "pre", "motion", "intro"].includes(G.phase) && !G.P.ru || __rbNow() < H.t + .1) return false;
+  const on = H.b ?? H.run.p; return e === H.run || Math.abs(e.p[0] - on[0]) < 4 && Math.abs(e.p[1] - on[1]) < 3.5;
+}
+
 // ---- the picture. Gives back pose, frame, facing and eyes, or nothing, and then bodies.mjs does what it always did.
 function __hiPlay(e, P, s, T, wall, pose, ball, pre, go, step) {
   if (pre) return null; const G = $game, ev = G.ev, C = __hiClock(s, T, wall);
   const H = ev ? __hiNow(P) : null; if (H && T >= H.t) { const r = H.by && (e === H.run ? __hiRunner(P, H, s, C) : e === H.by ? __hiBy(P, H, s, C) : e === H.two ? __hiTwo(P, H, s, C) : null) || __hiAfter(e, P, H, s, T, C, pose); if (r) return r; }
   else if (ev && s.rest) { const r = __hiAfter(e, P, H, s, T, C, pose); if (r) return r; }
   if (P.ru) { const r = __hiBlocker(e, P, s, T, C); if (r) return r; }
-  return pose === "reach" || pose === "jump" ? __hiBasket(e, P, s, T, ball, go, step) : null;
+  return pose === "reach" || pose === "jump" || pose === "run" ? __hiBasket(e, P, s, T, ball, go, step) : null;
 }
 const __hiTurn = (a, b, u) => a + __bdDiff(b, a) * __hiEase(u);
 function __hiRunner(P, H, s, C) {
@@ -421,9 +431,9 @@ function __hiBlocker(e, P, s, T, C) {
 }
 // A deep ball to a man running away from it: hands out over the shoulder it comes over, no jump.
 function __hiBasket(e, P, s, T, ball, go, step) {
-  const G = $game, ev = G.ev, b = __bdBall(P, T); if (!b || !ev || !["comp", "check"].includes(ev.kind) || ev.contest || (ev.kind === "check" ? e !== P.rb : P.recs[ev.ri] !== e) || ev.dv?.rec) return null;
+  const G = $game, ev = G.ev, b = __bdBall(P, T); if (!b || !ev || !["comp", "check"].includes(ev.kind) || ev.contest || (ev.kind === "check" ? e !== P.rb : P.recs[ev.ri] !== e) || ev.dv?.rec || T < b.t1 - .44) return null;
   if (s.over1 !== ev) { const q = P.qb.p, w = __bdAng(b.to[0] - q[0], b.to[1] - q[1]); s.over1 = ev; s.basket = s.v > 4.6 && Math.abs(__bdDiff(go, w)) < 55 && __bdNear(b.to, q) > 12 ? (Math.sign(__bdDiff(__bdAng(q[0] - e.p[0], q[1] - e.p[1]), go)) || 1) : 0; }
-  return s.basket && s.v > 2 && T > b.t1 - .3 && T < b.t1 + .14 ? { p: "basket", f: step, m: { k: 1, d: s.basket, ...(ball ? { got: 1 } : {}) }, face: go, quick: 560, eyes: ball ? void 0 : go + s.basket * 110 } : null;
+  return s.basket && s.v > 2 && T < b.t1 + .18 ? { p: "basket", f: step, m: { k: 1, d: s.basket, ...(ball ? { got: 1 } : {}) }, face: go, quick: 560, eyes: ball ? void 0 : go + s.basket * 110 } : null;
 }
 // ---- after the play. Everybody has his own moment, so they do not move like one man.
 function __hiAfter(e, P, H, s, T, C, pose) {

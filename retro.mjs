@@ -37,6 +37,8 @@ export function addRetro(js, cfg = RETRO) {
   edit("player", `${esc(ground)}\\((${N})\\+\\.22,(${N})-\\.14\\)&&\\([\\s\\S]{200,3600}?if\\((${N})\\.hats&&${N}\\((${N}),(${N}),(${N})\\),(?=(?:e\\.k!=="ol"&&e\\.lab!=="DL"&&)?${N}\\.push\\(\\{id:e\\.k==="rb"\\?"R":e\\.id,b:\\[\\4-(${N})/2,\\5-\\6,\\4\\+\\7/2,(${N})\\[1\\]\\]\\}\\),(${N})&&)`,
     ([, x, y, hats, mid, top, size, wide, foot, tint]) =>
       `const ${foot}=${proj}(${x},${y},.1),${tint}=${TINT}(e,t),[${mid},${wide},${top},${size}]=__rbPlayer(e,t,${foot},${tint},!!${hats}.hats,${x},${y});if(`);
+  // Name tags near the pile go away once he is down, or they would cover the tackle (hits.mjs).
+  edit("name tags", `${g}\\.phase==="done"(\\)return;const ${N}=\\["pre","motion","intro"\\]\\.includes)`, (m) => `${G}.phase==="done"||__hiHush(e)${m[1]}`);
   // Ball.
   edit("ball", `function ${N}\\(\\)\\{const e=${g}\\.bp;if\\(!e\\|\\|!e\\[3\\]\\)return;const t=${esc(proj)}\\(e\\[0\\],e\\[1\\],e\\[2\\]\\),`,
     (m) => m[0].replace("const t=", `if(!${duel})return __rbBall(e);const t=`));
