@@ -276,7 +276,7 @@ function __mvThrow(P, o) {
     kind: res.kind, ri, tRel: judged, at: r, to, tc: o.type, right: !!o.drag || o.type === R.tch, clean: res.kind === "comp" && !res.contest && !res.dive, eyeT: 0, lock: 0, lookoff: false, readers: false, needLO: false, auto: 1,
     hw: !o.drag && P.hw0 != null ? r - P.hw0 : 0, sep: Math.round((f.defs.length ? Math.min(...f.defs.map((k) => gap(k.p, rec.p))) : 99) * 10) / 10, sep0: Math.min(99, ...f.defs.map((k) => k.sep)), spot: o.to, mv: 1, by: Math.max(1, Math.round(rec.gap)),
     ...(res.back ? { back: res.back } : {}),
-    ...(o.drag ? { drag: 1, ran: o.ran, ...(o.ran && typeof __pkAcross === "function" && __pkAcross(P, [(o.to[0] - q[0]) / (gap(o.to, q) || 1), 0]) > .45 ? { across: 1 } : {}) } : {}), ...(R.scr && r > R.scr ? { drill: 1 } : judged < R.o - .25 ? { early: 1 } : judged > R.o + R.w ? { late: 1 } : {}),
+    ...(o.drag ? { drag: 1, ran: o.ran, ...(o.part ? { part: o.part, feet: o.feet, reach: o.reach, ...(__orBack(P) > .75 ? { falling: 1 } : {}) } : {}), ...(o.ran && typeof __pkAcross === "function" && __pkAcross(P, [(o.to[0] - q[0]) / (gap(o.to, q) || 1), 0]) > .45 ? { across: 1 } : {}) } : {}), ...(R.scr && r > R.scr ? { drill: 1 } : judged < R.o - .25 ? { early: 1 } : judged > R.o + R.w ? { late: 1 } : {}),
   };
   if (res.kind === "comp" && res.contest) { e.contest = 1; if (d.gap < .8) e.won = 1; }
   if (res.kind === "comp" && res.dive) { e.wide = 1; e.right = false; }
@@ -311,7 +311,7 @@ function __mvPass(i, type, auto) {
   const G = $game, P = G.P, o = P?.recs[i]; if (G.mode !== "vs" || !__mvOn() || !o || o.blk) return false;
   type = type || o.tch; const q = P.qb.p, [at, f0] = $engine(q, o, G.t, type === "lob", P.g, !!P.sn.fc, P.sn.wx, !!P.sn.rz), to = [at[0], at[1]], was = $route(o, G.t + f0); let f = f0;
   for (let n = 0; n < 3; n++) { f = __mvAir(q, to, type, P.sn.wx); const now = $route(o, G.t + f); to[0] = Math.min(52.3, Math.max(1, at[0] + now[0] - was[0])); to[1] = Math.min(P.g + 9, at[1] + now[1] - was[1]); }
-  if (__vs.v?.poss === "cpu") { const far = Math.hypot(to[0] - q[0], to[1] - q[1]), m = ({ rookie: 2.1, pro: 1.5, allpro: 1.2, mac: 1 }[__mvLevel()] ?? 1) * (.35 + .045 * far) * Math.sqrt(-2 * Math.log(1 - .98 * __mvLuck(P, 11))) * .75, a = __mvLuck(P, 13) * 6.283; to[0] += m * Math.cos(a); to[1] += m * Math.sin(a); }
+  if (__vs.v?.poss === "cpu") { const far = Math.hypot(to[0] - q[0], to[1] - q[1]), m = ({ rookie: 2.1, pro: 1.5, allpro: 1.2, mac: 1 }[__mvLevel()] ?? 1) * (.35 + .045 * far) * Math.sqrt(-2 * Math.log(1 - .98 * __mvLuck(P, 11))) * .75, a = __mvLuck(P, 13) * 6.283; to[0] += m * Math.cos(a); to[1] += m * Math.sin(a); if (P.pkS && typeof __pkOff === "function") { const w = __pkOff(P, [(to[0] - q[0]) / (far || 1), (to[1] - q[1]) / (far || 1)], far); to[0] += w[0]; to[1] += w[1]; } }
   __mvThrow(P, { to, f, type, ri: i, out: to[0] < .3 || to[0] > 53 || to[1] > P.g + 9.7 }); return true;
 }
 

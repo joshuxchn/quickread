@@ -191,14 +191,15 @@ function __slFlip() {
 function __slRelease() {
   const a = __slAim, G = $game, P = G.P, dir = P && G.phase === "live" && !P.hitch ? __slGood(P) : null;
   if (dir) {
-    const run = __slRun(P), fly = __slFly(__slPull(a) * __slFeet(P, a), !!P.slB), c = __hitchCfg, type = fly.bullet ? "bullet" : "lob";
+    const part = typeof __orPart === "function" ? __orPart(P) : 0, run = G.mode === "vs" ? 0 : __slRun(P), fly = __slFly(__slPull(a) * __slFeet(P, a), !!P.slB), c = __hitchCfg, type = fly.bullet ? "bullet" : "lob";
     // The wind-up already ran while you were pulling back. Whatever is left plays out first.
     const w = c[type] * Math.min(1, Math.max(0, (fly.far - c.free) / (c.full - c.free)));
     // A long throw always ends with a hitch step, so you see him step into it. On the run there is no time for one.
     const k = run < .3 ? Math.min(1, Math.max(0, (fly.far - __sl.hopFrom) / (__sl.hopFull - __sl.hopFrom))) : 0;
     const set = Math.max(.3, run < .3 ? a.t + w : 0, k ? G.t + __sl.hop[0] + (__sl.hop[1] - __sl.hop[0]) * k : 0);
     const at = Math.max(set, run < .3 && typeof __bfPlant === "function" ? G.t + __bfPlant(P, G.t) : 0);   // from under center he has to get away from the line first (runbook.mjs)
-    if (run >= .3) __slSettle(P, dir, fly, type, 1);
+    if (part) __slSettle(P, dir, fly, type, 1, __orWait(P, at - G.t), k);
+    else if (run >= .3) __slSettle(P, dir, fly, type, 1);
     else if (G.t >= at) __slGo(P, dir, fly);
     else {
       const q = P.qb.p;
@@ -210,19 +211,22 @@ function __slRelease() {
   __slAim = null; $draw();
 }
 // On the move his feet gather for a moment before the ball goes (pocket.mjs: set). He drifts on, and the throw is as weak as when he let go.
-function __slSettle(P, dir, fly, type, drag) {
-  const G = $game, q = P.qb.p, k = P.pkMove, w = __pk.set * k.u, to = [q[0] + dir[0] * fly.far, q[1] + dir[1] * fly.far];
-  P.pkS = __slWay(P, dir, w, type === "bullet" ? 1 : drag ? (fly.far > 32 ? 2 : 0) : type === "lob" ? 2 : 0); k.hold = k.u;
-  P.hitch = { sl: 1, i: 0, k: 0, ran: 1, type, t0: G.t, t1: 1e9, w, to }; P.slWait = { at: G.t + w, dir, fly, to };
+// wait, step (Player vs Computer): seconds before the ball goes and how far he steps up, both between a throw on the run and one with his feet set.
+function __slSettle(P, dir, fly, type, drag, wait, step = 0) {
+  const G = $game, q = P.qb.p, k = P.pkMove, w = wait ?? __pk.set * k.u, to = [q[0] + dir[0] * fly.far, q[1] + dir[1] * fly.far];
+  P.pkS = __slWay(P, dir, w, type === "bullet" ? 1 : drag ? (fly.far > 32 ? 2 : 0) : type === "lob" ? 2 : 0, fly.far); k.hold = k.u;
+  P.hitch = { sl: 1, i: 0, k: step * (1 - k.u), less: 1 - k.u, ran: 1, type, t0: G.t, t1: 1e9, w, to }; P.slWait = { at: G.t + w, dir, fly, to };
 }
 // How that throw looks (drawing only, bodies.mjs). Written down once, so the replay shows the same.
-// k: R rolling right, L rolling left, B drifting back, F climbing up, S he had already pulled up, J a man is in his face. d: the way he bends then. sd: the side he throws to. a: 1 bullet, 2 high. w: seconds he gathers. f: the angle he throws at, so he does not turn again halfway.
-function __slWay(P, dir, w, a) {
-  const k = P.pkMove, q = P.qb.p, t = $game.t, l = Math.hypot(...k.tv) || 1, x = k.tv[0] / l, y = k.tv[1] / l; let man = null, near = 99;
+// k: R rolling right, sidearm. U rolling right, high ball. L rolling left, the split leap. K rolling left, low across his body. B fading back. F climbing. A men in front of him, straight up. O off one foot, drifting back and right. J a man is in his face.
+// q: how much of it is on the run, 1 to 8 (bodies.mjs mixes the rest with the throw on set feet). stop: he had already pulled up. d: the way he bends away from the man. sd: the side he throws to. a: 1 bullet, 2 high. w: seconds he gathers. f: the angle he throws at, so he does not turn again halfway.
+function __slWay(P, dir, w, a, far = 20) {
+  const k = P.pkMove, q = P.qb.p, t = $game.t, l = Math.hypot(...k.tv) || 1, x = k.tv[0] / l, y = k.tv[1] / l, stop = Math.hypot(k.vx, k.vy) < 2.8 ? 1 : 0; let man = null, near = 99, wall = 0;
   for (const r of P.defs) { if (!r.role.r || __pkStuck(P, r, t)) continue; const g = Math.hypot(r.p[0] - q[0], r.p[1] - q[1]); if (g < near) { near = g; man = r; } }
-  let n = Math.hypot(k.vx, k.vy) < 2.2 ? "S" : Math.abs(x) > .55 ? (x < 0 ? "L" : "R") : y > 0 ? "F" : "B";
-  const at = man && ((man.p[0] - q[0]) * x + (man.p[1] - q[1]) * y) / (near || 1); if (near < (n === "R" || n === "L" ? 1.7 : 2.2) && (n === "S" || at > (n === "B" ? -.5 : .5))) n = "J";
-  return { k: n, d: n === "J" && man.p[0] > q[0] ? -1 : 1, sd: dir[0] > .12 ? 1 : -1, a, w, f: Math.max(-78, Math.min(78, Math.atan2(dir[0], Math.max(.02, dir[1])) * 180 / Math.PI)) };
+  for (const r of [...P.ol, ...P.defs]) { const X = r.p[0] - q[0], Y = r.p[1] - q[1], u = X * dir[0] + Y * dir[1]; if (u > .3 && u < 2.6 && Math.abs(X * dir[1] - Y * dir[0]) < .8) wall = 1; }   // somebody stands in the way of his step and of the ball
+  let n = Math.abs(x) > .55 ? (x < 0 ? (a === 1 || !a && far < 15 ? "K" : "L") : y < -.5 && a !== 1 ? "O" : a === 2 || !a && far > 27 ? "U" : "R") : y > 0 ? (wall ? "A" : "F") : "B";
+  const at = man && ((man.p[0] - q[0]) * x + (man.p[1] - q[1]) * y) / (near || 1); if (near < (/[RULK]/.test(n) ? 1.8 : 2.2) && (stop || at > (n === "B" ? -.5 : .4))) n = "J";
+  return { k: n, q: Math.max(1, Math.round(8 * Math.pow(Math.min(1, k.u), .8))), stop, d: n === "J" && man.p[0] > q[0] ? -1 : 1, sd: dir[0] > .12 ? 1 : -1, a, w, f: Math.max(-78, Math.min(78, Math.atan2(dir[0], Math.max(.02, dir[1])) * 180 / Math.PI)) };
 }
 function __slTick(t) {
   const G = $game, P = G.P, a = __slAim;
@@ -235,13 +239,15 @@ function __slTick(t) {
 
 // ---- letting it go
 function __slGo(P, dir, fly, spot) {
-  const G = $game, c = __sl, r = G.t, T = r + fly.f, q = [P.qb.p[0], P.qb.p[1]], ran = __slRun(P) >= .3 ? 1 : 0, wild = typeof __pkOff === "function" ? __pkOff(P, dir, fly.far) : [0, 0];
+  const G = $game, c = __sl, r = G.t, T = r + fly.f, q = [P.qb.p[0], P.qb.p[1]], part = typeof __orPart === "function" ? __orPart(P) : 0, ran = part || __slRun(P) >= .3 ? 1 : 0, wild = typeof __pkOff === "function" ? __pkOff(P, dir, fly.far) : [0, 0];
   const to = [(spot ? spot[0] : q[0] + dir[0] * fly.far) + wild[0], (spot ? spot[1] : q[1] + dir[1] * fly.far) + wild[1]];
   const gap = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]), type = fly.bullet ? "bullet" : "lob";
+  // Half stopped, he still falls a step the way he was going.
+  if (part && P.pkS?.stop) { const k = P.pkMove, l = Math.hypot(...k.tv) || 1, v = 2.6 * part; k.vx += k.tv[0] / l * v; k.vy += k.tv[1] / l * v; }
   // Close to the sideline, a receiver can still keep his feet in.
   if (to[0] < .5 && to[0] > -.8) to[0] = .5; if (to[0] > 52.8 && to[0] < 54.1) to[0] = 52.8;
   const out = to[0] < .3 || to[0] > 53 || to[1] > P.g + 9.7;
-  if (typeof __mvThrow === "function") return __mvThrow(P, { to, f: fly.f, fly, type, drag: 1, ran, out });   // decided by who gets there (movement.mjs)
+  if (typeof __mvThrow === "function") return __mvThrow(P, { to, f: fly.f, fly, type, drag: 1, ran, out, ...(part ? { part, feet: P.pkS?.stop, reach: P.recs.map((o) => { const p = $route(o, r + .9); return !o.blk && gap(p, q) > __orReach(P, p) ? 1 : 0; }) } : {}) });   // decided by who gets there (movement.mjs)
   const list = P.recs.map((o, i) => ({ o, i, p: $route(o, T) })).filter((x) => !x.o.blk).map((x) => ({ ...x, d: gap(x.p, to) })).sort((a, b) => a.d - b.d);
   const best = list[0], reach = Math.min(c.most, c.catch + c.run * Math.max(0, fly.f - .15));
   const back = P.ck ? $route(P.ck, T - P.ck.t0) : null, bd = back ? gap(back, to) : 99;
@@ -300,7 +306,7 @@ function __slBounce(t) {
 function __slName(e) { return e.off === "Covered" ? (e.kind === "int" ? "Picked" : "Broken up") : e.off === "Dropped" ? "Dropped" : "Off target"; }
 function __slWhy(P, e) {
   const who = $who(P.recs[e.ri].id, P.lab), by = `${e.by} yard${e.by === 1 ? "" : "s"}`;
-  const on = e.across ? " throwing across your body" : e.ran ? " on the run" : "";
+  const on = e.feet ? ", feet not set yet" : e.across ? " throwing across your body" : e.falling ? " falling away" : e.ran ? " on the run" : "";
   if (e.off === "Covered") { const d = $game.ev?.pm?.lab, by = { CB: "corner", S: "safety", LB: "linebacker", NB: "nickel back" }[d] ?? "defender"; return e.kind === "int" ? `Picked. The ${by} got to the ball before ${who}.` : `Broken up. The ${by} was there with ${who} when the ball came down.`; }
   if (e.off === "Dropped") return `Incomplete. It was there, and ${who} dropped it.`;
   const miss = e.off === "Out of bounds" ? "You threw it out of bounds" : e.off === "Overthrown" ? `You overthrew ${who} by ${by}${on}` : e.off === "Underthrown" ? `You came up ${by} short of ${who}${on}` : `You missed ${who} by ${by}${on}`;
