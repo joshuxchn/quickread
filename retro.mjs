@@ -184,7 +184,7 @@ function __rbPlayer(e, P, foot, tint, hat, x, y) {
   const G = $game, wall = performance.now() / 1e3, T = G.phase === "motion" ? wall : __rbNow(), off = e.side === "off";
   let s = __rbSeen.get(e);
   if (!s) {
-    const id = P.ents.indexOf(e);
+    const n = P.ents.indexOf(e), id = P.sn?.rcId?.[n] ?? n;   // after a flip somebody else may have his job
     __rbSeen.set(e, s = { id, x, y, T, ph: id * 1.7 % 6, v: 0, vx: 0, vy: 0 });
   }
   // Speed and direction, from how far he moved since the last frame.

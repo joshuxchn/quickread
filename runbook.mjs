@@ -90,15 +90,15 @@ function __rkList(P, past = [], roll = () => .5) {
   return out.map((x) => ({ ...x, r: Math.pow(Math.max(1e-6, roll(x.id)), 1 / Math.max(.01, x.w)) })).sort((a, b) => b.r - a.r);
 }
 function __rkSeed(P) { return (id) => { let n = 7; for (const c of String(id)) n = (n * 31 + c.charCodeAt(0)) % 9973; return Math.abs(Math.sin((P.sn.seed || 1) * .00017 + n * 12.9898) * 43758.5453) % 1; }; }
-// The run H gives you: the one you chose, or the one that fits the situation.
+// The run you have: the one you chose, or the one that fits the situation.
 function __rkNow(P = $game.P) {
   if (!P || P.look === "empty") return null; const c = P.sn.rk; if (c && __rkOk(P, c.id, c.s)) return c;
   if (P.rkMe === undefined) { const x = __rkList(P, __vs.v?.rl, __rkSeed(P))[0]; P.rkMe = x ? { id: x.id, s: x.s } : null; } return P.rkMe;
 }
 // For a small drawing: everybody's spot, the runner's path, the pullers and who blocks where. Yards from the left sideline and the line.
 function __rkArt(P, c) {
-  const k = __rk[c.id], X = (u) => 26.65 + c.s * u, spot = (o) => [o.path[0][0], o.path[0][1]], rb = P.rb.p0 ?? P.rb.p, m = k.who === "jet" || k.who === "around" ? __rkRunner(P, c.s) : null, end = [[X(k.aim), 0], [X(k.aim + (k.aim > 5 ? 1 : .2)), 7]], via = (k.via ?? []).map((v) => [X(v[0]), v[1]]);
-  const back = m ? [spot(m), [X(-3), k.who === "jet" ? -4 : -6.4], ...via, ...end] : k.who === "qb" ? [[26.65, __bfQ(P.sn)], ...end] : [[rb[0], rb[1]], ...(k.step ? [[rb[0] - c.s * 1.6, rb[1] + .3]] : []), ...via, ...end];
+  const k = __rk[c.id], X = (u) => 26.65 + c.s * u, spot = (o) => [o.path[0][0], o.path[0][1]], rb = P.rb.p0 ?? P.rb.p, m = k.who === "jet" || k.who === "around" ? __rkRunner(P, c.s) : null;
+  const back = __rcPlan(P, c).path;
   const at = { PT: 4.4, PG: 2.2, C: 0, BG: -2.2, BT: -4.4 }, pull = Object.entries(k.pull ?? {}).map(([n, how]) => { const to = how === "kick" ? k.aim + 1.8 : how === "trap" ? k.aim + 1.3 : k.aim; return [[X(at[n]), -1], [X(at[n] + (at[n] < to ? .6 : 0)), -3], [X(to - .8), -3], [X(to), how === "lead" ? 3.4 : .6]]; });
   const sh = { zone: .9, reach: 1.6, gap: -.9, pass: 0, wedge: 0 }[k.block], blocks = Object.entries(at).filter(([n]) => !k.pull?.[n]).map(([n, u]) => [[X(u), -.8], [X(u + (k.block === "gap" && u < -1 ? 0 : sh)), 1.8]]);
   return { recs: P.recs.map((o) => ({ at: spot(o), path: o === m ? back : null })), rb: { at: [rb[0], rb[1]], path: m || k.who === "qb" ? null : back }, qb: k.who === "qb" ? back : null, pull, blocks };
@@ -181,9 +181,10 @@ function __ruStep(t) {
       while (i < l.length - 1 && d > len[i]) d -= len[i++]; const f = Math.min(1, d / (len[i] || 1)), was = b.p; b.p = [X(l[i - 1][0] + (l[i][0] - l[i - 1][0]) * f), l[i - 1][1] + (l[i][1] - l[i - 1][1]) * f];
       k.v = [(b.p[0] - was[0]) / dt, (b.p[1] - was[1]) / dt];
     }
-  } else if (!k.done) { if (!G.car) { G.car = b; b.run = { a: [b.p[0], b.p[1]], b: [k.aim, 0], t0: t, t1: 1e9 }; } __ruCarry(P, k, t, dt); }
+  } else if (!k.done) { if (!G.car) { if (k.play.who === "jet" || k.play.who === "around") G.call = { e: b, txt: k.play.n + "!", c: "#a8740f", t0: t, rc: 1 }; G.car = b; b.run = { a: [b.p[0], b.p[1]], b: [k.aim, 0], t0: t, t1: 1e9 }; } __ruCarry(P, k, t, dt); }
   else { const u = Math.min(1, Math.max(0, (t - k.done.t) / (k.done.slow ?? .22))), d = k.done; b.p = [d.a[0] + (d.b[0] - d.a[0]) * u, d.a[1] + (d.b[1] - d.a[1]) * u]; }
   __blSlant(P, k, t, dt); (k.qbr ? __ruBlocks : __scBlocks)(P, k, t, dt); __ruChase(P, k, t, dt); __ruRoom(P, k, dt);
+  if (G.call?.rc && t > G.call.t0 + 1.4) G.call = null;
   if (t >= k.mesh) G.bp = [b.p[0] + .35, b.p[1], 1.15, 1, 0];
   else if (k.toss && t >= k.toss) { const a = (k.pit ??= [P.qb.p[0], P.qb.p[1]]), u = (t - k.toss) / (k.mesh - k.toss); G.bp = [a[0] + (b.p[0] - a[0]) * u, a[1] + (b.p[1] - a[1]) * u, 1.1 + .7 * Math.sin(Math.PI * u), 1, 0]; }
   G.camT = Math.max(typeof __slView === "function" && b.p[1] < 6 ? __slView() : 0, Math.min(b.p[1] - 11, Math.max(0, P.g - 12))); G.k = (G.k || 0) + 1;
@@ -322,10 +323,12 @@ function __ruKeep(P, k, t) {
   if (Math.abs(x) > .2 || y > 0) { const l = Math.hypot(x, Math.max(y, .15)) || 1, a = [x / l, Math.max(y, .15) / l]; if (Math.abs(x) > .3 && Math.sign(x) !== k.last) { if (k.last) k.cut = t; k.last = Math.sign(x); } k.dir = k.next = a; return "keys"; }
   return false;
 }
+// His way on a jet sweep before the snap: back behind the line first, then flat across.
+function __ruJetGo(P, s, o, z, dt) { const y = __bfS(P.sn) === "g" ? -3.7 : __bfS(P.sn) === "p" ? -2.95 : -3.2, off = y - o.p[1]; __ruMove(o, z, [o.p[0] + s * (Math.abs(off) > .15 ? 2.4 : 6), y + off * .4], 7.2, dt, 14); }
 // Before a jet sweep the receiver runs across; the ball is snapped as he gets to the tackle.
 function __ruJet(P) {
   const G = $game, c = P.ruCall, dt = 1 / 120, j = __scJet(P, __rk[c.id], c.s), s = j?.s ?? c.s, U = (p) => (p[0] - 26.65) * s, o = j?.o, z = P.jet ??= { v: [0, 0], w: new Map() }; if (!o) { G.phase = "pre"; return $hike(); }
-  const y = __bfS(P.sn) === "g" ? -3.7 : __bfS(P.sn) === "p" ? -2.95 : -3.2; const off = y - o.p[1]; __ruMove(o, z, [o.p[0] + s * (Math.abs(off) > .15 ? 2.4 : 6), y + off * .4], 7.2, dt, 14);   // back behind the line first, then flat across
+  __ruJetGo(P, s, o, z, dt);
   for (const d of P.defs) {
     if (d.lab === "DL" || d.role.r) continue; const m = z.w.get(d) ?? { v: [0, 0] }; z.w.set(d, m); if (G.mt < .16) continue;
     if (d.role.m === o.id) __ruMove(d, m, [o.p[0] - s * .8, Math.max(d.pre[1], 4.6)], 7, dt, 14); else if (!P.defs.some((x) => x.role.m === o.id)) __ruMove(d, m, [d.pre[0] + s * (d.lab === "LB" ? 1.3 : d.lab === "CB" ? 0 : 1), d.pre[1]], 2.4, dt);
