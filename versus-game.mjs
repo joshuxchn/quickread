@@ -76,12 +76,14 @@ export function versus(G) {
   };
   extra.pool = pool; extra.plan = __pbPlan;
   const again = (k) => (v?.poss === "you" ? (v.pl ?? []).filter((x) => x === k).length : 0);
-  const defOdds = (sit, fm) => { const w = G.covOdds(sit, fm); return v.stars && hasStars() ? __stCalls(w, { o: v.stars[v.poss]?.o }) : w; };
+  const defOdds = (sit, fm) => { const w = __adCov(v, sit, fm, G.covOdds(sit, fm)); return v.stars && hasStars() ? __stCalls(w, { o: v.stars[v.poss]?.o }) : w; };
+  const pzOf = (sit, cov, fm) => __adHeat(v, sit, fm, cov, G.pzOdds(sit, cov, fm));   // what your last calls bring on: adapt.mjs
+  const pmOf = (sit, npr, fm) => { const s = [0, 0, 0, 0]; COV.forEach((c, i) => pzOf(sit, c, fm).forEach((x, j) => (s[j] += x * npr[i]))); return s; };
   // One attempt at a snap. o: { sit, call (a Macdonald call), pr, pm, ck, fm, mir }
   function sketch(o) {
     const { sit } = o, L = levels[v.level], set = o.ck || o.fm ? null : o.plan?.set ?? __pbSet(sit, !!o.call), fm = o.fm ?? (set === "back" ? "eleven" : set);
     const npr = defOdds(sit, fm), c = o.call && D.calls[o.call], held = !c && fm !== "empty" && o.roll?.d, cov = c ? c.cov : o.cov ?? (held ? held[0] : COV[+pick(npr)]);
-    const pz = c ? (c.fam === "sim" ? "sim" : c.fam === "blitz" ? "show" : "none") : o.pz ?? (held ? held[1] : PZ[+pick(G.pzOdds(sit, cov, fm))]);
+    const pz = c ? (c.fam === "sim" ? "sim" : c.fam === "blitz" ? "show" : "none") : o.pz ?? (held ? held[1] : PZ[+pick(pzOf(sit, cov, fm))]);
     if (o.roll && !c && fm !== "empty") o.roll.d ??= [cov, pz];   // so is what they play. Otherwise quick plays would draw the blitzes, and a fake would tell you nobody is coming.
     let list = o.ck ? [o.ck] : pool(sit, fm, set);
     if (!o.ck) {
@@ -91,8 +93,9 @@ export function versus(G) {
     }
     const ck = pickOf(list, __pbOdds(list, sit, v, set)), pr = o.pr ?? npr, seed = Math.floor(rnd() * 1e9), st = o.st ?? (v.stars && hasStars() ? __stSnap(v, { seed, fm, cov, two: G.book[ck].f === "P" }, G.book[ck].r) : undefined);
     const bf = o.bf !== undefined ? o.bf : typeof __bfRoll === "function" ? __bfFit(G.book[ck], __bfRoll(sit, fm, G.book[ck].f, o.roll?.[0] ?? rnd())) : null;   // where the passer and the back line up (runbook.mjs)
-    return G.flags([{
-      i: 0, fm, ...(bf ? { bf } : {}), sit: { ...sit }, cov, pr, pz: cov === "c0" && pz === "sim" && !c ? "show" : pz, force: pz !== "none" ? 1 : 0, pm: o.pm ?? G.pmOdds(sit, npr, fm), ck,
+    const flags = (l, n) => G.flags(l.map((x) => __adOn(v, x, c)), n);   // adapt.mjs: what they do about your last calls
+    return flags([{
+      i: 0, fm, ...(bf ? { bf } : {}), sit: { ...sit }, cov, pr, pz: cov === "c0" && pz === "sim" && !c ? "show" : pz, force: pz !== "none" ? 1 : 0, pm: o.pm ?? pmOf(sit, npr, fm), ck,
       diff: L.diff, disg: c && (c.rot || !c.g || v.level === "mac") ? !!c.rot : rnd() < L.disg, mir: o.mir ?? rnd() < .5, seed, ...(st ? { st } : {}), v: 8, xt: L.xt, fc: 1, sq: 1, sh: 1, vy: 1, cr: 1, rz: 1, bt: 1,
       hz: 1, hk: L.hk, hr: L.hr, ...(G.book[ck].scr ? { relax: 1 } : {}), sk: again(ck), ...(o.ex ?? D.fronts.extras(sit, v.level, rnd, pz, cov)),
       ...(c ? { dc: o.call, ...(c.cv ? { cv: c.cv } : {}), ...(c.press ? { bz: o.call } : {}), ...(c.rot ? { rt: o.call, lr: .45 + rnd() * .2 } : {}) } : {}),
@@ -185,10 +188,10 @@ export function versus(G) {
     const sit = situation(), want = band(sit, levels[v.level].mix);
     const plan = __pbPlan(sit, v.level === "mac");
     if (v.level !== "mac") {   // coverage and pressure once per snap, at the odds the card shows
-      const fm = plan.set === "back" ? "eleven" : plan.set, cov = COV[+pick(defOdds(sit, fm))], pz = PZ[+pick(G.pzOdds(sit, cov, fm))], call = D.fronts.fit(cov, pz, sit, v.level, rnd, v.calls);
+      const fm = plan.set === "back" ? "eleven" : plan.set, cov = COV[+pick(defOdds(sit, fm))], pz = PZ[+pick(pzOf(sit, cov, fm))], call = D.fronts.fit(cov, pz, sit, v.level, rnd, v.calls);
       return { sit, want: deepOk(want, call), plan, cov, pz, ...(call ? { call } : {}) };
     }
-    const w = D.weights(sit, { hist: v.hist, calls: v.calls, mood: v.mood }), [pr, pm] = macOdds(w);
+    const w = __adCalls(v, sit, D.weights(sit, { hist: v.hist, calls: v.calls, mood: v.mood }), D.calls), [pr, pm] = macOdds(w);
     const call = pick(w); return { sit, want: deepOk(want, call), call, pr, pm, plan };
   }
   // The next play is drawn in small pieces while you read the result, so there is no wait.
@@ -257,6 +260,7 @@ export function versus(G) {
       if (sn.dc) { v.calls.push(sn.dc); if (v.calls.length > 8) v.calls.shift(); }
       v.quality = best.q; show(sn, "you");
       if (v.stars && !v.told) { v.told = 1; const s = v.stars.cpu.d; h.chip = `Watch their ${{ corner: "corner", safety: "safety", rusher: "pass rusher", lb: "linebacker" }[s.k]}, ${s.n}`; }
+      const news = __adSays(v, sn); if (news) h.chip = news; __adWalk();
       mark(); save();
       return;
     }
@@ -368,11 +372,11 @@ export function versus(G) {
     const e = h.ev, P = h.P, d = v.d, p = v.poss, sack = e.kind === "sack", inc = e.kind === "pbu";
     let yds = sack ? -(e.loss ?? 7) : e.kind === "comp" || e.kind === "check" ? Math.round(e.yds ?? 0) : 0;
     if (e.td) yds = d.g;
-    record(e, P, yds);
+    record(e, P, yds); __adNote(v, e, P, yds);
     if (p === "you" && typeof __grTrue === "function") __grTrue(P, v.level);
     v.drv.n++; v.drv.y += yds;
     const name = `${P.con.n} against ${P.pk.name || coverName(P)}`;
-    v.lastPlay = e.run ? `${p === "you" ? "You" : "They"} ran ${e.scr ? "with the quarterback" : (e.play ?? "it")} against ${P.pk.name || coverName(P)}.` : `${p === "you" ? "You ran" : "They ran"} ${name}.${__blLine(P, e, p === "you")}`;
+    v.lastPlay = e.run ? `${p === "you" ? "You" : "They"} ran ${e.scr ? "with the quarterback" : (e.play ?? "it")} against ${P.pk.name || coverName(P)}.` : `${p === "you" ? "You ran" : "They ran"} ${name}.${__blLine(P, e, p === "you")}`; if (p === "you") v.lastPlay += __adLine(P, e, yds);
     let used = 6, over = false; v.msg = "";
     const hurry = (v.q === 2 || v.q === 4) && v.clk <= 120, sent = `${v.drv.n} play${v.drv.n === 1 ? "" : "s"}, ${v.drv.y} yards`;
     if (e.td || (!sack && !inc && e.kind !== "int" && yds >= d.g)) { score(p, 7, `Touchdown, ${sent}`); turnover(70, p === "you" ? "Touchdown!" : "Touchdown, computer."); over = true; }

@@ -3,6 +3,7 @@
 import { macdonald } from "./macdonald.mjs";
 import { fronts, frontsCode } from "./fronts.mjs";
 import { versus, versusCss } from "./versus-game.mjs";
+import { adaptCode } from "./adapt.mjs";
 
 const N = "[\\w$]+";
 const esc = (s) => s.replace(/\$/g, "\\$");
@@ -70,6 +71,8 @@ export function addVersus(js) {
   edit("lateness", `hold:(${N}),pk:(${N}),sn:(${N}),`, (m) => `hold:${m[3]}.lr&&${m[1]}?${m[3]}.lr:${m[1]},pk:${m[2]},sn:${m[3]},`);
   edit("eyes", `(${N})\\.reads=(${N})\\.cov==="c1"&&`, (m) => `${m[1]}.reads=!!${m[2]}.dc&&!!${m[1]}.eyes||${m[2]}.cov==="c1"&&`);
 
+  // ---- what they do about your last calls (adapt.mjs)
+  edit("men on the field", `=(${N})\\((e\\.cov,(${N}),(${N}),Object\\.fromEntries\\(.{20,90}?\\),(${N}),(${N}),(${N}),e\\.cv,e\\.rt,e\\.hv\\))`, (m) => `=__adMen(${m[1]},e,${m[2]}`);
   // ---- blitz times, stunts and looks (fronts.mjs)
   edit("rush time", `,w=(\\(e\\.v&&e\\.v>=4&&!s\\?(${N})\\.fam==="blitz"[^;]{10,60}?\\+\\(e\\.xt\\?\\?0\\)),M=`, (m) => `,w=__blClock(e,${m[2]},${m[1]},s),M=`);
   const posAt = name("a man on his route", `e\\.rb\\.p=e\\.ck\\?(${N})\\(e\\.ck,t-e\\.ck\\.t0\\)`);
@@ -98,7 +101,7 @@ export function addVersus(js) {
 var __wxOff;
 const __fr=(${fronts.toString()})(),__dc=(${macdonald.toString()})(__fr.calls);__dc.fronts=__fr;
 ${frontsCode(H, G.sackAt, posAt)}
-for(const [k,c] of Object.entries(__dc.calls)){if(c.press)${T.press}[k]=c.press;if(c.rot)${T.rot}[k]={sk:c.shell,press:c.tight??0,...c.rot}}
+${adaptCode(H)}for(const [k,c] of Object.entries(__dc.calls)){if(c.press)${T.press}[k]=c.press;if(c.rot)${T.rot}[k]={sk:c.shell,press:c.tight??0,...c.rot}}
 ${T.level}[6]={n:"Mike Macdonald",band:[.06,.24],dis:.75,trap:.8,wm:.75,ck:-.35};
 ${T.vari}.c4m={fam:"c4",n:"Quarters Match",t:"Quarters that turns into man on anyone who runs deep."};
 ${T.tip}.c4m="Four deep, and anyone who runs deep gets followed.";

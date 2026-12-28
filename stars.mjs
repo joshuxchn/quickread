@@ -143,6 +143,7 @@ function __stPace(sn, x) {
 }
 function __stEdge(r) { return r.star && !r.dbl ? .04 : 0; }
 function __stOpen(sn, r, call) {
+  if (typeof __adOpen === "function") __adOpen(sn, r, call);   // what your last calls opened up (adapt.mjs)
   const s = sn.st; if (!s || r.blk || call.hot === r.id) return;
   const out = { X: "CL", Z: "CR", H: "NB" }[r.id], long = r.depth >= 14, late = r.a <= .25; let a = r.a;
   if (r.star && !late) a += long ? .9 * __stUp(r, "speed") + .3 * __stUp(r, "skill") : .25 * __stUp(r, "speed") + .8 * __stUp(r, "skill");
@@ -169,6 +170,7 @@ function __stDouble(e, t, P) {
 }
 // Everybody is on the field: say who is who.
 function __stDone(P) {
+  if (typeof __adDone === "function") __adDone(P);
   const s = P.sn.st; if (!s) return P;
   P.st = s; const by = (id) => P.defs.find((d) => d.id === id), rush = (id) => !!by(id)?.role.r, me = P.rec[s.id];
   P.lab0 = P.lab; if (s.id) P.lab = { ...P.lab, [s.id]: s.o.n, _: { [s.id]: s.o.n } };

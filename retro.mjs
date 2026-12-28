@@ -130,7 +130,7 @@ function __rbPose(e, P, s, T, wall) {
   const rest = over && G.phase !== "replay" && T >= (G.whistle ?? 1e9) - .02;
   if (rest && !s.rest) s.rest = wall; if (!rest) s.rest = 0;
   const since = s.rest ? wall - s.rest : 0, go = s.v > .7 && !s.rest;
-  if (pre) return line ? ["three", 0] : go ? run() : e.k === "qb" ? ["ready", 0] : e.side === "def" ? loop("ready") : ["stand", 0];
+  if (pre) return line && !(go && e.adIn) ? ["three", 0] : go ? run() : e.k === "qb" ? ["ready", 0] : e.side === "def" ? loop("ready") : ["stand", 0];
 
   if (P.ru && typeof __ruPose === "function") { const p = __ruPose(e, P, s, T, wall, since, at, loop, run); if (p) return p; }   // a handoff (runs.mjs)
   else if (typeof __dvPose === "function") { const p = __dvPose(e, P, s, T, wall, since); if (p) return p; }            // dives and break-ups (dives.mjs)
@@ -181,7 +181,7 @@ function __rbPose(e, P, s, T, wall) {
 }
 
 function __rbPlayer(e, P, foot, tint, hat, x, y) {
-  const G = $game, wall = performance.now() / 1e3, T = G.phase === "motion" ? wall : __rbNow(), off = e.side === "off";
+  const G = $game, wall = performance.now() / 1e3, T = G.phase === "motion" || e.adIn ? wall : __rbNow(), off = e.side === "off";
   let s = __rbSeen.get(e);
   if (!s) {
     const id = P.ents.indexOf(e);
@@ -215,7 +215,7 @@ function __rbPlayer(e, P, foot, tint, hat, x, y) {
   const pre = ["pre", "intro", "motion"].includes(G.phase) || (G.phase === "replay" && T < .03), over = !pre && !["live", "flight"].includes(G.phase) && (G.phase !== "replay" || T >= (G.tA ?? 1e9));
   const body = __bdPlay(e, P, s, T, wall, pose, n, hold, ball, pre, over); s.now = body;
   const star = G.mode === "vs" ? e.star ? 2 : 1 : 0, look = [+hat, star, lab, jer, hel, num, trim, sock, skin[0]].join();
-  const big = line ? 1 : 0, pic = __rbPic(["bd", body.p, body.n, body.yaw, body.eyes, JSON.stringify(body.m), +ball, big, look].join(), __rb.W, __rb.HT, () => __bd.raster(body.p, body.n, body.yaw, body.eyes, { num: lab, hat, star: star > 1, back: star > 0, big, ball: e.k === "qb" || ball }, body.m), pal);
+  const big = line ? e.xl ? 2 : 1 : 0, pic = __rbPic(["bd", body.p, body.n, body.yaw, body.eyes, JSON.stringify(body.m), +ball, big, look].join(), __rb.W, __rb.HT, () => __bd.raster(body.p, body.n, body.yaw, body.eyes, { num: lab, hat, star: star > 1, back: star > 0, big, ball: e.k === "qb" || ball }, body.m), pal);
   if (body.p === "throw" && body.n > 2) s.hand = pic.hand;
   s.palm = body.p === "grab" && body.n < 2 || body.m.reach || body.p === "dive" ? pic.hand : null;
   const px = s.px = __rbPx($proj(x, y, 0)[2], s.px), u = px / $dpr, low = body.p === "down" || (body.p === "dive" || body.p === "lay") && body.n > 1;

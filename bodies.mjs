@@ -282,12 +282,12 @@ export function bodies(sp) {
     // A thrower's lean is toward the target, not the way his chest points.
     const roll = Math.sin((b.tilt + (b.roll ?? 0)) * RAD), flat = Math.abs(b.lean) > 54;
     const joint = (c, s, a, dz = 0) => { const q = turn(0, s, a); return [c[0] + q[0], c[1] + q[1], c[2] + dz]; };
-    for (const [ft, s] of [[b.L, -1.9], [b.R, 1.9]]) {
+    for (const [ft, s] of [[b.L, o.big > 1 ? -2.5 : -1.9], [b.R, o.big > 1 ? 2.5 : 1.9]]) {
       const a = joint(hips, s, hipA, -.3), q = turn(ft[0], ft[1], hipA), aim = turn(1, 0, hipA + (s < 0 ? -12 : 12)), [knee, end] = bend(a, [q[0], q[1], ft[2] + b.up], THIGH, SHIN, [aim[0], aim[1], .15]);
       parts.push({ y: (a[1] + end[1]) / 2, leg: 1, a, knee, end, toe: aim });
     }
     for (const [hd, s] of [[b.la, -1], [b.ra, 1]]) {
-      const a = joint(chest, s * 4, shA, -.6 - s * 3.6 * roll), q = turn(hd[0], hd[1], shA), out = turn(-1, s * .15, shA), [el, end] = bend(a, [a[0] + q[0], a[1] + q[1], a[2] + hd[2]], UPPER * (s > 0 ? b.far ?? 1 : 1), FORE * (s > 0 ? b.far ?? 1 : 1), hd[2] > 1.5 ? [...turn(-.5, s * .9, shA), -.1] : [out[0], out[1], -.3]);
+      const a = joint(chest, s * (o.big > 1 ? 5 : 4), shA, -.6 - s * 3.6 * roll), q = turn(hd[0], hd[1], shA), out = turn(-1, s * .15, shA), [el, end] = bend(a, [a[0] + q[0], a[1] + q[1], a[2] + hd[2]], UPPER * (s > 0 ? b.far ?? 1 : 1), FORE * (s > 0 ? b.far ?? 1 : 1), hd[2] > 1.5 ? [...turn(-.5, s * .9, shA), -.1] : [out[0], out[1], -.3]);
       parts.push({ y: (el[1] + end[1]) / 2, a, el, end, s, in: o.back && !flat && hd[0] > 1 && Math.cos(shA * RAD) > .45 && Math.abs(end[0] - chest[0]) < 2.8 });   // in: his hands are in front of him and we see his back
     }
     const [l, r, la, ra] = parts, mid = (hips[1] + chest[1]) / 2, face = Math.cos(shA * RAD), wide = Math.abs(face);
@@ -301,7 +301,7 @@ export function bodies(sp) {
     const ball = () => { const e = at(spot); if (hold[0] === "t") { art([".FFF", "FLLF", ".fff"], Math.round(e[0] - 2), Math.round(e[1] - 1)); return; } art(spot[2] > chest[2] + 1 ? [".FF.", "FLLF", ".ff."] : [".F.", "FLF", "FLF", ".f."], Math.round(e[0] - 1), Math.round(e[1] - (spot[2] > chest[2] + 1 ? 2.4 : 2))); };
     const torso = () => {
       if (flat) return slab();
-      const a = at(hips), c = at(chest), long = Math.max(1, Math.round(a[1] - c[1])), top = Math.round(c[1]), end = top + long, hw = lerp(2.6, 4, Math.abs(Math.cos(hipA * RAD))), sw = lerp(3, 5, wide) + (o.big ? .5 : 0), rows = long;
+      const a = at(hips), c = at(chest), long = Math.max(1, Math.round(a[1] - c[1])), top = Math.round(c[1]), end = top + long, hw = lerp(2.6, 4, Math.abs(Math.cos(hipA * RAD))) + (o.big > 1 ? 1.5 : 0), sw = lerp(3, 5, wide) + (o.big > 1 ? 1.6 : o.big ? .5 : 0), rows = long;
       for (let y = top; y <= end; y++) { const u = (y - top) / rows, w = lerp(sw, hw, Math.min(1, u * 1.6)), x = lerp(c[0], a[0], u), x0 = Math.round(x - w), x1 = Math.round(x + w) - 1; for (let i = x0; i <= x1; i++) px(i, y, y === end ? "P" : i === x1 && x1 - x0 > 3 ? "j" : "J"); }
       // The name on his back or chest, only when it faces us. The swing of his shoulders does not count, or it would blink with every step.
       if (Math.abs(Math.cos((yaw + (b.gait ? m.tw || 0 : b.sh)) * RAD)) > .8 && rows >= 5) { const s = String(o.num || "").toUpperCase().slice(0, 2), w = s.length * 4 - 1, x = Math.round(lerp(c[0], a[0], .45) - w / 2 + .01), y = end - 4; [...s].forEach((ch, i) => (sp.FONT[ch] || "").split("").forEach((row, j) => { for (let k = 0; k < 3; k++) if (+row & (4 >> k)) px(x + i * 4 + k, y + j, "N"); })); }
@@ -309,7 +309,7 @@ export function bodies(sp) {
     // A body lying down or diving is drawn along its length.
     const slab = () => {
       for (let i = 0; i <= 14; i++) {
-        const u = i / 14, c = mix(hips, chest, u), w = turn(0, 1, lerp(hipA, shA, u)), n = lerp(2, 3.6, Math.min(1, u * 1.5));
+        const u = i / 14, c = mix(hips, chest, u), w = turn(0, 1, lerp(hipA, shA, u)), n = lerp(2, 3.6, Math.min(1, u * 1.5)) + (o.big > 1 ? 1.1 : 0);
         for (let t = -n; t <= n; t += .5) { const q = at([c[0] + w[0] * t, c[1] + w[1] * t, c[2]]); box(q[0] - .5, q[1] - 1, 1, 3, u < .2 ? "P" : "J"); if (t === -n && u >= .2) px(q[0] - .5, q[1] + 1, "j"); }
       }
     };

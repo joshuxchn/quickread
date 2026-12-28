@@ -66,7 +66,7 @@ function __mvOn() { const G = $game; return !$safety && !$duel && G.screen === "
 function __mvLuck(P, n) { return Math.abs(Math.sin((P.sn.seed || 1) * 5.71 + Math.round($game.t * 120) * 3.37 + n * 41.3) * 43758.5453) % 1; }
 function __mvLevel() { return $game.mode === "vs" ? __vs.v?.level ?? "pro" : "pro"; }
 function __mvCpu() { return $game.mode === "vs" && __vs.v?.poss === "cpu"; }
-function __mvSkill() { return $game.mode === "vs" && !__mvCpu() ? __mv.skill[__mvLevel()] : null; }
+function __mvSkill() { const k = $game.mode === "vs" && !__mvCpu() ? __mv.skill[__mvLevel()] : null; return typeof __adSkill === "function" ? __adSkill(k) : k; }   // adapt.mjs: tighter or looser after what you called lately
 function __mvLab(d) { return __mv.def.top[d.lab] ? d.lab : "S"; }
 // One step: his speed changes toward `want` no faster than `a`, and never passes `top`.
 function __mvGo(s, wx, wy, top, a) {
@@ -181,7 +181,7 @@ function __mvCatch(P, o, to, t0, T) {
 }
 // Everybody for the length of the flight. goal: the receiver the ball is for.
 function __mvFlight(P, to, t0, T, goal) {
-  const c = __mv.def, n = Math.max(1, Math.round((T - t0) / __mvK)), lv = __mvCpu() ? __mv.yours.react[__mvLevel()] ?? 1.2 : __mv.level[__mvLevel()] ?? 1, q = P.qb.p, l = Math.hypot(to[0] - q[0], to[1] - q[1]) || 1, fwd = [(to[0] - q[0]) / l, (to[1] - q[1]) / l];
+  const c = __mv.def, n = Math.max(1, Math.round((T - t0) / __mvK)), lv = (__mvCpu() ? __mv.yours.react[__mvLevel()] ?? 1.2 : __mv.level[__mvLevel()] ?? 1) * (typeof __adReact === "function" ? __adReact(P, to) : 1), q = P.qb.p, l = Math.hypot(to[0] - q[0], to[1] - q[1]) || 1, fwd = [(to[0] - q[0]) / l, (to[1] - q[1]) / l];
   const paths = new Map([[goal.o, goal.path]]), end = new Map([[goal.o, { p: goal.p, v: goal.v }]]);
   for (const o of [...P.recs, P.rb]) {
     if (paths.has(o) || o.blk || (o === P.rb && !P.ck)) continue;

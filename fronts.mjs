@@ -107,13 +107,13 @@ function __blClock(e, g, x, max) {
 }
 // Everything before the snap that is not a job: fronts, who creeps up, and the gap each man goes for (d.gap, yards from the ball: left is minus).
 function __blPlan(e, g, defs, rec, max) {
-  if (!e.bv) return null;
+  __adHold(e, defs); if (!e.bv) return null;
   const c = __dc.calls[g.dc] ?? {}, V = Math.sign(rec.H.path[0][0] - __blM) || 1, at = (id) => defs.find((d) => d.id === id), D = defs.filter((d) => d.lab === "DL").sort((a, b) => a.pre[0] - b.pre[0]);
   const put = (d, x, y) => { d.pre = [x, y ?? d.pre[1]]; d.p = [d.pre[0], d.pre[1]]; }, over = e.fm === "heavy" ? null : e.lk, front = c.front ?? over, W = at("W"), M = at("M"), mug = g.look === "mug";
   if (front === "bear") { put(D[1], __blM - 2.2); put(D[2], __blM + 2.2); if (!c.front && !mug && W.pre[1] < 7) put(W, __blM, 1.25); }
   if (front === "tilt") for (const d of D) put(d, d.pre[0] + V * 1.05);
-  if (front === "wide") { put(D[0], D[0].pre[0] - 1.5); put(D[3], D[3].pre[0] + 1.5); }
-  if (front === "edge" && !mug) { const s = Math.sign(W.pre[0] - __blM) || -V; put(W, (s < 0 ? D[0] : D[3]).pre[0] + s * 1.5, 1.7); }
+  if (front === "wide") { put(D[0], D[0].pre[0] - 1.5); put(D.at(-1), D.at(-1).pre[0] + 1.5); }
+  if (front === "edge" && !mug) { const s = Math.sign(W.pre[0] - __blM) || -V; put(W, (s < 0 ? D[0] : D.at(-1)).pre[0] + s * 1.5, 1.7); }
   const near = defs.filter((d) => d.lab === "CB" && d.pre[1] > 3).sort((a, b) => Math.abs(a.pre[0] - __blM) - Math.abs(b.pre[0] - __blM))[0];
   if (front === "corner" && near) put(near, near.pre[0], 1.4);
   // The tell: a man who comes from outside sneaks in a little before the snap. Sometimes one does it and then drops.
@@ -136,7 +136,7 @@ function __blPlan(e, g, defs, rec, max) {
   // A man off the edge: the end on that side goes inside him, his tackle one gap further in, so nobody runs into anybody.
   const extra = defs.filter((d) => d.role.r && d.lab !== "DL"), edge = extra.find((d) => Math.abs(d.pre[0] - __blM) > 4.2 && !D.includes(d)); let inn = null;
   if (edge && !w) {
-    const s = Math.sign(edge.pre[0] - __blM), E = s < 0 ? D[0] : D[3], I = s < 0 ? D[1] : D[2];
+    const s = Math.sign(edge.pre[0] - __blM), E = s < 0 ? D[0] : D.at(-1), I = s < 0 ? D[1] : D.at(-2);
     if (E.role.r && !extra.some((d) => d !== edge && Math.sign(d.pre[0] - __blM) === s && Math.abs(d.pre[0] - __blM) > .8)) { E.gap = s * 3.3; inn = { in: E, is: s }; if (I.role.r) { I.gap = s * 1.3; inn.in2 = I; } }
   }
   return { ...(w ?? {}), ...L, ...inn, at: new Map() };
@@ -283,7 +283,7 @@ function __blSlant(P, k, t, dt) {
 // Fewer men rush than they used to, so blocks on a run hold a little shorter: yards a run stay where they were.
 function __blRunLv(P, lv) { return P.sn.bv ? [lv[0] * 1.01, lv[1] * .87] : lv; }
 // A slant into the run is in the lane already and gets off his block early. A slant the other way is easy to wall off.
-function __blHold(P, d) { const F = P.fr, a = P.ru?.aim; return F?.k !== "SLANT" || d.lab !== "DL" || a == null ? 1 : Math.sign(a - __blM) === F.s ? .4 : 1.7; }
+function __blHold(P, d) { const F = P.fr, a = P.ru?.aim; return __adShed(P, d) * (F?.k !== "SLANT" || d.lab !== "DL" || a == null ? 1 : Math.sign(a - __blM) === F.s ? .4 : 1.7); }
 function __blHeld(P, d, t) { const F = P.fr; return !!F?.k && d.lab === "DL" && t < .34 && Math.abs((d.gap ?? 0) - (d.pre[0] - __blM)) > 1; }
 function __blRunSay(P) {
   const F = P.fr, k = P.ru; if (F?.k !== "SLANT" || !k?.aim || Math.abs(k.aim - __blM) < 1) return "";

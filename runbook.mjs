@@ -180,6 +180,7 @@ function __ruPlan(P, level, share, call, past = []) {
   if (b.who === "around") for (const x of k.blk) x.long = (x.long ?? 0) + .9 * (1 - k.seen);
   // The back without the ball sells the fake or leads.
   if (k.who !== P.rb) { const f = b.who === "qb" ? s : -s, u = b.who === "around" ? 3 : 1; add(P.rb, b.who === "qb" ? closest(b.aim, 4, free()) : null, { sp: 5.6, via: [[f * s * u, -3.2], [f * s * (u + .6), .4]], deep: 1, t0: b.who === "qb" ? .3 : b.who === "jet" ? k.mesh + .25 : .05, set: 3, fake: 1 }); }
+  if (typeof __adRun === "function") __adRun(P, k);   // they expect a run, or they do not (adapt.mjs)
   return k;
 }
 function __ruStep(t) {

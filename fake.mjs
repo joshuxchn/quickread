@@ -111,6 +111,7 @@ function __paNew(sn, cpu, boot) {
   const fk = cpu ? [] : (v?.fakes ?? []).slice(-6); if (fk.length) k *= 1 - c.often[1] * Math.max(0, (fk.reduce((a, b) => a + b, 0) - runs.reduce((a, b) => a + b, 0)) / Math.max(4, fk.length) - c.often[0]);
   k *= sn.cov === "c0" || sn.pz === "show" || sn.pz === "late" ? c.deepLook.blitz : ["c2", "c2m", "c4"].includes(sn.cov) ? c.deepLook.two : c.deepLook.one;
   if (sn.st?.o?.k === "rb") k *= c.star.back;
+  if (!cpu && typeof __adBite === "function") k *= __adBite(sn);
   k *= __paTm({ sn }).sell * (1 + c.match * like.n);
   return { like: like.id, same: like.n, boot: boot ? 1 : 0, k: k * ((cpu ? c.yours : c.level)[level] ?? 1), why, mac: !cpu && level === "mac" ? 1 : 0, memo: {} };
 }
