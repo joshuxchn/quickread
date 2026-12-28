@@ -58,6 +58,25 @@ Real quarterbacks also gain more against man than against zone (8.8 and 6.9 yard
 
 ## The hitch
 
-With his feet set, any throw past 14 yards ends with a hitch: a dip, a hop with both feet, then a long step into the throw. It takes 0.2 to 0.36 seconds, longer for deeper throws, so let go a touch earlier. On the run there is no hitch. His feet settle first, up to 0.16 seconds at full speed, and then the ball goes, weaker: with a small hop when he runs right, across his body when he runs left.
+With his feet set, any throw past 14 yards ends with a hitch: a dip, a hop with both feet, then a long step into the throw. It takes 0.2 to 0.36 seconds, longer for deeper throws, so let go a touch earlier. On the run there is no hitch. His feet settle first, up to 0.16 seconds at full speed, and then the ball goes, weaker.
+
+## How a throw on the move looks
+
+Drawing only: the release, the flight and the odds are the same as before. What it shows is decided once, when you let go (`__slWay` in `dragthrow.mjs`), so the replay shows the same.
+
+| He is | You see |
+|---|---|
+| running right | shoulders come round, off the right foot, both feet clearly off the grass, ball goes at the top, lands and runs on |
+| running left | hard stamp on the left foot, wide and low, arm out flat, then all the way across his body while he falls away left |
+| drifting back | front foot kicked up, chest falling away, ball up high, one hop back |
+| climbing up | one long step, chest over his front knee, back foot off the grass |
+| just pulled up | both feet stamp down wide, then a full step into it |
+| in somebody's face | up off one foot, bent away from him, arm round the side |
+
+- While he runs and aims he leans into the run with the ball up at his back shoulder.
+- When he stops, both feet stamp down and he sinks before he stands tall again. That is the moment his feet are getting set.
+- A bullet comes out lower and finishes low, a lob leans back and the hand stays up.
+- The foot on the grass stays where it came down while his body goes on. A few blades of grass fly up under it.
+- After a throw right, left or climbing he slows down more gently than before (about half a yard more), so he runs out of it.
 
 Code: `pocket.mjs`, numbers at the top. The hitch length is in `dragthrow.mjs` (`hop`), how far he steps in `hitch.mjs` (`step`). Start with `POCKET=0` to switch moving off.
