@@ -78,24 +78,45 @@ The code is in `carry.mjs`. The game first decides whether a tackle sticks, with
 
 ## Tackles, blocks and after the play
 
-Code: `hits.mjs`, with its numbers at the top. It only draws. Who makes the tackle and where it ends is decided elsewhere, and the replay shows the same pictures.
+Code: `hits.mjs`, with its numbers at the top. The tackles themselves are in `tackles.mjs`, see the next part. Both only draw. Who makes the tackle and where it ends is decided elsewhere, and the replay shows the same pictures.
 
 | Real football | In the game |
 | --- | --- |
-| Coached: near shoulder in, head to one side, arms wrap, five hard steps through him. | The usual tackle. The runner still gets his last yards, falling forward with both arms on the ball. |
-| Coached: from the side or behind, swing the hips down and roll with him. | From more than 55 degrees off the front the tackler hangs on and both roll over. |
-| Coached: low and at full stretch, hands on an ankle. | Only on a runner at speed, mostly by corners and safeties. The runner trips and goes down long. |
-| Estimate: a man at full speed who meets a stopped runner knocks him back. | The big hit: over 5.2 yards a second and almost no gain. The runner lands on his back, the tackler stays up. |
-| Estimate: most inside runs end with more than one tackler. | A second man within 2.7 yards often joins in, high, across the runner's legs. Not on a big hit or an ankle tackle, or you would not see those any more. |
 | Coached: the pancake is a finish: hips through, arms long, until he is on his back. | About one run in four, never more than one man a play. If the block still matters, he is up again before he would have been let go, so runs gain the same. A block that is clearly winning drives the defender back upright. |
 | Coached: a ball over the shoulder is caught palms up, little fingers together, still running. | On throws over 12 yards to a man running away from it. |
 | Seen: spikes, a ball held high, dances, two men jumping into each other. | One of four after a touchdown, and often a teammate comes over. Men standing in front of him walk out of the way, so you can see it. First downs get a point, a flex or a fist. |
 | Estimate: the man on top is up first. After a short gain or a sack it takes longer. | About 1 to 2 seconds. About one time in three a teammate walks over and pulls him up. |
 | Estimate: a passer after an interception holds his helmet. | Same, then hands on hips. After a ball knocked down: an angry swipe or a clap. Rushers show off a sack. |
 
-Which file draws a man, so two never pull at him at once: from the moment somebody brings the runner down, `hits.mjs` has the runner, the tackler and the second man. Before that, a move with the ball and the man it beat belong to `carry.mjs`. Everybody else is drawn as before. When he stretches the ball out for the first down, both work together: his reach from `carry.mjs`, the tackle on him from `hits.mjs`. If he dives over the goal line, the party starts once he is up. A man who was beaten or missed gets up again after the whistle too.
+Which file draws a man, so two never pull at him at once: from the moment somebody brings the runner down, `hits.mjs` has the runner, the tackler and the men who help, with the pictures from `tackles.mjs`. Before that, a move with the ball and the man it beat belong to `carry.mjs`. Everybody else is drawn as before. When he stretches the ball out for the first down, both work together: his reach from `carry.mjs`, the tackle on him from `hits.mjs`. If he dives over the goal line, the party starts once he is up. A man who was beaten or missed gets up again after the whistle too.
 
 Nothing here waits: the next snap cuts it off at any moment. Cut blocks are left out, because a defender on the ground early would change how far runs go.
+
+## Tackles
+
+Code: `tackles.mjs`. A tackle is one drawing for two or three men: it has the runner, the tackler and where they are to each other at each moment. The tackler's hands are put on the runner's body by calculation, and his near arm is drawn again on top of the runner. So nobody slides through anybody. The pair is always turned across the screen, because from behind you would only see backs.
+
+Which one it is comes from the table `pick` at the top of the file: where the tackler comes from, both speeds, his job, whether he is a star, how much the runner still gains, a second man close by, the sideline, and the line he needs. The luck is the play's own, so the replay shows the same one. The one from last time is made rare. To see more or less of a tackle, change its number there.
+
+| Tackle | When | What you see |
+| --- | --- | --- |
+| Wrap (`wrap`) | from the front, the plain one | Shoulder in, arms round, both fall the runner's way |
+| Legs (`legs`, `clamp`) | from the front; from the side and behind | Dives at the thighs and folds him over; holds both legs and rolls |
+| Smother (`smother`), stand-up (`stop`) | big men in front; short gains | Swallowed; held upright, driven back, then down |
+| Big hit (`hit`, `blind`, `line`) | tackler at speed; `line` at the sideline | Both freeze for a blink, feet leave the ground, dust, a loose chin strap |
+| Hip drop (`hipdrop`) | side and behind, rare | Grabs the waist, swings his hips off the ground and lands on the back of the legs |
+| Drag, yank, sling, ride | side and behind | By the waist; by the shoulders; swung round and down; carried a few steps |
+| Trip (`shoe`, `tap`) | runner at speed | Both hands on an ankle; one hand, then stumbles and goes down |
+| Flip (`flip`) | runner at speed, nobody else close, very rare | Cut low, goes over the top |
+| Gang (`gang`), sack by two (`fold`) | a second or third man close by | One low, one high, one on top |
+| Push (`push`) | he runs over the sideline with somebody beside him | Hands in the ribs, stays on his feet |
+| Misses: `air`, `slap`, `bounce`, `arm` | the runner beats him | Dives past; a hand slides off; bounces off; an arm is run through |
+
+- The hip drop tackle is banned in the NFL since 2024 (15 yards). It is in the game because players know it. The game has no flags, so nothing is called for it.
+- The freeze on a hit is 50 to 85 thousandths of a second, in the drawing only. The time is made up right after, so the clock and the end of the play stay the same.
+- Men standing close by are drawn a step further away, so you can see who has him.
+- Coached: grab, swivel, drop: [NFL rule on the hip drop](https://operations.nfl.com/updates/the-rules/nfl-clubs-approve-rule-to-remove-hip-drop-tackle-from-the-game). Shoulder at the thighs, squeeze, roll: [tackling handout](https://cdn1.sportngin.com/attachments/document/7cc5-2995428/WYF_Hawks_Tackling_Handout.pdf), [roll tackle](https://www.si.com/nfl/2018/03/07/dan-quinn-atlanta-falcons-tackling). Read in summary, not in full.
+- Estimate: how often each one comes, all times and all angles.
 
 ## Keeping it steady
 
