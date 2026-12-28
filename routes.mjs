@@ -315,12 +315,14 @@ function __wrHold(k, T, S) {   // how he holds himself at this moment, between t
 }
 const __wrFeet = new Set(["run", "cut", "brake", "shuffle", "pedal", "stand", "split", "ready"]);
 // Called for everybody, every time he is drawn. Null: nothing special.
+// No more route moves: the ball was handed off, or the passer took off with it (tuck.mjs, runbook.mjs).
+function __wrOff(P, T) { const k = P.ru; return !!k && !k.pass && (!k.qbr || T >= k.mesh) || P.tk?.t != null && T >= P.tk.t; }
 function __wrLook(e, P, s, T, p, m, go, ball, pre, over) {
   if (__sg.game.mode !== "vs" || !P.sn?.wr || !__wrFeet.has(p) || ball || over || m.reach) return null;
-  if (e.side === "def") return pre ? null : __wrBeat(e, P, s, T, p, m, go);
+  if (e.side === "def") return pre || __wrOff(P, T) ? null : __wrBeat(e, P, s, T, p, m, go);
   const o = e.wr; if (e.k !== "rec" || !o || e.blk) return null;
   const st = o.bag; if (pre) return p === "split" ? { p, m: { ...m, st } } : null;
-  const c = __wrNow(e, T), b = __bdBall(P, T), left = b && P.recs[__sg.game.ev?.ri] === e ? b.t1 - T : 9;
+  const c = __wrOff(P, T) ? null : __wrNow(e, T), b = __bdBall(P, T), left = b && P.recs[__sg.game.ev?.ri] === e ? b.t1 - T : 9;
   if (c && left > .3) {
     const at = __wrAt(e, T), off = [e.p[0] - at[0], e.p[1] - at[1]]; if (Math.hypot(...off) < 1) {
       let face = T < c.turn ? c.f0 : c.stop ? __bdAng(P.qb.p[0] - e.p[0], P.qb.p[1] - e.p[1]) : c.f1; if (c.whip && T > c.turn - .14 && T < c.turn + .1) face = 180;   // he turns back past the passer, not away from him
@@ -333,7 +335,7 @@ function __wrLook(e, P, s, T, p, m, go, ball, pre, over) {
 }
 // Where he looks, if a move decides that.
 function __wrEyes(e, P, T) {
-  if (__sg.game.mode !== "vs" || !P.sn?.wr) return undefined;
+  if (__sg.game.mode !== "vs" || !P.sn?.wr || __wrOff(P, T)) return undefined;
   if (e.side === "def") { const w = e.wr; return !w || !w.ran || w.own || T < w.t0 || T >= w.t1 ? undefined : w.kind === "past" ? [e.p[0], e.p[1] + 9] : w.kind === "bite" && T < w.t1 - .06 ? [e.p[0] + w.side * 9, e.p[1] - 5] : undefined; }
   if (e.k !== "rec" || !e.wr) return undefined; const c = __wrNow(e, T), q = c?.eyes.find((x) => T >= x[0] && T < x[1]); if (!q) return undefined;
   return q[2] === "q" ? P.qb.p : q[2] === "f" ? [e.p[0], e.p[1] + 20] : [e.p[0] + (q[2] === "s" ? 1 : -1) * c.S * 20, e.p[1] + 5];
