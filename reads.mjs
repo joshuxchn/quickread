@@ -315,7 +315,7 @@ function __rrPlace(Q, see, p = 0) {
   if (k.d >= 5) return `Nobody is within ${Math.min(20, Math.floor(k.d))} yards of him.`;
   let t = put(k, 1); const deep = l.find((q) => q !== k && q.b[1] >= 1 && q.d < 12 && Math.abs(q.b[1]) >= Math.abs(q.b[0]) * .5), end = see.to[1] >= Q.g - 1;
   if (k.b[1] < 1 || k.d < 1.15) t += deep ? ` and the ${deep.lab === k.lab && deep.id !== "NB" && k.id !== "NB" ? "other " : ""}${__rrLab(deep)} is ${n(deep.d)} behind him` : end || l.some((q) => q.b[1] >= 1 && q.d < 20) ? "" : ", with nobody behind him";
-  return `${t[0].toUpperCase()}${t.slice(1)}${beat ? ", but the ball gets there first" : ""}.`;
+  return `${t[0].toUpperCase()}${t.slice(1)}${beat ? ", but the throw still beats him" : ""}.`;
 }
 function __rrBall(Q, m) { return m.type === "bullet" ? "a bullet" : `a ${__grWord("lob")}`; }
 function __rrRoute(Q, i) { return i === "RB" ? "" : Q.recs[i].rn.toLowerCase(); }
@@ -323,7 +323,8 @@ function __rrRoute(Q, i) { return i === "RB" ? "" : Q.recs[i].rn.toLowerCase(); 
 function __rrSay(Q) {
   const a = Q.rr, m = a.men.find((x) => x.i === a.ids[0]) ?? a.men[0], w = __grCap(__rrWho(Q, m.i)), r = m.i === "RB" ? null : Q.recs[m.i], more = a.ids.slice(1).map((i) => a.men.find((x) => x.i === i)).filter(Boolean);
   const when = `about ${m.t.toFixed(1)} seconds in`, one = m.p < __rrC.open ? `Nobody was really open here. ${w}${r ? ` on the ${__rrRoute(Q, m.i)}` : ""} was the best chance, ${when}: caught ${__rrIn(m.p)}.` : `${r ? `${w}’s ${__rrRoute(Q, m.i)}, your ${__rrNth[r.ord] ?? "next"} read,` : `${w}, the easy throw,`} is open ${when}: caught ${__rrIn(m.p)} (open ${Math.round(100 * m.p)}).`;
-  return `${one} ${__rrPlace(Q, m.see, m.p)}${more.length ? ` ${__grCap(more.map((x) => __rrWho(Q, x.i)).join(" and "))} ${more.length > 1 ? "were" : "was"} just as good${more.length === 1 ? `: ${__rrBall(Q, more[0])} about ${more[0].t.toFixed(1)} seconds in` : ""}.` : ""}`.replace(/ +/g, " ");
+  const place = __rrPlace(Q, m.see, m.p), spots = !place ? "" : place.startsWith("Nobody") ? place.replace(/\.$/, " when the ball comes down.") : `When the ball comes down, ${place[0].toLowerCase()}${place.slice(1)}`;
+  return `${one} ${spots}${more.length ? ` ${__grCap(more.map((x) => __rrWho(Q, x.i)).join(" and "))} ${more.length > 1 ? "were" : "was"} just as good${more.length === 1 ? `: ${__rrBall(Q, more[0])} about ${more[0].t.toFixed(1)} seconds in` : ""}.` : ""}`.replace(/ +/g, " ");
 }
 // What happened with the throw he made.
 function __rrYours(Q, e) {
@@ -335,7 +336,7 @@ function __rrTape(l, e, end) {
   for (const b of l) {
     if (b.title === "The read") {
       const [line, ring] = b.marks, on = m.p >= __rrC.open; b.t = lim(m.t); b.title = a.ids.length > 1 ? "The right reads" : "The read";
-      b.text = `${__rrSay(Q)}${on ? ` ${__grCap(__rrBall(Q, m))} gets there.${m.w > .05 ? ` Start it a moment sooner, the wind-up takes ${m.w.toFixed(2)}s.` : ""}` : ""}`; if (m.t > stop + .05) b.text = b.text.replace(" is open about ", " would have been open about ");
+      b.text = `${__rrSay(Q)}${on ? ` Throw ${__rrBall(Q, m)}.${m.w > .05 ? ` Start it a moment sooner, the wind-up takes ${m.w.toFixed(2)}s.` : ""}` : ""}`; if (m.t > stop + .05) b.text = b.text.replace(" is open about ", " would have been open about ");
       b.marks = [{ ...line, at: at(m.i) }, { ...ring, at: at(m.i) }, ...a.ids.slice(1).map((i) => ({ ...ring, at: at(i), label: "Also right" }))];
     } else if (b.title === "Your throw") { const t = __rrYours(Q, e); if (t) b.text = e.off && !/^(Covered|Dropped)$/.test(e.off) ? `${__slWhy(Q, e)} ${__rrPlace(Q, a.did.see)}` : e.off === "Dropped" ? `${t} He dropped it.` : t; if (a.did) b.marks = b.marks.map((k) => (k.at?.k === "def" ? k : { ...k, at: at(a.did.i) })); }
     else if (b.title === "Sacked") b.text = `${b.text.split(". ")[0]}. ${m.p >= __rrC.open ? `${__grCap(__rrName(Q))} ${a.ids.length > 1 ? "were" : "was"} open before that.` : "Nobody was really open, so throw it away or run sooner."}`;
