@@ -36,7 +36,7 @@ Now the play on the field is played ahead on a copy, with the game's own steps:
 2. From each of those moments every man is thrown to, with a normal ball and a bullet, with the game's own flight, catch, break-up and pick rules.
 3. The best moments of each man are looked at closely: the real wind-up, a usual player's small misses, and the run after the catch.
 4. Each result is worth points by spot, down and distance, the same table as the QBR. In the last 150 seconds the score and the clock count too. On the last play only a touchdown helps.
-5. The best man is right. Anybody within 0.3 points of him, and caught at least half the time, is right too, and the words name both. The running back can be the right man.
+5. The best man is right. Anybody within 0.2 points of him, and caught at least half the time, is right too, and the words name both. The running back can be the right man.
 
 What it changes:
 - The teach tape, the rings, the card, the "Why?" list, the title and the coach's line all read the same answer (`__rrView`: a copy of the play with the measured men in it). The real play is never touched.
@@ -58,6 +58,17 @@ To test after a change (from the folder with the test scripts, SITE is a built s
 - `node read_same.js OLD_SITE SITE read_out/BASE_finn.jsonl 100`: the plays on the field must come out exactly the same.
 - `node read_ui.js SITE pro 8`: prints all the words after eight plays.
 - `node read_look.js SITE pro NAME 6`: pictures.
+- `node read_eye.js`, `node read_time.js SITE read_out/BASE_finn.jsonl 12`: drawings from above with the words, and how long the work takes.
+
+Measured with 101 plays of all levels and kinds (goal line, motion, fake, blitz, star, max protect), 64 throws to every man at every moment:
+
+| | Old | New |
+|---|---|---|
+| The first named man is within 0.3 points of the best | 52% | 90% |
+| One of the named men is within 0.3 points of the best | 52% | 96% |
+| Called open, but caught less than half the time | 13% | 1% |
+
+The goal line is the hardest: 74% for the first named man and 95% for one of them. One yard decides there. All-Pro is 76% and 90%.
 
 ## QBR
 0 to 100, and 50 is average. ESPN's own formula is not public, so this one is ours, in the same spirit.

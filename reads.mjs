@@ -8,7 +8,7 @@ export const reads = {
   luck: 10,                      // how many different lucks a throw is asked with in the first look
   tops: 3,                       // moments per man that are looked at closely
   rounds: [[6, 4, 3], [6, 4, 4], [8, 3, 4], [8, 3, 5], [10, 2, 5]],   // then the best few men again: throws, men, runs after the catch
-  near: .3,                      // two men this close in points are both right
+  near: .2,                      // two men this close in points are both right
   most: 3,                       // never more right men than this
   sure: .5,                      // a man named besides the best one is caught at least this often
   open: .6,                      // caught this often at his best moment: open
