@@ -216,13 +216,13 @@ function __slSettle(P, dir, fly, type, drag) {
   P.hitch = { sl: 1, i: 0, k: 0, ran: 1, type, t0: G.t, t1: 1e9, w, to }; P.slWait = { at: G.t + w, dir, fly, to };
 }
 // How that throw looks (drawing only, bodies.mjs). Written down once, so the replay shows the same.
-// k: R rolling right, L rolling left, B drifting back, F climbing up, S he had already pulled up, J a man is in his face. d: the way he bends then. sd: the side he throws to. a: 1 bullet, 2 high. w: seconds he gathers.
+// k: R rolling right, L rolling left, B drifting back, F climbing up, S he had already pulled up, J a man is in his face. d: the way he bends then. sd: the side he throws to. a: 1 bullet, 2 high. w: seconds he gathers. f: the angle he throws at, so he does not turn again halfway.
 function __slWay(P, dir, w, a) {
   const k = P.pkMove, q = P.qb.p, t = $game.t, l = Math.hypot(...k.tv) || 1, x = k.tv[0] / l, y = k.tv[1] / l; let man = null, near = 99;
   for (const r of P.defs) { if (!r.role.r || __pkStuck(P, r, t)) continue; const g = Math.hypot(r.p[0] - q[0], r.p[1] - q[1]); if (g < near) { near = g; man = r; } }
   let n = Math.hypot(k.vx, k.vy) < 2.2 ? "S" : Math.abs(x) > .55 ? (x < 0 ? "L" : "R") : y > 0 ? "F" : "B";
   const at = man && ((man.p[0] - q[0]) * x + (man.p[1] - q[1]) * y) / (near || 1); if (near < (n === "R" || n === "L" ? 1.7 : 2.2) && (n === "S" || at > (n === "B" ? -.5 : .5))) n = "J";
-  return { k: n, d: n === "J" && man.p[0] > q[0] ? -1 : 1, sd: dir[0] > .12 ? 1 : -1, a, w };
+  return { k: n, d: n === "J" && man.p[0] > q[0] ? -1 : 1, sd: dir[0] > .12 ? 1 : -1, a, w, f: Math.max(-78, Math.min(78, Math.atan2(dir[0], Math.max(.02, dir[1])) * 180 / Math.PI)) };
 }
 function __slTick(t) {
   const G = $game, P = G.P, a = __slAim;

@@ -576,7 +576,7 @@ function __bdPlay(e, P, s, T, wall, pose, n, hold, ball, pre, over) {
     if (P.pkMove && !b && s.v > 3.6) { s.onT = T; s.onD = s.vx < 0 ? -1 : 1; } const stamp = P.pkMove && !b && !P.hitch && s.onT != null && s.v < 2.6 && T >= s.onT && T - s.onT < .36;   // pulling up
     if (pre) { const u = (wall * .28 + .1) % 1; p = under ? "under" : "gun"; f = Math.floor(wall * 1.4) % 2; face = 0; s.back = 0; if (u > .4 && u < .55 && G.phase === "pre") m = { pt: 1 }; }
     else if (moved && (!b || T < b.t1 + .25 || T - b.t0 < 1)) {
-      p = "move"; [f, m] = __thStep(moved, b ? T - b.t0 : P.hitch ? T - P.hitch.t0 - moved.w : T - again, e, s, step); face = s.tAim = aimed(); quick = 700;
+      p = "move"; [f, m] = __thStep(moved, b ? T - b.t0 : P.hitch ? T - P.hitch.t0 - moved.w : T - again, e, s, step); face = s.tAim = moved.f; quick = 1100;
     } else if (b) {
       const x = T - b.t0; face = s.tAim = aimed(); quick = 900; if (x < .05) s.hur = near < 2 && who?.lab !== "CB" ? (who.p[0] > q[0] ? -1 : 1) : 0;
       if (T < b.t1 + .25 || x < 1) {
