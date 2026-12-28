@@ -10,7 +10,7 @@ export const options = {
   stuck: [.5, .3],                            // seconds after the exchange before he can turn around: after a chase, after waiting
   fool: { LB: [.6, .3], S: [.9, .4], CB: [.4, .2], DL: [.3, .2] },   // the others follow the back this long (from, plus up to) when the passer keeps it
   keep: { aim: 6.6, via: [[5.4, -3]], read: [-2.2, 2.6], top: 7.4 },
-  loose: [4, .9],                             // when the bubble is right, the corner backs off this many yards, until this long after the exchange
+  loose: [3.5, .9],                             // when the bubble is right, the men out there back off this many yards, until this long after the exchange
   top: 10.5,                                  // on a run or pass play nobody covers ground faster than this, yards a second
   // Run or pass. step: how often the man you watch goes to the run, changed by what you did lately like above. away: how much later he turns to the run when he stayed for the pass. cpu: how often the computer decides right, and how often it calls one on early downs.
   step: { start: .5, ran: .08, threw: .1, most: .75, least: .25 }, away: .7, late: { LB: .25, S: .6, CB: .6, DL: 1 }, down: .85,
@@ -89,7 +89,7 @@ function __scoStart(P, t) {
   const to = __scoTo(P), y = man.pre[1], S = c.s, x0 = to.path[0][0], in2 = Math.sign(26.65 - x0);
   if (!man.role.r) man.bite = go ? { y: 3, t0: .2, t1: k.mesh + .3, to: [26.65 + S * 1.5 + (man.pre[0] - 26.65 - S * 1.5) * .3, Math.max(1.6, y - 3.4)] } : { y: 0, t0: .15, t1: k.mesh + .25, to: P.con.ro === "ro_bub" ? [x0 - in2 * .6, Math.min(y, 4.2)] : P.con.ro === "ro_stick" ? [x0 + in2 * .4, 4.6] : [x0 + in2 * 6, 6.2] };
   to.a = go ? P.con.ro === "ro_bub" ? Math.max(to.a, .92) : __scoLim(to.a, .46, .54) : Math.min(to.a, .36);
-  if (go && P.con.ro === "ro_bub") { const x = to.path.at(-1)[0], d = P.defs.filter((e) => e !== man && e.lab === "CB" && !e.role.r).sort((a, b) => Math.abs(a.pre[0] - x) - Math.abs(b.pre[0] - x))[0]; if (d) d.bite = { y: 0, t0: .1, t1: k.mesh + __so.loose[1], to: [d.pre[0], d.pre[1] + __so.loose[0]] }; }   // the corner backs off, so there is room outside
+  if (go && P.con.ro === "ro_bub") { const x = to.path.at(-1)[0], l = P.defs.filter((e) => e !== man && !e.role.r && (e.lab === "CB" || /flat/i.test(e.role.zl ?? "")) && Math.abs(e.pre[0] - x) < 14).sort((a, b) => Math.abs(a.pre[0] - x) - Math.abs(b.pre[0] - x)).slice(0, 2); for (const d of l) d.bite = { y: 0, t0: .1, t1: k.mesh + __so.loose[1], to: [d.pre[0], d.pre[1] + __so.loose[0]] }; }   // the corner, and whoever has the outside short, back off, so there is room
   if (go && P.con.ro === "ro_slant") {   // the nearest safety comes down behind him, so a slant is a good gain and not a long run
     const at = [x0 + in2 * 8, 8.5], d = P.defs.filter((e) => e !== man && e.lab === "S" && !e.role.r).sort((a, b) => Math.hypot(a.pre[0] - at[0], a.pre[1] - at[1]) - Math.hypot(b.pre[0] - at[0], b.pre[1] - at[1]))[0];
     if (d) { const l = Math.hypot(at[0] - d.pre[0], at[1] - d.pre[1]) || 1, f = Math.min(1, 4.5 / l); d.bite = { y: 0, t0: .35, t1: k.mesh + .5, to: [d.pre[0] + (at[0] - d.pre[0]) * f, d.pre[1] + (at[1] - d.pre[1]) * f] }; }
