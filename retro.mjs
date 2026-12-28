@@ -2,6 +2,7 @@
 // Only the drawing changes. Plays, timing and scoring are untouched.
 import { sprites } from "./sprites.mjs";
 import { bodies, bodyHelpers } from "./bodies.mjs";
+import { carryPoses } from "./carry.mjs";
 
 export const RETRO = {
   size: 0.18,      // size of one art pixel, in yards of field (bigger = larger players)
@@ -49,12 +50,12 @@ export function addRetro(js, cfg = RETRO) {
   // After the whistle the ball carrier is drawn on top of the pile.
   edit("draw order", `c=f=>a&&${esc(TINT)}\\(f,e\\)\\?1:0`, (m) => m[0].replace(/0$/, `__rbTop(f)`));
   // The figures are taller than before, so messages sit higher.
-  edit("message height", `(\\.txt==="Touchdown!"\\?)4\\.2(:${N}\\?2\\.82:)3\\)`, (m) => `${m[1]}(${duel}?4.2:5.2)${m[2]}5)`);
+  edit("message height", `(${N})(\\.txt==="Touchdown!"\\?)4\\.2(:${N}\\?2\\.82:)3\\)`, (m) => `${m[1]}${m[2]}(${duel}?4.2:5.2)${m[3]}${m[1]}.txt==="Hurdled him!"?6.8:5)`);
   edit("turf", `"#2b6d47":"#2f744c"`, () => `"#3a8a3c":"#439646"`);
   js = js.replaceAll(`"#245d3b"`, `"#2f7534"`).replace(`="#1b4c32"`, `="#24602c"`);
 
   const code = `
-const __rb=(${sprites.toString()})(),__bd=(${bodies.toString()})(__rb),__rbCfg=${JSON.stringify(cfg)},__rbPics=new Map(),__rbSeen=new WeakMap();
+const __rb=(${sprites.toString()})(),__bd=(${bodies.toString()})(__rb,[${carryPoses.toString()}]),__rbCfg=${JSON.stringify(cfg)},__rbPics=new Map(),__rbSeen=new WeakMap();
 ${(helpers.toString().replace(/^function helpers\(\) \{\n|\n\}$/g, "") + "\n" + bodyHelpers.toString().replace(/^function bodyHelpers\(\) \{\n|\n\}$/g, ""))
     .replaceAll("$game", () => G).replaceAll("$ctx", () => ctx).replaceAll("$dpr", () => dpr)
     .replaceAll("$proj", () => proj).replaceAll("$sty", () => STY).replaceAll("$navy", () => NAVY)}
