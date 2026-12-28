@@ -110,7 +110,7 @@ function __rrAim(P, dir, fly, bul) {   // the finger where it has to be for this
 // How long his arm and feet need from here: the game's own start of a throw, undone again.
 function __rrWind(P, i, b, dir, fly) {
   if (i === "RB" && !dir) return 0; const G = $game, g = { ...G }, p = { ...P }, m = P.pkMove && { ...P.pkMove }, on = __rrAsk; let w = 0; __rrAsk = {};
-  try { if (dir) { const y = P.pkMove ? __pkWeak(P, dir) : 1; __rrAim(P, dir, y < 1 ? { pull: Math.min(__sl.max, fly.pull / y) } : fly, b); __slRelease(); } else __hitchStart(i, b ? "bullet" : "lob", true); w = P.hitch?.w ?? 0; }
+  try { __rrWind.run = null; if (dir) { const y = P.pkMove ? __pkWeak(P, dir) : 1; __rrAim(P, dir, y < 1 ? { pull: Math.min(__sl.max, fly.pull / y) } : fly, b); __slRelease(); } else __hitchStart(i, b ? "bullet" : "lob", true); w = P.hitch?.w ?? 0; __rrWind.run = !dir && P.slWait ? { to: P.slWait.to, f: P.slWait.fly.f } : null; if (P.paWait) w = Math.max(0, __paTm(P).ready - G.t); }
   finally { __rrAsk = on; __slAim = null; for (const [o, was] of [[G, g], [P, p]]) { for (const k of Object.keys(o)) if (!(k in was)) delete o[k]; Object.assign(o, was); } if (m) Object.assign(P.pkMove, m); }
   return w;
 }
@@ -156,12 +156,12 @@ function* __rrWork(W0, opt = {}) {
     for (const i of men) {
       const o = __rrMan(P, i), at = __mvRec(P, o).at;
       for (const b of [0, 1]) {
-        let to, T, far = null, type = b ? "bullet" : "lob", x;
+        let to, T, W1, far = null, type = b ? "bullet" : "lob", x;
         if (drag) { const [s, f, off] = __rrLead(at, q, t, b); if (off > c.fit || s[1] < q[1] - .5) continue; const w = P.pkMove ? __slFly(__sl.max * __pkWeak(P, [(s[0] - q[0]) / f.far, (s[1] - q[1]) / f.far]), !!b).far : 99; if (f.far > w + 1) continue; to = s; T = f.f; far = f; x = { to, type, out: to[0] < .3 || to[0] > 53 || to[1] > P.g + 9.7 }; }
-        else { if (i === "RB") { if (b) continue; to = at(t + .6); T = .22 + D(q, to) / 16; x = { to, type, sure: 1 }; } else { const y = __rrAsk = {}; __mvPass(i, type, true); __rrAsk = null; if (!y.o) continue; x = y.o; to = x.to; T = x.f; } }
+        else { if (i === "RB") { if (b) continue; to = at(t + .6); T = .22 + D(q, to) / 16; x = { to, type, sure: 1 }; } else { const y = __rrAsk = {}; __mvPass(i, type, true); __rrAsk = null; if (!y.o) continue; x = y.o; W1 = __rrWind(P, i, b, null, null); const R = __rrWind.run; if (R) x = { ...x, to: R.to, f: R.f, out: R.to[0] < .3 || R.to[0] > 53 || R.to[1] > P.g + 9.7 }; to = x.to; T = x.f; } }   // on the run he aims for himself, with a weaker arm
         const rec = __mvCatch(P, o, to, t, t + T), f = __mvFlight(P, to, t, t + T, rec), p = x.sure ? [1, 0, 0] : __rrOdds(P, f, rec, x, c.luck, n * 7 + b).p, y = to[1] + cat(P, i, x, f, rec);
         E.set(key(i, b, n), p[0] * __rrWorth(P, "comp", Math.min(y, P.g), y >= P.g) + p[1] * __rrWorth(P, "int", to[1]) + p[2] * __rrWorth(P, "pbu", 0));
-        wind.set(key(i, b, n), __rrWind(P, i, b, drag ? [(to[0] - q[0]) / D(to, q), (to[1] - q[1]) / D(to, q)] : null, far)); yield;
+        wind.set(key(i, b, n), W1 ?? __rrWind(P, i, b, drag ? [(to[0] - q[0]) / D(to, q), (to[1] - q[1]) / D(to, q)] : null, far)); yield;
       }
     }
   }
@@ -177,7 +177,7 @@ function* __rrWork(W0, opt = {}) {
         if (drag) { L = __rrLead(__mvRec(P, o).at, P.qb.p, t0 + w, b); const q = P.qb.p, l = D(L[0], q); if (L[2] > c.fit) { state.set(id, null); __rrAsk = null; __pkKeys.clear(); return null; } S.q = [q[0], q[1]]; S.dir = [(L[0][0] - q[0]) / l, (L[0][1] - q[1]) / l]; S.fly = L[1]; const y = P.pkMove ? __pkWeak(P, S.dir) : 1; __rrAim(P, S.dir, y < 1 ? { pull: Math.min(__sl.max, S.fly.pull / y) } : S.fly, b); __slRelease(); }
         else if (i === "RB") { S.tap = cells[n].W; $dump(); if (!a.o && G.ev?.kind === "check") a.o = { to: G.ev.to, type: "lob", f: G.thr.t1 - G.thr.t0 }; }
         else if (!__hitchStart(i, b ? "bullet" : "lob", true)) { P.hitchGo = 1; __mvPass(i, b ? "bullet" : "lob", true); P.hitchGo = 0; }
-        const x = P.slWait ? P.slWait.at - G.t : 0; for (let s = 0; !a.o && G.phase === "live" && s < 150; s++) $step(); __pkKeys.clear();
+        const x = P.slWait ? P.slWait.at - G.t : 0; for (let s = 0; !a.o && G.phase === "live" && s < 150; s++) { if (!drag && P.slWait) S.run ??= { ...P.slWait }; $step(); } __pkKeys.clear();   // S.run: a key pressed on the run. The ball is weaker and flies less straight, like a pulled one
         if (!a.o) { state.set(id, G.phase === "live" ? null : (S.sack = 1, S)); __rrAsk = null; return S.sack ? S : null; }
         S.o = a.o; if (!drag || Math.abs(x - w) < .02) break; w = x; state.set("w" + i + b, w);
       }
@@ -188,6 +188,7 @@ function* __rrWork(W0, opt = {}) {
       __rrPut(S.tap ? __rrCopy(S.tap) : S.W); P = G.P; let o = S.o; P.sn.seed = 1 + (seed0 * 13 + (S.n + 1) * 104729) % 900000000;
       const a = __rrAsk = {};
       if (drag) { const e = gauss() * c.miss[1] / Math.max(6, S.fly.far), u = Math.cos(e), v = Math.sin(e); const d = [S.dir[0] * u - S.dir[1] * v, S.dir[0] * v + S.dir[1] * u], fl = __rrFly(Math.max(c.far[0], S.fly.far + gauss() * c.miss[0]), b); __slGo(P, d, fl, S.at - S.t > .02 ? [S.q[0] + d[0] * fl.far, S.q[1] + d[1] * fl.far] : undefined); }   // the spot is set when he starts, not when the ball leaves
+      else if (S.run) __slGo(P, S.run.dir, S.run.fly, S.run.to);
       else if (i !== "RB") { P.hitchGo = 1; __mvPass(i, b ? "bullet" : "lob", true); P.hitchGo = 0; } else $dump(); __rrAsk = null; o = a.o ?? o;
       if (S.tap && !a.o) {   // the easy throw, and nobody jumped it
         P.sn.seed = seed0; if (G.ev?.kind !== "check") continue; S.n++; S.p[0]++; (S.ran ??= []).push([{ to: G.ev.to, type: "lob", f: G.thr.t1 - G.thr.t0 }, 0, __rrCopy()]); yield; continue;
