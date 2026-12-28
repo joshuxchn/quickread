@@ -4,7 +4,13 @@ A pixel-art football game about reading the defense and throwing on time. It is 
 
 This repo holds only the add-ons. The original game's code is not here: `serve.mjs` loads its public files when you run it and keeps them in memory.
 
-## Run it
+## Play
+
+[joshuxchn.github.io/quickread](https://joshuxchn.github.io/quickread/)
+
+That page is `docs/index.html`: a full game with its own engine, in one file. It needs no server and loads nothing from other sites. The files below are the older add-on version.
+
+## Run the add-on version
 
 Node 18 or newer:
 
