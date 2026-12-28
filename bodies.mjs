@@ -691,7 +691,7 @@ function __bdPlay(e, P, s, T, wall, pose, n, hold, ball, pre, over) {
   if (!pre && !ball && !qb && s.lp && p !== s.lp.p && wall - s.lpT < .1 && __bdSoft.has(p) && __bdSoft.has(s.lp.p)) ({ p, f, m } = s.lp); else if (p !== s.lp?.p) s.lpT = wall;
   s.lp = { p, f, m };
   // Moves on routes, and what they do to the man on him (routes.mjs).
-  const wr = typeof __wrLook === "function" ? __wrLook(e, P, s, T, p, m, go, ball, pre, over) : null; if (wr) { p = wr.p; m = wr.m; f = wr.f ?? f; face = wr.face ?? face; quick = wr.quick ?? quick; }
+  const wr = !hi && !ca && typeof __wrLook === "function" ? __wrLook(e, P, s, T, p, m, go, ball, pre, over) : null; if (wr) { p = wr.p; m = wr.m; f = wr.f ?? f; face = wr.face ?? face; quick = wr.quick ?? quick; }
 
   // ---- turning: his body swings around, it does not flip
   if (face == null) face = s.yaw ?? (def ? 180 : 0);

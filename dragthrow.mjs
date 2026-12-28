@@ -227,21 +227,21 @@ function __slWay(P, dir, w, a) {
 function __slTick(t) {
   const G = $game, P = G.P, a = __slAim;
   if (G.phase !== "live" || !P) { if (!["intro", "motion", "pre"].includes(G.phase)) __slAim = null; return; }
-  if (P.slWait) { if (t >= P.slWait.at) { const w = P.slWait; P.slWait = P.hitch = null; __slGo(P, w.dir, w.fly, w.to); } }
+  if (P.slWait) { if (t >= P.slWait.at) { const w = P.slWait; P.slWait = P.hitch = null; __slGo(P, w.dir, w.fly, w.to, w.back); } }
   else if (a && !a.on) __slMove(a.x, a.y);
   else if (a && __slGood(P) && __slPull(a) > __sl.cocked) P.slCock ??= t;
   else P.slCock = null;
 }
 
 // ---- letting it go
-function __slGo(P, dir, fly, spot) {
-  const G = $game, c = __sl, r = G.t, T = r + fly.f, q = [P.qb.p[0], P.qb.p[1]], ran = __slRun(P) >= .3 ? 1 : 0, wild = typeof __pkOff === "function" ? __pkOff(P, dir, fly.far) : [0, 0];
+function __slGo(P, dir, fly, spot, toBack) {
+  const G = $game, c = __sl, r = G.t, T = r + fly.f, q = [P.qb.p[0], P.qb.p[1]], ran = __slRun(P) >= .3 ? 1 : 0, wild = typeof __pkOff === "function" ? __pkOff(P, dir, fly.far).map((x) => x * (toBack ? __cd.run.off : 1)) : [0, 0];
   const to = [(spot ? spot[0] : q[0] + dir[0] * fly.far) + wild[0], (spot ? spot[1] : q[1] + dir[1] * fly.far) + wild[1]];
   const gap = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]), type = fly.bullet ? "bullet" : "lob";
   // Close to the sideline, a receiver can still keep his feet in.
   if (to[0] < .5 && to[0] > -.8) to[0] = .5; if (to[0] > 52.8 && to[0] < 54.1) to[0] = 52.8;
   const out = to[0] < .3 || to[0] > 53 || to[1] > P.g + 9.7;
-  if (typeof __mvThrow === "function") return __mvThrow(P, { to, f: fly.f, fly, type, drag: 1, ran, out });   // decided by who gets there (movement.mjs)
+  if (typeof __mvThrow === "function") return __mvThrow(P, { to, f: fly.f, fly, type, drag: 1, ran, out, back: toBack });   // decided by who gets there (movement.mjs)
   const list = P.recs.map((o, i) => ({ o, i, p: $route(o, T) })).filter((x) => !x.o.blk).map((x) => ({ ...x, d: gap(x.p, to) })).sort((a, b) => a.d - b.d);
   const best = list[0], reach = Math.min(c.most, c.catch + c.run * Math.max(0, fly.f - .15));
   const back = P.ck ? $route(P.ck, T - P.ck.t0) : null, bd = back ? gap(back, to) : 99;
@@ -343,7 +343,7 @@ function __slGround(P) {
   if (dir) { const far = __slFly(__slPull(__slAim) * __slFeet(P), !!P.slB).far, q = P.qb.p; __slRing(q[0] + dir[0] * far, q[1] + dir[1] * far, 1.1, "#ffffff", .8); }
   const T = __rbNow(), any = G.phase === "flight" ? G.ball : P.sl;
   // The ring closes on the landing spot as the ball comes down, and shuts when it arrives.
-  if (any?.to && !$duel && T >= any.t0 && T < any.t1) { const left = 1 - (T - any.t0) / (any.t1 - any.t0); __slRing(any.to[0], any.to[1], .9 + 2.6 * left, "#ffff00", .95); }
+  if (any?.to && !$duel && T >= any.t0 && T < any.t1) { const left = 1 - (T - any.t0) / (any.t1 - any.t0); const at = any.at ?? any.to; __slRing(at[0], at[1], .9 + 2.6 * left, "#ffff00", .95); }
   const b = P.sl; if (!b || T < b.t0 || T >= b.t1) return;
   const p = $proj(b.to[0], b.to[1], 0); if (p[3] < 1) return;
   const mark = __rbPic("slmark", 7, 5, () => [..."..#.#..###.###.......###.###..#.#.."].map((k) => k === "#" ? "Y" : ""), { Y: "#ffff00" });
