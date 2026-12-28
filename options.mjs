@@ -10,6 +10,8 @@ export const options = {
   stuck: [.5, .3],                            // seconds after the exchange before he can turn around: after a chase, after waiting
   fool: { LB: [.6, .3], S: [.9, .4], CB: [.4, .2], DL: [.3, .2] },   // the others follow the back this long (from, plus up to) when the passer keeps it
   keep: { aim: 6.6, via: [[5.4, -3]], read: [-2.2, 2.6], top: 7.4 },
+  loose: [4, .9],                             // when the bubble is right, the corner backs off this many yards, until this long after the exchange
+  top: 10.5,                                  // on a run or pass play nobody covers ground faster than this, yards a second
   // Run or pass. step: how often the man you watch goes to the run, changed by what you did lately like above. away: how much later he turns to the run when he stayed for the pass. cpu: how often the computer decides right, and how often it calls one on early downs.
   step: { start: .5, ran: .08, threw: .1, most: .75, least: .25 }, away: .7, late: { LB: .25, S: .6, CB: .6, DL: 1 }, down: .85,
   cpu: { right: { rookie: .74, pro: .82, allpro: .88, mac: .92 }, often: .1 },
@@ -86,8 +88,8 @@ function __scoStart(P, t) {
   P.scro = { k, st, rest: blk.filter((x) => !tight(x.e)), later, man, go, pos: new Map(), was: new Map(), right: __scoLuck(P, 7) < q.cpu.right[__scoLevel()] };
   const to = __scoTo(P), y = man.pre[1], S = c.s, x0 = to.path[0][0], in2 = Math.sign(26.65 - x0);
   if (!man.role.r) man.bite = go ? { y: 3, t0: .2, t1: k.mesh + .3, to: [26.65 + S * 1.5 + (man.pre[0] - 26.65 - S * 1.5) * .3, Math.max(1.6, y - 3.4)] } : { y: 0, t0: .15, t1: k.mesh + .25, to: P.con.ro === "ro_bub" ? [x0 - in2 * .6, Math.min(y, 4.2)] : P.con.ro === "ro_stick" ? [x0 + in2 * .4, 4.6] : [x0 + in2 * 6, 6.2] };
-  to.a = go ? P.con.ro === "ro_bub" ? Math.max(to.a, .92) : __scoLim(to.a, .5, .58) : Math.min(to.a, .36);
-  if (go && P.con.ro === "ro_bub") { const x = to.path.at(-1)[0], d = P.defs.filter((e) => e !== man && e.lab === "CB" && !e.role.r).sort((a, b) => Math.abs(a.pre[0] - x) - Math.abs(b.pre[0] - x))[0]; if (d) d.bite = { y: 0, t0: .1, t1: k.mesh + .5, to: [d.pre[0], d.pre[1] + 2.2] }; }   // the corner backs off, so there is room outside
+  to.a = go ? P.con.ro === "ro_bub" ? Math.max(to.a, .92) : __scoLim(to.a, .46, .54) : Math.min(to.a, .36);
+  if (go && P.con.ro === "ro_bub") { const x = to.path.at(-1)[0], d = P.defs.filter((e) => e !== man && e.lab === "CB" && !e.role.r).sort((a, b) => Math.abs(a.pre[0] - x) - Math.abs(b.pre[0] - x))[0]; if (d) d.bite = { y: 0, t0: .1, t1: k.mesh + __so.loose[1], to: [d.pre[0], d.pre[1] + __so.loose[0]] }; }   // the corner backs off, so there is room outside
   if (go && P.con.ro === "ro_slant") {   // the nearest safety comes down behind him, so a slant is a good gain and not a long run
     const at = [x0 + in2 * 8, 8.5], d = P.defs.filter((e) => e !== man && e.lab === "S" && !e.role.r).sort((a, b) => Math.hypot(a.pre[0] - at[0], a.pre[1] - at[1]) - Math.hypot(b.pre[0] - at[0], b.pre[1] - at[1]))[0];
     if (d) { const l = Math.hypot(at[0] - d.pre[0], at[1] - d.pre[1]) || 1, f = Math.min(1, 4.5 / l); d.bite = { y: 0, t0: .35, t1: k.mesh + .5, to: [d.pre[0] + (at[0] - d.pre[0]) * f, d.pre[1] + (at[1] - d.pre[1]) * f] }; }
@@ -97,9 +99,16 @@ function __scoStart(P, t) {
 function __scoThrow(P) { const G = $game; return G.phase !== "live" || !!(P.hitch || P.paWait || P.slWait || P.tk || P.goRun); }
 function __scoAim(P) { return $game.aim != null || P.slCock != null || typeof __slAim !== "undefined" && !!__slAim?.on; }
 function __scoVel(o, e) { const a = o.was.get(e); return a ? [(e.p[0] - a[0]) * 120, (e.p[1] - a[1]) * 120] : [0, 0]; }
+// Quick routes cut hard, and the man on them would catch up faster than anybody runs. He gets there at a speed a man can run.
+function __scoCalm(P, G) {
+  const last = P.scoQ ??= new Map(), top = __so.top / 120; for (const d of P.defs) {
+    const w = last.get(d), x = w && d.p[0] - w[0], y = w && d.p[1] - w[1], l = w ? Math.hypot(x, y) : 0;
+    if (l > top && l < 1.6 && ["live", "flight"].includes(G.phase) && !(d.pl || d.shad || d.brk || d.role.r)) d.p = [w[0] + x / l * top, w[1] + y / l * top]; last.set(d, d.p);
+  }
+}
 // Every step of the play, right after the pass has moved everybody. True while it is not decided: then line, back and passer go where the run wants them.
 function __scoStep(P, t) {
-  const G = $game; if (!P.con?.ro || G.mode !== "vs" || P.ru) return false;
+  const G = $game; if (!P.con?.ro || G.mode !== "vs" || P.ru) return false; __scoCalm(P, G);
   if (P.scro === undefined) { if (G.phase === "live" && t < .06) __scoStart(P, t); else P.scro = null; }
   const o = P.scro; if (!o) { const z = P.scoP; if (z && ["live", "flight"].includes(G.phase)) { P.rb.p = z.p; __ruMove(P.rb, z, z.to, 5, 1 / 120, 14); z.p = P.rb.p; } return false; }
   const k = o.k, dt = 1 / 120, cpu = __scoTheirs(), all = [...P.ol, ...k.st.keys(), ...k.blk.filter((x) => x.e.k === "rec").map((x) => x.e), P.rb, P.qb], cover = [...P.recs, ...P.defs].filter((e) => !all.includes(e));
