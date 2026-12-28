@@ -454,7 +454,7 @@ function __bdEyes(e, P, s, T, wall, pre, over) {
   if (e.lab === "DL") return air ? (T > b.t0 + .25 ? air : q) : q;
   const move = typeof __wrEyes === "function" && !air ? __wrEyes(e, P, T) : undefined; if (move !== undefined) return move;   // a head fake, or a beaten man (routes.mjs)
   if (e.k === "rec" || e.k === "rb") {
-    if (air) { const me = G.ev?.kind === "check" ? e.k === "rb" : P.recs[G.ev?.ri] === e; return T > b.t0 + (me ? .12 : .35) && (!me || rem < 1.6) ? air : null; }
+    if (air) { const me = G.ev?.kind === "check" ? e.k === "rb" : P.recs[G.ev?.ri] === e; return T > b.t0 + (me ? .12 : .35) && (!me || rem < (s.v > 6.5 ? .8 : 1.6)) ? air : null; }
     // Eyes come around last: he gets out of his break first. On a deep route he runs a while before he looks.
     const o = e.k === "rb" ? (P.pa ? __paTm(P).out - .05 : .5) : (e.depth >= 16 ? Math.max(1.3, e.o ?? 0) : e.o ?? .6) + .15; return e.blk || T < o ? null : q;
   }

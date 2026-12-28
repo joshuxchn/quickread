@@ -25,10 +25,20 @@ Everybody has a top speed (under 10 yards a second), has to build up to it, and 
 - **The computer** throws by the same rules, with small misses that shrink on higher levels. Your own defense reacts slower on higher levels, so the computer scores more there.
 
 ## Normal ball or bullet
-- **Normal** is slower and higher. It leads a moving receiver about 7 yards (a bullet about 4), and he catches it without slowing down. A defender he has already beaten can not reach over him for it.
+- **Normal** is slower and higher. It comes down a step in front of a running receiver, and he catches it without slowing down. A defender he has already beaten can not reach over him for it.
 - **Bullet** gets there in about 60% of the time, nearer to him, and beats a defender who is closing in. It is harder to catch on a long throw to a man running away, and a runner loses some speed catching it.
 - The game suggests normal for go, seam, fade, sluggo, wheel, corner, post, sail, deep over, shallow and quick stop routes, and bullet for the rest. That comes to about half and half.
 - This is for Player vs Computer and for pulling back. Tapping in the daily keeps the site's rules.
+
+## Leading the receiver
+All in `lead.mjs`. Two functions answer for every throw:
+
+- `__ldAim`: where the game aims for a man. Used for tapping, tapping on the run and the computer's throws. It counts how long the ball flies, his speed, and that he keeps running past the end of the drawn line. A normal ball goes 1.2 yards ahead of his run and over the shoulder away from his man, a bullet .6 ahead. If a defender is waiting there, the nearest open spot, also shorter. A man who stops gets it where he stops, on the side away from his man.
+- `__ldMeet`: where and when he meets a ball, whoever aimed it. He stays on his run and bends to the ball early and evenly. He takes it up to .45 yards in front of him or .35 behind without changing pace. Only a ball farther behind makes him slow down.
+
+**His body is in the way.** A defender ends up next to the receiver, not inside him, and cannot swat a ball through his back. A man right behind can only rake at the arms (`rake`, more often on harder levels). A man in front, underneath, level on the ball's side, or waiting still gets it, and so does a trailing man when the ball is behind the receiver. The card then says "Thrown 3 yards behind him" and "He had to wait for it".
+
+Tapped normal balls fly a little lower and faster than before, so fewer defenders have time to arrive.
 
 ## Better defensive backs on All-Pro and Macdonald
 Man defenders stay closer and close faster. Zone defenders lean toward the nearest receiver. With two men on a deep ball, one of them often just knocks it down. A beaten man can dive and swat it away. Rookie and Pro are unchanged. Numbers: `skill` in `movement.mjs`.

@@ -99,7 +99,7 @@ function __spDraw(P) {
 // In front of the players: how far downfield, and which ball.
 function __spAir(P) {
   if (!__spAt || !__spCan(P) || P.hitch || P.spHold) return;
-  const x = __spReach(P, __spGround(__spAt[0], __spAt[1]), P.slB); if (x.d[1] >= -.17 && x.far >= __sp.self) __slYards(x.at[0], x.at[1], P.slB ? " bullet" : "");
+  const x = __spReach(P, __spGround(__spAt[0], __spAt[1]), P.slB); if (x.d[1] >= -.17 && x.far >= __sp.self) __slYards(x.at[0], x.at[1], null, P.slB ? " bullet" : "");
 }
 
 // ---- buttons and help
