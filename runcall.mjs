@@ -61,7 +61,7 @@ function __rcHead(p, size, col) {
 const __rcGold = "#ffd53d", __rcDark = "rgba(12,28,18,.75)";
 // True when a run is on the field: then the pass routes are not drawn at all.
 function __rcField() {
-  const G = $game, P = G.P, c = __rcCall(P); __scoField(); if (!c) return false; const pre = __rcPre(); if (!__rcMine() || !pre && !(P.ru && G.t < P.ru.mesh + .5)) return true;
+  const G = $game, P = G.P, c = __rcCall(P); __scoField(); if (!c) return false; const pre = __rcPre(); if (!__rcMine() || !pre && !(P.ru && !P.ru.keep && G.t < P.ru.mesh + .5)) return true;
   const q = __rcPlan(P, c), C = $ctx, s = $proj(26.65, 8, 0)[2], u = pre ? Math.min(1, (performance.now() - G.drawT0) / 700) : 1, block = "rgba(255,255,255,.9)", w = Math.max(2, .2 * s); C.save(); C.globalAlpha = pre ? 1 : .4;
   const mark = (x, y, dx, dy) => { const e = [x + dx, y + dy], l = Math.hypot(dx, dy), n = [-dy / l * .75, dx / l * .75], bar = [[e[0] + n[0], e[1] + n[1]], [e[0] - n[0], e[1] - n[1]]]; for (const [k, col] of [[w + 2, __rcDark], [w, block]]) { __rcStroke([[x, y], e], k, col); __rcStroke(bar, k, col); } };
   // Everybody else blocks: a short line with a bar. Pulling men get their way drawn. Neither says whom, so it never gives a blitz away.
@@ -87,7 +87,7 @@ function __rcTags(list) {
   const G = $game, P = G.P, c = __rcCall(P); if (!c) return list; const pre = __rcPre(), who = P.ru?.who ?? __rcPlan(P, c).who, id = __rcId(who), lab = (k) => (k === "Q" ? "QB" : P.lab[k] ?? k), does = __rcStraight(c) ? "Runs straight" : `Runs ${__rkDir(c.s)}`;
   const help = pre && __rcHelper(P)?.e.id;
   const out = list.map((x) => (x.id === help && x.id !== id ? { ...x, t: `${lab(x.id)}  Blocks`, short: lab(x.id), col: "#3d4a52" } : x.id === id ? { ...x, t: pre ? `${lab(id)}  ${does}` : lab(id), short: pre ? does : lab(id), col: "#a8740f" } : { ...x, t: lab(x.id), short: lab(x.id), col: "#5d666e" }));
-  if (id === "Q" && pre) { const p = $proj(who.p[0], who.p[1], 0), u = __rbPx(p[2]) / $dpr; if (p[3] >= 1) out.push({ id, t: `QB  ${does}`, short: "QB", ax: p[0], ay: p[1] - 17 * u, fy: p[1], col: "#a8740f" }); }
+  if (id === "Q" && (pre || P.ru?.keep)) { const p = $proj(who.p[0], who.p[1], 0), u = __rbPx(p[2]) / $dpr; if (p[3] >= 1) out.push({ id, t: pre ? `QB  ${does}` : "QB", short: "QB", ax: p[0], ay: p[1] - 17 * u, fy: p[1], col: "#a8740f" }); }
   return out;
 }
 // The run in big letters in the corner of the field, until the snap.
@@ -96,7 +96,7 @@ function __rcBanner() {
   // The tip of the arrow once more, on top of the players, so nobody hides which way it goes.
   if (performance.now() - $game.drawT0 > 700) { const p = __rcCurve(__rcPlan($game.P, c).path), z = p.at(-1), y = p.slice(0, -1).reverse().find((q) => Math.hypot(q[0] - z[0], q[1] - z[1]) > .4) ?? p[0], q = [y, z]; __rcHead(q, 1.75, __rcDark); __rcHead(q, 1.5, __rcGold); }
   if (__scoWatch()) return __scoWords();   // options.mjs: his name and what to watch
-  const C = $ctx, W = C.canvas.width / $dpr, small = W < 560, a = small ? 19 : 27, b = small ? 12 : 14.5, one = __rcName(c), two = __rcWho($game.P, c); C.save(); C.setLineDash([]); C.globalAlpha = 1; C.shadowBlur = 0; C.textAlign = "left"; C.textBaseline = "alphabetic";
+  const C = $ctx, W = C.canvas.width / $dpr, small = W < 560 || C.canvas.height / $dpr < 300, a = small ? 19 : 27, b = small ? 12 : 14.5, one = __rcName(c), two = __rcWho($game.P, c); C.save(); C.setLineDash([]); C.globalAlpha = 1; C.shadowBlur = 0; C.textAlign = "left"; C.textBaseline = "alphabetic";
   C.font = `700 ${a}px "Departure Mono",sans-serif`; const w1 = C.measureText(one).width; C.font = `600 ${b}px "Departure Mono",sans-serif`; const w = Math.max(w1, C.measureText(two).width) + (small ? 18 : 26), x = small ? 6 : 10, y = small ? 6 : 10, h2 = a + b + (small ? 17 : 23);
   C.fillStyle = "rgba(20,26,24,.88)"; C.fillRect(x, y, w, h2); C.fillStyle = __rcGold; C.fillRect(c.s > 0 ? x + w - 5 : x, y, 5, h2);
   C.font = `700 ${a}px "Departure Mono",sans-serif`; C.fillText(one, x + (small ? 9 : 13), y + a + (small ? 2 : 4)); C.fillStyle = "#fff"; C.font = `600 ${b}px "Departure Mono",sans-serif`; C.fillText(two, x + (small ? 9 : 13), y + h2 - (small ? 8 : 11)); C.restore();

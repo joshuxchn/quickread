@@ -16,6 +16,7 @@ export const run = {
   levels: { rookie: [.985, 1.03], pro: [1, 1], allpro: [1.01, .99], mac: [1.015, .98] },   // defenders' speed, length of the blocks
   levelsCpu: { rookie: [1, 1.02], pro: [1.01, 1], allpro: [1.02, .97], mac: [.98, 1.05] },      // the same when the computer has the ball and these are your men
   qb: { top: 7, near: 1.7, see: { spy: 0, zone: 0, deep: .15 }, eyes: .75 },   // the quarterback past the line: top speed, how close a man is when he slides, seconds before each kind of zone defender comes for him (man: eyes.mjs); eyes: how much faster those who watched him come
+  walkTop: 21,                                // before the snap: the fastest anybody goes to his new spot, yards a second
   keyed: .5,                                  // how much sooner they react if you run nearly every play
 };
 
@@ -65,7 +66,7 @@ export function addRuns(js) {
   edit("routes on the field", `function ${N}\\(e\\)\\{(?=const t=${h}\\.P,n=${N}\\(\\(performance\\.now\\(\\)-${h}\\.drawT0\\)/900)`, (m) => `${m[0]}if(__rcField())return;`);
   edit("routes and tags", `(function ${N}\\(\\)\\{const e=${h}\\.P,t=\\[\\];)(?=if\\(!e\\|\\|!\\["pre","motion","intro"\\])`, (m) => `${m[1]}const rc=__rcSegs();if(rc)return rc;`);
   edit("snap a run", `(${h}\\.mode==="tutorial"&&${h}\\.coach\\?\\.need==="next"\\)return ${N}\\(\\);)(?=${h}\\.phase="live")`, (m) => `${m[1]}if(__rcSnap())return;`);
-  edit("snap button", `(disabled:e\\.phase==="motion","aria-keyshortcuts":"Space",children:\\[)"Snap ",`, (m) => `${m[1]}e.mode==="vs"&&__rcOn()?"Snap run ":"Snap ",`);
+  edit("snap button", `(disabled:e\\.phase==="motion","aria-keyshortcuts":"Space",children:\\[)"Snap ",`, (m) => `${m[1]}e.mode==="vs"&&__rcOn()?${J}.jsxs(${J}.Fragment,{children:["Snap ",${J}.jsx("span",{className:"rc-snr",children:"run "})]}):"Snap ",`);
   edit("side panel", `(${N})\\.jsxs\\("p",\\{className:"call",children:\\[\\1\\.jsx\\("span",\\{children:"Your play"\\}\\)`, (m) => `__rcPanel(${m[1]},e)||${m[0]}`);
 
   const code = `\nvar __ruJ;const __rr={get rec(){return ${keep}},get end(){return ${whistle}},get cheer(){return ${cheer}},get protect(){return ${prot}}};\nconst __ru=${JSON.stringify(run)},__bf=${JSON.stringify(backfield)},__rk=${JSON.stringify({ ...runBook, ...moreRuns, ...optionRuns })},__ey=${JSON.stringify(eyes)},__sc=${JSON.stringify(schemes)},__so=${JSON.stringify(options)},__sop=${JSON.stringify(optionPasses)};\n${[helpers, engine, sight, calls, blocking, optionCode].map((f) => f.toString().replace(/^function \w+\(\) \{\n|\n\}$/g, "")).join("\n").replace(/\$(rec|end|cheer|protect)\b/g, "__rr.$1").replace(/\$(game|hike|draw|route|proj|ctx|dpr)\b/g, "__sg.$1")}\n`;
@@ -204,9 +205,12 @@ function __ruTape(P, e, end) {
   if (e.scr) return [{ t: Math.max(0, (e.at ?? 1) - .05), title: "You took off", text: "Past the line you are a runner. You cannot throw any more.", marks: [{ kind: "ring", at: { k: "qb" }, color: "#ffd84d" }] }, { t: Math.max(.2, end - .4), title: __ruYards(e), text: __ruSay(P, e), marks: [] }];
   const m = P.ru?.mesh ?? .5, ring = (d, col, label) => ({ kind: "ring", at: { k: "def", id: d.id }, color: col, ...(label ? { label } : {}) });
   const box = P.defs.filter((d) => d.pre[1] < 7.5 && Math.abs(d.pre[0] - 26.65) < 8.5);
+  // The ring goes on the man who really has the ball. On an option there is one look more: the man you watched.
+  const w = P.ru?.who, me = [{ kind: "ring", at: w?.k === "qb" ? { k: "qb" } : w?.k === "rec" ? { k: "rec", id: w.id } : { k: "rb" }, color: "#ffd84d" }], rd = P.ru?.read, ro = P.ru?.ro, man = rd?.d ?? ro?.man, went = rd ? rd.chase : ro?.go;
   const beats = [{ t: 0, title: "Count the men up close", text: `${box.length} defenders are near the line. You have ${e.have ?? 5} blockers there. Run when you have at least as many blockers as they have men up close.`, marks: box.map((d) => ring(d, "#ffd400")) },
-    { t: Math.min(end - .05, m + .1), title: e.play ?? "The handoff", text: "Everybody has a job: some block, some pull. He follows the play to its spot and takes the best gap there, unless you steer him.", marks: [{ kind: "ring", at: { k: "rb" }, color: "#ffd84d" }] },
-    { t: Math.max(.2, end - .5), title: __ruYards(e), text: __ruSay(P, e), marks: [{ kind: "ring", at: { k: "rb" }, color: "#ffd84d" }] }];
+    ...(man ? [{ t: Math.min(end - .06, m - .04), title: "The man you watched", text: rd ? (went ? "He chases your back, so nobody is left outside. That is the time to keep the ball." : "He waits for your quarterback, so he cannot stop the back. That is the time to hand off.") : went ? "He goes to the run, so the man behind him is open. That is the time to throw." : "He stays with the pass, so there is one man fewer against the run. That is the time to hand off.", marks: [ring(man, "#ffffff")] }] : []),
+    { t: Math.min(end - .05, m + .1), title: e.play ?? "The handoff", text: P.ru?.keep ? "The back only pretends to have the ball. Your quarterback runs outside, where the end came from." : "Everybody has a job: some block, some pull. He follows the play to its spot and takes the best gap there, unless you steer him.", marks: me },
+    { t: Math.max(.2, end - .5), title: __ruYards(e), text: __ruSay(P, e), marks: me }];
   return beats;
 }
 
@@ -231,8 +235,11 @@ function __ruAt() { const P = $game.P; return [...P.recs, ...P.defs, P.rb, P.qb]
 function __ruWalk(at, o = {}) {
   const P = $game.P, set = [...P.recs, ...P.defs, P.rb, P.qb].map((e, n) => [e, at[n], e && [e.p[0], e.p[1]]]).filter(([e, a]) => e && a), id = ++__ruSlide, t0 = performance.now();
   if (!set.some(([, a, b]) => Math.hypot(a[0] - b[0], a[1] - b[1]) > .03)) { const f = __ruSet?.then; __ruSet = null; f && f(); return; } __ruSet = { P, set, then: __ruSet?.then };
-  const ms = Math.min(o.max ?? 2000, Math.max(500, (o.pace ?? 70) * Math.max(...set.map(([, a, b]) => Math.hypot(a[0] - b[0], a[1] - b[1])))));   // a long way takes longer
+  let ms = Math.min(o.max ?? 2000, Math.max(500, (o.pace ?? 70) * Math.max(...set.map(([, a, b]) => Math.hypot(a[0] - b[0], a[1] - b[1])))));   // a long way takes longer
   if (o.bend) for (const x of set) x[3] = o.bend(x[0], x[1], x[2]);
+  // Nobody ever goes faster than walkTop on his way, bends included: then everybody takes a little longer.
+  const spot = ([, a, b, f], u) => { const w = u * u * (3 - 2 * u), x = a[0] + (b[0] - a[0]) * w, y = a[1] + (b[1] - a[1]) * w, k = f ? f(w, x, y) : [0, 0]; return [x + k[0], y + k[1]]; }; let far = 0;
+  for (const x of set) for (let i = 0, p = spot(x, 0); i < 40; i++) { const q = spot(x, (i + 1) / 40); far = Math.max(far, Math.hypot(q[0] - p[0], q[1] - p[1])); p = q; } ms = Math.min(4300, Math.max(ms, far * 40 / __ru.walkTop * 1e3));
   const go = () => {
     if (id !== __ruSlide) return; if ($game.P !== P || !["pre", "motion"].includes($game.phase)) { __ruSet = null; return; }
     const u = Math.min(1, (performance.now() - t0) / ms), w = u * u * (3 - 2 * u);
@@ -316,7 +323,7 @@ const __ruCss = "#root .ctrl .pre{flex-wrap:wrap}html.qfs #root .ctrl .pre>.btn{
   + ".ru-tabs .ru-shut{display:none}@media (max-height:480px){.ru-tabs .ru-shut{display:block}#root .ctrl .ru-go{min-height:38px!important;height:38px;padding-top:4px;padding-bottom:4px}#root .ctrl .pre>.btn{padding-left:4px;padding-right:4px;font-size:14px;white-space:nowrap;min-width:max-content}.ru-menu{order:9;grid-template-columns:auto repeat(5,minmax(0,1fr))}.ru-tabs{grid-column:1;grid-row:1/span 3;display:grid;grid-template-columns:auto auto;grid-auto-rows:1fr;align-items:stretch;gap:0;padding:0}.ru-tabs button{min-height:0;padding:0 7px;text-align:left}.ru-tabs kbd{display:none}.ru-menu>button{padding:4px 8px}.ru-menu small{display:none}.ru-menu b{font-size:12px}.ru-menu .ru-art{height:54px}html.qfs #root .stage:has(.ru-menu){--strip:122px}html.qfs #root .stage>.ctrl:has(.ru-menu){flex-wrap:wrap;max-height:none}html.qfs #root .stage>.ctrl .pre:has(.ru-menu){flex:1 1 100%;max-width:none;order:-2}#root .stage>.ctrl:has(.ru-menu) .prot,#root .ctrl .pre:has(.ru-menu)>.btn{display:none}}"
   // On a phone "Next snap" comes first and the words below it, so a long text never pushes it off the screen.
   + "@media (max-width:640px) and (min-height:481px){html.vs #root .whistle{display:flex;flex-direction:column;align-items:stretch}html.vs #root .whistle .wbtn{order:-1}html.vs #root .whistle .wsum{flex-wrap:nowrap;gap:8px}html.vs #root .whistle .wtag{flex:1 1 0;min-width:0}html.vs #root .whistle .wsum .lnk{white-space:nowrap;padding-inline:0}}"
-  + "@media (max-width:374px){html.vs #root .whistle .wtag{display:none}}"
+  + "@media (max-width:374px){html.vs #root .whistle .wtag{display:none}}@media (max-width:480px){#root .ctrl .pre:has(.ru-menu) .rc-snr{display:none}}"
   + "@media (max-width:640px){html.vs #root .throws b{font-size:clamp(11px,3.5vw,17px)!important;letter-spacing:-.3px}html.vs #root .throws small{font-size:11px;line-height:1.1;white-space:normal;overflow:visible}html.vs #root .throws button{padding-left:2px;padding-right:2px}}"
   // Six buttons: one row where there is room, else three over three.
   + "html.vs #root .ctrl .prot{display:none!important}#root .ctrl .pre>.pr-b[aria-pressed=true]{background:var(--ink)!important;color:var(--bg)!important;border-color:var(--ink)!important}#root .ctrl .pre>.pr-b[aria-pressed=true] kbd{color:inherit;border-color:currentColor}"
