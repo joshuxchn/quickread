@@ -223,6 +223,7 @@ function __caLook(e, P, s, T, wall, go, step, at, lie, ball) {
   }
   // The man he beat.
   const z = C.mv.findLast((m) => m.d === e && T >= m.t); if (!z || T >= (z.k === "truck" && e.whiff ? e.whiff.up - .5 : z.t + .6)) return null;
+  if (__tcMiss(e, P, T)) return null;   // dives past him, or slides off: tackles.mjs
   const x = T - z.t, h1 = s.beat === z ? s.beatA : (s.beat = z, s.lie = null, s.beatA = __bdNear(who.p, e.p) > .15 ? at(who.p) : (go + 180)), low = () => { s.downW = wall; s.low = 1; };
   if (z.k === "truck") { const f = __caAt("floor", x); if (f > 1) low(); return { p: "floor", f, m: {}, face: f > 0 ? __caOver(s, h1) : h1, quick: 700 }; }
   if (z.k === "stiff") { const f = __caAt("shoved", x); if (f > 2) low(); return { p: "shoved", f, m: { d: z.a < 0 ? 1 : -1 }, face: h1, quick: 400 }; }
