@@ -1,7 +1,7 @@
 // The checkdown in Player vs Computer: pick bullet or lob for the running back, as for any receiver. Called by fake.mjs, which goes on last. Written up in MOVEMENT.md.
 // The daily five and the tutorial keep the site's one soft throw.
 export const checkdown = {
-  lob: { free: .26, speed: 17, arc: [1.15, .1] },          // seconds in the air: free + yards / speed; how high it goes over the straight line: so much, plus this per yard
+  lob: { free: .26, speed: 17, arc: [2.2, .15] },          // seconds in the air: free + yards / speed; how high it goes over the straight line: so much, plus this per yard
   bullet: { free: .14, speed: 29 },
   // A bullet goes by at head height. A man this close to its path (yards) can get a hand on it, this often when he is right in it; not in the first and last yards.
   lane: { wide: 1, DL: .3, LB: .45, S: .4, CB: .4, from: 1.1, to: 1.3 },
