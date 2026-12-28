@@ -4,6 +4,7 @@ import { eyes, sight } from "./eyes.mjs";
 import { carry, moves } from "./carry.mjs";
 import { tuck, tuckRun } from "./tuck.mjs";
 import { calls } from "./runcall.mjs";
+import { grading, runGrades } from "./rungrade.mjs";
 export const run = {
   speed: 8.2, start: 7, turn: 22,             // running back: top speed and speed behind the line, yards a second; how sharply he changes direction
   steer: 2.6,                                 // how much your steering counts against his own choice of lane
@@ -34,12 +35,14 @@ export function addRuns(js) {
   const prot = find("protection", `function (${N})\\(e\\)\\{if\\(${h}\\.phase!=="pre"\\|\\|${h}\\.prot===e\\|\\|`)[1];
   const cheer = find("crowd", `(${N})\\("them",\\.35\\),`)[1];
   edit("step", `__hitchTick\\(t\\);`, (m) => `if(__ruStep(t))return;${m[0]}`);
-  // Words and points: a run is not graded like a throw.
+  // Words and points for a run: your own ones by rungrade.mjs, the computer's get only the yards.
   edit("grade", `function ${N}\\(e,t,n=0\\)\\{(?=const s=t\\.ri!=null\\?e\\.recs)`, (m) => `${m[0]}if(t.run)return __ruGrade(e,t);`);
   edit("title", `function ${N}\\(\\{P:e,e:t,R:n\\}\\)\\{(?=const s=${N}\\(e\\),r=${N}\\(\\{P:e,e:t\\}\\);if\\(t\\.hosp)`, (m) => `${m[0]}if(t.run)return t.play??"Handoff";`);
   edit("coach", `function ${N}\\(e\\)\\{(?=const\\{P:t,e:n,R:s\\}=e,r=n\\.ri!=null\\?t\\.recs\\[n\\.ri\\]:null,o=t\\.recs\\.find)`, (m) => `${m[0]}if(e.e.run)return __ruSay(e.P,e.e);`);
   const J = find("page parts", `children:\\["Motion ",(${N})\\.jsx\\("kbd",\\{"aria-hidden":"true",children:"M"\\}\\)`)[1];
-  edit("card", `if\\(!r\\|\\|!a\\)return null;(?=const f=${N}\\(o\\),u=${N}\\(c\\))`, (m) => `${m[0]}if(a.run)return __ruCard(__ruJ??=${J},o,a);`);
+  const row = find("buttons under the card", `${N}\\.jsxs\\("div",\\{className:"row",children:\\[${N}\\.jsx\\("button",\\{className:"btn ghost","aria-pressed":e\\.phase==="replay".{0,260}?,children:${N}\\(e\\)\\}\\)\\]\\}\\)`)[0];
+  edit("card", `if\\(!r\\|\\|!a\\)return null;(?=const f=${N}\\(o\\),u=${N}\\(c\\))`, (m) => `${m[0]}if(a.run)return __ruCard(__ruJ??=${J},o,a,r,${row});`);
+  edit("marks on the field", `\\.marks\\.forEach\\((${N})=>\\{(?=const ${N}=${N}\\(${N},\\1\\.at\\);if\\(${N}\\)\\{if\\(\\1\\.kind==="ring"\\))`, (m) => `${m[0]}if(${m[1]}.kind==="path"){__rgDraw(${m[1]},s);return}`);
   edit("tape", `function ${N}\\(e,t,n\\)\\{(?=const s=e\\.lab,r=e\\.recs\\.find)`, (m) => `${m[0]}if(t.run)return __ruTape(e,t,n);`);
   // Once he runs with the ball his name tag goes: it lay over his legs, and over the man he knocked down.
   edit("runner's tag", `${h}\\.phase==="done"(?:\\|\\|__hiHush\\(e\\))?\\)return;(?=const ${N}=\\["pre","motion","intro"\\]\\.includes\\(${h}\\.phase\\);)`, () => `${H}.phase==="done"||__hiHush(e)||__caBare(e))return;`);
@@ -69,7 +72,7 @@ export function addRuns(js) {
   edit("snap button", `(disabled:e\\.phase==="motion","aria-keyshortcuts":"Space",children:\\[)"Snap ",`, (m) => `${m[1]}e.mode==="vs"&&__rcOn()?"Snap run ":"Snap ",`);
   edit("side panel", `(${N})\\.jsxs\\("p",\\{className:"call",children:\\[\\1\\.jsx\\("span",\\{children:"Your play"\\}\\)`, (m) => `__rcPanel(${m[1]},e)||${m[0]}`);
 
-  const code = `\nvar __ruJ;const __rr={get rec(){return ${keep}},get end(){return ${whistle}},get cheer(){return ${cheer}},get protect(){return ${prot}}};\nconst __ru=${JSON.stringify(run)},__bf=${JSON.stringify(backfield)},__rk=${JSON.stringify(runBook)},__ey=${JSON.stringify(eyes)},__ca=${JSON.stringify(carry)},__tk=${JSON.stringify(tuck)};\n${[helpers, engine, sight, moves, tuckRun, calls].map((f) => f.toString().replace(/^function \w+\(\) \{\n|\n\}$/g, "")).join("\n").replace(/\$(rec|end|cheer|protect)\b/g, "__rr.$1").replace(/\$(game|hike|draw|route|proj|ctx|dpr)\b/g, "__sg.$1")}\n`;
+  const code = `\nvar __ruJ;const __rr={get rec(){return ${keep}},get end(){return ${whistle}},get cheer(){return ${cheer}},get protect(){return ${prot}}};\nconst __ru=${JSON.stringify(run)},__bf=${JSON.stringify(backfield)},__rk=${JSON.stringify(runBook)},__ey=${JSON.stringify(eyes)},__ca=${JSON.stringify(carry)},__tk=${JSON.stringify(tuck)},__rg=${JSON.stringify(grading)};\n${[helpers, engine, sight, moves, tuckRun, calls, runGrades].map((f) => f.toString().replace(/^function \w+\(\) \{\n|\n\}$/g, "")).join("\n").replace(/\$(rec|end|cheer|protect)\b/g, "__rr.$1").replace(/\$(game|hike|draw|route|proj|ctx|dpr)\b/g, "__sg.$1")}\n`;
   const end = js.lastIndexOf("export{");
   return js.slice(0, end) + code + js.slice(end);
 }
@@ -184,23 +187,26 @@ function __ruPose(e, P, s, T, wall, since, at, loop, run) {
 // ---- what the game says
 function __ruYards(e) { return e.td ? "Touchdown" : e.yds < 0 ? `Loss of ${-e.yds}` : e.yds === 0 ? "No gain" : `${e.yds} yard${e.yds === 1 ? "" : "s"}`; }
 function __ruGrade(P, e) {
+  if (P.rg?.log.length) return __rgGrade(P, e);
   const first = e.td || e.yds >= P.need;
   return { tag: first ? "G" : e.yds >= 4 || e.tuck && !P.tk.open && e.yds >= 0 ? "G" : "M", dime: false, read: 0, timing: 0, touch: 0, eyes: 0, conv: 0, mot: 0, hit: 0, prot: 0, pts: e.yds, head: `${e.play ?? "Handoff"}. ${__ruYards(e)}.`, ban: e.td ? "Touchdown" : first ? "First down" : __ruYards(e), sub: "" };
 }
 function __ruSay(P, e) {
+  if (P.rg?.out) return P.rg.out.coach;
   const saw = __eySay(P, e); if (e.scr) return `${__ruYards(e)}. ${e.tuck ? __tkSay(P, e) : saw || "You ran it yourself. Man coverage is the time for it: their backs are turned."}${matchMedia("(pointer:coarse)").matches || e.tuck && !e.by ? "" : " Slide with S before somebody hits you."}`;
   const n = e.box ?? 6, b = e.have ?? 5;
   return `${saw}${n <= b ? `They had ${n} men up close and you had ${b} to block them, so a run made sense.` : `They had ${n} men up close and you could only block ${b}.`}${typeof __blRunSay === "function" ? __blRunSay(P) : ""}`;
 }
-function __ruCard(J, P, e) {
+function __ruCard(J, P, e, R, row) {
+  if (P.rg?.out) return __rgCard(J, P, e, P.rg.out, row);
   return J.jsxs("div", { className: "card res", children: [
     J.jsx("span", { className: "tag", children: e.play ?? "Handoff" }),
     J.jsxs("div", { className: "big", children: [e.yds < 0 ? "−" : e.yds ? "+" : "", Math.abs(e.yds), J.jsx("small", { children: Math.abs(e.yds) === 1 ? " yard" : " yards" })] }),
     J.jsx("p", { className: "coach", children: __ruSay(P, e) }),
-    J.jsx("p", { className: "wxnote", children: e.tuck ? "Runs are not graded. Once he tucks it he cannot throw any more." : "Runs are not graded. He follows the play. Steer him left or right to change it. The more often you run, the sooner they see it coming." }),
   ] });
 }
 function __ruTape(P, e, end) {
+  if (P.rg?.out) return __rgTape(P, e, end);
   if (e.scr) return [{ t: Math.max(0, ((e.tuck ? P.tk.t : e.at) ?? 1) - .05), title: e.tuck ? "You tucked it" : "You took off", text: e.tuck ? "The ball goes into one arm and he runs. The defense sees it too." : "Past the line you are a runner. You cannot throw any more.", marks: [{ kind: "ring", at: { k: "qb" }, color: "#ffd84d" }] }, { t: Math.max(.2, end - .4), title: __ruYards(e), text: __ruSay(P, e), marks: [] }];
   const m = P.ru?.mesh ?? .5, ring = (d, col, label) => ({ kind: "ring", at: { k: "def", id: d.id }, color: col, ...(label ? { label } : {}) });
   const box = P.defs.filter((d) => d.pre[1] < 7.5 && Math.abs(d.pre[0] - 26.65) < 8.5);

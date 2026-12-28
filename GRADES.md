@@ -22,7 +22,7 @@ A throw is worth up to 200. The parts are the site's, but each one is now measur
 - **Sack:** minus 12 to 25 and up, more the longer somebody had been open, and more for a long loss.
 - **The easy throw to the running back** gets small, measured points. It never looks like a great throw.
 - The title, the coach's line and the "Why?" list use the same numbers. "Great throw" starts at 185.
-- Handoffs and the lessons are graded as before.
+- The lessons are graded as before. Handoffs and quarterback runs: see "Runs" below.
 
 ## Odds on the card
 After a play in Player vs Computer, each receiver's numbers say how often a decent throw on time really works. The site's own numbers were too low for covered men and too high for interceptions here (a covered man said to be caught 13% of the time was caught 40%). They are set by level and kind of route in `odds` at the top of `grades.mjs`, from counted throws. If you change how catches are decided, count again. The best read, the grades and the choice of plays still use the site's numbers. A man who was not the read never shows a better first down chance than the read. The daily keeps the site's odds.
@@ -46,3 +46,22 @@ After a play in Player vs Computer, each receiver's numbers say how often a dece
 | 12/28, 110 yards, 2 INT, 4 sacks | 24.4 | 11 |
 
 It shows in the score line, on the grade card and at the end, for you and the computer. The daily shows it at the end too. The passer rating beside it is the NFL's official formula. Games saved before this start counting from the next play.
+
+## Runs
+`rungrade.mjs`, Player vs Computer, your own runs only. Points from 0 to 200 like a throw, for your choices and not for luck: a good call stopped for 1 yard still gets about 140 to 160. Runs never count for the QBR or the passer rating.
+
+| Part | Handoff | Quarterback | What counts |
+|---|---|---|---|
+| Call / Decision | 90 | 90 | Handoff: was the run right for what they showed, and for the down. Quarterback: was somebody open, how close was the rush, how much grass was there |
+| Lane | 70 | 60 | The lane he took next to the best one he could reach. If you did not steer a handoff he chose himself, so you keep at least three quarters |
+| Finish | 20 | 30 | Handoff: men he got past, steering into open grass. Quarterback: down or out of bounds before the hit |
+| First down | 20 | 20 | A small part only, because it is mostly the result |
+
+How it knows, all from the play itself:
+
+- **The call.** The run is planned again from where everybody stood at the snap, and the men nobody blocks who can be at the hole in time are counted. The same is done for every other run and side that works there, so it can say which one was better. A man who blitzed into the run is not held against you. Third and long, running late when behind, and the same run again and again cost points.
+- **The lane.** Twenty times a second it writes down where everybody is. A third of a second before the line it measures every lane: how far he gets until a free man can be there. A lane is only called wrong when another one was at least 2.5 yards better.
+- **The end.** Who made the tackle, whether he had no blocker, got off a block (whose), or came from behind.
+- If the notes do not show a cause, it says less.
+
+New runs need nothing here: it reads their aim, blockers and assignments. The lesson shows the men up close, the open lane (dashed gold) next to his way (white), and the man who made the tackle. Settings are at the top of the file.

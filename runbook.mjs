@@ -219,7 +219,7 @@ function __ruStep(t) {
   if (t >= k.mesh) G.bp = [b.p[0] + .35, b.p[1], 1.15, 1, 0];
   else if (k.toss && t >= k.toss) { const a = (k.pit ??= [P.qb.p[0], P.qb.p[1]]), u = (t - k.toss) / (k.mesh - k.toss); G.bp = [a[0] + (b.p[0] - a[0]) * u, a[1] + (b.p[1] - a[1]) * u, 1.1 + .7 * Math.sin(Math.PI * u), 1, 0]; }
   G.camT = Math.max(typeof __slView === "function" && b.p[1] < 6 ? __slView() : 0, Math.min(b.p[1] - 11, Math.max(0, P.g - 12))); G.k = (G.k || 0) + 1;
-  $rec(); if (t >= G.whistle) $end.whistle();
+  __rgStep(P, t); $rec(); if (t >= G.whistle) $end.whistle();
   return true;
 }
 // Where the play sends him while he is behind the line: first through its landmarks, then into the best gap it allows.
