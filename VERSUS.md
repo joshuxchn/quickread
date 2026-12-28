@@ -60,6 +60,7 @@ Points a drive, about 240 to 380 drives each, one standard error about 0.2:
 | Ordinary player (60% right man, 28% runs, mostly on time) | 4.8 | 3.8 | 3.5 | 3.1 |
 | Computer against random calls | 1.2 | 2.4 | 3.2 | 4.4 |
 
+- With all eleven defenders stars, counted later, the Macdonald level gives the ordinary player 2.5 points a drive (450 drives) and the one who always throws to the right man, on time, 3.7 (260 drives), 4.6 when he also aims well (115 drives). He is sacked on about 4% of his dropbacks. The Macdonald numbers in the table and just below are from before, with one star.
 - Always the right man, on time: 6.4, 5.9, 5.1 and 4.2 (35 to 101 drives).
 - One habit on every snap does worse than reading the field. Checkdown: Pro 1.8, Macdonald 1.2. Bubble screen: 2.4 and 1.1. The same after rolling out or only running.
 - The simulated player is on time, so he is sacked only about 3% of the time. A slower player is sacked more.
