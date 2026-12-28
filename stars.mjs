@@ -50,7 +50,7 @@ export function addStars(js) {
   edit("covered", `(${N})\\.a=Math\\.min\\(\\1\\.a,\\.45\\)`, (m) => `${m[1]}.a=Math.min(${m[1]}.a,.45+__stEdge(${m[1]}))`);
   edit("play", `(return)(\\{ok:${N},prot:${N}\\?"max":"base",look:[\\s\\S]{0,700}?ents:\\[[^\\]]*\\]\\})(\\}function)`, (m) => `${m[1]} __stDone(${m[2]})${m[3]}`);
   edit("his name", `(=\\(e,t=${N}\\)=>)(e==="X"\\|\\|e==="Z"\\?e:)`, (m) => `${m[1]}t._?.[e]?t._[e]:${m[2]}`);
-  edit("back's tag", `t:(P\\?t\\.ck\\?t\\.look==="empty"\\?"RB  Quick out":"RB  Checkdown":"RB  Block":"RB"),short:"RB"`, (m) => `t:(${m[1]}).replace("RB",t.lab.R),short:t.lab.R`);
+  edit("back's tag", `t:(P\\?t\\.ck\\?t\\.look==="empty"\\?"RB  Quick out":"RB  Checkdown":"RB  Block":"RB"),short:"RB"`, (m) => `t:(${m[1]}).replace("Block",t.con?.ro?__scoTag(t):"Block").replace("RB",t.lab.R),short:t.lab.R`);
   edit("stars on tags", `(\\.fillText\\(${N}\\.t,${N}\\.x,${N}\\.y\\+\\.5\\)\\}\\)),(${N}=e\\.filter\\(${N}=>${N}\\.id\\))`, (m) => `${m[1]},__stBadges(e,n),${m[2]}`);
   put("stars at their feet", "__moTags();__slAir();", "__moTags();__stFeet();__slAir();");
   edit("help", `(${N})\\.jsxs\\("details",\\{className:"fold",children:\\[\\1\\.jsxs\\("summary",\\{children:\\["Reading the defense "`, (m) => `__stHelp(${m[1]}),${m[0]}`);

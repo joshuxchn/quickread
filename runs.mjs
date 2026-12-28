@@ -274,7 +274,7 @@ function __ruTake(J) {
   return J.jsx("button", { type: "button", className: "btn ghost ru-go", onPointerDown: (e) => { e.stopPropagation(); if (G.phase === "live" && G.P === P && !P.hitch) { P.goRun = 1; $draw(); } }, children: "Run" }, "rugo");
 }
 // One button instead of the site's Base and Max protect pair: dark when they stay in.
-function __ruProtCan() { const G = $game, wait = typeof __moMay === "function" && __moMay(); return (G.phase === "pre" || wait) && !__rcOn() && (G.prot === "max" || G.P.look !== "empty"); }
+function __ruProtCan() { const G = $game, wait = typeof __moMay === "function" && __moMay(); return (G.phase === "pre" || wait) && !__rcOn() && (G.prot === "max" || G.P.look !== "empty" && !G.P.con?.ro); }
 function __ruProt() { const G = $game, go = () => { const at = __ruAt(); $protect(G.prot === "max" ? "base" : "max"); __ruWalk(at); $draw(); }; if (!__ruProtCan()) return; typeof __moWait === "function" && __moWait(go, "Protection") || go(); }
 function __ruButtons(J) {
   if (!__ruMine() && $game.phase !== "motion") return null;

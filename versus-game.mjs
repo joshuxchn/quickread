@@ -105,7 +105,7 @@ export function versus(G) {
   // 0 is a clean play, 1 has small flaws, 2 is only playable, null is no good.
   function grade(sn, want) {
     const P = G.build(sn);
-    if (!P.ok) return null; if (G.book[sn.ck].ro) return 1;
+    if (!P.ok) return null; if (G.book[sn.ck].ro) return __scoRun(P) && __scoMan(P) ? 1 : null;
     const b = P.recs.find((r) => r.g === "B");
     if (want && !G.book[sn.ck].scr && (b.depth < want[0] || b.depth > want[1])) return null;
     if (G.sackAt(P) - b.ideal - b.hw < .19 || b.ideal - b.hw < .45) return null;   // the wind-up has to fit

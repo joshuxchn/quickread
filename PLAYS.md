@@ -96,6 +96,45 @@ How a run looks is taken from real descriptions. The seconds, distances and spee
 
 Sources: [run concepts by the numbers](https://www.pff.com/news/fantasy-football-finding-an-edge-in-offensive-run-concepts-2023), [attacking even fronts](https://www.pff.com/news/nfl-how-to-attack-even-fronts-in-the-running-game), [double teams](https://alexbyrne.substack.com/p/duo), [zone double teams](https://blogs.usafootball.com/blog/1344/answering-the-5-most-common-questions-in-zone-combinations), [outside zone](https://viqtorysports.com/complete-outside-zone-guide-tutorial/), [pin and pull](https://viqtorysports.com/pin-pull-what-is-it-and-how-is-it-run/), [counter](https://viqtorysports.com/how-to-run-counter-in-football-complete-guide/), [split zone](https://scoutingacademy.com/itp-glossary-split-zone/), [crack toss](https://blogs.usafootball.com/blog/4521/find-out-how-nfl-teams-make-the-crack-toss-play-succeed), [two backs](https://blogs.usafootball.com/blog/5275/how-kyle-shanahan-s-21-personnel-offensive-sets-confuse-defenses).
 
+## Options (Player vs Computer, `options.mjs`)
+
+Plays where you decide after the snap. They sit in their own group in the menu, Option. One man has a white ring under him: watch him.
+
+| Play | You see | You do |
+| --- | --- | --- |
+| Read option | the end with the ring chases your runner | keep it: **E**, or the Keep it button |
+| Read option | he waits outside | nothing: it is a hand off |
+| Run or Slant, Run or Stick | the man with the ring steps up to the run | throw, in the way you always throw |
+| Run or Bubble | he steps inside | throw it outside |
+| all three | he stays | nothing: it is a hand off |
+
+- You have until the runner has the ball, a little under a second after the snap. That is .36 seconds more than on other runs. Whoever does nothing hands off, so an option is never worse than a plain run by accident.
+- On a read option nobody blocks the man with the ring. He really picks one of the two. At Rookie he shows it early and never lies. Higher up he shows it later, and now and then his first step is the wrong way for .2 seconds, but the truth is always there before the hand off.
+- Kept: the blocks turn around, and the other defenders follow the runner for half a second to a second. From there it is the usual run by the quarterback, with the same slide.
+- On a run or pass play the line blocks inside zone and no blocker goes more than a yard downfield before the ball is out, as the rules ask. The man with the ring cannot cover both. When he stays he stands in the way of the throw.
+- Until you decide, the coverage and the routes run as on any pass. A pull that has begun counts as a throw, so the hand off does not happen under your fingers. Too late is a hand off.
+- The defense remembers your last four choices on these plays. Hand off all the time and the end chases more, keep it all the time and he waits. The plain "same run again" memory counts too.
+- The computer uses them as well: the read option among its other runs, run or pass on about one early down in ten. It decides right 74% of the time at Rookie, 82% at Pro, 88% at All-Pro and 92% against Macdonald. On defense you do nothing extra.
+- The random choice before each snap never gives you an option. You get one only by picking it.
+- The group gets the shotgun or the pistol. From under center he walks back for it. Without a runner in the backfield there is no option.
+
+Measured at Pro, yards a play:
+
+| | Right choice | Wrong choice |
+| --- | --- | --- |
+| Read option, he waits | hand off: about 5 | keep it: about 0 |
+| Read option, he chases | keep it: 5 to 7 | hand off: about 3 |
+| Run or Slant | throw 9, hand off 5 | throw 3, hand off 4 |
+| Run or Stick | throw 8, hand off 5 | throw 2, hand off 4 |
+| Run or Bubble | throw 5, hand off 4 | throw 2, hand off 4 |
+
+- Always handing off on the read option gives a little under 5 yards, reading him right a bit more than 5, always keeping it about 2 to 3. The same read option on every snap falls to about 4.
+- Whole drives with 28% runs, half to two thirds of them options read right 85% of the time, score about as much as drives with only plain runs: 3.8 against 4.0 points at Pro, 3.4 against 3.1 at All-Pro, 2.8 against 2.8 against Macdonald, 5.6 against 4.9 at Rookie (about 270 drives each, so give or take .25).
+
+What is real: the unblocked end, the ride, the slant, stick and bubble with inside zone, and the one yard for the linemen. The seconds, the shares and the speeds are our own estimates, tuned on thousands of plays. We left out the answer where a linebacker takes the quarterback and the end takes the runner on purpose, and the option with the runner going the other way: both are hard to see for a new player.
+
+Sources: [read option](https://bleacherreport.com/articles/2079353-nfl-101-introducing-the-read-option), [option runs in the league](https://www.pff.com/news/pro-the-unstoppable-option-run-schemes-of-the-buffalo-bills), [zone read](https://emorywilhite.substack.com/p/the-zone-read-is-alive-and-well), [runner the other way](https://www.footballnationusa.com/post/what-is-bash-concept-football), [run or pass plays in the league](https://blogs.usafootball.com/blog/7047/learn-how-nfl-offenses-use-rpo-s), [inside zone with a pass](https://blogs.usafootball.com/blog/992/inside-zone-run-pass-options), [how well they work](https://www.pff.com/news/nfl-analyzing-the-effectiveness-of-rpos-over-the-last-five-nfl-seasons), the 2026 rule book (8-3-1).
+
 ## Man or zone (all runs, Player vs Computer)
 
 A man defender watches his receiver, so he sees a run late. Zone defenders face the ball and come sooner.

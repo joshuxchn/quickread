@@ -6,7 +6,7 @@ export const options = {
   show: { rookie: .16, pro: .22, allpro: .28, mac: .32 }, lie: { rookie: 0, pro: .08, allpro: .16, mac: .25 }, liar: .2,
   chase: { start: .36, gave: .09, kept: .13, most: .7, least: .12 },
   speed: [6.8, 2.6],                          // how fast he chases, and how fast he slides outside when he waits
-  end: 5.9,                                   // how fast the man who waited comes after the passer
+  end: 5.3,                                   // how fast the man who waited comes after the passer
   stuck: [.5, .3],                            // seconds after the exchange before he can turn around: after a chase, after waiting
   fool: { LB: [.6, .3], S: [.9, .4], CB: [.4, .2], DL: [.3, .2] },   // the others follow the back this long (from, plus up to) when the passer keeps it
   keep: { aim: 6.6, via: [[5.4, -3]], read: [-2.2, 2.6], top: 7.4 },
@@ -70,6 +70,7 @@ function __scoBook(P) { return P?.con?.ro ? __sop[P.con.ro] : null; }
 function __scoTo(P) { const b = __scoBook(P); return b && P.rec[b.to]; }
 // The run that goes with it. From the shotgun he runs across in front of the passer, so the side follows from where he stands.
 function __scoRun(P) { const b = __scoBook(P), u = (P.rb?.p0 ?? P.rb?.p ?? [26.65])[0] - 26.65; if (!b || P.look === "empty") return null; const s = Math.abs(u) > 1 ? -Math.sign(u) : -Math.sign(__scoTo(P).path[0][0] - 26.65) || 1; return __rkOk(P, b.run, s) ? { id: b.run, s } : __rkOk(P, b.run, -s) ? { id: b.run, s: -s } : null; }
+function __scoTag(P) { const c = __scoRun(P); return c ? `Runs ${__rkDir(c.s)}` : "Block"; }
 // The man who cannot do both: nearest to the throw among those who are not rushing or out on an island.
 function __scoMan(P) {
   if (P.scoM !== undefined) return P.scoM; const o = __scoTo(P); if (!o) return (P.scoM = null); const x0 = o.path[0][0], side = Math.sign(26.65 - x0), at = P.con.ro === "ro_bub" ? [x0 + side * .5, 5] : P.con.ro === "ro_stick" ? [x0 + side * 1.5, 4.5] : [x0 + side * 9.5, 5];
