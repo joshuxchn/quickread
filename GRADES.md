@@ -34,9 +34,10 @@ Now the play on the field is played ahead on a copy, with the game's own steps:
 
 1. The copy runs once with nobody thrown to, until the rush gets home. Every 0.15 seconds it is kept.
 2. From each of those moments every man is thrown to, with a normal ball and a bullet, with the game's own flight, catch, break-up and pick rules.
-3. The best moments of each man are looked at closely: the real wind-up, a usual player's small misses, and the run after the catch.
+3. The best moments of each man are looked at closely: the real wind-up, a usual player's small misses, and the run after the catch. The spot is set when the throw starts, not when the ball leaves. A throw on the run or out of a boot is weaker and wilder, as in the game. A moment that only looked good from afar gets a closer look too.
 4. Each result is worth points by spot, down and distance, the same table as the QBR. In the last 150 seconds the score and the clock count too. On the last play only a touchdown helps.
-5. The best man is right. Anybody within 0.2 points of him, and caught at least half the time, is right too, and the words name both. The running back can be the right man.
+5. The best man is right. Anybody within 0.2 points of him, and caught at least 60% of the time, is right too, and the words name both. Between two such men, the one who looks open on the field is named first. The running back can be the right man.
+6. When the best man is a gamble, a clearly open man who is worth nearly as much is right too ("the safer throw, and right too"). `safe` sets how much.
 
 What it changes:
 - The teach tape, the rings, the card, the "Why?" list, the title and the coach's line all read the same answer (`__rrView`: a copy of the play with the measured men in it). The real play is never touched.
@@ -44,6 +45,8 @@ What it changes:
 - The places of the defenders are the real ones when the ball comes down.
 - A throw is judged when it leaves the hand, with many lucks. A dropped ball stays a good throw. A man who was open is never called a bad read. If you looked a defender off or ran, and that made another man as good as the best one, he is right too.
 - If you left the pocket, the play is worked out again with your steps.
+- "Every throw" shows the measured numbers too, and marks the back when he is the right man.
+- When a defender is still next to the right man as you let go, the words say so, and that he gets free.
 - Motion, audibles, max protect and play fakes make a new play, so they get a new answer.
 - A play whose best man is caught less than 40% of the time, or is worth less than -0.1 points, is not offered.
 

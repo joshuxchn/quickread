@@ -52,6 +52,8 @@ export function addReads(js) {
   edit("best label", `([\\w$]+)&&(${N}\\.jsx\\("em",\\{className:"eb",children:)"Best read"`, (m) => `(a.rr?t.rrOk:${m[1]})&&${m[2]}(a.rr?a.recs[a.rr.ids[0]]===t:${m[1]})?"Best read":"Also right"`);
   edit("back row", `(className:"rt",children:"Checkdown"\\}\\),(${N})\\.jsx\\("span",\\{className:"bd",children:)(${N}&&\\2\\.jsx\\("em",\\{className:"ey",children:"You"\\}\\))`, (m) => `${m[1]}[e.rr?.ids.includes("RB")&&${m[2]}.jsx("em",{className:"eb",children:e.rr.ids[0]==="RB"?"Best read":"Also right"},"r"),${m[3]}]`);
   edit("back words", `(${N})==null\\?"Safe for a few yards, more if there’s room to run\\. Never the biggest play\\.":\`\\$\\{\\1\\} yds\\$\\{\\1>=e\\.need\\?", a first down":""\\}\\. Safe, but never the biggest play\\.\``, (m) => `e.rr?.ids.includes("RB")?${m[1]}==null?__rrEasy(e):\`\${${m[1]}} yds\${${m[1]}>=e.need?", a first down":""}. The right throw this time.\`:${m[0]}`);
+  edit("your throw", `mine:(${N}===${N},most:)`, (m) => `mine:!a.back&&${m[1]}`);   // a ball for the back that did not get there was still his
+  edit("your throw to the back", `mine:a\\.kind==="check"(,share:)`, (m) => `mine:a.kind==="check"||!!a.back${m[1]}`);
   edit("perfect throw", `(,[\\w$]=)(${N}\\(c\\))(?=,x=__grWhy\\()`, (m) => `${m[1]}__rrBrief(${m[2]},o,a)`);
   const code = `\nconst __rrC=${JSON.stringify(reads)};const __rrG={${Object.entries($).map(([k, v]) => `get ${k}(){return ${v}}`).join(",")}};\n${helpers.toString().replace(/^function helpers\(\) \{\n|\n\}$/g, "").replace(/\$(step|setup|subs|cam)\b/g, "__rrG.$1").replace(/\$(game|route|who|proj|dump)\b/g, "__sg.$1")}\n`;
   const end = js.lastIndexOf("export{");
