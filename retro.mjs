@@ -189,7 +189,7 @@ function __rbPlayer(e, P, foot, tint, hat, x, y) {
   }
   // Speed and direction, from how far he moved since the last frame.
   const dt = T - s.T;
-  if (dt < -.01 || dt > .3 || G.phase !== s.phase && (G.phase === "motion" || s.phase === "motion")) { s.x = x; s.y = y; s.T = T; s.v = 0; s.jump = false; s.jumpFor = null; }
+  if (dt < -.01 || dt > .3 || G.phase !== s.phase && (G.phase === "motion" || s.phase === "motion")) { if (s.phase !== "motion" || G.phase !== "live") s.v = 0; s.x = x; s.y = y; s.T = T; s.jump = false; s.jumpFor = null; }   // snapped on the run: he keeps running
   else if (dt > .004) {
     const k = 1 - Math.exp(-dt / .07);
     s.vx += ((x - s.x) / dt - s.vx) * k; s.vy += ((y - s.y) / dt - s.vy) * k;

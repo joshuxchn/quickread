@@ -221,7 +221,7 @@ function __ruWalk(at) {
     if (id !== __ruSlide) return; if ($game.P !== P || !["pre", "motion"].includes($game.phase)) { __ruSet = null; return; }
     const u = Math.min(1, (performance.now() - t0) / ms), w = u * u * (3 - 2 * u);
     for (const [e, a, b] of set) e.p = [a[0] + (b[0] - a[0]) * w, a[1] + (b[1] - a[1]) * w];
-    if (u < 1) return void requestAnimationFrame(go); const then = __ruSet?.then; __ruSet = null; then && then();
+    if (u < 1) return void requestAnimationFrame(go); $game.msShift = performance.now(); const then = __ruSet?.then; __ruSet = null; then && then();
   };
   go();
 }
