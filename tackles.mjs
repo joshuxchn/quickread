@@ -5,9 +5,9 @@
 // Everything is seen from the side: the runner goes toward +x. The game mirrors it and turns both men there as they hit. Lengths are the skeleton's own (see bodies.mjs), so nothing here depends on how big a pixel is.
 export const tackles = {
   unit: .18,                                  // one step of the skeleton in yards. A man stays as tall when the pixels get smaller, so this stays too
-  // Which one. The first row where everything fits and the luck falls on it wins, so read it as: how often, out of what fits.
+  // Which one. The rows that fit are put together and one is drawn by luck, so the numbers say how often, next to the others that fit.
   // f, s, b: how often when the tackler comes from the front, the side, behind. by: times this for his job. star: times this for a star.
-  // if: slow / fast = the runner's speed, rush = the tackler comes at speed, short = hardly moves on, far = still gains, two / three = that many tacklers close by, late = a yard or two short of the line he needs, edge = next to the sideline.
+  // if: slow / fast = the runner's speed, rush = the tackler comes at speed, short = hardly moves on, far = still gains, two = a second tackler close by, alone = nobody else close by and the runner at speed, late = a yard or two short of the line he needs, edge = next to the sideline.
   // sack: how often on the quarterback, same three numbers.
   pick: [
     { k: "wrap",    f: 40, s: 0,  b: 0,  by: { DL: 1.1, CB: .8 }, sack: [14, 0, 0] },
@@ -15,7 +15,7 @@ export const tackles = {
     { k: "smother", f: 12, s: 0,  b: 0,  by: { DL: 3.2, LB: .8, CB: 0, S: .3 }, sack: [22, 0, 0] },
     { k: "stop",    f: 34, s: 0,  b: 0,  if: "short", late: 2, by: { DL: 1.5, CB: .4 }, star: 1.5 },
     { k: "hit",     f: 13, s: 0,  b: 0,  if: "rush", by: { DL: .4, LB: 1.3, CB: .5, S: 1.5 }, star: 2, sack: [20, 0, 0] },
-    { k: "flip",    f: 2.6, s: 0, b: 0,  if: "fast", by: { DL: 0, LB: .4, CB: 2, S: 1.5 } },
+    { k: "flip",    f: 2.6, s: 0, b: 0,  if: "alone", by: { DL: 0, LB: .4, CB: 2, S: 1.5 } },
     { k: "gang",    f: 26, s: 13, b: 7,  if: "two", late: 2 },
     { k: "clamp",   f: 0,  s: 32, b: 14, by: { DL: .3, CB: 1.6, S: 1.4 }, sack: [0, 24, 22] },
     { k: "sling",   f: 0,  s: 19, b: 8,  by: { DL: 1.3, CB: .8 }, sack: [0, 28, 20] },
@@ -33,7 +33,7 @@ export const tackles = {
   slow: 5.2, rush: 5.2, short: .7, far: .72, edge: 2.4, late: 1.6, near: 2.7,   // what the words in "if" mean, in yards and yards a second
   out: { near: 2, hit: .3, speed: 4.6 },     // he goes over the sideline by himself with somebody this close: shown as pushed out, and this often as knocked out
   beat: { hit: .08, blind: .085, line: .075, flip: .06, fold: .07, smother: .05, stop: .05 }, after: .28,   // both men freeze this long as they meet. The time is made up again right after, so nothing ends later
-  room: [1.9, 1.25],                          // nobody else is drawn standing closer than this to the middle of it (yards across, yards away)
+  room: [1.9, 1.25, 2.3],                     // nobody else is drawn standing closer than this to the middle of it (yards across, behind it, in front of it where he would hide it)
   miss: { air: .5 },                          // a man who was dodged dives past him instead of going to his knees
 };
 
@@ -212,8 +212,8 @@ function __tcOn(H, y, p) { const u = __tcYard(p, H.run), o = __tcList(H.q.on, H.
 function __tcOff(H, w, y, p) { const u = __tcYard(p, H.run), a = __tcList(__tcOf(H, w).at, H.q.t, y), o = __tcList(H.q.on, H.q.t, y); return [H.s * (a[0] + o[0]) * u[0], (a[1] + o[1]) * u[1]]; }
 // Somebody standing where the men on the ground are is drawn a step further out, so nobody stands in anybody.
 function __tcRoom(e, H, y, at, x) {
-  const o = __tcOn(H, y, at), m = __tcOff(H, "m", y, at), c = [at[0] + (o[0] + m[0]) / 2, at[1] + (o[1] + m[1]) / 2], w = __tc.room, dx = (e.p[0] - c[0]) / w[0], dy = (e.p[1] - c[1]) / w[1], l = Math.hypot(dx, dy); if (l >= 1) return [0, 0];
-  const k = (l < .05 ? 1 : (1 - l) / Math.max(l, .3)) * __hiEase((x - .05) / .4), a = l < .05 ? [0, 1] : [dx, dy]; return [a[0] * k * w[0], a[1] * k * w[1]];
+  const o = __tcOn(H, y, at), m = __tcOff(H, "m", y, at), c = [at[0] + (o[0] + m[0]) / 2, at[1] + (o[1] + m[1]) / 2], w = __tc.room, dx = (e.p[0] - c[0]) / w[0], dy = (e.p[1] - c[1]) / (e.p[1] < c[1] ? w[2] : w[1]), l = Math.hypot(dx, dy); if (l >= 1) return [0, 0];
+  const k = (l < .05 ? 1 : (1 - l) / Math.max(l, .3)) * __hiEase((x - .05) / .4), a = l < .05 ? [0, 1] : [dx, dy]; return [a[0] * k * w[0], a[1] * k * (dy < 0 ? w[2] : w[1])];
 }
 const __tcSnap = (a) => ((Math.round(a / 22.5) * 22.5 % 360) + 360) % 360;
 function __tcYaw(H, w, y) { return H.stage + H.s * (w === "r" ? __tcList(H.q.turnR ?? 0, H.q.t, y) : __tcList(__tcOf(H, w).turn, H.q.t, y)); }
