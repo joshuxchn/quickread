@@ -51,6 +51,25 @@ How sure each fact is: **measured** (a study or league data), **coached** (what 
 | Coached: tackle with the head to one side, wrap, keep the feet going. | He sinks, wraps, and both go down. The same on a sack. |
 | Estimate: a hit takes about 0.5 s to reach the ground, a wrap about 1 s. Getting up takes 1 to 3 s. | Falls fold at the knees, and players get up by hand, knee, then feet. |
 
+## Tackles, blocks and after the play
+
+Code: `hits.mjs`, with its numbers at the top. It only draws. Who makes the tackle and where it ends is decided elsewhere, and the replay shows the same pictures.
+
+| Real football | In the game |
+| --- | --- |
+| Coached: near shoulder in, head to one side, arms wrap, five hard steps through him. | The usual tackle. The runner still gets his last yards, falling forward with both arms on the ball. |
+| Coached: from the side or behind, swing the hips down and roll with him. | From more than 55 degrees off the front the tackler hangs on and both roll over. |
+| Coached: low and at full stretch, hands on an ankle. | Only on a runner at speed, mostly by corners and safeties. The runner trips and goes down long. |
+| Estimate: a man at full speed who meets a stopped runner knocks him back. | The big hit: over 5.6 yards a second and almost no gain. The runner lands on his back, the tackler stays up. |
+| Estimate: most inside runs end with more than one tackler. | A second man within 2.7 yards often joins in, high, across the runner's legs. |
+| Coached: the pancake is a finish: hips through, arms long, until he is on his back. | About one long run block in six. If the block still matters, he is up again before he would have been let go, so runs gain the same. A block that is clearly winning drives the defender back upright. |
+| Coached: a ball over the shoulder is caught palms up, little fingers together, still running. | On throws over 14 yards to a man running away from it. |
+| Seen: spikes, a ball held high, dances, two men jumping into each other. | One of four after a touchdown, and often a teammate comes over. First downs get a point, a flex or a fist. |
+| Estimate: the man on top is up first. After a short gain or a sack it takes longer. | About 1 to 2 seconds. Half the time a teammate walks over and pulls him up. |
+| Estimate: a passer after an interception holds his helmet. | Same, then hands on hips. After a ball knocked down: an angry swipe or a clap. Rushers show off a sack. |
+
+Nothing here waits: the next snap cuts it off at any moment. Cut blocks are left out, because a defender on the ground early would change how far runs go.
+
 ## Keeping it steady
 
 - A stance or direction is held for a moment before it can change (0.1 to 0.17 s), except for hits, catches and throws.
@@ -62,6 +81,8 @@ How sure each fact is: **measured** (a study or league data), **coached** (what 
 
 - [Handoff and read](https://www.viqtorysports.com/how-to-coach-read-option-with-your-quarterbacks/) and [quarterback exchange](https://blogs.usafootball.com/blog/7858/the-quarterback-exchange)
 - [Pass protection](https://coachesinsider.com/football/the-elements-of-pass-protection-article/) and [line drills](https://fsc.kzoo.edu/wp-content/uploads/sites/137/2021/03/Oline_drills_2.pdf) (search summary)
+- [Tackle types](https://cdn1.sportngin.com/attachments/document/7cc5-2995428/WYF_Hawks_Tackling_Handout.pdf), and [touchdown celebrations](https://en.wikipedia.org/wiki/Touchdown_celebration)
+- Finishing blocks (livestrong.com) and the little-finger catch (mojo.sport): search summaries only
 - [Rushers' first step](https://www.nfl.com/news/11-outrageous-next-gen-stats-entering-week-12)
 
 The running, cutting, backpedal and throwing numbers come from published motion studies noted during the research. Their page addresses were not kept, so check them before quoting them anywhere.

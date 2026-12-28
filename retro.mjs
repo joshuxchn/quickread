@@ -2,6 +2,7 @@
 // Only the drawing changes. Plays, timing and scoring are untouched.
 import { sprites } from "./sprites.mjs";
 import { bodies, bodyHelpers } from "./bodies.mjs";
+import { hits, hitPoses, hitHelpers } from "./hits.mjs";
 
 export const RETRO = {
   size: 0.18,      // size of one art pixel, in yards of field (bigger = larger players)
@@ -54,8 +55,8 @@ export function addRetro(js, cfg = RETRO) {
   js = js.replaceAll(`"#245d3b"`, `"#2f7534"`).replace(`="#1b4c32"`, `="#24602c"`);
 
   const code = `
-const __rb=(${sprites.toString()})(),__bd=(${bodies.toString()})(__rb),__rbCfg=${JSON.stringify(cfg)},__rbPics=new Map(),__rbSeen=new WeakMap();
-${(helpers.toString().replace(/^function helpers\(\) \{\n|\n\}$/g, "") + "\n" + bodyHelpers.toString().replace(/^function bodyHelpers\(\) \{\n|\n\}$/g, ""))
+const __rb=(${sprites.toString()})(),__bd=(${bodies.toString()})(__rb),__rbCfg=${JSON.stringify(cfg)},__rbPics=new Map(),__rbSeen=new WeakMap(),__hi=${JSON.stringify(hits)},__hiPoses=${hitPoses.toString()};
+${(helpers.toString().replace(/^function helpers\(\) \{\n|\n\}$/g, "") + "\n" + bodyHelpers.toString().replace(/^function bodyHelpers\(\) \{\n|\n\}$/g, "") + "\n" + hitHelpers.toString().replace(/^function hitHelpers\(\) \{\n|\n\}$/g, ""))
     .replaceAll("$game", () => G).replaceAll("$ctx", () => ctx).replaceAll("$dpr", () => dpr)
     .replaceAll("$proj", () => proj).replaceAll("$sty", () => STY).replaceAll("$navy", () => NAVY)}
 `;
@@ -116,7 +117,7 @@ function __rbShadow(x, y, px, w) {
   $ctx.restore();
 }
 const __rbLift = 1.7;
-function __rbTop(e) { if (typeof __dvTop === "function" && __dvTop(e)) return 2; return $game.car === e && ["dead", "done"].includes($game.phase) ? 1 : 0; }
+function __rbTop(e) { const o = __hiTop(e); if (o != null) return o; if (typeof __dvTop === "function" && __dvTop(e)) return 2; return $game.car === e && ["dead", "done"].includes($game.phase) ? 1 : 0; }
 function __rbNow() { return $game.phase === "replay" ? $game.rt : $game.t; }
 
 // Which animation is this player in, and which frame?
@@ -214,13 +215,15 @@ function __rbPlayer(e, P, foot, tint, hat, x, y) {
   };
   const pre = ["pre", "intro", "motion"].includes(G.phase) || (G.phase === "replay" && T < .03), over = !pre && !["live", "flight"].includes(G.phase) && (G.phase !== "replay" || T >= (G.tA ?? 1e9));
   const body = __bdPlay(e, P, s, T, wall, pose, n, hold, ball, pre, over); s.now = body;
+  const hi = body.hi, at = __hiMove(e, P, s, T, wall); if (at) { x += at[0]; y += at[1]; foot = $proj(x, y, .1); }   // a tackle or a walk over: drawn a little way from where the game has him (hits.mjs)
   const star = G.mode === "vs" ? e.star ? 2 : 1 : 0, look = [+hat, star, lab, jer, hel, num, trim, sock, skin[0]].join();
-  const big = line ? 1 : 0, pic = __rbPic(["bd", body.p, body.n, body.yaw, body.eyes, JSON.stringify(body.m), +ball, big, look].join(), __rb.W, __rb.HT, () => __bd.raster(body.p, body.n, body.yaw, body.eyes, { num: lab, hat, star: star > 1, back: star > 0, big, ball: e.k === "qb" || ball }, body.m), pal);
+  const big = line ? 1 : 0, pic = __rbPic(["bd", body.p, body.n, body.yaw, body.eyes, JSON.stringify(body.m), +(hi?.ball ?? ball), big, look].join(), __rb.W, __rb.HT, () => __bd.raster(body.p, body.n, body.yaw, body.eyes, { num: lab, hat, star: star > 1, back: star > 0, big, ball: hi?.ball ?? (e.k === "qb" || ball) }, body.m), pal);
   if (body.p === "throw" && body.n > 2) s.hand = pic.hand;
-  s.palm = body.p === "grab" && body.n < 2 || body.m.reach || body.p === "dive" ? pic.hand : null;
-  const px = s.px = __rbPx($proj(x, y, 0)[2], s.px), u = px / $dpr, low = body.p === "down" || (body.p === "dive" || body.p === "lay") && body.n > 1;
+  s.palm = body.p === "basket" || body.p === "grab" && body.n < 2 || body.m.reach || body.p === "dive" ? pic.hand : null;
+  const px = s.px = __rbPx($proj(x, y, 0)[2], s.px), u = px / $dpr, low = body.p === "down" || (body.p === "dive" || body.p === "lay") && body.n > 1 || !!hi?.low;
   __rbShadow(foot[0], foot[1], px, low ? 10 : 6);
   __rbBlit(pic, foot[0], foot[1], px, __rb.CX, __rb.FOOT, false);
+  if (hi && (hi.drop || hi.spike != null)) __hiBall(hi, [x, y]);
   // Middle, width, helmet height and size: the game places its name tags with these.
   return [foot[0], 12 * u, foot[1] - (low ? 5 : 16) * u, 4 * u];
 }
