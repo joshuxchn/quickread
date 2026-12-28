@@ -317,7 +317,7 @@ export function versus(G) {
     if (ai !== a || h.mode !== "vs" || h.screen !== "game") return;
     if (h.modal || document.hidden) a.hike = Math.max(a.hike, performance.now() + 600);
     if (a.moves && h.phase === "pre" && performance.now() >= a.hike - 700) { a.moves = 0; __moCpuGo(); }
-    if (h.phase === "motion" || typeof __ruSet !== "undefined" && __ruSet?.P === h.P) a.hike = Math.max(a.hike, performance.now() + 350);
+    if (h.phase === "motion" || typeof __ruSet !== "undefined" && __ruSet?.P === h.P && performance.now() - (a.from ??= performance.now()) < 5000) a.hike = Math.max(a.hike, performance.now() + 350);
     if (performance.now() >= a.hike && h.phase === "pre") { h.P.ruCall ? __ruHike() : G.hike(); G.render(); return; }
     if (["pre", "intro", "motion"].includes(h.phase)) setTimeout(() => waitSnap(a), 80);
   }
