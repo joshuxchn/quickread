@@ -321,7 +321,7 @@ function __moRead(P) {
   const ids = P === $game.P && $game.moM?.length ? $game.moM : [__moWho(P)], man = P.defs.some((d) => /^[XHYZ]$/.test(d.role.m ?? "")), one = (id) => id === "R" ? P.rb : P.rec[id];
   const ons = ids.map((id) => [id === "R" ? (man && typeof __mvBack === "function" && __mvBack(P) && (P.rbw || !P.sn.mo?.rb) ? P.rbc : null) : P.defs.find((d) => d.role.m === id) ?? null, one(id), id]).filter((x) => x[0]);
   const id = ids.includes("H") ? "H" : ids[0], from = (P === $game.P && $game.phase === "motion" && $game.moA?.at.get(one(id))) || (id === "H" && P.moD?.base ? [P.sn.mir ? 53.3 - P.moD.base.H[0] : P.moD.base.H[0], -1] : id === "R" ? P.rb.p : one(id).path[0]);
-  const nb = (id === "H" && P.defs.find((d) => d.id === "NB")) || P.defs.filter((d) => d.lab !== "DL").sort((a, b) => Math.hypot(a.pre[0] - from[0], a.pre[1] - from[1]) - Math.hypot(b.pre[0] - from[0], b.pre[1] - from[1]))[0] || null;
+  const nb = (id === "H" && P.defs.find((d) => d.id === "NB" && d.lab !== "DL")) || P.defs.filter((d) => d.lab !== "DL").sort((a, b) => Math.hypot(a.pre[0] - from[0], a.pre[1] - from[1]) - Math.hypot(b.pre[0] - from[0], b.pre[1] - from[1]))[0] || null;
   const open = !ons.some((x) => x[2] === id) && id !== "R", on = ons[0]?.[0] ?? null;
   return { man, on, ons: ons.map((x) => [x[0], x[1]]), nb: open || !on ? nb : on, blitz: open && !!nb?.role.r && (id === "H" || Math.abs(nb.pre[0] - from[0]) < 4.5), free: open && man ? one(id) : null, ids, men: ids.map(one), slot: __moName(P, id) };
 }
