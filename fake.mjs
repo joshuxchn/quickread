@@ -54,7 +54,7 @@ export function addFake(js) {
   edit("back's label", `(${N})\\.ck&&${h}\\.t>=\\1\\.ck\\.t0(?=\\))`, (m) => `${m[1]}.ck&&${H}.t>=(${m[1]}.pa?__paTm(${m[1]}).out-.15:${m[1]}.ck.t0)`);
   // ---- nothing leaves his hand before the fake is over; it waits instead
   // Bullet or Lob is picked and the fake is still going: another touch on a name does not stop the play again.
-  edit("one pick", `(\\.blk\\|\\|${h}\\.P\\.hitch)(\\)return;const ${N}=${h}\\.P;\\(!${N}\\.eye\\|\\|)`, (m) => `${m[1]}||${h}.P.paWait${m[2]}`);
+  edit("one pick", `(\\.blk\\|\\|${h}\\.P\\.hitch\\|\\|${h}\\.P\\.tk)(\\)return;const ${N}=${h}\\.P;\\(!${N}\\.eye\\|\\|)`, (m) => `${m[1]}||${h}.P.paWait${m[2]}`);
   edit("easy throw", `function ${N}\\(\\)\\{(?=if\\(!${N}\\(\\)\\)return;const e=${h}\\.P,t=e\\.ck,n=${h}\\.t)`, (m) => `${m[0]}if(__paHold({dump:1}))return;`);
   swap("wind-up", "if(P.hitch)return true;", "if(P.hitch)return true;if(__paHold({i,type,auto}))return true;");
   edit("clock", `__hitchTick\\(t\\);`, (m) => `__paTick(t);${m[0]}`);
@@ -269,7 +269,7 @@ function __paMeasure(P, raw, sn) {
 
 // ---- playing it
 function __paHold(w) {
-  const G = $game, P = G.P; if (!P?.pa || P.ru || w.dump && !P.ck || G.phase !== "live" || G.t >= (w.dump ? __paTm(P).out : __paTm(P).ready)) return false;
+  const G = $game, P = G.P; if (!P?.pa || P.ru || P.tk || w.dump && !P.ck || G.phase !== "live" || G.t >= (w.dump ? __paTm(P).out : __paTm(P).ready)) return false;
   P.paWait = w; G.aim = null; $say(w.dump ? "The back is coming out" : "Faking, then the throw"); return true;
 }
 function __paTick(t) {

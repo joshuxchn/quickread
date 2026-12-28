@@ -1,6 +1,7 @@
 // Handing the ball off and changing the play at the line, in Player vs Computer. Goes on after dives.mjs. Written up in PLAYS.md.
 import { backfield, runBook, engine } from "./runbook.mjs";
 import { eyes, sight } from "./eyes.mjs";
+import { tuck, tuckRun } from "./tuck.mjs";
 export const run = {
   speed: 8.2, start: 7, turn: 22,             // running back: top speed and speed behind the line, yards a second; how sharply he changes direction
   steer: 2.6,                                 // how much your steering counts against his own choice of lane
@@ -41,7 +42,7 @@ export function addRuns(js) {
   // P switches between the two, so its hint sits on the one you are not using.
   edit("protection key", `,(${N})==="max"&&(${N}\\.jsx\\("kbd",\\{"aria-hidden":"true",children:"P"\\}\\))`, (m) => `," ",e.prot!==${m[1]}&&e.mode!=="tutorial"&&${m[2]}`);
   edit("buttons", `(children:\\["Motion ",(${N})\\.jsx\\("kbd",\\{"aria-hidden":"true",children:"M"\\}\\)\\]\\}\\),)`, (m) => `${m[1]}e.mode==="vs"&&__ruButtons(__ruJ=${m[2]}),`);
-  edit("key list", `\\[\\[\\["M"\\],"Motion"\\],\\.\\.\\.${h}\\.mode==="vs"\\?\\[\\]`, (m) => m[0].slice(0, -2) + `[[["H"],"Run the ball"],[["Q"],"Audible"]]`);
+  edit("key list", `\\[\\[\\["M"\\],"Motion"\\],\\.\\.\\.${h}\\.mode==="vs"\\?\\[\\]`, (m) => m[0].slice(0, -2) + `[[["H"],"Run the ball"],[["Q"],"Audible"],[["E"],"After the snap: tuck it and run"]]`);
 
   edit("help", `(${N})\\.jsxs\\("details",\\{className:"fold",children:\\[\\1\\.jsxs\\("summary",\\{children:\\["New to football\\? "`, (m) => `__ruHelp(${m[1]}),${m[0]}`);
   edit("help, first line", `className:"h-lede",children:("You’re the quarterback for five plays a day\\. Same five for everyone\\.")`, (m) => `className:"h-lede",children:${H}.mode==="vs"&&${H}.screen==="game"?"You’re the quarterback for a full game.":${m[1]}`);
@@ -57,7 +58,7 @@ export function addRuns(js) {
   edit("wind-up depth", `q=\\[26\\.65,-5-1\\.6\\*\\(1-\\(1-Math\\.min\\(1,t/\\.45\\)\\)\\*\\*3\\)\\]`, () => `q=[26.65,__bfCurve(sn,__bfFor(sn,r.ideal),t)]`);
   edit("wind-up under center", `const w=__hitchTime\\(P,i,type\\);\\s*if\\(w<\\.02\\)return false;`, () => `const w=Math.max(__hitchTime(P,i,type),__bfPlant(P,${H}.t));if(w<.02)return false;`);
 
-  const code = `\nvar __ruJ;const __rr={get rec(){return ${keep}},get end(){return ${whistle}},get cheer(){return ${cheer}},get protect(){return ${prot}}};\nconst __ru=${JSON.stringify(run)},__bf=${JSON.stringify(backfield)},__rk=${JSON.stringify(runBook)},__ey=${JSON.stringify(eyes)};\n${[helpers, engine, sight].map((f) => f.toString().replace(/^function \w+\(\) \{\n|\n\}$/g, "")).join("\n").replace(/\$(rec|end|cheer|protect)\b/g, "__rr.$1").replace(/\$(game|hike|draw|route)\b/g, "__sg.$1")}\n`;
+  const code = `\nvar __ruJ;const __rr={get rec(){return ${keep}},get end(){return ${whistle}},get cheer(){return ${cheer}},get protect(){return ${prot}}};\nconst __ru=${JSON.stringify(run)},__bf=${JSON.stringify(backfield)},__rk=${JSON.stringify(runBook)},__ey=${JSON.stringify(eyes)},__tk=${JSON.stringify(tuck)};\n${[helpers, engine, sight, tuckRun].map((f) => f.toString().replace(/^function \w+\(\) \{\n|\n\}$/g, "")).join("\n").replace(/\$(rec|end|cheer|protect)\b/g, "__rr.$1").replace(/\$(game|hike|draw|route)\b/g, "__sg.$1")}\n`;
   const end = js.lastIndexOf("export{");
   return js.slice(0, end) + code + js.slice(end);
 }
@@ -171,10 +172,10 @@ function __ruPose(e, P, s, T, wall, since, at, loop, run) {
 function __ruYards(e) { return e.td ? "Touchdown" : e.yds < 0 ? `Loss of ${-e.yds}` : e.yds === 0 ? "No gain" : `${e.yds} yard${e.yds === 1 ? "" : "s"}`; }
 function __ruGrade(P, e) {
   const first = e.td || e.yds >= P.need;
-  return { tag: first ? "G" : e.yds >= 4 ? "G" : "M", dime: false, read: 0, timing: 0, touch: 0, eyes: 0, conv: 0, mot: 0, hit: 0, prot: 0, pts: e.yds, head: `${e.play ?? "Handoff"}. ${__ruYards(e)}.`, ban: e.td ? "Touchdown" : first ? "First down" : __ruYards(e), sub: "" };
+  return { tag: first ? "G" : e.yds >= 4 || e.tuck && !P.tk.open && e.yds >= 0 ? "G" : "M", dime: false, read: 0, timing: 0, touch: 0, eyes: 0, conv: 0, mot: 0, hit: 0, prot: 0, pts: e.yds, head: `${e.play ?? "Handoff"}. ${__ruYards(e)}.`, ban: e.td ? "Touchdown" : first ? "First down" : __ruYards(e), sub: "" };
 }
 function __ruSay(P, e) {
-  const saw = __eySay(P, e); if (e.scr) return `${__ruYards(e)}. ${saw || "You ran it yourself. Man coverage is the time for it: their backs are turned."}${matchMedia("(pointer:coarse)").matches ? "" : " Slide with S before somebody hits you."}`;
+  const saw = __eySay(P, e); if (e.scr) return `${__ruYards(e)}. ${e.tuck ? __tkSay(P, e) : saw || "You ran it yourself. Man coverage is the time for it: their backs are turned."}${matchMedia("(pointer:coarse)").matches || e.tuck && !e.by ? "" : " Slide with S before somebody hits you."}`;
   const n = e.box ?? 6, b = e.have ?? 5;
   return `${saw}${n <= b ? `They had ${n} men up close and you had ${b} to block them, so a run made sense.` : `They had ${n} men up close and you could only block ${b}.`}${typeof __blRunSay === "function" ? __blRunSay(P) : ""}`;
 }
@@ -183,11 +184,11 @@ function __ruCard(J, P, e) {
     J.jsx("span", { className: "tag", children: e.play ?? "Handoff" }),
     J.jsxs("div", { className: "big", children: [e.yds < 0 ? "−" : e.yds ? "+" : "", Math.abs(e.yds), J.jsx("small", { children: Math.abs(e.yds) === 1 ? " yard" : " yards" })] }),
     J.jsx("p", { className: "coach", children: __ruSay(P, e) }),
-    J.jsx("p", { className: "wxnote", children: "Runs are not graded. He follows the play. Steer him left or right to change it. The more often you run, the sooner they see it coming." }),
+    J.jsx("p", { className: "wxnote", children: e.tuck ? "Runs are not graded. Once he tucks it he cannot throw any more." : "Runs are not graded. He follows the play. Steer him left or right to change it. The more often you run, the sooner they see it coming." }),
   ] });
 }
 function __ruTape(P, e, end) {
-  if (e.scr) return [{ t: Math.max(0, (e.at ?? 1) - .05), title: "You took off", text: "Past the line you are a runner. You cannot throw any more.", marks: [{ kind: "ring", at: { k: "qb" }, color: "#ffd84d" }] }, { t: Math.max(.2, end - .4), title: __ruYards(e), text: __ruSay(P, e), marks: [] }];
+  if (e.scr) return [{ t: Math.max(0, ((e.tuck ? P.tk.t : e.at) ?? 1) - .05), title: e.tuck ? "You tucked it" : "You took off", text: e.tuck ? "The ball goes into one arm and he runs. The defense sees it too." : "Past the line you are a runner. You cannot throw any more.", marks: [{ kind: "ring", at: { k: "qb" }, color: "#ffd84d" }] }, { t: Math.max(.2, end - .4), title: __ruYards(e), text: __ruSay(P, e), marks: [] }];
   const m = P.ru?.mesh ?? .5, ring = (d, col, label) => ({ kind: "ring", at: { k: "def", id: d.id }, color: col, ...(label ? { label } : {}) });
   const box = P.defs.filter((d) => d.pre[1] < 7.5 && Math.abs(d.pre[0] - 26.65) < 8.5);
   const beats = [{ t: 0, title: "Count the men up close", text: `${box.length} defenders are near the line. You have ${e.have ?? 5} blockers there. Run when you have at least as many blockers as they have men up close.`, marks: box.map((d) => ring(d, "#ffd400")) },
@@ -249,10 +250,10 @@ function __ruArt(J, art) {
   });
   return J.jsxs("svg", { viewBox: art.blocks ? "10.65 14.4 32 19.8" : "0 0 53.3 33", className: "ru-art", fill: "none", stroke: "currentColor", strokeWidth: art.blocks ? .6 : 1, "aria-hidden": "true", children: [J.jsx("path", { d: "M0 25H53.3", strokeWidth: .4, opacity: .5 }, "los"), ...[-2, -1, 0, 1, 2].map((k) => J.jsx("rect", { x: 26.65 + k * 2.2 - .6, y: 25.4, width: 1.2, height: 1.2, fill: "currentColor", stroke: "none", opacity: .5 }, "l" + k)), ...out] });
 }
-// Phones: one tap and the quarterback runs. After that you drag to steer him.
+// The button for E (tuck.mjs), also on a phone: there you drag to steer him.
 function __ruTake(J) {
-  const G = $game, P = G.P; if (G.mode !== "vs" || G.phase !== "live" || !P || P.ru || P.hitch || P.goRun || !__pkCan()) return null;
-  return J.jsx("button", { type: "button", className: "btn ghost ru-go", onPointerDown: (e) => { e.stopPropagation(); if (G.phase === "live" && G.P === P && !P.hitch) { P.goRun = 1; $draw(); } }, children: "Run" }, "rugo");
+  const G = $game, P = G.P; if (G.mode !== "vs" || G.phase !== "live" || !P || P.ru || P.ruCall || !__pkCan()) return null;
+  return J.jsxs("button", { type: "button", className: "btn ghost ru-go", disabled: !!P.tk, "aria-keyshortcuts": "E", onPointerDown: (e) => { e.stopPropagation(); if (G.P === P) __tkGo(); }, onClick: (e) => { if (!e.detail && G.P === P) __tkGo(); }, children: ["Tuck and run ", J.jsx("kbd", { "aria-hidden": "true", children: "E" })] }, "rugo");
 }
 // One button instead of the site's Base and Max protect pair: dark when they stay in.
 function __ruProtCan() { const G = $game, wait = typeof __moMay === "function" && __moMay(); return (G.phase === "pre" || wait) && (G.prot === "max" || G.P.look !== "empty"); }
@@ -274,13 +275,14 @@ function __ruHelp(J) {
     li("Motion.", "Some of your men move. If defenders go along it’s man, if they stay it’s zone. Press again for another."),
     li("Run.", "Hands the ball off right away. The line above the buttons names the run. Drag, or A and D, to steer."),
     li("Play fake.", "Fakes that run first. It pulls the linebackers up, but you throw later."),
+    li("Tuck and run.", "During a pass play, press E or the button. He puts the ball under his arm and runs, and cannot throw any more. Steer with W, A, S and D, or drag."),
     li("Audible.", "Other plays for the men on the field: quick, deep, screens and runs."),
     li("Max protect.", "The tight end and the back stay in to block. More time, fewer men to throw to."),
     li("Their ball.", "Pick a defense and watch, or skip the drive."),
   ] })] }, "vshelp");
 }
 // The list sits between the field and the buttons and the field makes room, so it never covers a player. On a phone held upright it opens under the buttons.
-const __ruCss = "#root .ctrl .pre{flex-wrap:wrap}html.qfs #root .ctrl .pre>.btn{white-space:nowrap;padding-left:8px;padding-right:8px}.ru-now{flex:1 1 100%;order:-1;margin:0;text-align:center;font-size:13px;line-height:1.2;opacity:.85}.ru-go{display:none}@media (pointer:coarse){.ru-go{display:block;margin:4px auto 0;min-width:120px;align-self:center;touch-action:none}}@media (max-height:480px){#root .ctrl .pre .ru-now{display:none}.ru-hand::after{content:attr(data-run);display:block;font-size:10px;line-height:1.1;opacity:.85}}.ru-menu{flex:1 1 100%;order:-1;box-sizing:border-box;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:0 6px}.ru-menu>button{display:grid;grid-row:span 3;grid-template-rows:auto auto 1fr;grid-template-rows:subgrid;gap:4px;align-items:start;text-align:left;font:inherit;border:0;border-radius:0;padding:8px 10px;cursor:pointer;background:var(--soft);color:var(--ink)}.ru-menu b{display:flex;justify-content:space-between;gap:4px;font-size:13px;line-height:1.25}.ru-menu kbd{flex:none;align-self:start;margin:0!important}.ru-menu small{font-size:12px;line-height:1.2}.ru-art{width:100%;height:auto;max-height:92px;display:block}.ru-menu>button.on{background:var(--ink);color:var(--bg)}.ru-tabs{grid-column:1/-1;display:flex;align-items:center;gap:4px;padding-bottom:6px}.ru-tabs button{font:inherit;font-size:13px;line-height:1;border:0;border-radius:0;padding:8px 12px;min-height:32px;cursor:pointer;background:none;color:var(--ink);opacity:.65}.ru-tabs button[aria-selected=true]{background:var(--soft);opacity:1;box-shadow:inset 0 -2px var(--ink)}.ru-tabs kbd{align-self:center}"
+const __ruCss = "#root .ctrl .pre{flex-wrap:wrap}html.qfs #root .ctrl .pre>.btn{white-space:nowrap;padding-left:8px;padding-right:8px}.ru-now{flex:1 1 100%;order:-1;margin:0;text-align:center;font-size:13px;line-height:1.2;opacity:.85}.ru-go{display:block;margin:4px auto 0;min-width:120px;align-self:center;touch-action:none;white-space:nowrap}@media (max-height:480px){#root .ctrl .pre .ru-now{display:none}.ru-hand::after{content:attr(data-run);display:block;font-size:10px;line-height:1.1;opacity:.85}}.ru-menu{flex:1 1 100%;order:-1;box-sizing:border-box;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:0 6px}.ru-menu>button{display:grid;grid-row:span 3;grid-template-rows:auto auto 1fr;grid-template-rows:subgrid;gap:4px;align-items:start;text-align:left;font:inherit;border:0;border-radius:0;padding:8px 10px;cursor:pointer;background:var(--soft);color:var(--ink)}.ru-menu b{display:flex;justify-content:space-between;gap:4px;font-size:13px;line-height:1.25}.ru-menu kbd{flex:none;align-self:start;margin:0!important}.ru-menu small{font-size:12px;line-height:1.2}.ru-art{width:100%;height:auto;max-height:92px;display:block}.ru-menu>button.on{background:var(--ink);color:var(--bg)}.ru-tabs{grid-column:1/-1;display:flex;align-items:center;gap:4px;padding-bottom:6px}.ru-tabs button{font:inherit;font-size:13px;line-height:1;border:0;border-radius:0;padding:8px 12px;min-height:32px;cursor:pointer;background:none;color:var(--ink);opacity:.65}.ru-tabs button[aria-selected=true]{background:var(--soft);opacity:1;box-shadow:inset 0 -2px var(--ink)}.ru-tabs kbd{align-self:center}"
   + "@media (hover:hover){.ru-menu>button:not(.on):hover{outline:2px solid var(--ink);outline-offset:-2px}}"
   + "@media (min-width:641px) and (min-height:521px){html:not(.qfs) #root .game .stage:has(.ru-menu) .screen{max-height:calc(100vh - 476px);min-height:160px}}"
   + "@media (min-width:761px) and (min-height:481px){html.qfs #root .stage:has(.ru-menu){--strip:292px}html.qfs #root .stage>.ctrl .pre:has(.ru-menu){flex:1 1 100%;max-width:900px}html.qfs #root .stage>.ctrl:has(.ru-menu){align-items:flex-end}}"
@@ -309,11 +311,11 @@ if (typeof document !== "undefined" && document.head) {
     else if (__ruShown() && /^[1-5]$/.test(k)) { eat(); __ruPick(+k - 1); } else if (__ruShown() && k === "escape") { eat(); __ruOpen = null; $draw(); }
   }, true);
   // Phone or mouse: drag left or right to steer the runner.
-  let id = null, x0 = 0; const runs = () => !!$game.P?.ru && $game.phase === "after";
+  let id = null, x0 = 0; const runs = () => !!$game.P?.ru && $game.phase === "after" || $game.phase === "live" && !!$game.P?.tk, him = () => $game.P?.ru ?? $game.P?.tk;
   window.addEventListener("pointerdown", (e) => { if (runs() && e.target.closest?.(".game") && !e.target.closest("button,a")) { id = e.pointerId; x0 = e.clientX; } }, true);
-  window.addEventListener("pointermove", (e) => { if (e.pointerId === id && runs()) { const d = (e.clientX - x0) / 36; $game.P.ru.steer = Math.max(-1, Math.min(1, d)); if (Math.abs(d) > 1.6) x0 = e.clientX - Math.sign(d) * 58; } }, true);
+  window.addEventListener("pointermove", (e) => { if (e.pointerId === id && runs()) { const d = (e.clientX - x0) / 36; him().steer = Math.max(-1, Math.min(1, d)); if (Math.abs(d) > 1.6) x0 = e.clientX - Math.sign(d) * 58; } }, true);
   // Without this a phone takes the drag for scrolling.
   window.addEventListener("touchmove", (e) => { if (id !== null && runs() && e.cancelable) e.preventDefault(); }, { passive: false, capture: true });
-  for (const t of ["pointerup", "pointercancel"]) window.addEventListener(t, (e) => { if (e.pointerId === id) { id = null; if ($game.P?.ru) $game.P.ru.steer = 0; } }, true);
+  for (const t of ["pointerup", "pointercancel"]) window.addEventListener(t, (e) => { if (e.pointerId === id) { id = null; if (him()) him().steer = 0; } }, true);
 }
 }

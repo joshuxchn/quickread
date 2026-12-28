@@ -45,6 +45,12 @@ export function bodies(sp) {
   // The ball: high and tight against the ribs, elbow in. s: which arm.
   function tuck(b, s) { b[s > 0 ? "ra" : "la"] = [2, -s * .5, -2.7]; b.ball = s > 0 ? "tr" : "tl"; }
 
+  // Putting the ball away to run (tuck.mjs). n: 1 both hands bring it down to his belly, eyes on it, hips drop; 2 across to that side; 3 clamped under the arm, other hand over it, shoulder down.
+  function away(b, n, s) {
+    const A = s > 0 ? "ra" : "la", B = s > 0 ? "la" : "ra"; b.nod = n < 3 ? 1.4 : .7; b.z -= [0, .8, 1, .5][n]; b.lean = [0, 17, 24, 27][n]; b.tilt = s * [0, 2, 7, 6][n]; b.sh = s * [0, 6, 20, 14][n];
+    b[A] = [[2.8, -s * 1.6, -2.4], [1.9, s * .1, -3.5], [2, -s * .5, -2.7]][n - 1]; b[B] = [[2.9, s * 2.2, -2.2], [2.6, s * 3, -3.1], [2.8, s * 2.8, -2.5]][n - 1]; b.ball = (n > 2 ? "t" : "") + (s > 0 ? "r" : "l");
+  }
+
   // ---- the poses. n is the frame, m extra numbers. All throwing is right-handed.
   // In a throw the body frame points at the target, so side-on is hip/sh near 90: his left shoulder leads.
   // Measured angles (see BODIES.md): chest side-on in the pocket, about 40 off when the front foot lands, square at release, about 21 past it after.
@@ -261,7 +267,7 @@ export function bodies(sp) {
 
   // yaw: which way his body faces. eyes: which way he looks (his head follows as far as a neck goes).
   function raster(pose, n, yaw, eyes, o, m = {}) {
-    const g = new Array(W * HT).fill(""), b = base(); POSE[pose](b, n, m, yaw);
+    const g = new Array(W * HT).fill(""), b = base(); POSE[pose](b, n, m, yaw); if (m.away) away(b, m.away, m.carry);
     const px = (x, y, c) => { x = Math.round(x); y = Math.round(y); if (c && c !== "." && x >= 0 && x < W && y >= 0 && y < HT) g[y * W + x] = c; };
     const box = (x, y, w, h, c) => { for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) px(x + i, y + j, c); };
     const art = (rows, x, y, flip) => rows.forEach((r, j) => [...r].forEach((c, i) => px(flip ? x + r.length - 1 - i : x + i, y + j, c)));
@@ -366,7 +372,7 @@ function __bdAim(P, T, s) {
 function __bdEyes(e, P, s, T, wall, pre, over) {
   const G = $game, q = P.qb.p, b = __bdBall(P, T), car = over ? G.car : null, air = b && !over ? G.bp ?? b.to : null, rem = b ? b.t1 - T : 0;
   if (e.k === "qb") {
-    if (e === G.car) return null;
+    if (e === G.car || P.tk?.t != null && T >= P.tk.t) return null;
     if (pre) { const u = (wall * .28 + .1) % 1; return u < .14 ? [q[0] - 20, 14] : u < .28 ? [q[0] + 20, 14] : null; }
     if (over || (b && T > b.t0 + .3)) return (car?.p ?? G.ev?.to) || null;
     return __bdAim(P, T, s).at;
@@ -487,7 +493,7 @@ function __bdPlay(e, P, s, T, wall, pose, n, hold, ball, pre, over) {
   else if (pose === "onehand") { p = "grab"; f = [0, 1, 1, 2, 3][n]; m = { hi: 1, one: 1, up: [0, 3, 4, 2, 0][n], ...(ball ? { got: 1 } : hold ? {} : { no: 1 }) }; face = s.v > 3 ? go : look ? at(look) : toQb; }
   else if (pose === "swat" || pose === "rip") { p = "swat"; f = n; m = { how: pose }; const r = P.recs[G.ev?.ri]; face = s.hitA ??= pose === "rip" && r ? at(r.p) : G.ev?.to && __bdNear(G.ev.to, e.p) > .4 ? at(G.ev.to) : go; }
   else if (pose === "hit") { p = "hit"; f = n; const r = P.recs[G.ev?.ri]; face = s.hitA ??= r ? at(r.p) : go; quick = 900; }
-  else if (qb && P.ru) {   // a handoff: turns to the runner, reaches the ball out, rides him, then sells the fake
+  else if (qb && P.ru && !P.ru.qbr) {   // a handoff: turns to the runner, reaches the ball out, rides him, then sells the fake
     const c = P.ru.who.p;
     if (T < .1) { p = under ? "under" : "gun"; f = T < .05 ? 1 : 2; face = 0; }
     else if (P.ru.who === e) { p = P.ru.id === "sneak" ? "gun" : "drop"; f = p === "gun" ? 2 : Math.floor((T - .1) * 9) % 8; face = 0; }
@@ -505,6 +511,8 @@ function __bdPlay(e, P, s, T, wall, pose, n, hold, ball, pre, over) {
       const x = b ? T - b.t0 : P.hitch ? null : T - again;
       p = "move"; m = moved; face = s.tAim = aimed(); quick = 700; s.legs = false;
       f = x == null ? Math.min(3, Math.floor(__bdLim((T - P.hitch.t0) / Math.max(.05, P.hitch.w), 0, .999) * 4)) : x < 0 ? Math.min(3, Math.floor((x + .17) / .17 * 4)) : x < __bdLeave() ? 5 : x < .12 ? 6 : x < .18 ? 7 : x < .32 ? 8 : x < .42 ? 9 : 10;
+    } else if (P.tk?.t != null && T >= P.tk.t) {   // tucked: a quick move, then he runs with it in one arm (tuck.mjs)
+      const x = T - P.tk.t; s.qbRun = s.back = 0; s.legs = false; feet(null, () => { p = "stand"; f = 0; face = s.yaw ?? 0; }); delete m.tw; m.carry = P.tk.side; if (x < .32) { m.away = x < .09 ? 1 : x < .19 ? 2 : 3; if (p === "brake") p = "run"; quick = 700; }
     } else if (b) {
       const x = T - b.t0; face = s.tAim = aimed(); quick = 900; if (x < .05) s.hur = near < 2 && who?.lab !== "CB" ? 1 : 0;
       if (T < b.t1 + .25 || x < 1) {
@@ -579,7 +587,7 @@ function __bdPlay(e, P, s, T, wall, pose, n, hold, ball, pre, over) {
   // The ball goes into the arm nearest the sideline: both hands first, eyes on it, then tucked.
   if (ball && !qb) {
     const c = s.car ??= { t: T, side: 0 }; if (T < c.t) c.t = T;
-    if (!c.side) c.side = (e.p[0] > 26.65 ? 1 : -1) * (Math.abs(__bdDiff(go, 0)) > 90 ? -1 : 1);
+    if (!c.side) c.side = e.k === "qb" && P.tk?.side || (e.p[0] > 26.65 ? 1 : -1) * (Math.abs(__bdDiff(go, 0)) > 90 ? -1 : 1);
     if (["run", "stand", "brake", "cut", "shuffle"].includes(p) && !m.reach) {
       if (T - c.t < .26 && p === "run" && side == null) { m.tuck = T - c.t < .1 ? 1 : 2; delete m.tw; }
       else {

@@ -17,7 +17,7 @@ export const pocket = {
   // The two ends go around the outside. arc: how wide and how deep the corner is they turn (yards from the middle, behind the line). ride: where a blocked end is pushed to, wide of him and behind him, so there is room to step up.
   arc: [6.6, 3.6], ride: [3.9, 5.6], turn: 11,   // turn: how fast a loose end can change direction, so he runs past when you step up
   // Nobody jumps: top speed and how fast it can change, whatever the rules above ask for (__pkCalm). stop: seconds in which the line comes to rest once the ball is gone.
-  calm: { ol: [5.6, 20], dl: [7.4, 24], blitz: [9.6, 30], qb: [6.8, 42], rb: [6.6, 24], out: [6.6, 20], stop: .22 },
+  calm: { ol: [5.6, 20], dl: [7.4, 24], blitz: [9.6, 30], qb: [6.8, 42], qbRun: [7.8, 42], rb: [6.6, 24], out: [6.6, 20], stop: .22 },
   more: [.9, 1.9], push: 1.5, slide: 4.6,          // seconds after the first one until the next gets loose (from, plus up to); how fast a blocked man pushes toward him; how fast his blocker keeps up
 };
 
@@ -39,7 +39,9 @@ export function addPocket(js) {
   edit("line afterwards", `else (${N})\\.ol\\.forEach\\((${N})=>\\2\\.p=\\[\\2\\.x0(?:\\+__blOl\\([^)]*\\))?,-1-1\\.2\\*[^;]*?,0,1\\.1\\)\\]\\)`, (m) => `${m[0]},__pkAfter(${m[1]})`);
   edit("sack", `${h}\\.phase==="live"&&t>=${m0}\\(e\\)&&`, () => `${H}.phase==="live"&&__pkDown(e,t,${mo}(e))&&`);
   edit("sack event", `\\{kind:"sack",\\.\\.\\.\\(${h}\\.P\\.hitch`, (m) => m[0].replace(`{kind:"sack",`, `{kind:"sack",...__pkSack(),`));
-  edit("ring", `(=${N}\\(1-e/)${m0}\\(t\\)(,0,1\\))`, (m) => `${m[1]}__pkClock(t,e,${mo}(t))${m[2]}`);
+  edit("sacked word", `txt:"Sacked"(,c:"#c8322e",t0:e\\+\\.22)`, (m) => `txt:${H}.ev.tuck?"Loss of "+${H}.ev.loss:"Sacked"${m[1]}`);
+  edit("who sacks him", `(${N})\\.defs\\.forEach\\((${N})=>\\{if\\(!\\2\\.role\\.r\\)return;(?=const ${N}=${N}\\(\\2\\.p,\\1\\.qb\\.p\\);${N}<${N}&&)`, (m) => `${m[1]}.defs.forEach(${m[2]}=>{if(!${m[2]}.role.r&&!${m[1]}.tk)return;`);
+  edit("ring", `(=${N}\\(1-e/)${m0}\\(t\\)(,0,1\\))`, (m) => `${m[1].replace("(1-", "((t.tk?.t!=null?0:1)-")}__pkClock(t,e,${mo}(t))${m[2]}`);
   edit("sack text", `\\(t\\.hitch\\?"Sacked mid-throw`, (m) => `(t.ran&&!t.hitch?"Sacked. They ran you down.":t.hitch?"Sacked mid-throw`);
   edit("sack coach", `if\\(n\\.kind==="sack"&&n\\.hitch\\)return`, (m) => `if(n.kind==="sack"&&n.ran&&!n.hitch)return"Moving buys you a moment, not the whole play. Throw it sooner.";if(n.kind==="sack"&&n.how&&!n.hitch)return n.how==="edge"?"He came around the edge. When that happens, step up into the pocket.":"He came through the middle. When that happens, get out to the side.";${m[0]}`);
   edit("sacked tape", `t:(${N})\\(${m0}\\((${N})\\)-\\.02\\),title:"Sacked"`, (m) => `t:${m[1]}((${m[2]}.pkT??${mo}(${m[2]}))-.02),title:"Sacked"`);
@@ -68,6 +70,7 @@ function __pkPace(d, late) { const l = d.lab === "DL"; return Math.min(__pk.most
 // The scramble drill. One man goes deep down his side, one comes back at about 14 yards, one works short near the sideline, one trails over the middle.
 // Routes are lists of spots, one every 120th of a second, so the rest of the list is written anew. Before that nothing changes, also in the replay.
 function __pkDrill(P, t) {
+  if (P.tk) return;   // he runs with it: nobody comes back for a throw (tuck.mjs)
   const G = $game, c = __pk, k = P.pkMove, q = P.qb.p, off = q[0] - 26.65; if (P.scr || G.mode !== "vs" || !k || P.ru || t < 1 || P.hitch) return;
   if (Math.abs(off) < c.drill && !(t > $clock(P) + c.drillLate && Math.abs(off) > 1.5)) return;
   const s = Math.sign(off), top = P.g + 7.5, luck = (n) => Math.abs(Math.sin((P.sn.seed || 1) * 2.17 + n * 9.7) * 43758.5453) % 1, line = s > 0 ? 50.6 : 2.7;
@@ -152,7 +155,7 @@ function __pkCalm(P, t) {
       const q = S.go ??= new Map(); let g = q.get(e); if (!g) q.set(e, g = { p: s ? [s.p[0], s.p[1]] : w ? [w[0][0], w[0][1]] : [e.p[0], e.p[1]], v: w ? w[1] : [0, 0] });
       const k = Math.exp(-dt / (e === P.qb ? .07 : .28)); g.v = [g.v[0] * k, g.v[1] * k]; g.p = [Math.min(52.8, Math.max(.5, g.p[0] + g.v[0] * dt)), g.p[1] + g.v[1] * dt]; e.p = [g.p[0], g.p[1]]; if (s) s.p = [g.p[0], g.p[1]];
     }
-  } else if (P.qb && !G.qbDown) { const s = of(P.qb); __pkFollow(s, P.qb.p, ...c.qb); P.qb.p = [s.p[0], s.p[1]]; }
+  } else if (P.qb && !G.qbDown) { const s = of(P.qb); __pkFollow(s, P.qb.p, ...(P.tk ? c.qbRun : c.qb)); P.qb.p = [s.p[0], s.p[1]]; }
   __pkApart(P, S, rush, live);
   if (live) { const o = S.was, n = S.was = new Map(); for (const e of P.ents) { const w = o?.get(e); n.set(e, [[e.p[0], e.p[1]], w ? [w[1][0] + ((e.p[0] - w[0][0]) / dt - w[1][0]) * .3, w[1][1] + ((e.p[1] - w[0][1]) / dt - w[1][1]) * .3] : [0, 0]]); } }   // how fast everybody is going
 }
@@ -238,8 +241,10 @@ function __pkBlock(P, t, live) {
 // One step (a 120th of a second): move him, then the men rushing him.
 function __pkStep(P, t) {
   const G = $game, c = __pk, dt = 1 / 120, live = G.phase === "live", has = (k) => __pkKeys.has(k) ? 1 : 0;
+  if (live && P.tk) __tkTick(P, t);
   let wx = 0, wy = 0, k = P.pkMove;
   if (live && !P.hitch && t > (P.sn.bf ? .3 : .1) && (P.goRun || __pkCan())) { if (P.goRun && !has("d")) { wx = has("r") - has("l") || __ruGap(P, t); wy = 1; } else { wx = has("r") - has("l"); wy = has("u") - has("d"); } const l = Math.hypot(wx, wy) || 1; wx *= c.speed / l; wy *= c.speed / l; }
+  if (live && P.tk?.t != null) [wx, wy] = __tkWay(P, t);
   if (!k) { if (t < .3 || !["live", "flight", "after"].includes(G.phase)) return; if (!wx && !wy || !live) return __pkBlock(P, t, live); } if (!k) { k = P.pkMove = { x: 0, y: 0, vx: 0, vy: 0, tv: [0, 1], u: 0, at: new Map() }; P.bfStop ??= t; }
   __pkBlock(P, t, live);
   const dx = wx - k.vx, dy = wy - k.vy, d = Math.hypot(dx, dy), a = (wx || wy ? c.start : k.hold ? 15 : c.stop) * dt, s = d > a ? a / d : 1;
@@ -250,12 +255,12 @@ function __pkStep(P, t) {
   const over = wy > 0 && G.mode === "vs" && typeof __ruCross === "function", top = over ? 1 : Math.max(G.mode === "vs" ? Math.min(was[1], 0) : -99, c.front + (-.6 - c.front) * clamp((Math.abs(x - 26.65) - c.edge) / 1.9, 0, 1)), low = Math.min(base[1], Math.max(c.back, P.g - 99));
   let y = clamp(was[1] + k.vy * dt, low, Math.max(low, top));
   if (x !== was[0] + k.vx * dt) k.vx = 0; if (y !== was[1] + k.vy * dt) k.vy = 0;
-  if (over && y > -4) for (const o of P.ol) { const gx = x - o.p[0], gy = y - o.p[1], g = Math.hypot(gx, gy); if (g < .85) { const s = (Math.sign(gx) || 1) * Math.min(.85 - g, 4.5 * dt); x += s; if (gy < 0 && g < .6) { y -= Math.max(0, k.vy) * dt * .8; } } }
+  if (over && y > -4) for (const o of P.ol) { const gx = x - o.p[0], gy = y - o.p[1], g = Math.hypot(gx, gy); if (g < .85) { const s = (Math.sign(gx) || 1) * Math.min(.85 - g, (P.tk ? 6 : 4.5) * dt); x += s; if (gy < 0 && g < .6) { y -= Math.max(0, k.vy) * dt * (P.tk ? .5 : .8); } } }
   k.x = x - base[0]; k.y = y - base[1]; P.qb.p = [x, y];
   G.camT = live ? Math.min(typeof __slView === "function" ? __slView() : 0, y + 8.2) : Math.max(0, G.camT || 0);   // the view backs up with him
   k.u = k.hold && live ? k.hold : Math.max(Math.min(1, Math.hypot(k.vx, k.vy) / c.speed), k.u - dt / c.settle);
   // Rushers start on their usual path and bend toward him. When their time is up they go straight at him.
-  const clock = $clock(P), w = clamp((t / clock - .3) / .5, 0, 1), bend = w * w * (3 - 2 * w);
+  const clock = P.tk?.t != null && t > P.tk.t + __tk.turn ? Math.min($clock(P), t) : $clock(P), w = clamp(   /* once they see him tuck it they come straight at him */(t / clock - .3) / .5, 0, 1), bend = w * w * (3 - 2 * w);
   k.near = 99; k.rem = 99; if (live) __pkDrill(P, t);
   for (const r of P.defs) {
     if (!r.role.r || (r === P.rbc && typeof __mvOn === "function" && __mvOn() && (P.rbw || t > .3))) continue;   // the man who picked up the running back has let the rush go
@@ -266,7 +271,7 @@ function __pkStep(P, t) {
     else {
       const to = t < clock ? [r.p[0] + bend * k.x, r.p[1] + bend * k.y * (up ? .35 : 1)] : [x, y], gx = to[0] - p[0], gy = to[1] - p[1], g = Math.hypot(gx, gy);
       const go = Math.min(__pkPace(r, t - clock) * dt * (live ? 1 : .6), live ? g : Math.max(0, Math.min(g, Math.hypot(x - p[0], y - p[1]) - 1.3)));
-      if (edge && live) {   // he cannot turn on the spot
+      if ((edge || P.tk?.t != null) && live) {   // he cannot turn on the spot
         const v = (k.ve ??= new Map()).get(r) ?? (r.lp ? [(r.p[0] - r.lp[0]) / dt, (r.p[1] - r.lp[1]) / dt] : [0, 0]), l0 = Math.hypot(...v), m = l0 > 7 ? 7 / l0 : 1, wv = [g > 1e-6 ? gx / g * Math.min(__pkPace(r, t - clock), g / dt) : 0, g > 1e-6 ? gy / g * Math.min(__pkPace(r, t - clock), g / dt) : 0], ax = wv[0] - v[0] * m, ay = wv[1] - v[1] * m, al = Math.hypot(ax, ay) || 1, f = Math.min(1, c.turn * dt / al);
         const n = [v[0] * m + ax * f, v[1] * m + ay * f]; k.ve.set(r, n); p = [p[0] + n[0] * dt, p[1] + n[1] * dt];
       } else if (g > 1e-6 && go > 0) p = [p[0] + gx / g * go, p[1] + gy / g * go];
@@ -277,6 +282,7 @@ function __pkStep(P, t) {
     const gap = Math.hypot(x - p[0], y - p[1]);
     k.near = Math.min(k.near, gap); k.rem = Math.min(k.rem, Math.max(0, gap - c.touch) / __pkPace(r, t - clock));
   }
+  if (live && P.tk?.t != null) __tkMen(P, t);
 }
 function __pkDown(P, t, clock) { return P.pkMove ? t > .6 && P.pkMove.near <= __pk.touch : t >= clock; }
 // When the rush will get there if he stops now.
@@ -286,7 +292,7 @@ function __pkClock(P, t, clock) {
 }
 function __pkSack() {
   const P = $game.P; if (!P.pkMove) return $game.mode === "vs" && P.pkL?.how && P.pk.fam !== "blitz" && !P.fr?.free ? { how: P.pkL.how } : {};
-  P.pkT = $game.t; return { ran: 1, loss: Math.max(1, Math.round(-P.qb.p[1])) };
+  P.pkT = $game.t; const loss = Math.max(1, Math.round(-P.qb.p[1])); return { ran: 1, loss, ...(P.tk?.t != null ? __tkLost(P, loss) : {}) };
 }
 
 // ---- throwing on the run
