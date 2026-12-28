@@ -154,7 +154,7 @@ function* __rrWork(W0, opt = {}) {
   if (!cells.length) return out; const P0 = cells[0].W.P, many = c.work ?? 1;
   const cat = (P, x, o, f, rec) => { const e = f.defs[0]; return Math.min(6, Math.max(0, ((e?.gap ?? 9) - 1) * .8)) + (rec.v[1] > 4 ? 2 : 0); };   // a first guess at the run after the catch; the real one comes later
   // First look: every man, every moment, both balls, thrown right on the spot.
-  const E = new Map(), wind = new Map(), key = (i, b, n) => i + "|" + b + "|" + n, state = new Map();
+  const E = new Map(), odds = new Map(), wind = new Map(), key = (i, b, n) => i + "|" + b + "|" + n, state = new Map();
   for (let n = 0; n < cells.length; n++) {
     __rrPut(cells[n].W); P = G.P; const t = G.t, q = P.qb.p;
     for (const i of men) {
@@ -164,7 +164,7 @@ function* __rrWork(W0, opt = {}) {
         if (drag) { const [s, f, off] = __rrLead(at, q, t, b); if (off > c.fit || s[1] < q[1] - .5) continue; const w = P.pkMove ? __slFly(__sl.max * __pkWeak(P, [(s[0] - q[0]) / f.far, (s[1] - q[1]) / f.far]), !!b).far : 99; if (f.far > w + 1) continue; to = s; T = f.f; far = f; x = { to, type, out: to[0] < .3 || to[0] > 53 || to[1] > P.g + 9.7 }; }
         else { if (i === "RB") { if (b) continue; to = at(t + .6); T = .22 + D(q, to) / 16; x = { to, type, sure: 1 }; } else { const y = __rrAsk = {}; __mvPass(i, type, true); __rrAsk = null; if (!y.o) continue; x = y.o; W1 = __rrWind(P, i, b, null, null); const R = __rrWind.run; if (R) x = { ...x, to: R.to, f: R.f, out: R.to[0] < .3 || R.to[0] > 53 || R.to[1] > P.g + 9.7 }; to = x.to; T = x.f; } }   // on the run he aims for himself, with a weaker arm
         const rec = __mvCatch(P, o, to, t, t + T), f = __mvFlight(P, to, t, t + T, rec), p = x.sure ? [1, 0, 0] : __rrOdds(P, f, rec, x, c.luck, n * 7 + b).p, y = to[1] + cat(P, i, x, f, rec);
-        E.set(key(i, b, n), p[0] * __rrWorth(P, "comp", Math.min(y, P.g), y >= P.g) + p[1] * __rrWorth(P, "int", to[1]) + p[2] * __rrWorth(P, "pbu", 0));
+        E.set(key(i, b, n), p[0] * __rrWorth(P, "comp", Math.min(y, P.g), y >= P.g) + p[1] * __rrWorth(P, "int", to[1]) + p[2] * __rrWorth(P, "pbu", 0)); odds.set(key(i, b, n), [...p, Math.round(y)]);
         wind.set(key(i, b, n), W1 ?? __rrWind(P, i, b, drag ? [(to[0] - q[0]) / D(to, q), (to[1] - q[1]) / D(to, q)] : null, far)); yield;
       }
     }
@@ -253,7 +253,7 @@ function* __rrWork(W0, opt = {}) {
     const by = [-1, 0, 1].map((d) => [d ? 1 : 2, state.get(key(x.i, x.b, x.n + d))]).filter((z) => z[1]?.n), S = state.get(key(x.i, x.b, x.n)), sum = (f) => { let a = 0, w = 0; for (const [u, z] of by) { a += u * f(z); w += u; } return w ? a / w : 0; }, go = by.flatMap((z) => z[1].go), avg = (f) => go.length ? go.reduce((a, z) => a + f(z), 0) / go.length : 0;
     let a = x.n, z = x.n; while (a > 0 && val(x.i, x.b, a - 1) > x.v - .5) a--; while (z < cells.length - 1 && val(x.i, x.b, z + 1) > x.v - .5) z++;
     const w = (S?.at ?? cells[x.n].t) - cells[x.n].t, pc = sum((q) => q.p[0] / q.n);
-    out.men.push({ i: x.i, id: x.i === "RB" ? "RB" : P.recs[x.i].id, v: x.v, type: x.b ? "bullet" : "lob", t: cells[x.n].t + w, start: cells[x.n].t, w, from: cells[a].t + w, to: cells[z].t + w, p: pc, pick: sum((q) => q.p[1] / q.n), y: avg((q) => q.y), first: pc * avg((q) => q.td || q.y >= P.need ? 1 : 0), big: pc * avg((q) => q.y >= 20 ? 1 : 0), td: pc * avg((q) => q.td), go: avg((q) => q.v), see: __rrMid(S?.see), all: [0, 1].map((b) => cells.map((_, n) => { const v = val(x.i, b, n); return v > -99 ? +v.toFixed(2) : null; })) });
+    out.men.push({ i: x.i, id: x.i === "RB" ? "RB" : P.recs[x.i].id, v: x.v, type: x.b ? "bullet" : "lob", t: cells[x.n].t + w, start: cells[x.n].t, w, from: cells[a].t + w, to: cells[z].t + w, p: pc, pick: sum((q) => q.p[1] / q.n), y: avg((q) => q.y), yd: go.length ? go.map((q) => q.y).sort((a, z) => a - z)[go.length >> 1] : Math.max(0, Math.round(S?.o?.to[1] ?? 0)), first: pc * avg((q) => q.td || q.y >= P.need ? 1 : 0), big: pc * avg((q) => q.y >= 20 ? 1 : 0), td: pc * avg((q) => q.td), go: avg((q) => q.v), see: __rrMid(S?.see), all: [0, 1].map((b) => cells.map((_, n) => { const v = val(x.i, b, n); return v > -99 ? +v.toFixed(2) : null; })) });
   }
   // Between men who are as good, the one who is caught more often is named first.
   // And the one who looks open on the field, at the throw and when the ball comes down, before one with a defender next to him.
@@ -261,6 +261,12 @@ function* __rrWork(W0, opt = {}) {
   const top = out.men[0], ok = (q) => q.v >= V - c.near || (top.p < c.open || q.p >= top.p + c.safe[3]) && q.p >= c.safe[0] && q.v >= Math.max(V - c.safe[1], c.safe[2]);   // the best chance is a gamble: somebody clearly open for nearly as much is right too, and comes first when the best one is not open
   const fine = (q) => (!ok(q) ? q.v - 9 : q.v + .3 * q.p + (q.p >= c.open ? .3 : 0) + c.seen * (room(q, "a") + room(q, "b"))); out.men.sort((a, z) => fine(z) - fine(a));
   const T = out.men[0]; if (T) { out.best = T.i; out.also = out.men.slice(1).filter((q) => ok(q) && (q.p >= c.sure || q === top && q.p >= c.sure - .1)).slice(0, c.most - 1).map((q) => q.i); }
+  // Somebody nobody had time to look at closely (the play was over): the first look has to do. He can be called open, never the right man.
+  if (T) for (const i of men) if (!out.men.some((q) => q.i === i)) {
+    let x = null; for (const b of [0, 1]) for (let n = 0; n < cells.length; n++) { const v = E.get(key(i, b, n)), o = odds.get(key(i, b, n)); if (o && v > -99 && (!x || v > x.v)) x = { b, n, v, o }; }
+    if (!x) continue; const p = x.o[0] * .88, w = wind.get(key(i, x.b, x.n)) ?? 0, t = cells[x.n].t, y = Math.min(P.g, x.o[3]);
+    out.men.push({ i, id: i === "RB" ? "RB" : P.recs[i].id, rough: 1, v: Math.min(x.v, T.v) - .3, type: x.b ? "bullet" : "lob", t: t + w, start: t, w, from: t + w - c.step, to: t + w + c.step, p, pick: x.o[1], y, yd: y, first: y >= P.need ? p : 0, big: y >= 20 ? p : 0, td: y >= P.g ? p : 0, go: x.v, see: null, all: null });
+  }
   return out;
 }
 // Who stands where, seen from him, when the ball is let go and when it comes down.
@@ -278,7 +284,8 @@ function __rrJob(P = $game.P) {
   const sig = __rrSig(P), was = P.prot === "base" && __rrSnaps.get(P.sn), W = __rrCopy(); W.phase = "pre"; W.t = 0;
   j = was && was.sig === sig ? was : { sig }; j.it ??= j.done ? null : __rrWork(W, { j }); j.W = W; __rrJobs.set(P, j); return j;   // worked out before it was offered: nothing left to do
 }
-function __rrGet(P = $game.P) { const j = __rrRun(__rrJob(P), 1e9); return j?.done && !j.err && j.val?.best != null ? j.val : null; }// Before a play is offered: 1 it has a real answer, 0 it has none, undefined still looking.
+function __rrGet(P = $game.P) { const j = __rrRun(__rrJob(P), 1e9); return j?.done && !j.err && j.val?.best != null ? j.val : null; }
+// Before a play is offered: 1 it has a real answer, 0 it has none, undefined still looking.
 function __rrOffer(sn, ms) {
   let j = __rrSnaps.get(sn);
   if (!j) { if (!sn || $game.mode !== "vs" || !$game.P) return 1; __rrSnaps.set(sn, j = {}); j.it = (function* () { const G = $game; Object.assign(G, { snaps: [sn], i: 0, res: [], picks: [], mo: null }); $setup(); G.phase = "pre"; if (G.P.ruCall) return null; j.sig = __rrSig(G.P); const W = __rrCopy(); return yield* __rrWork(W, { j }); })(); }
@@ -320,11 +327,13 @@ function __rrView(P = $game.P) {
   const did = __rrDid(P, G.ev, a), right = [a.best, ...a.also], T = a.men[0];
   // He looked a defender off, or moved, and made a throw as good as the best one: that was right too.
   if (did && did.p >= __rrC.open && !right.includes(did.i) && did.v >= T.v - __rrC.near) right.push(did.i);
+  // He was open at that moment, but this ball came down in the wrong place: that is the ball's fault, not the choice's.
+  if (did) { const m = a.men.find((x) => x.i === did.i), gap = P.mv.rec.gap ?? 0; did.away = G.ev.off === "Out of bounds" && gap > 6 ? 1 : 0; did.miss = did.i !== "RB" && !did.away && did.p < __rrC.open && m && m.p >= __rrC.open && did.t >= m.from - .1 && did.t <= m.to + .1 ? 1 : 0; }
   const top = a.men.find((m) => m.i !== "RB" && right.includes(m.i)) ?? a.men.find((m) => m.i !== "RB"), ok = __rrC.open;
   const recs = P.recs.map((r, i) => {
     const m = a.men.find((x) => x.i === i), c = Object.assign(Object.create(Object.getPrototypeOf(r)), r, { r0: r }); if (r.blk) return c; const p = m?.p ?? 0, good = right.includes(i);
     Object.assign(c, { rr: m ?? null, rrOk: good, g: m && m === top ? "B" : good || p >= ok ? "A" : r.g === "T" ? "T" : "C", a: p >= ok ? .55 + .45 * (p - ok) / (1 - ok) : .54 * p / ok, V: m?.v ?? -9, cat: p, pick: m?.pick ?? .1, conv: m?.first ?? 0, big: m?.big ?? 0, rrn: Math.round(100 * p) });
-    if (m) Object.assign(c, { rry: Math.max(0, Math.round(m.y)), tch: m.type, ideal: m.t, hw: m.w, hl: 0, w: Math.max(.15, m.to - r.o) });
+    if (m) Object.assign(c, { rry: Math.max(0, m.yd), tch: m.type, ideal: m.t, hw: m.w, hl: 0, w: Math.max(.15, m.to - r.o) });
     if (did && did.i === i) c.rrd = Math.round(100 * did.p); return c;
   });
   const Q = Object.assign(Object.create(Object.getPrototypeOf(P)), P, { recs, rec: Object.fromEntries(recs.map((r) => [r.id, r])), rr0: P, rr: { ...a, ids: right, did, back: right[0] === "RB" ? 1 : 0, top: T } });
@@ -333,12 +342,13 @@ function __rrView(P = $game.P) {
 const __rrNth = ["", "1st", "2nd", "3rd", "4th", "5th"], __rrIn = (p) => p >= .97 ? "nearly every time" : p < .05 ? "almost never" : `about ${Math.min(9, Math.max(1, Math.round(p * 10)))} time${Math.round(p * 10) <= 1 ? "" : "s"} in 10`;
 function __rrWho(Q, i) { return i === "RB" ? "the back" : $who(Q.recs[i].id, Q.lab); }
 // The right man, or men: "X or the slot".
-function __rrName(Q, max = 3) { const l = Q.rr.ids.slice(0, max).map((i) => __rrWho(Q, i)); return l.length > 2 ? `${l.slice(0, -1).join(", ")} or ${l.at(-1)}` : l.join(" or "); }
+function __rrName(Q, w = "or") { return __rrList(Q.rr.ids.map((i) => __rrWho(Q, i)), w); }
+function __rrList(l, w = "and") { return l.length > 2 ? `${l.slice(0, -1).join(", ")} ${w} ${l.at(-1)}` : l.join(` ${w} `); }
 // After a sack: the man who was there early, if there was one.
 function __rrHot(Q) { const m = Q.rr.men.find((x) => x.i === Q.rr.ids[0]); return m && Q.rr.ids.length === 1 && m.start < 1.3 && m.p >= __rrC.open ? __grCap(__rrWho(Q, m.i)) : ""; }
 function __rrMore(Q, m, more) {
   const how = (x) => x.p >= m.p + .15 && x.v < m.v - __rrC.near ? "the safer throw, and right too" : x.p <= m.p - .15 && x.p < __rrC.open ? "the bolder throw, and right too" : "just as good", l = [...new Set(more.map(how))], ball = (x) => more.length === 1 ? `: ${__rrBall(Q, x)} about ${x.t.toFixed(1)} seconds in` : "";
-  return l.map((k) => { const a = more.filter((x) => how(x) === k); return ` ${__grCap(a.map((x) => __rrWho(Q, x.i)).join(" and "))} ${a.length > 1 ? "were" : "was"} ${k}${ball(a[0])}.`; }).join("");
+  return l.map((k) => { const a = more.filter((x) => how(x) === k); return ` ${__grCap(__rrList(a.map((x) => __rrWho(Q, x.i))))} ${a.length > 1 ? "were" : "was"} ${k}${ball(a[0])}.`; }).join("");
 }
 function __rrAny(Q) { return Q.rr.men.some((m) => m.p >= __rrC.open); }
 const __rrLab = (k) => (k.id === "NB" ? "slot corner" : { CB: "corner", S: "safety", LB: "linebacker", DL: "lineman" }[k.lab] ?? "defender");
@@ -367,33 +377,39 @@ function __rrRoute(Q, i) { return i === "RB" ? "" : Q.recs[i].rn.toLowerCase(); 
 // One plain passage about the right man: who, when, which ball, where the defenders are.
 function __rrSay(Q) {
   const a = Q.rr, m = a.men.find((x) => x.i === a.ids[0]) ?? a.men[0], w = __grCap(__rrWho(Q, m.i)), r = m.i === "RB" ? null : Q.recs[m.i], more = a.ids.slice(1).map((i) => a.men.find((x) => x.i === i)).filter(Boolean);
-  const when = `about ${m.t.toFixed(1)} seconds in`, else1 = a.men.filter((x) => x !== m && x.p >= __rrC.open).slice(0, 2).map((x) => __rrWho(Q, x.i)), one = m.p < __rrC.open ? `${else1.length ? `${w}${r ? ` on the ${__rrRoute(Q, m.i)}` : ""} was the best chance, ${when}: caught only ${__rrIn(m.p)}, but for about ${Math.max(1, Math.round(m.y))} yards. ${__grCap(else1.join(" and "))} ${else1.length > 1 ? "were" : "was"} open, for less.` : `Nobody was really open here. ${w}${r ? ` on the ${__rrRoute(Q, m.i)}` : ""} was the best chance, ${when}: caught ${__rrIn(m.p)}.`}` : `${r ? `${w}’s ${__rrRoute(Q, m.i)}, your ${__rrNth[r.ord] ?? "next"} read,` : `${w}, the easy throw,`} is open ${when}: caught ${__rrIn(m.p)} (open ${Math.round(100 * m.p)}).`;
+  const when = `about ${m.t.toFixed(1)} seconds in`, else1 = a.men.filter((x) => x !== m && x.p >= __rrC.open).slice(0, 2).map((x) => __rrWho(Q, x.i)), one = m.p < __rrC.open ? `${else1.length ? `${w}${r ? ` on the ${__rrRoute(Q, m.i)}` : ""} was the best chance, ${when}: caught only ${__rrIn(m.p)}, but for about ${Math.max(1, m.yd)} yard${m.yd > 1 ? "s" : ""}. ${__grCap(else1.join(" and "))} ${else1.length > 1 ? "were" : "was"} open, for less.` : `Nobody was really open here. ${w}${r ? ` on the ${__rrRoute(Q, m.i)}` : ""} was the best chance, ${when}: caught ${__rrIn(m.p)}.`}` : `${r ? `${w}’s ${__rrRoute(Q, m.i)}, your ${__rrNth[r.ord] ?? "next"} read,` : `${w}, the easy throw,`} is open ${when}: caught ${__rrIn(m.p)} (open ${Math.round(100 * m.p)}).`;
   const place = __rrPlace(Q, m.see, m.p), spots = !place ? "" : place.startsWith("Nobody") ? place.replace(/\.$/, " when the ball comes down.") : `When the ball comes down, ${place[0].toLowerCase()}${place.slice(1)}`;
   return `${one} ${__rrTight(m.see, m.p)} ${spots}${__rrMore(Q, m, more)}`.replace(/ +/g, " ");
 }
 // What happened with the throw he made.
 function __rrYours(Q, e) {
-  const d = Q.rr.did; if (!d) return ""; const good = Q.rr.ids.includes(d.i), end = d.p >= __rrC.open ? "" : ` ${__rrPlace(Q, d.see)}`;
-  return `You threw to ${__rrWho(Q, d.i)} at ${d.t.toFixed(1)} seconds. That ball is caught ${__rrIn(d.p)}${d.pick >= .08 ? ` and picked off ${__rrIn(d.pick)}` : ""}.${end}${good ? "" : d.p >= __rrC.open ? ` He was open, but ${__rrName(Q)} ${Q.rr.ids.length > 1 ? "were" : "was"} worth more.` : ""}`;
+  const d = Q.rr.did; if (!d) return ""; if (d.away) return `You threw it away at ${d.t.toFixed(1)} seconds.`; const good = Q.rr.ids.includes(d.i), end = d.p >= __rrC.open ? "" : ` ${__rrPlace(Q, d.see)}${d.miss ? " He was open, but the ball came down in the wrong place." : ""}`;
+  return `You threw to ${__rrWho(Q, d.i)} at ${d.t.toFixed(1)} seconds. That ball is caught ${__rrIn(d.p)}${d.pick >= .08 ? ` and picked off ${__rrIn(d.pick)}` : ""}.${end}${good ? "" : d.p >= __rrC.open ? ` He was open, but ${__rrName(Q)} was worth more.` : ""}`;
 }
-function __rrEasy(Q) { const m = Q.rr.men.find((x) => x.i === "RB"); return `About ${Math.max(1, Math.round(m.y))} yard${Math.round(m.y) <= 1 ? "" : "s"}. The right throw this time.`; }
+function __rrEasy(Q) { const m = Q.rr.men.find((x) => x.i === "RB"); return `About ${Math.max(1, m.yd)} yard${m.yd <= 1 ? "" : "s"}. The right throw this time.`; }
 function __rrTape(l, e, end) {
   const Q = $game.P?.rrv; if (!Q) return l; const a = Q.rr, m = a.men.find((x) => x.i === a.ids[0]) ?? a.men[0], stop = Math.max(.1, end - .05), lim = (t) => Math.min(Math.max(0, t), stop), at = (i) => i === "RB" ? { k: "rb" } : { k: "rec", id: Q.recs[i].id };
   for (const b of l) {
+    if (b.t < 1.2 && b.marks?.some((k) => k.kind === "ring")) {   // the blitz: the hot man is only shown when he really is right
+      const hot = (k) => k.label === "Hot", ok = b.marks.some((k) => hot(k) && Q.recs.some((r, i) => r.id === k.at?.id && a.ids.includes(i) && a.men.find((x) => x.i === i)?.start < 1.8));
+      if (!ok) { b.marks = b.marks.filter((k) => !hot(k)); b.text = b.text.replace(/: throw it there right away/, ""); } b.text = __rrFits(Q, b.text);
+    }
     if (b.title === "The read") {
       const [line, ring] = b.marks, on = m.p >= __rrC.open; b.t = lim(m.t); b.title = a.ids.length > 1 ? "The right reads" : "The read";
       b.text = `${__rrSay(Q)}${on ? ` Throw ${__rrBall(Q, m)}.${m.w > .05 ? ` Start it a moment sooner, the wind-up takes ${m.w.toFixed(2)}s.` : ""}` : ""}`; if (m.t > stop + .05) b.text = b.text.replace(" is open about ", " would have been open about ");
       b.marks = [{ ...line, at: at(m.i) }, { ...ring, at: at(m.i) }, ...a.ids.slice(1).map((i) => ({ ...ring, at: at(i), label: "Also right" }))];
-    } else if (b.title === "Your throw") { const t = __rrYours(Q, e); if (t) b.text = e.off && !/^(Covered|Dropped)$/.test(e.off) ? `${__slWhy(Q, e)} ${__rrPlace(Q, a.did.see)}` : e.off === "Dropped" ? `${t} He dropped it.` : t; if (a.did) b.marks = b.marks.map((k) => (k.at?.k === "def" ? k : { ...k, at: at(a.did.i) })); }
-    else if (b.title === "Sacked") b.text = `${b.text.split(". ")[0]}. ${m.p >= __rrC.open ? `${__grCap(__rrName(Q))} ${a.ids.length > 1 ? "were" : "was"} open before that.` : __rrAny(Q) ? "Somebody was open for a short gain. Take it." : "Nobody was really open, so throw it away or run sooner."}`;
+    } else if (b.title === "Your throw") { const t = __rrYours(Q, e); if (a.did?.away) { b.text = `${t}${m.p >= __rrC.open && m.start < a.did.t ? ` ${__grCap(__rrWho(Q, m.i))} came open before that.` : ""}`; b.marks = b.marks.filter((k) => k.kind !== "ring"); continue; }
+      if (t) b.text = e.off && a.did?.i === "RB" && !/^(Covered|Dropped)$/.test(e.off) ? `Incomplete. The ball missed the back. ${__rrPlace(Q, a.did.see)}` : e.off && !/^(Covered|Dropped)$/.test(e.off) ? `${__slWhy(Q, e)} ${__rrPlace(Q, a.did.see)}` : e.off === "Dropped" ? `${t} He dropped it.` : t; if (a.did) b.marks = b.marks.map((k) => (k.at?.k === "def" ? k : { ...k, at: at(a.did.i) })); }
+    else if (b.title === "Sacked") b.text = `${b.text.split(". ")[0]}. ${m.p >= __rrC.open ? `${__grCap(__rrName(Q, "and"))} ${a.ids.length > 1 ? "were" : "was"} open before that.` : __rrAny(Q) ? "Somebody was open for a short gain. Take it." : "Nobody was really open, so throw it away or run sooner."}`;
   }
   return l.sort((x, y) => x.t - y.t);
 }
 // "On time" next to "yours", both measured.
 function __rrTwo(Q, e, R, you) {
-  const d = Q.rr.did, m = d && Q.rr.men.find((x) => x.i === d.i); if (!m || e.ri == null || R.timing >= 32 || m.p < __rrC.open || R.tag === "X" || R.tag === "S") return null;
-  const y = Math.round(m.y), air = Math.max(0, Math.min(y, Math.round(m.see?.to[1] ?? 0)));
-  return { on: { air, yac: Math.max(0, y - air), yds: Math.min(Q.g, y), td: y >= Q.g }, you: you(Q, e), kind: e.kind, odds: { on: { cat: m.p, pick: m.pick }, you: { cat: d.p, pick: d.pick } } };
+  const d = Q.rr.did, m = d && Q.rr.men.find((x) => x.i === d.i); if (!m || d.away || e.ri == null || R.timing >= 32 || m.p < __rrC.open || R.tag === "X" || R.tag === "S") return null;
+  const y = m.yd, air = Math.max(0, Math.min(y, Math.round(m.see?.to[1] ?? 0)));
+  const me = you(Q, e); if (me && me.yds > y && !(me.td && y >= Q.g)) return null;   // his throw did better than usual: nothing was lost
+  return { on: { air, yac: Math.max(0, y - air), yds: Math.min(Q.g, y), td: y >= Q.g }, you: me, kind: e.kind, odds: { on: { cat: m.p, pick: m.pick }, you: { cat: d.p, pick: d.pick } } };
 }
 // The other ball would have done as well at that moment.
 function __rrSame(a, t, e) { const m = t.rr, l = m?.all; if (!l) return false; const n = Math.max(0, Math.min(l[0].length - 1, Math.round(((e.at ?? e.tRel) - (a.t0 ?? 0)) / __rrC.step))), v = l[e.tc === "bullet" ? 1 : 0][n], w = l[e.tc === "bullet" ? 0 : 1][n]; return v != null && (w == null || v >= w - __rrC.near); }
@@ -401,6 +417,14 @@ function __rrBrief(v, Q, e) {
   if (!Q?.rr0) return v; const a = Q.rr, m = a.men.find((x) => x.i === a.ids[0]) ?? a.men[0], who = __grCap(__rrWho(Q, m.i)), r = __rrRoute(Q, m.i), and = a.ids.length > 1 ? `, or ${a.ids.slice(1).map((i) => __rrWho(Q, i)).join(" or ")}` : "", when = `${m.t.toFixed(1)}s in`;
   return { ...v, brief: `${r ? `${who}’s ${r}` : who}, ${__grWord(m.type)}, ${when}${and}`, you: a.did ? __rrYours(Q, e) : v.you, title: `${r ? `${who}’s ${r}` : who}, ${__grWord(m.type)}, ${when}`, detail: `${__rrSay(Q)} ${m.w > .05 ? `The wind-up takes ${m.w.toFixed(2)}s, so start it a moment sooner.` : "Let it go right then."}` };
 }
+// The words about the blitz and the formation were written ahead of time. Where they promise an open man who was not there, that part goes.
+function __rrFits(Q, t) {
+  const m = Q.rr.men.find((x) => x.i === Q.rr.ids[0]); if (!(m.start < 1.8 && m.p >= __rrC.open)) t = t.replace(/: throw it right behind them/, "");
+  const open = (f) => Q.recs.some((r) => !r.blk && r.rr?.p >= __rrC.open && f(r)), slot = open((r) => r.id === "H"), short = open((r) => r.rr.see?.to[1] <= 9 || r.depth <= 8) || Q.rr.men.some((m) => m.i === "RB" && m.p >= __rrC.open);
+  if (!slot) t = t.replace(/, so the (quick throw there was open|slot had room underneath|slot was open short)|: throw it where he came from/, "");
+  if (!short) t = t.replace(/, so the (short|quick) throws were open/, "");
+  return t.replace("Outside or over the top was open.", "Look outside or over the top.").replace("so the bunch didn’t free anyone", "so the bunch itself freed nobody");
+}
 // The "Reads" line of the "Why?" list.
-function __rrReads(Q) { const g = ["", "①", "②", "③", "④", "⑤"], l = Q.recs.filter((r) => !r.blk).sort((a, b) => a.ord - b.ord).map((r) => `${g[r.ord] ?? ""} ${Q.lab[r.id]} ${r.rrOk ? (r.rr?.p >= __rrC.open ? "open, the throw" : "the best chance") : Q.recs.indexOf(r) === Q.rr.did?.i && Q.rr.did.p < .5 && Q.rr.did.see.near.some((k) => Math.hypot(k.b[0], k.b[1]) < 1.6) ? `covered when you threw${r.rr?.p >= __rrC.open ? `, open at ${r.rr.t.toFixed(1)} seconds` : ""}` : r.g === "A" ? "open" : r.g === "T" ? "trap" : "covered"}`.trim()); if (Q.ck && Q.rr.ids.includes("RB")) l.push("the back open, the throw"); return `${l.join(", ")}.`; }
+function __rrReads(Q) { const g = ["", "①", "②", "③", "④", "⑤"], l = Q.recs.filter((r) => !r.blk).sort((a, b) => a.ord - b.ord).map((r) => `${g[r.ord] ?? ""} ${Q.lab[r.id]} ${r.rrOk ? (r.rr?.p >= __rrC.open ? "open, the throw" : Q.recs.indexOf(r) === Q.rr.ids[0] ? "the best chance" : "the bolder throw") : Q.recs.indexOf(r) === Q.rr.did?.i && Q.rr.did.p < .5 && !Q.rr.did.miss && !Q.rr.did.away && Q.rr.did.see.near.some((k) => Math.hypot(k.b[0], k.b[1]) < 1.6) ? `covered when you threw${r.rr?.p >= __rrC.open ? `, open at ${r.rr.t.toFixed(1)} seconds` : ""}` : r.g === "A" ? "open" : r.g === "T" ? "trap" : "covered"}`.trim()); if (Q.ck && Q.rr.ids.includes("RB")) l.push(Q.rr.men.find((m) => m.i === "RB").p >= __rrC.open ? "the back open, the throw" : "the back the best chance"); return `${l.join(", ")}.`; }
 }
