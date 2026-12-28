@@ -271,7 +271,7 @@ function __ruButtons(J) {
 function __ruHelp(J) {
   const li = (b, t) => J.jsxs("li", { children: [J.jsx("b", { children: b }), " " + t] }, b);
   return J.jsxs("details", { className: "fold", open: $game.mode === "vs" && $game.screen === "game", children: [J.jsxs("summary", { children: ["Player vs Computer ", J.jsx("span", { children: "the buttons" })] }), J.jsx("ul", { className: "h-list", children: [
-    li("Motion.", "Some of your men move. If defenders go along it’s man, if they stay it’s zone. Press again for another."),
+    li("Motion.", "Some of your men move. If defenders go along it’s man, if they stay it’s zone. Press again for another. You may snap while one man still runs across: his man has to chase him, but you see less."),
     li("Run.", "Hands the ball off right away. The line above the buttons names the run. Drag, or A and D, to steer."),
     li("Play fake.", "Fakes that run first. It pulls the linebackers up, but you throw later."),
     li("Audible.", "Other plays for the men on the field: quick, deep, screens and runs."),

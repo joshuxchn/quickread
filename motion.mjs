@@ -48,7 +48,7 @@ export function addMotion(js) {
   edit("odds", `(${N}=)t\\.pr\\.map\\(\\(o,a\\)=>\\[${N}\\[(${N})\\[a\\]\\],o\\]\\)`, (m) => m[0].replace("t.pr.map", `__moOdds(e,${m[2]}).map`));
   edit("odds label", `"Their coverage here"`, (m) => `__moLabel(e)||${m[0]}`);
   edit("how to play", `" shows man or zone: if a defender follows your slot across, it’s man\\. Reading it is up to you\\."`,
-    () => `" shows man or zone. In the daily five one man runs across and back. In Player vs Computer it can also move two or three men, or send the running back out wide, and most stay where they end up and run their routes from there. If a defender goes along, it’s man. If they slide over and hold their spots, it’s zone. If the man over him creeps up instead, that defender is blitzing. It’s free. Press it again for a different one; the answer stays up until you snap."`);
+    () => `" shows man or zone. In the daily five one man runs across and back. In Player vs Computer it can also move two or three men, or send the running back out wide, and most stay where they end up and run their routes from there. If a defender goes along, it’s man. If they slide over and hold their spots, it’s zone. If the man over him creeps up instead, that defender is blitzing. It’s free. Press it again for a different one; the answer stays up until you snap. In Player vs Computer you can also snap while one man is still running sideways. If that breaks the rules, the ball goes at the first moment it is allowed."`);
 
   // As many as you like: each press sends the next man.
   edit("more than one", `(${h}\\.phase!=="pre"\\|\\|)${h}\\.motionUsed(\\|\\|${h}\\.mode==="hard"\\|\\|\\()(${h}\\.motionUsed=1)`, (m) => `${m[1]}${H}.motionUsed&&${H}.mode==="tutorial"${m[2]}__moNext(),${m[3]}`);
@@ -236,7 +236,7 @@ function __moPlan(P, from, x) {
 function __moTurns(best, stay, name) {
   const by = [...best.men].sort((a, b) => a.l - b.l), big = by.filter((m) => m.main).length, was = by.map((m) => [m.t0, m.T]); if (by.length < 2 || big > 1 && !/^(over and tight|back out, slot over)$/.test(name)) return 0;
   for (const men of big > 1 ? [by, [...by.slice(0, -2), by[by.length - 1], by[by.length - 2]]] : [by]) {
-    const last = men[men.length - 1]; if (last.a[1] > -.55) continue; let t = 0; for (const m of men) { if (m.l < 1.6) m.T = .5; m.t0 = t; t += m.T; }
+    const last = men[men.length - 1]; if (last.a[1] > -.55) continue; let t = 0; for (const m of men) { if (m.l < 1.6) m.T = Math.min(m.T, .75); m.t0 = t; t += m.T; }
     let near = 9; for (let u = 0; u <= t; u += .06) { const p = men.map((m) => __moAt(m, u)); p.forEach((q, i) => { for (const e of stay) near = Math.min(near, Math.hypot(q[0] - e.p[0], q[1] - e.p[1])); for (let j = i + 1; j < p.length; j++) near = Math.min(near, Math.hypot(q[0] - p[j][0], q[1] - p[j][1])); }); }
     if (near >= Math.min(1.2, best.near) && t <= 6.9) { best.T = t; best.near = near; return big > 1 ? .01 : last.t0; }
     by.forEach((m, i) => ([m.t0, m.T] = was[i]));

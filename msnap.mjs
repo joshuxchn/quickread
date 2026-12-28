@@ -6,7 +6,7 @@ export const onTheRun = {
   up: .12,                                             // yards a second toward the line that still count as sideways
   turn: 23, a: 11, brake: 13, top: 8.4,                // how he runs: sideways grip, speeding up, slowing down, top speed
   tackle: 7.7, late: .8,                               // he cannot turn upfield inside this; when that takes him longer than this he swings out for a short one instead
-  man: [.03, .1], stuck: [.22, .1], zone: .03,         // how much more open he is: his man has to chase (from, to); how often that man gets stuck in traffic, and the extra; against zone
+  man: [.06, .2], stuck: [.25, .12], zone: .04,        // how much more open he is: his man has to chase (from, to); how often that man gets stuck in traffic, and the extra; against zone
   cpu: { rookie: .12, pro: .25, allpro: .4, mac: .55 },   // how often the computer does it when one of its men is running
 };
 
@@ -108,7 +108,7 @@ function __msBack(e, ck) { const ms = __msOf(e, "R"); return !ms || !ck ? ck : {
 function __msRoute(e, id, r) { return __msOf(e, id)?.swing && !__pbT.routes[r]?.blk ? "hotout" : r; }
 // His man has to chase him, and sometimes gets stuck in traffic. A man in zone has to pass him on.
 function __msOpen(e, o) {
-  const ms = __msOf(e, o.id); if (!ms || o.a <= .25) return; const c = __msC, k = Math.min(1, Math.abs(ms.v[0]) / 7), man = /^c(0|1|2m)$/.test(e.cov);
+  const ms = __msOf(e, o.id); if (!ms || o.a <= .25 && !ms.swing) return; const c = __msC, k = Math.min(1, Math.abs(ms.v[0]) / 7), man = /^c(0|1|2m)$/.test(e.cov);
   o.a = Math.min(1, o.a + k * (man ? c.man[0] + (c.man[1] - c.man[0]) * __msLuck(e, 3) + (__msLuck(e, 4) < c.stuck[0] ? c.stuck[1] : 0) : o.depth < 9 ? c.zone : 0));
 }
 // Everybody is where he was when the ball was snapped.
