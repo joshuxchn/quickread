@@ -517,7 +517,7 @@ export function versus(G) {
       starPick(J),
       seg(J, "Speed", [["", "Normal"], ["pro", "Pro"]], speed, setSpeed),
       J.jsx("p", { className: "vs-note", children: speed ? "Full speed." : "10% slower than Pro. More time to read the field." }),
-      typeof __slSet === "function" && seg(J, "Throwing", [[0, "Tap a receiver"], [1, "Drag n drop"]], +!!__slOn, __slSet),
+      typeof __slSet === "function" && seg(J, "Throwing", [[0, "Tap a receiver"], [1, "Drag n drop"], [2, "Tap a spot"]], +__slOn, __slSet),
       typeof __slSet === "function" && !!__slOn && __slHelp(J),
       J.jsxs("div", { className: "vs-go", children: [
         J.jsx("button", { type: "button", className: "btn hot", id: "vs-new", onClick: open, children: live ? "New game" : "Play" }),

@@ -50,7 +50,7 @@ export function addMovement(js) {
   edit("checkdown again", `,(${h}\\.aim=null,${h}\\.ev=\\{kind:"check",tRel:${N},to:(${N})\\},${h}\\.call=null,${h}\\.brk=null,${h}\\.thr=\\{t0:(${N}),t1:\\3\\+(${N})\\})`, (m) => `;if(__mvSit(${m[2]},${m[4]}))return;${m[1]}`);
   edit("pick six title", `,(${N})="Intercepted";else if\\((${N})\\.kind==="pbu"`, (m) => `,${m[1]}=${m[2]}.six?"Pick six":"Intercepted";else if(${m[2]}.kind==="pbu"`);
   edit("camera on the run back", `(${h}\\.camT=${N}\\()${h}\\.car\\.p\\[1\\]-12,0,(?=Math\\.max\\(0,${N}\\.g-12\\)\\))`, (m) => `${m[1]}...__mvHome(),`);
-  edit("new play", `(${N}\\.oy=)0(,${N}\\.far=Math\\.min\\(30,${N}\\.g\\+11\\),${N}\\(\\),)(?=${h}\\.mode==="tutorial")`, (m) => `${m[1]}${H}.camT=__slView()${m[2]}__mvWide(),`);
+  edit("new play", `(${N}\\.oy=)0(,${N}\\.far=Math\\.min\\(30,${N}\\.g\\+11\\),${N}\\(\\),)(?=${h}\\.mode==="tutorial")`, (m) => `${m[1]}${H}.camT=__slView()${m[2].replace("(30,", "(__spFar(),")}__mvWide(),`);
   edit("rebuilt play", `(${h}\\.phase!=="pre"\\|\\|${h}\\.prot===e.{0,160}?${h}\\.P\\.sep=${N}\\(t,e\\),)`, (m) => `${m[0]}__mvWide(),`);
   edit("camera speed", `(${N}\\.oy\\+=\\(${h}\\.camT-${N}\\.oy\\)\\*Math\\.min\\(1,${N}\\*)3\\.2(?=\\))`, (m) => `${m[1]}__mvEase()`);
   edit("right ball", `((${N})\\.tch=)(${N}\\(\\2\\.route\\)\\?"bullet":${N}\\(\\2\\.key,(${N})\\.cov,!!\\4\\.fc\\))`, (m) => `${m[1]}__mvKind(${m[2]},${m[4]})??(${m[3]})`);
