@@ -385,6 +385,9 @@ export function bodies(sp, more = []) {
       if (flat) { const z = at(hips), dx = c[0] - z[0], dy = c[1] - z[1], l = Math.hypot(dx, dy) || 1; const far = under ? .4 : 3; x = c[0] + dx / l * far - 3.4; y = c[1] + dy / l * far - 3.6; }
       x = Math.round(x); y = Math.round(y); art(HEAD[v], x, y, flip); hat = [x, y, flip];
     };
+    if (m.only) {   // just his near arm: it is drawn once more over the man he holds (tackles.mjs)
+      arm(la.y < ra.y ? la : ra, 0); const e = g.map((c, i) => c ? "" : (i % W && g[i - 1]) || (i % W < W - 1 && g[i + 1]) || g[i - W] || g[i + W] ? "o" : ""); return g.map((c, i) => c || e[i]);
+    }
     const legs = [l, r].sort((p, q) => q.y - p.y); leg(legs[0], 1);
     const hid = (p) => p.in && !(hold && p === (hold === "tl" || hold === "l" ? la : ra)) && p.end[2] < chest[2]; const behind = [la, ra].filter((p) => p.y > mid + .5 || hid(p)).sort((p, q) => q.y - p.y), front = [la, ra].filter((p) => !behind.includes(p)).sort((p, q) => q.y - p.y), hand = hold === "tl" || hold === "l" ? la : ra;
     leg(legs[1], 0);

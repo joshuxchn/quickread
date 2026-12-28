@@ -4,6 +4,7 @@ import { sprites } from "./sprites.mjs";
 import { bodies, bodyHelpers } from "./bodies.mjs";
 import { carryPoses } from "./carry.mjs";
 import { hits, hitPoses, hitHelpers } from "./hits.mjs";
+import { tackles, tackleBook, tackleHelpers } from "./tackles.mjs";
 
 export const RETRO = {
   size: 0.18,      // size of one art pixel, in yards of field (bigger = larger players)
@@ -58,8 +59,8 @@ export function addRetro(js, cfg = RETRO) {
   js = js.replaceAll(`"#245d3b"`, `"#2f7534"`).replace(`="#1b4c32"`, `="#24602c"`);
 
   const code = `
-const __rb=(${sprites.toString()})(),__bd=(${bodies.toString()})(__rb,[${carryPoses.toString()}]),__rbCfg=${JSON.stringify(cfg)},__rbPics=new Map(),__rbSeen=new WeakMap(),__hi=${JSON.stringify(hits)},__hiPoses=${hitPoses.toString()};
-${(helpers.toString().replace(/^function helpers\(\) \{\n|\n\}$/g, "") + "\n" + bodyHelpers.toString().replace(/^function bodyHelpers\(\) \{\n|\n\}$/g, "") + "\n" + hitHelpers.toString().replace(/^function hitHelpers\(\) \{\n|\n\}$/g, ""))
+const __rb=(${sprites.toString()})(),__bd=(${bodies.toString()})(__rb,[${carryPoses.toString()}]),__rbCfg=${JSON.stringify(cfg)},__rbPics=new Map(),__rbSeen=new WeakMap(),__hi=${JSON.stringify(hits)},__hiPoses=${hitPoses.toString()},__tc=${JSON.stringify(tackles)},__tcBook=(${tackleBook.toString()})(__bd.kit);
+${(helpers.toString().replace(/^function helpers\(\) \{\n|\n\}$/g, "") + "\n" + bodyHelpers.toString().replace(/^function bodyHelpers\(\) \{\n|\n\}$/g, "") + "\n" + hitHelpers.toString().replace(/^function hitHelpers\(\) \{\n|\n\}$/g, "") + "\n" + tackleHelpers.toString().replace(/^function tackleHelpers\(\) \{\n|\n\}$/g, ""))
     .replaceAll("$game", () => G).replaceAll("$ctx", () => ctx).replaceAll("$dpr", () => dpr)
     .replaceAll("$proj", () => proj).replaceAll("$sty", () => STY).replaceAll("$navy", () => NAVY)}
 `;
@@ -226,6 +227,9 @@ function __rbPlayer(e, P, foot, tint, hat, x, y) {
   const px = s.px = __rbPx($proj(x, y, 0)[2], s.px), u = px / $dpr, low = body.p === "down" || ["dive", "lay", "plunge", "floor"].includes(body.p) && body.n > 1 || !!hi?.low;
   __rbShadow(foot[0], foot[1], px, low ? 10 : 6);
   __rbBlit(pic, foot[0], foot[1], px, __rb.CX, __rb.FOOT, false);
+  // A tackle: his arm round the runner is drawn over the runner too, and the bang where they meet (tackles.mjs).
+  if (hi?.arm) (hi.H.arms ??= []).push([__rbPic(["arm", body.n, body.yaw, JSON.stringify(body.m), big, look].join(), __rb.W, __rb.HT, () => __bd.raster(body.p, body.n, body.yaw, body.eyes, { big }, { ...body.m, only: 1 }), pal), foot[0], foot[1], px]);
+  if (hi?.run) { __tcOver(hi.run); __tcBang(hi.run, hi.x, foot, u); }
   if (typeof __caMark === "function") __caMark(e, P, T, foot, u, $ctx);
   if (hi && (hi.drop || hi.spike != null)) __hiBall(hi, [x, y]);
   // Middle, width, helmet height and size: the game places its name tags with these.
