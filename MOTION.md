@@ -26,7 +26,7 @@ With a run called, Motion brings a blocker instead. His tag says "Blocks" and th
 | Motion | What he does |
 | --- | --- |
 | Over | The tight end crosses to the side of the run and blocks there |
-| Lead | The tight end steps back beside the quarterback and goes through the hole first |
+| Lead | The tight end steps back beside the quarterback and goes through the hole first (zone runs and toss) |
 | Wing | A slot or outside man comes in tight on that side |
 | Crack | The outside man comes in and blocks the end or linebacker inward (outside zone and toss) |
 | Cut off | A man comes in tight on the other side and stops them from chasing (runs inside) |

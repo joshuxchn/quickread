@@ -174,7 +174,7 @@ function __rcMen(P, T, cpu) {
   }
   const s = P.sn.mir ? -c.s : c.s, k = __rk[c.id], runner = k.who === "jet" || k.who === "around" ? __rkRunner(P, c.s)?.id : null, wide = k.aim > 5, pass = k.block === "pass";
   if (tight("Y") && S("Y") !== s || !tight("Y")) { add("over", 1.3, (L) => edge(L, "Y", s)); more("Y", "over", s); }
-  if (/^(iz|oz|power|toss)$/.test(c.id)) lead(s, 1);
+  if (/^(iz|oz|toss)$/.test(c.id)) lead(s, 1);
   for (const q of ["H", "Z", "X"]) if (q !== runner && !tight(q)) {
     const w = q === "H" ? 1 : .35, out2 = Math.max(...on(s).map(W));
     if (!pass && !runner && c.id !== "counter") { add("wing", w * (S(q) === s && W(q) === out2 ? .5 : 1), (L) => edge(L, q, s)); more(q, "wing", s); }
