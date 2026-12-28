@@ -64,7 +64,7 @@ With a run called:
 - Linebackers follow pulling linemen. Men in coverage follow the jet motion.
 - A fresh run gains about 4.5 to 5.5 yards. Calling runs nearly every play cuts that to between 1 and 4, and the same run again and again is read sooner.
 - The computer runs too: nearly half of first downs, almost never on third and long.
-- Runs are not graded and have their own line in the statistics. No runs from an empty backfield.
+- Your runs get points and words like a throw (GRADES.md, "Runs"). They have their own line in the statistics. No runs from an empty backfield.
 
 - Corners in zone come up fast on runs around the end.
 

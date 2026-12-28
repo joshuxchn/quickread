@@ -66,7 +66,7 @@ function __tkLane(P, t) {
 }
 // One step behind the line: whoever has seen it leaves his job and comes up; receivers block. Rushers are moved in pocket.mjs.
 function __tkMen(P, t) {
-  const z = P.tk, k = z.k, m0 = P.pkMove, q = P.qb.p, dt = 1 / 120, was = (e) => P.calm?.was?.get(e); if (!m0) return; k.v = [m0.vx, m0.vy];
+  __rgStep(P, t); const z = P.tk, k = z.k, m0 = P.pkMove, q = P.qb.p, dt = 1 / 120, was = (e) => P.calm?.was?.get(e); if (!m0) return; k.v = [m0.vx, m0.vy];
   const go = k.blk.filter((x) => t >= x.t0); for (const x of go) { const w = was(x.e); if (w) { if (!x.on) x.v = [...w[1]]; x.e.p = [...w[0]]; } x.on = 1; }
   for (const [d, m] of k.st) {
     const w = was(d); __eyStep(P, k, d, m, t, dt); if (!m.held && t < m.wait) { if (w) m.v = [...w[1]]; continue; }

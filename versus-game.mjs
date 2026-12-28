@@ -330,7 +330,7 @@ export function versus(G) {
     else { v.crn = [...(v.crn ?? []), e.run && !e.scr ? 1 : 0].slice(-6); if (e.id) v.crl = [...(v.crl ?? []), e.id].slice(-8); }
     if (v.stars && hasStars()) __stCount(v, e, P, yds);
     if (typeof __wrCount === "function" && !e.run) __wrCount(v, P);
-    if (e.run) { s.r = (s.r || 0) + 1; s.ry = (s.ry || 0) + yds; if (e.td) s.rtd = (s.rtd || 0) + 1; h.reveal = 0; return; }
+    if (e.run) { s.r = (s.r || 0) + 1; s.ry = (s.ry || 0) + yds; if (e.td) s.rtd = (s.rtd || 0) + 1; if (P.rg?.out) { s.rp = (s.rp || 0) + P.rg.out.pts; s.rn = (s.rn || 0) + 1; } h.reveal = 0; return; }
     if (typeof __grValue === "function") { s.q = (s.q ?? 0) + __grValue(P, e); s.qn = (s.qn ?? 0) + 1; }
     if (e.kind === "sack") s.s++;
     else { s.a++; if (e.kind === "comp" || e.kind === "check") { s.c++; s.y += yds; if (e.td) s.td++; } if (e.kind === "int") s.i++; }
@@ -545,7 +545,7 @@ export function versus(G) {
     const box = (...c) => J.jsx("div", { className: "vs-panel", "aria-live": "polite", children: J.jsx("div", { children: c.map((x, i) => J.jsx(J.Fragment, { children: x }, i)) }) }, "vspanel");
     const nextBtn = J.jsxs("button", { type: "button", className: "btn hot", onClick: (e) => { e.currentTarget.blur(); early() || next(); }, children: [nextLabel(), " ", J.jsx("kbd", { children: "Space" })] });
     if (v.stage === "over") {
-      const s = (k) => { const x = v.st[k], q = qbr(k), r = typeof __grRate === "function" ? __grRate(x) : null; return `${q != null ? `QBR ${q.toFixed(1)}. ` : ""}${r != null ? `Passer rating ${r.toFixed(1)}. ` : ""}${x.c}/${x.a}, ${x.y} yards, ${x.td} TD, ${x.i} INT, sacked ${x.s}${x.r ? `. ${x.r} run${x.r === 1 ? "" : "s"}, ${x.ry} yards${x.rtd ? `, ${x.rtd} TD` : ""}` : ""}`; };
+      const s = (k) => { const x = v.st[k], q = qbr(k), r = typeof __grRate === "function" ? __grRate(x) : null; return `${q != null ? `QBR ${q.toFixed(1)}. ` : ""}${r != null ? `Passer rating ${r.toFixed(1)}. ` : ""}${x.c}/${x.a}, ${x.y} yards, ${x.td} TD, ${x.i} INT, sacked ${x.s}${x.r ? `. ${x.r} run${x.r === 1 ? "" : "s"}, ${x.ry} yards${x.rtd ? `, ${x.rtd} TD` : ""}${x.rn ? `, ${Math.round(x.rp / x.rn)} of 200 points a run` : ""}` : ""}`; };
       return box(J.jsx("h3", { children: v.you > v.cpu ? `You win, ${v.you}–${v.cpu}` : `The computer wins, ${v.cpu}–${v.you}` }),
         J.jsxs("div", { className: "vs-go", children: [J.jsx("button", { type: "button", className: "btn hot", onClick: () => { set.level = v.level; set.len = v.len; open(); }, children: "Play again" }), J.jsx("button", { type: "button", className: "btn ghost", onClick: leave, children: "Home" })] }),
         J.jsxs("dl", { children: [J.jsx("dt", { children: "You" }), J.jsx("dd", { children: s("you") }), J.jsx("dt", { children: "Computer" }), J.jsx("dd", { children: s("cpu") }),

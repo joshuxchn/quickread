@@ -61,7 +61,7 @@ Hold **W** and find a gap. Once he is over the line he is a runner: no more thro
 - **E**, or the **Tuck and run** button, makes him decide now: the ball goes under the arm away from the nearest defender and he runs, by himself through the best lane or where you steer. There is no throw after it. Rushers close in, zones come up, receivers turn and block. Press it when the lane is already there: doing it on every snap gains one or two yards.
 - He slides feet first and is down where the slide starts.
 - Going every time gains about 5 yards on Pro, less if you keep doing it, and about half of what throwing to the open man gains.
-- It counts as a run and is not graded. The computer's quarterback does it now and then instead of taking a sack.
+- It counts as a run and is graded as one: was somebody open, was the rush close, which lane, did you get down in time (GRADES.md, "Runs"). It never counts for the QBR. The computer's quarterback does it now and then instead of taking a sack.
 
 Real quarterbacks also gain more against man than against zone (8.8 and 6.9 yards a run since 2015, PFF).
 
