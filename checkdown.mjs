@@ -166,10 +166,10 @@ function __cdSay(P, e) {
   const c = e.cd; if (!c) return ""; const lob = __grWord("lob"), A = `A ${lob}`, man = (l) => ({ DL: "rusher", LB: "linebacker", CB: "corner" })[l] ?? "safety", done = e.kind === "check", d = man(e.pm?.lab);
   if (c.tip) return `The ${man(c.tip)} got a hand on it. ${A} goes over him.`;
   if (!done && e.off === "Dropped") return c.near > .08 ? `Too hard from that close, and he dropped it. ${A} is easier to catch.` : c.late > .08 ? (c.type === "lob" ? "He had not turned around yet. Give him a moment." : `He had not turned around yet. ${A} gives him time.`) : "The ball was there and he dropped it.";
-  if (!done && c.type === "lob" && e.pm && c.more > .6) return `The ${lob} hung, and the ${d} got there with it. A bullet beats him.`;
+  if (!done && c.type === "lob" && e.pm && c.more > .6) return `The ${lob} hung, and the ${d} got there with it.${c.best === "lob" ? "" : " A bullet beats him."}`;
   if (!done) return "";
   const after = (e.yds ?? 0) - (e.to?.[1] ?? 0);
-  if (c.type === "lob") return c.lane > .2 ? `The ${lob} went over the ${man(c.who)} in the way.` : c.more > .8 && after < 2.5 && !e.td ? `The ${lob} hung, so they were on him at once. A bullet gives him more room.` : "";
-  return c.more < -.8 && after >= 3 && e.yds >= 5 ? "The bullet got there early, so he had room to run." : "";
+  if (c.type === "lob") return c.lane > .2 && c.best === "lob" ? `The ${lob} went over the ${man(c.who)} in the way.` : c.best !== "lob" && c.more > .8 && after < 2.5 && !e.td ? `The ${lob} hung, so they were on him at once. A bullet gives him more room.` : "";
+  return c.best !== "lob" && c.more < -.8 && after >= 3 && e.yds >= 5 ? "The bullet got there early, so he had room to run." : "";
 }
 }

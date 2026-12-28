@@ -262,7 +262,7 @@ function __mvThrow(P, o) {
   if (!list.length) return;
   // Two men who can both get there: the one whose route goes there.
   let rec = list[0]; for (const x of list) if (x.gap <= rec.gap + .4 && x.gap <= c.stand && gap(__mvRec(P, x.o).at(T), o.to) < gap(__mvRec(P, rec.o).at(T), o.to)) rec = x;
-  if (rec.o === P.rb && rec.gap > c.diveSlow && list[1]) rec = list.find((x) => x.o !== P.rb);
+  if (rec.o === P.rb && rec.gap > c.diveSlow && list[1]) { const x = list.find((x) => x.o !== P.rb); if (x.gap < rec.gap + 5) rec = x; }   // a bad miss is still his when nobody else was near it
   const f = __mvFlight(P, o.to, r, T, rec), back = rec.o === P.rb, cd = back && typeof __cdPlan === "function" ? __cdPlan(P, o, r) : null, cut = cd?.tip ? __cdCut(P, f, rec, o, cd.tip) : null;
   if (cut) { o = { ...o, to: cut.to, fly: cut.fly }; T = r + cut.f; }
   const res = cut ? cut.res : __mvResult(P, f, rec, o.to, o.type, o.out, cd), d = res.d;
