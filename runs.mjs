@@ -42,7 +42,7 @@ export function addRuns(js) {
   const J = find("page parts", `children:\\["Motion ",(${N})\\.jsx\\("kbd",\\{"aria-hidden":"true",children:"M"\\}\\)`)[1];
   const row = find("buttons under the card", `${N}\\.jsxs\\("div",\\{className:"row",children:\\[${N}\\.jsx\\("button",\\{className:"btn ghost","aria-pressed":e\\.phase==="replay".{0,260}?,children:${N}\\(e\\)\\}\\)\\]\\}\\)`)[0];
   edit("card", `if\\(!r\\|\\|!a\\)return null;(?=const f=${N}\\(o\\),u=${N}\\(c\\))`, (m) => `${m[0]}if(a.run)return __ruCard(__ruJ??=${J},o,a,r,${row});`);
-  edit("marks on the field", `\\.marks\\.forEach\\((${N})=>\\{(?=const ${N}=${N}\\(${N},\\1\\.at\\);if\\(${N}\\)\\{if\\(\\1\\.kind==="ring"\\))`, (m) => `${m[0]}if(${m[1]}.kind==="path"){__rgDraw(${m[1]},s);return}`);
+  edit("marks on the field", `\\.marks\\.forEach\\((${N})=>\\{(?=const ${N}=${N}\\(${N},\\1\\.at\\);if\\(${N}\\)\\{if\\(\\1\\.kind==="ring"\\))`, (m) => `${m[0]}if(${m[1]}.kind==="path")return;`);
   edit("tape", `function ${N}\\(e,t,n\\)\\{(?=const s=e\\.lab,r=e\\.recs\\.find)`, (m) => `${m[0]}if(t.run)return __ruTape(e,t,n);`);
   // Once he runs with the ball his name tag goes: it lay over his legs, and over the man he knocked down.
   edit("runner's tag", `${h}\\.phase==="done"(?:\\|\\|__hiHush\\(e\\))?\\)return;(?=const ${N}=\\["pre","motion","intro"\\]\\.includes\\(${h}\\.phase\\);)`, () => `${H}.phase==="done"||__hiHush(e)||__caBare(e))return;`);

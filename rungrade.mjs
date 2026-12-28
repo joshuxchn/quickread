@@ -30,7 +30,7 @@ function __rgOpen(P, k, t) {
   if (!r.call) {   // the passer runs: who was open, how close the rush was, and how long until the best man came open
     const near = P.defs.filter((d) => d.role.r && !__pkStuck(P, d, t)).map((d) => __rgLen(d.p, P.qb.p)), best = P.recs.find((o) => o.g === "B");
     r.open = P.recs.filter((o) => !o.blk && t >= o.ideal - .35 && o.p[1] > 2.5).map((o) => ({ o, room: __tkRoom(P, o), y: o.p[1] })).filter((x) => x.room >= __tk.open).sort((a, b) => b.room - a.room);
-    r.rush = Math.min(99, ...near); r.soon = best && !best.blk && best.o > t ? { o: best, dt: best.o - t } : null; r.clock = P.clockT - t;
+    r.rush = Math.min(99, ...near); r.soon = best && !best.blk && best.o > t + .15 ? { o: best, dt: best.o - t } : null; r.clock = P.clockT - t;
   }
   return r;
 }
@@ -130,10 +130,10 @@ function __rgSee(P, e) {
     const L = A.looks = __rgLooks(P, r), sit = P.sit, est = (x) => __rgEst(x), me = est(L.me); A.est = me; const alt = L.rest.map((x) => [est(x), x]).sort((a, b) => b[0] - a[0])[0]; if (alt && alt[0] > me + 1 && alt[1].free.length < 2) A.alt = alt[1];
     const flip = L.rest.find((x) => x.id === r.call.id && x.s === -r.call.s); if (flip && est(flip) > me + 1) A.flip = flip;
     const pass = P.recs.find((o) => o.g === "B" && !o.blk && o.conv >= .45); A.pass = pass; const look = __rgLim((me - c.good[0]) / (c.good[1] - c.good[0])), last = sit.down >= 3, reach = 1 / (1 + Math.exp((sit.togo - me - .4) / 1.6));
-    A.late = sit.q >= 4 && sit.sd < 0 && sit.hs <= 120 && sit.togo > 2 && P.g > 5; A.far = last && reach < .3; A.look = look;
+    A.late = sit.q >= 4 && sit.sd < 0 && sit.hs <= 120 && sit.togo > 2 && P.g > 5; A.far = last && reach < .3 && sit.togo > 5; A.look = look;
     A.q = __rgLim((last ? .3 * look + .7 * Math.max(reach, sit.down === 3 && sit.togo <= 4 ? .35 : 0) : .22 + .78 * look) * (1 - .3 * k.seen) * (A.late ? .55 : 1) * (k.share > .8 ? .85 : 1));
   } else {
-    const o = r.open?.[0], best = r.open?.find((x) => x.o.g === "B") ?? o, room = A.lane ? A.lane.best[1] : 0, need = Math.min(P.need, 8), lane = __rgLim(room / need), hot = __rgLim((4.5 - r.rush) / 3), open = best ? __rgLim(best.room / 5) * (best.y >= P.need ? 1 : .45 + .4 * best.y / P.need) : 0;
+    const o = r.open?.[0], best = r.open?.find((x) => x.o.g === "B") ?? o, room = A.lane ? A.lane.best[1] : 0, need = Math.min(P.need, 8), lane = __rgLim(room / need), hot = __rgLim((4.5 - r.rush) / 3), open = best ? __rgLim(best.room / 5) * (best.y >= P.need ? 1 : .25 + .6 * best.y / P.need) : 0;
     A.o = best; A.hot = hot; A.room = room; A.q = best ? __rgLim(.72 - .55 * open + .42 * lane + .15 * hot, .1, .95) : __rgLim((r.soon && r.soon.dt < .7 && hot < .3 && lane < .7 ? .4 : .62) + .3 * Math.max(lane, hot * .8), 0, 1);
   }
   return A;
@@ -157,10 +157,10 @@ function __rgWords(P, e, A) {
   let first = "", then = "", fix = "", why = "";
   if (A.qb) {
     const o = A.o && `${cap(__rgMan(P, A.o.o))}`, dash = r.rush < 3 ? `The rush was ${yd(r.rush)} away` : "", got = e.td || y >= P.need;
-    if (A.o && A.q < .62) { why = "open"; first = `${o} was open ${yd(A.o.y)} downfield when you took off${r.rush < 5 ? "" : ", and nobody was near you"}.`; then = got ? "Running worked too, but that throw was there." : A.room < 4 ? `Only about ${yd(A.room)} ${A.room < 1.5 ? "was" : "were"} there to run.` : stop; fix = `Look at ${__rgMan(P, A.o.o)} once more before you run.`; }
+    if (A.o && A.q < .55) { why = "open"; first = `${o} was open ${yd(A.o.y)} downfield when you took off${r.rush < 5 ? "" : ", and nobody was near you"}.`; then = got ? "Running worked too, but that throw was there." : A.room < 4 ? `Only about ${yd(A.room)} ${A.room < 1.5 ? "was" : "were"} there to run.` : stop; fix = `Look at ${__rgMan(P, A.o.o)} once more before you run.`; }
     else if (!A.o && r.soon && r.soon.dt < .7 && A.hot < .3 && A.q < .6) { why = "early"; first = `You left ${r.soon.dt.toFixed(1)} seconds early: ${__rgMan(P, r.soon.o)} was about to come open.`; then = "Nobody was close to you yet."; fix = "Wait for his break when nobody is close to you."; }
     else {
-      why = "run"; first = !A.o ? (dash ? V(8, `Nobody was open and the rush was ${yd(r.rush)} away. Running was right.`, `${dash} and nobody was open, so you had to go.`) : A.room >= 4 ? `Nobody was open and there were about ${yd(A.room)} of open grass. Good time to run.` : "Nobody was open, so running was better than a forced throw.") : `There were about ${yd(A.room)} of open grass${A.hot > .4 ? " and the rush was close" : ""}. ${o} was open too.`;
+      why = "run"; first = !A.o ? (dash ? V(8, `Nobody was open and the rush was ${yd(r.rush)} away. Running was right.`, `${dash} and nobody was open, so you had to go.`) : A.room >= 4 ? `Nobody was open and there were about ${yd(A.room)} of open grass. Good time to run.` : "Nobody was open, so running was better than a forced throw.") : A.room < 3.5 ? `${o} was open, but only ${yd(A.o.y)} downfield${A.hot > .4 ? ", and the rush was close" : ""}.` : `There were about ${yd(A.room)} of open grass${A.hot > .4 ? " and the rush was close" : ""}. ${o} was open too.`;
       then = clear && L.steered ? hole : k.slide ? V(9, "You got down before the hit.", "You slid before anybody could hit you.") : e.out ? "You got out of bounds before the hit." : e.td ? "Touchdown." : ""; if (!then && T) then = stop; if (clear) fix = `${hole} ${more}`; else if (T && y > 3) fix = "Slide with S before somebody hits you.";
     }
     if (first.split(". ").length > 1 && then) { const i = first.indexOf(". "); if (then !== "Touchdown." && !(clear && L.steered)) then = ""; }
@@ -189,9 +189,9 @@ function __rgGrade(P, e) {
   else { const d = A.deep; end = d ? .3 + .6 * d.ok : .7; if (!A.over) end = .6; end = lim(end + .15 * A.beat.length); note = A.beat.length ? `got past ${A.beat.length === 1 ? __rgFoe(P, A.beat[0]) : `${__rgNum(A.beat.length)} men`}` : d ? (d.ok >= .6 ? "you steered him into open grass" : "you steered him toward their men") : e.out ? "out of bounds" : A.over ? (A.qb || L?.steered ? "ran it out" : "you let him run") : "never got past the line"; }
   end = Math.round(M[2] * end); const conv = e.td ? M[3] : gone ? Math.round(M[3] * (.85 + .15 * lim((y - P.need) / 8))) : Math.round(M[3] * .7 * lim(y / P.need)), pts = call + lane + end + conv;
   const f = A.looks?.me; say.call = A.qb ? (A.o ? `${__rgMan(P, A.o.o)} was open, ${Math.round(A.o.y)} yards downfield` : "nobody was open") + (r.rush < 5 ? `, rush ${r.rush.toFixed(1)} yards away` : ", no rush close") : `${f.box} up close, ${f.have} to block them${A.q < .5 && w.pass ? ", a pass was better" : A.q >= .7 ? ", a good look" : ""}`;
-  say.lane = !L ? "caught before he could pick one" : `${L.a.t}${L.lost < 1.5 ? ", the best one" : `, ${Math.abs(L.dx) >= 1.2 && L.best[1] >= 2.5 ? `better ${__rgFar(L.a, L.b, L.dx)}` : "nothing much better"}`}${L.steered || A.qb ? "" : ", his own choice"}`;
+  say.lane = !L ? "caught before he could pick one" : `${L.a.t}${L.lost < 1.5 ? ", the best one" : `, ${Math.abs(L.dx) >= 1.2 && L.best[1] >= 2.5 ? `better ${L.a.t === L.b.t ? __rgFar(L.a, L.b, L.dx) : L.b.t}` : "nothing much better"}`}${L.steered || A.qb ? "" : ", his own choice"}`;
   say.end = note; say.chains = e.td ? "touchdown" : gone ? `${y > 0 ? "+" : ""}${y}, ${y > P.need ? `${y - P.need} more than needed` : "just enough"}` : `${y < 0 ? "−" : "+"}${Math.abs(y)}, needed ${P.need}`;
-  const works = gone || y >= 4, g = A.q >= .7 ? "Good" : A.q >= .5 ? "Fair" : "Bad", title = pts >= 185 ? "Great run" : A.qb ? (A.q >= .62 ? (w.clear ? "Right to run, wrong lane" : works ? "Right to run, good run" : y < 0 ? "Right to run, stopped" : "Right to run, short") : w.why === "early" ? (works ? "Ran early, but it worked" : "Ran too early") : works ? "Throw was there, but it worked" : "Throw was there")
+  const works = gone || y >= 4, g = A.q >= .7 ? "Good" : A.q >= .5 ? "Fair" : "Bad", title = pts >= 185 ? "Great run" : A.qb ? (w.why === "run" ? (w.clear ? "Right to run, wrong lane" : works ? "Right to run, good run" : y < 0 ? "Right to run, stopped" : "Right to run, short") : w.why === "early" ? (works ? "Ran early, but it worked" : "Ran too early") : works ? "Throw was there, but it worked" : "Throw was there")
     : `${g} call, ${g === "Bad" ? (works ? "but it worked" : w.clear && L.steered ? "wrong lane" : "stopped") : w.clear && L.steered ? "wrong lane" : works ? "good run" : A.tk?.hit && A.tk.how === "free" ? "hit by a blitz" : y <= 1 ? "stuffed" : "short"}`;
   const first = gone; r.A = A; r.w = w;
   return (r.out = { tag: pts >= 185 ? "P" : pts >= 120 ? "G" : "M", dime: false, read: call, timing: 0, touch: 0, eyes: 0, conv, mot: 0, hit: 0, prot: 0, pts, head: `${e.play ?? "Handoff"}. ${__ruYards(e)}.`, ban: e.td ? "Touchdown" : first ? "First down" : __ruYards(e), sub: `${pts < 0 ? "−" : "+"}${Math.abs(pts)}`, title, coach: w.say, rows: [[A.qb ? "Decision" : "Call", call, M[0], say.call], ["Lane", lane, M[1], say.lane], ["Finish", end, M[2], say.end], ["First down", conv, M[3], say.chains]] });
@@ -204,7 +204,7 @@ function __rgCard(J, P, e, R, row) {
     J.jsxs("div", { className: "big", children: ["+", R.pts, J.jsx("small", { children: " / 200" })] }),
     J.jsx("p", { className: "coach", children: R.coach }),
     J.jsx("ul", { className: "meters", "aria-label": "Points by part", children: R.rows.map(([n, v, most, t]) => J.jsxs("li", { className: v >= most ? "full" : "", children: [J.jsx("span", { className: "ml", children: n }), J.jsx("i", { className: "mb", "aria-hidden": "true", children: J.jsx("b", { style: { width: `${__rgLim(v / most) * 100}%` } }) }), J.jsxs("span", { className: "mv", children: ["+", v, J.jsxs("small", { children: ["/", most] })] }), J.jsx("span", { className: "mc", children: t })] }, n)) }),
-    w.fix && !R.coach.includes(w.fix) && J.jsxs("div", { className: "p200", children: [J.jsx("span", { children: "Next time" }), J.jsx("b", { children: w.fix })] }),
+    w.fix && !R.coach.includes(w.fix) && !(w.clear && R.coach.includes(w.hole)) && J.jsxs("div", { className: "p200", children: [J.jsx("span", { children: "Next time" }), J.jsx("b", { children: w.fix })] }),
     J.jsxs("details", { className: "fold", children: [J.jsxs("summary", { children: ["Why? ", J.jsx("span", { children: "the coach’s breakdown" })] }), J.jsx("ul", { className: "gs", children: list.map(([k, t]) => J.jsxs("li", { className: "nt", children: [J.jsx("i", { children: "" }), J.jsx("b", { children: k }), J.jsx("span", { children: t })] }, k)) }), J.jsx("p", { className: "p200d", children: "The points are for your choices, not for luck. He follows the play by himself, so the lane counts most when you steer. Runs do not change your QBR." })] }),
     row,
   ] });
@@ -218,5 +218,7 @@ function __rgTape(P, e, end) {
   const T = A.tk; out.push({ t: at((k.done?.t ?? end) - .12), title: __ruYards(e), text: [w.stop || (k.slide ? "You got down before the hit." : e.out ? "Out of bounds." : ""), w.why === "good" || w.why === "run" ? "" : w.fix && w.fix !== w.hole && !w.clear ? w.fix : ""].filter(Boolean).join(" ") || w.first, marks: T ? [ring(T.d, C.o), { kind: "arrow", at: { k: "def", id: T.d.id }, from: T.d.pre, color: C.o }] : [{ kind: "ring", at: him, color: C.y }] });
   return out;
 }
+// On top of the players, or the pile at the line would hide it.
+function __rgTop() { const G = $game, b = G.phase === "replay" && G.mode === "vs" ? G.beat : null; if (b) for (const m of b.marks) if (m.kind === "path") __rgDraw(m, __ruEase((performance.now() - b.at) / 500)); }
 function __rgDraw(m, s) { const p = __rcCurve(m.pts, m.dash ? 0 : 1), q = __rcPart(p, s); if (q.length < 2) return; __rcStroke(q, 7, "rgba(12,28,18,.6)", m.dash ? [10, 9] : null); __rcStroke(q, 4, m.color, m.dash ? [10, 9] : null); if (s > .9) __rcHead(p, .8, m.color); }
 }
