@@ -51,7 +51,7 @@ export function addFake(js) {
   edit("line", `(e\\.ol\\.forEach\\((${N})=>\\2\\.p=)\\[(\\2\\.x0(?:\\+__blOl\\([^)]*\\))?),(-1-[^\\]]*)\\]\\)(?=,e\\.rb\\.p)`, (m) => `${m[1]}e.pa?__paLine(e,${m[2]},${m[4]},t):[${m[3]},${m[4]}])`);
   edit("back", `e\\.rb\\.p=e\\.ck\\?`, () => `e.rb.p=e.pa&&!e.ck?__paBack(e,t):e.ck?`);
   edit("defenders", `e\\.claim=\\{\\},(e\\.defs\\.forEach\\((${N})=>(${N})\\(\\2,t,e\\)\\))`, (m) => `e.claim={},e.pa&&__paSwap(e,1),${m[1]},e.pa&&__paSwap(e,0)`);
-  const move = edit("defender", `function (${N})\\(e,t,n\\)\\{const s=e\\.p,r=e\\.lp;(?=if\\((?:__stDouble\\(e,t,n\\)\\|\\|)?__mvLive)`, (m) => `${m[0]}if(n.pa&&__paDef(e,t,n))return void(e.lp=s);`)[1];
+  const move = edit("defender", `function (${N})\\(e,t,n\\)\\{const s=e\\.p,r=e\\.lp;(?=if\\((?:__wrDef\\(e,t,n\\)\\|\\|)?(?:__stDouble\\(e,t,n\\)\\|\\|)?__mvLive)`, (m) => `${m[0]}if(n.pa&&__paDef(e,t,n))return void(e.lp=s);`)[1];
   edit("back's label", `(${N})\\.ck&&${h}\\.t>=\\1\\.ck\\.t0(?=\\))`, (m) => `${m[1]}.ck&&${H}.t>=(${m[1]}.pa?__paTm(${m[1]}).out-.15:${m[1]}.ck.t0)`);
   // ---- nothing leaves his hand before the fake is over; it waits instead
   // Bullet or Lob is picked and the fake is still going: another touch on a name does not stop the play again.
@@ -230,7 +230,7 @@ function __paSetUp(P, sn) {
   for (const r of P.recs) {
     if (r.blk || r.msLead) continue; const n = r.s.length / 2, s = [];
     for (let i = 0; i < n; i++) { const w = i - c.slow / K * __paEase((i * K - .05) / 1.05), j = Math.min(n - 2, Math.max(0, Math.floor(w))), u = Math.min(1, Math.max(0, w - j)); s.push(r.s[2 * j] + (r.s[2 * j + 2] - r.s[2 * j]) * u, r.s[2 * j + 1] + (r.s[2 * j + 3] - r.s[2 * j + 1]) * u); }
-    r.s = s; r.tv = r.tv.map((t) => t && t + c.slow); r.o += c.slow; r.ideal += c.slow;
+    r.s = s; r.tv = r.tv.map((t) => t && t + c.slow); r.o += c.slow; r.ideal += c.slow; if (typeof __wrLater === "function") __wrLater(r, c.slow);
   }
   if (P.ck) { const s = []; for (let i = 0; i <= 8 / K; i++) s.push(...__paBack(P, i * K)); P.ck = { ...P.ck, t0: 0, s, path: P.pa.path.slice(2, -1).map((q) => [q[1], q[2]]) }; }
   P.clockT += c.slow + (P.pa.boot ? c.boot.line : 0);

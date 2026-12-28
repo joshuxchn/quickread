@@ -18,6 +18,7 @@ Everybody has a top speed (under 10 yards a second), has to build up to it, and 
 | A defender within 1.3 yards | Contested. With a man right on the ball about 1 in 4 is caught, less if he is in front. The trap defender nearly always wins |
 
 - **Defense:** a man defender turns and runs with his receiver, and loses ground on sharp cuts. Once the ball is thrown, men who can reach it go for it. The rest stay between the catch and the end zone or cover their own man. Nobody is told to back away.
+- **Moves on routes** (Player vs Computer): fakes, stops and changes of pace that his man can fall for: ROUTES.md.
 - **Safeties and your eyes:** deep men drift toward where you aim (or the receiver you tapped), up to 5.5 yards for a middle safety and 3.4 for a half-field one. They start after about a quarter second, sooner on higher levels. A quick flick does little. Hold your aim one way, then throw the other way to use it.
 - **Running back:** one defender, a linebacker if one is free, has the back. If the back lines up out wide, a man lines up over him before the snap. In short yardage (4 yards or less, or near the goal line) he goes to him right away and plays tighter. Blitzes with nobody free send one blitzer to the back.
 - **After the catch:** the receiver keeps his speed and defenders chase him. You can steer with A and D. In the end zone he slows down the way he was already going.

@@ -1,6 +1,7 @@
 // Star players in Player vs Computer: two on each team, better than the rest at what they do. Goes on after grades.mjs. Written up in STARS.md.
 // Their numbers feed the rules that already decide a play: speed, reaction, reach, contested catches, tackles, blocks, the pocket and the wind-up.
 // A game without stars (or saved before they existed) plays exactly as before.
+import { bags, moves } from "./routes.mjs";
 export const stars = {
   // 0 to 99. skill: running routes, or covering. The quarterback has accuracy and release instead.
   base: { speed: 82, hands: 80, skill: 80, power: 72 },
@@ -53,12 +54,20 @@ export function addStars(js) {
   edit("back's tag", `t:(P\\?t\\.ck\\?t\\.look==="empty"\\?"RB  Quick out":"RB  Checkdown":"RB  Block":"RB"),short:"RB"`, (m) => `t:(${m[1]}).replace("RB",t.lab.R),short:t.lab.R`);
   edit("stars on tags", `(\\.fillText\\(${N}\\.t,${N}\\.x,${N}\\.y\\+\\.5\\)\\}\\)),(${N}=e\\.filter\\(${N}=>${N}\\.id\\))`, (m) => `${m[1]},__stBadges(e,n),${m[2]}`);
   put("stars at their feet", "__moTags();__slAir();", "__moTags();__stFeet();__slAir();");
-  edit("help", `(${N})\\.jsxs\\("details",\\{className:"fold",children:\\[\\1\\.jsxs\\("summary",\\{children:\\["Reading the defense "`, (m) => `__stHelp(${m[1]}),${m[0]}`);
+  edit("help", `(${N})\\.jsxs\\("details",\\{className:"fold",children:\\[\\1\\.jsxs\\("summary",\\{children:\\["Reading the defense "`, (m) => `__wrHelp(${m[1]}),__stHelp(${m[1]}),${m[0]}`);
 
+  // ---- how receivers run their routes (routes.mjs)
+  const hands = find("press or off", `,\\[(${N}),(${N})\\]=(e\\.hv\\?[\\s\\S]{0,160}?),(${N})=e\\.cb\\?0:\\2,`)[3];
+  edit("route moves", `(,${N}=Math\\.min\\(r\\.togo,20\\);)((${N})\\.forEach\\()`, (m) => `${m[1]}__wrPlan(e,${m[3]},${g},(()=>{const q=${hands};return e.cb?0:q[1]})()),${m[2]}`);
+  edit("route moves, openness", `__stOpen\\(e,(${N}),${N}\\)`, (m) => `${m[0]},__wrOpen(e,${m[1]})`);
+  edit("route moves, one open man", `\\.45\\+__stEdge\\((${N})\\)`, (m) => `${m[0]}+__wrEdge(${m[1]})`);
+  edit("route as it is run", `(&&(${N})\\.art\\|\\|)\\2\\.path(?=,${N}\\(n\\)\\))`, (m) => `${m[1]}__wrLine(${m[2]})`);
   // ---- movement.mjs
   put("receiver", "function __mvRec(P, o) {", "function __mvRec(P, o) { return __stRec(o, __mvRec0(P, o)); }\nfunction __mvRec0(P, o) {");
+  put("man coverage, off, after a move", "if (P.sn.sh && e.pre[1]", "if (P.sn.sh && !e.wr?.ran && e.pre[1]");
+  put("man coverage, after a move", "lag = __mg2.follow(r, t, P), u", "lag = __wrGap(e, r, t, __mg2.follow(r, t, P)), u");
   put("man coverage", "to = [lag[0] + (r.p[0] - lag[0]) * u, lag[1] + (r.p[1] - lag[1]) * u], was = e.mt", "to = __stClose(e, r, [lag[0] + (r.p[0] - lag[0]) * u, lag[1] + (r.p[1] - lag[1]) * u]), was = e.mt");
-  put("second man", "if(__mvLive(e,t,n))", "if(__stDouble(e,t,n)||__mvLive(e,t,n))");
+  put("second man", "if(__mvLive(e,t,n))", "if(__wrDef(e,t,n)||__stDouble(e,t,n)||__mvLive(e,t,n))");
   put("man coverage speed", "/ c.pull, c.top, c.a);", "/ c.pull, c.top * __stTop(e), c.a * (e.star === \"corner\" ? 1.25 : 1));");
   put("on the back", "/ .35, 7.8, __mv.def.a", "/ .35, 7.8 * __stTop(e), __mv.def.a");
   put("reaction", "return { d, lab, mine, wait,", "return { d, lab, mine, wait: wait * __stQuick(d) * (d === P.two && P.rec[P.st.id] === goal.o ? .45 : 1),");
@@ -95,9 +104,9 @@ export function addStars(js) {
   put("scramble drill speed", ": c.run, w = l > .1 ? [x / l * Math.min(pace, c.run), y / l * Math.min(pace, c.run)]", ": run, w = l > .1 ? [x / l * Math.min(pace, run), y / l * Math.min(pace, run)]");
   // ---- words
   put("motion words", "function __moName(P, id) { const l = P.lab?.[id];", "function __moName(P, id) { const l = (P.lab0 ?? P.lab)?.[id];");
-  put("coach", `coach = coach.filter(Boolean).join(" ");`, `coach = [...coach, __stNote(P, t, done)].filter(Boolean).join(" ");`);
+  put("coach", `coach = coach.filter(Boolean).join(" ");`, `coach = [coach[0], __wrNote(P, t, done), ...coach.slice(1), __stNote(P, t, done)].filter(Boolean).join(" ");`);
 
-  const code = `\nvar __stT=${JSON.stringify(stars)};\n${helpers.toString().replace(/^function helpers\(\) \{\n|\n\}$/g, "").replace(/\$(game|proj|ctx|dpr|route)\b/g, "__sg.$1")}\n`;
+  const code = `\nvar __stT=${JSON.stringify(stars)};\n${helpers.toString().replace(/^function helpers\(\) \{\n|\n\}$/g, "").replace(/\$(game|proj|ctx|dpr|route)\b/g, "__sg.$1")}\nconst __wr=${JSON.stringify(bags)};\n${moves.toString().replace(/^function moves\(\) \{\n|\n\}$/g, "")}\n`;
   const end = js.lastIndexOf("export{");
   return js.slice(0, end) + code + js.slice(end);
 }
@@ -168,7 +177,8 @@ function __stDouble(e, t, P) {
   __mvTo(s, to, .3, 9.1 * __stTop(e), 16); e.p = s.p; return 1;
 }
 // Everybody is on the field: say who is who.
-function __stDone(P) {
+function __stDone(P) { return __wrDone(__stDone0(P)); }
+function __stDone0(P) {
   const s = P.sn.st; if (!s) return P;
   P.st = s; const by = (id) => P.defs.find((d) => d.id === id), rush = (id) => !!by(id)?.role.r, me = P.rec[s.id];
   P.lab0 = P.lab; if (s.id) P.lab = { ...P.lab, [s.id]: s.o.n, _: { [s.id]: s.o.n } };
