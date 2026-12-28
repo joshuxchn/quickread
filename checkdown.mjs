@@ -154,6 +154,6 @@ function __cdSay(P, e) {
   if (!done) return "";
   const after = (e.yds ?? 0) - (e.to?.[1] ?? 0);
   if (c.type === "lob") return c.lane > .2 ? `The ${lob} went over the ${man(c.who)} in the way.` : c.more > .8 && after < 2.5 && !e.td ? `The ${lob} hung, so they were on him at once. A bullet gives him more room.` : "";
-  return c.more < -.8 && after >= 3 ? "The bullet got there early, so he had room to run." : "";
+  return c.more < -.8 && after >= 3 && e.yds >= 5 ? "The bullet got there early, so he had room to run." : "";
 }
 }
