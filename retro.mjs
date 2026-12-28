@@ -138,6 +138,7 @@ function __rbPose(e, P, s, T, wall) {
   if (pre) return line ? ["three", 0] : go ? run() : e.k === "qb" ? ["ready", 0] : e.side === "def" ? loop("ready") : ["stand", 0];
 
   if (P.ru && typeof __ruPose === "function") { const p = __ruPose(e, P, s, T, wall, since, at, loop, run); if (p) return p; }   // a handoff (runs.mjs)
+  else if (P.tk?.k && typeof __ruPose === "function" && (P.tk.k.spans.get(e) ?? []).some(([a, b]) => T >= a && T < b)) return loop("block");   // blocking for a passer who has tucked it
   else if (typeof __dvPose === "function") { const p = __dvPose(e, P, s, T, wall, since); if (p) return p; }            // dives and break-ups (dives.mjs)
 
   if (e.k === "qb") {
@@ -189,7 +190,7 @@ function __rbPlayer(e, P, foot, tint, hat, x, y) {
   const G = $game, wall = performance.now() / 1e3, T = G.phase === "motion" ? wall : __rbNow(), off = e.side === "off";
   let s = __rbSeen.get(e);
   if (!s) {
-    const id = P.ents.indexOf(e);
+    const n = P.ents.indexOf(e), id = P.sn?.rcId?.[n] ?? n;   // after a flip somebody else may have his job
     __rbSeen.set(e, s = { id, x, y, T, ph: id * 1.7 % 6, v: 0, vx: 0, vy: 0 });
   }
   // Speed and direction, from how far he moved since the last frame.

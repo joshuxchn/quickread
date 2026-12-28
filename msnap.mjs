@@ -26,13 +26,13 @@ export function addMotionSnap(js) {
   edit("his route's kind", `(key0:${N}\\[)(${N}\\.r\\[${N}\\])\\]`, (m) => `${m[1]}__msRoute(e,${who},${m[2]})]`);
   edit("room", `((${N})\\.g="C",__stOpen\\(e,\\2,${N}\\),)`, (m) => `${m[1]}__msOpen(e,${m[2]}),`);
   edit("the back", `(__pbBack\\(a,${N},${N},${N}\\(e,${N},${N}\\),n,e\\.mir,e\\))`, (m) => `__msBack(e,${m[1]})`);
-  edit("finish", `function __stDone\\(P\\) \\{`, () => "function __stDone(P) { return __msEnd(__stDone0(P)); }\nfunction __stDone0(P) {");
-  edit("lines", `(\\["pre","motion","intro"\\]\\.includes\\(${N}\\.phase\\)&&(${N})\\.art\\|\\|\\2\\.path,)`, (m) => `${m[2]}.msWay||${m[1]}`);
+  edit("finish", `function __stDone\\(P\\) \\{`, () => "function __stDone(P) { return __msEnd(__stDone1(P)); }\nfunction __stDone1(P) {");
+  edit("lines", `(\\["pre","motion","intro"\\]\\.includes\\(${N}\\.phase\\)&&(${N})\\.art\\|\\|(?:\\2\\.path|__wrLine\\(\\2\\)),)`, (m) => `${m[2]}.msWay||${m[1]}`);
   // The clock, the runs and the computer.
   edit("each step", `function __moStep\\(P\\) \\{`, () => "function __moStep(P) { __msStep(P); }\nfunction __moStep0(P) {");
   edit("run plan", `function __ruPlan\\(P, `, (m) => `function __ruPlan(...a) { return __msPlan(__ruPlan0(...a), a[0]); }\nfunction __ruPlan0(P, `);
   edit("sweep", `function __rkRunner\\(P, s\\) \\{`, (m) => `${m[0]} if (P.msJet) return P.msJet.s === s ? P.rec[P.msJet.id] : null;`);
-  edit("sweep back", `const off = y - o\\.p\\[1\\];`, () => "const off = P.msJet ? Math.min(0, y - o.p[1]) : y - o.p[1];");
+  edit("sweep back", `(?<=, )off = y - o\\.p\\[1\\];`, () => "off = P.msJet ? Math.min(0, y - o.p[1]) : y - o.p[1];");
   const follow = js.match(/get follow\(\)\{return/), route = js.match(/get route\(\)\{return/); if (!follow || !route) throw new Error("motion snap: names moved");
   const code = `\nconst __msC=${JSON.stringify(onTheRun)};\n${helpers.toString().replace(/^function helpers\(\) \{\n|\n\}$/g, "").replace(/\$(game|draw|route)\b/g, "__sg.$1")}\n`;
   const end = js.lastIndexOf("export{");
@@ -141,14 +141,14 @@ function __msWay(P, p, v, to, t, q, rb) {
 }
 
 // ---- the snap
+function __msKind() { return typeof __rcOn === "function" && __rcOn() ? "Run" : "Snap"; }   // the call that is drawn (runcall.mjs)
 // Builds the play again with him on the run and does fn (snap or run). what: "Snap" or "Run". 1 when it happened, else the reason why not.
 function __msTry(fn, what) {
   const L = __msLegal(); if (!L.ok) return L.why; const G = $game, P = G.P, { id, e, v, next: later } = L, old = G.snaps[G.i], cpu = __moCpuBall(), in_ = id === "R" && !old.mo?.rb;
-  let call = cpu ? P.ruCall : what === "Run" ? (P.sn.rk?.id === "jet" && P.look !== "empty" ? P.sn.rk : __rkNow(P)) : null;
+  let call = cpu ? P.ruCall : what === "Run" ? __rcCall(P) : null;
   if (id === "R" && (what === "Run" || in_ && (P.pa || !P.ck))) return "back";
-  // A run he would have to carry himself, but cannot from here: the next best one, unless you picked that run.
-  const s = Math.sign(v[0]), sweep = !later.length && id !== "Y" && id !== "R" && Math.abs(v[0]) >= 3 && (e.p[0] - __msMid) * s <= -1.3, no = (c) => __rk[c.id].who === "jet" ? !sweep : __rk[c.id].who === "around" && __rkRunner(P, c.s) === e;
-  if (what === "Run" && call && no(call) && call !== P.sn.rk) call = __rkList(P, __vs.v?.rl, __rkSeed(P)).find((c) => !/^(jet|around)$/.test(__rk[c.id].who)) ?? call;
+  // You get the run that is drawn. One he would have to carry himself, but cannot from here, waits until he is set.
+  const s = Math.sign(v[0]), sweep = !later.length && id !== "Y" && id !== "R" && Math.abs(v[0]) >= 3 && (e.p[0] - __msMid) * s <= -1.3, no = (c) => __rk[c.id].who === "jet" ? !sweep || !cpu && (c.s !== s || __rkRunner(P, s) !== e) : __rk[c.id].who === "around" && __rkRunner(P, c.s) === e;
   const go = (c) => { const last = (__vs.v.runs ?? []).slice(-6); return { ...c, share: last.reduce((a, b) => a + b, 0) / Math.max(4, last.length), past: __vs.v.rl ?? [] }; };
   const defs = {}; for (const d of P.defs) { const w = G.msPrev.get(d) ?? d.p; let x = (d.p[0] - w[0]) / __msK, y = (d.p[1] - w[1]) / __msK; const l = Math.hypot(x, y); if (l > 9) { x *= 9 / l; y *= 9 / l; } defs[d.id] = [d.p[0], d.p[1], x, y]; }
   if (what === "Run" && !call || call && no(call)) return "wait";
@@ -162,6 +162,8 @@ function __msTry(fn, what) {
   let to; if (in_) to = [...P.ck.path[0]]; else { const x = __msSpot(P, id, e.p, v); to = [x, -1]; const u = mir(x); if (id === "R") note.rb = [u, -1]; else note.at[id] = [u, -1, __moSide(u)]; }
   if (id === "R") P.rb.msMe = 1; const next = in_ ? P.ck.path[1] : [to[0], to[1] + 3];
   ms.way = __msWay(P, ms.p, v, to, next); if (id !== "R") ms.swing = __msWalk(ms.way, Math.hypot(...v), __msC.top).t > __msC.late ? 1 : 0;
+  // A man who came to block still does, if he is on the right side for it already.
+  const bk = mo?.bk, side = bk && (P.sn.mir ? -bk.s : bk.s); if (bk && (bk.id !== id || /cut|keep/.test(bk.how) || Math.sign(to[0] - __msMid) === side)) note.bk = bk; if (mo?.pb) note.pb = mo.pb;
   note.ms = ms; const seen = G.mo === old, prot = G.prot, q = G.moQ?.key === __moKey() ? G.moQ.chip : G.chip, ai = cpu ? __vs.ai : null;
   G.phase = "pre"; let ok = false; try { ok = __vs.across(note, 1); } catch { ok = false; } if (!ok) { G.phase = "motion"; return "wait"; }
   const Q = G.P; __msEnd(Q); __moSame(P, Q); if (Q.rbc) { const d = Q.rbc, w = defs[d.id]; if (w) { d.pre = [w[0], w[1]]; d.p = [w[0], w[1]]; } }
@@ -174,7 +176,7 @@ function __msStep(P) {
   const G = $game, vs = G.mode === "vs"; if (vs) { if (G.mt < .0125) { G.msGo = null; G.msAt = performance.now(); } const m = G.msPrev = new Map(); for (const e of [...P.recs, P.rb, ...P.defs]) m.set(e, [e.p[0], e.p[1]]); }
   __moStep0(P); if (!vs || G.phase !== "motion") return;
   if (__moCpuBall()) return __msCpu();
-  const q = G.moQ; if (q?.key === __moKey() && q.snap && !G.P.ruCall) { const w = __msTry(q.fn, q.snap); if (w && w !== 1) { const c = __msWhy(q.snap, w); if (c !== G.chip) { G.chip = c; $draw(); } } }
+  const q = G.moQ; if (q?.key === __moKey() && q.snap && !G.P.ruCall) { const w = __msTry(q.fn, __msKind()); if (w && w !== 1) { const c = __msWhy("Snap", w); if (c !== G.chip) { G.chip = c; $draw(); } } }
 }
 // The computer now and then does it too, more on the harder levels. Decided by the play itself.
 function __msCpu() {

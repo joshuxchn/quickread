@@ -1,6 +1,7 @@
 // Play action in Player vs Computer: fake the handoff, then throw. Goes on after grades.mjs, and after stars.mjs if that is on. Written up in PLAYS.md.
 // The play is built twice, with and without the fake, and played ahead both times. What the fake really opened goes into the odds, the best read and the grade.
 import { addMotionSnap } from "./msnap.mjs";
+import { addCheckdown } from "./checkdown.mjs";
 export const fake = {
   // By backfield (runbook.mjs), seconds after the snap: ball in the back's belly, pulled out, feet set again and free to throw, back through the line and ready to catch a short throw.
   // deep: yards behind the line where he sets. slow: receivers start easier, as on a run, so every route opens this much later and the line holds that much longer. sell: how much better it looks than from the shotgun.
@@ -51,11 +52,11 @@ export function addFake(js) {
   edit("line", `(e\\.ol\\.forEach\\((${N})=>\\2\\.p=)\\[(\\2\\.x0(?:\\+__blOl\\([^)]*\\))?),(-1-[^\\]]*)\\]\\)(?=,e\\.rb\\.p)`, (m) => `${m[1]}e.pa?__paLine(e,${m[2]},${m[4]},t):[${m[3]},${m[4]}])`);
   edit("back", `e\\.rb\\.p=e\\.ck\\?`, () => `e.rb.p=e.pa&&!e.ck?__paBack(e,t):e.ck?`);
   edit("defenders", `e\\.claim=\\{\\},(e\\.defs\\.forEach\\((${N})=>(${N})\\(\\2,t,e\\)\\))`, (m) => `e.claim={},e.pa&&__paSwap(e,1),${m[1]},e.pa&&__paSwap(e,0)`);
-  const move = edit("defender", `function (${N})\\(e,t,n\\)\\{const s=e\\.p,r=e\\.lp;(?=if\\((?:__stDouble\\(e,t,n\\)\\|\\|)?__mvLive)`, (m) => `${m[0]}if(n.pa&&__paDef(e,t,n))return void(e.lp=s);`)[1];
+  const move = edit("defender", `function (${N})\\(e,t,n\\)\\{const s=e\\.p,r=e\\.lp;(?=if\\((?:__wrDef\\(e,t,n\\)\\|\\|)?(?:__stDouble\\(e,t,n\\)\\|\\|)?__mvLive)`, (m) => `${m[0]}if(n.pa&&__paDef(e,t,n))return void(e.lp=s);`)[1];
   edit("back's label", `(${N})\\.ck&&${h}\\.t>=\\1\\.ck\\.t0(?=\\))`, (m) => `${m[1]}.ck&&${H}.t>=(${m[1]}.pa?__paTm(${m[1]}).out-.15:${m[1]}.ck.t0)`);
   // ---- nothing leaves his hand before the fake is over; it waits instead
   // Bullet or Lob is picked and the fake is still going: another touch on a name does not stop the play again.
-  edit("one pick", `(\\.blk\\|\\|${h}\\.P\\.hitch)(\\)return;const ${N}=${h}\\.P;\\(!${N}\\.eye\\|\\|)`, (m) => `${m[1]}||${h}.P.paWait${m[2]}`);
+  edit("one pick", `(\\.blk\\|\\|${h}\\.P\\.hitch\\|\\|${h}\\.P\\.tk)(\\)return;const ${N}=${h}\\.P;\\(!${N}\\.eye\\|\\|)`, (m) => `${m[1]}||${h}.P.paWait${m[2]}`);
   edit("easy throw", `function ${N}\\(\\)\\{(?=if\\(!${N}\\(\\)\\)return;const e=${h}\\.P,t=e\\.ck,n=${h}\\.t)`, (m) => `${m[0]}if(__paHold({dump:1}))return;`);
   swap("wind-up", "if(P.hitch)return true;", "if(P.hitch)return true;if(__paHold({i,type,auto}))return true;");
   edit("clock", `__hitchTick\\(t\\);`, (m) => `__paTick(t);${m[0]}`);
@@ -72,24 +73,23 @@ export function addFake(js) {
   swap("depth", "function __bfY(P, t) {", "function __bfY(P, t) { if (P.pa) return __paQ(P, t)[1];");
   swap("eyes", "const k = P.lk ??= { q: [], x: 26.65, w: 0 };", "if (P.pa && t < __paTm(P).pull) to = null; const k = P.lk ??= { q: [], x: 26.65, w: 0 };");
   // ---- buttons, audibles, motion, words, the computer
-  swap("button", `children: ["Run ", kbd("H")] }),`, `children: ["Run ", kbd("H")] }), __paButton(J, kbd),`);
+  swap("button", "__rcButton(J, kbd),", "__rcButton(J, kbd), __paButton(J, kbd),");
   swap("handoff", "P.ru = __ruPlan(P,", "G.snaps[G.i].pa = undefined, P.pa = null, P.drop = undefined, P.ru = __ruPlan(P,");
-  edit("key list", `\\[\\["H"\\],"Run the ball"\\],`, (m) => `${m[0]}[["G"],"Play fake on or off"],`);
+  edit("key list", `\\[\\["H"\\],"Switch between pass and run"\\],`, (m) => `${m[0]}[["G"],"Play fake on or off"],`);
   swap("other plays", "G.flags([{ ...sn, ck: k, ...(n ?", "G.flags([{ ...sn, pa: undefined, ck: k, ...(n ?");
   swap("audible", "h.snaps[h.i] = x.sn; h.prot", "__paKeep(old, x.sn, G.book); h.snaps[h.i] = x.sn; h.prot");
-  swap("across", "sn = G.flags([{ ...old, mo }], 1e3)[0];", "sn = G.flags([{ ...old, pa: undefined, mo }], 1e3)[0];");
+  swap("across", "sn = G.flags([{ ...old, mo, ...more }], 1e3)[0];", "sn = G.flags([{ ...old, pa: undefined, mo, ...more }], 1e3)[0];");
   swap("across play", "h.chip; h.snaps[h.i] = sn; h.prot", "h.chip; __paKeep(old, sn); h.snaps[h.i] = sn; h.prot");
   // On from the start: decided with the play, before the defense is known, and only plays where the fake has time are kept.
   swap("on from the start", "}], 1e3)[0];\n  }\n  // How far downfield", "}], 1e3).map((sn) => __paAuto(sn, G.book, v.poss === \"you\", rnd, o.roll?.[1]))[0];\n  }\n  // How far downfield");
   swap("plays that suit it", "const ck = pickOf(list, __pbOdds(", "if (!o.ck && v.poss === \"you\") list = __paPlays(list, sit, fm, G.book, o.roll); const ck = pickOf(list, __pbOdds(");
   swap("does it fit", "function grade(sn, want) {", "function grade(sn, want) { if (sn.pa) return __paGrade(sn, want, grade, G);");
   swap("computer", "const sn = b.sn ?? b.any;\n", "const sn = b.sn ?? b.any; __paCpu(sn, G.book);\n");
-  edit("line above the buttons", `children: \`Run: \\$\\{__rkName\\(now\\)\\}\``, () => "children: `${__paNote()}Run: ${__rkName(now)}`");
   swap("last play", "let used = 6, over = false; v.msg = \"\";", "if (p === \"you\") v.fakes = [...(v.fakes ?? []), P.pa ? 1 : 0].slice(-6); if (P.pa) v.lastPlay += ` ${__paSay(P, e, p === \"cpu\")}`; let used = 6, over = false; v.msg = \"\";");
 
   const code = `\nlet __paBusy=0;const __pn={get build(){return ${build}},get step(){return ${step}},get move(){return ${move}},get prot(){return ${prot}}};\nconst __pa=${JSON.stringify(fake)};\n${helpers.toString().replace(/^function helpers\(\) \{\n|\n\}$/g, "").replace(/\$(build|step|move|prot)\b/g, "__pn.$1").replace(/\$clock\b/g, "__pg.clock").replace(/\$(game|draw|say|pass|dump|who|route)\b/g, "__sg.$1")}\n`;
   const end = js.lastIndexOf("export{");
-  return addMotionSnap(js.slice(0, end) + code + js.slice(end));
+  return addCheckdown(addMotionSnap(js.slice(0, end) + code + js.slice(end)));
 }
 
 /* eslint-disable */
@@ -200,7 +200,7 @@ function __paJobs(P) {
     d.bite = null; const f = .85 + .3 * rnd(); if (d.lab === "DL" || d.role.r) continue;
     const z = d.role.z, lb = d.lab === "LB", cb = d.lab === "CB", low = d.pre[1] < 9, j = c.job;
     const w = d === back ? j.back : d.role.m ? (lb ? j.manLB : cb ? 0 : d.id === "NB" ? j.slot : low ? j.manS : 0) : !z ? 0 : z[1] > 14 ? (cb ? 0 : lb ? j.tampa : low ? j.box : j.deep) : lb ? j.hook : cb ? j.corner : j.edge;
-    const q = P.pa.k * w * (d.star === "lb" ? c.star.lb : d === P.two ? c.star.two : 1); if (q < .15) continue;   // he does not believe it at all and just plays the pass
+    const q = P.pa.k * w * (d.star === "lb" ? 1 - (1 - c.star.lb) * (d.sk ?? 1) : d === P.two ? c.star.two : 1); if (q < .15) continue;   // he does not believe it at all and just plays the pass
     // A man already up at the line cannot step up. He stays there instead of dropping, so he is late getting back all the same.
     const y = c.bite * q * f, up = Math.max(0, Math.min(y, d.pre[1] - 1.3)), t0 = c.read[d.lab] ?? c.read.S;
     d.bite = { y, t0, t1: t0 + (T.pull + c.turn * slow - t0) * Math.min(1, .1 + 1.1 * q), to: [d.pre[0] - S * Math.min(1.4, y * c.side), d.pre[1] - up] };
@@ -230,7 +230,7 @@ function __paSetUp(P, sn) {
   for (const r of P.recs) {
     if (r.blk || r.msLead) continue; const n = r.s.length / 2, s = [];
     for (let i = 0; i < n; i++) { const w = i - c.slow / K * __paEase((i * K - .05) / 1.05), j = Math.min(n - 2, Math.max(0, Math.floor(w))), u = Math.min(1, Math.max(0, w - j)); s.push(r.s[2 * j] + (r.s[2 * j + 2] - r.s[2 * j]) * u, r.s[2 * j + 1] + (r.s[2 * j + 3] - r.s[2 * j + 1]) * u); }
-    r.s = s; r.tv = r.tv.map((t) => t && t + c.slow); r.o += c.slow; r.ideal += c.slow;
+    r.s = s; r.tv = r.tv.map((t) => t && t + c.slow); r.o += c.slow; r.ideal += c.slow; if (typeof __wrLater === "function") __wrLater(r, c.slow);
   }
   if (P.ck) { const s = []; for (let i = 0; i <= 8 / K; i++) s.push(...__paBack(P, i * K)); P.ck = { ...P.ck, t0: 0, s, path: P.pa.path.slice(2, -1).map((q) => [q[1], q[2]]) }; }
   P.clockT += c.slow + (P.pa.boot ? c.boot.line : 0);
@@ -270,32 +270,31 @@ function __paMeasure(P, raw, sn) {
 
 // ---- playing it
 function __paHold(w) {
-  const G = $game, P = G.P; if (!P?.pa || P.ru || w.dump && !P.ck || G.phase !== "live" || G.t >= (w.dump ? __paTm(P).out : __paTm(P).ready)) return false;
+  const G = $game, P = G.P; if (w.i === "R") w.dump = 1; if (!P?.pa || P.ru || P.tk || w.dump && !P.ck || G.phase !== "live" || G.t >= (w.dump ? __paTm(P).out : __paTm(P).ready)) return false;
   P.paWait = w; G.aim = null; $say(w.dump ? "The back is coming out" : "Faking, then the throw"); return true;
 }
 function __paTick(t) {
   const G = $game, P = G.P; if (!P?.pa || G.phase !== "live") return;
   if (P.eye && t <= __paTm(P).pull) P.eye.t0 = t;   // his eyes are on the back until then
   const w = P.paWait; if (!w || t < (w.dump ? __paTm(P).out : __paTm(P).ready)) return;
-  P.paWait = null; w.dump ? $dump() : $pass(w.i, w.type, w.auto);
+  P.paWait = null; w.dump && w.i == null ? $dump() : $pass(w.i, w.type, w.auto);
 }
 
 // ---- the button and the words
 function __paCan() { return __ruMine() && !$game.P.ru && __paReady($game.snaps[$game.i]) && !!$game.P.rb && Math.abs($game.P.rb.p0[0] - 26.65) <= 6; }
 function __paFlip() {
-  const G = $game; if (!__paCan()) return;
+  const G = $game; if (!__paCan()) return; if (__rcOn()) { __rcSet(0); if (G.P.pa) return; }   // a fake is a pass: with a run called you get the pass, with the fake on
   const at = __ruAt(), sn = G.snaps[G.i], prot = G.prot, chip = G.chip; sn.paNo = sn.pa ? 1 : undefined; sn.pa = sn.pa ? undefined : { ...__paNew(sn, 0, __paBk?.[sn.ck]?.boot), me: 1 };
   G.prot = " "; $prot(prot || "base"); G.chip = chip; __ruWalk(at); $draw();
 }
-function __paNote() { const p = $game.P?.pa; return p ? `Pass: fake first${p.boot ? `, then roll ${p.s > 0 ? "left" : "right"}` : ""}. ` : ""; }
 function __paButton(J, kbd) {
-  const on = !!$game.P?.pa;
+  const on = !!$game.P?.pa && !__rcOn();
   return J.jsxs("button", { type: "button", className: "btn ghost pa-b", disabled: !__paCan(), "aria-pressed": on, title: $game.P?.look === "empty" ? "No running back next to you on this play" : void 0, "aria-keyshortcuts": "G", onClick: (e) => { e.currentTarget.blur(); __paFlip(); }, children: [on ? "Fake on " : "Play fake ", kbd("G")] });
 }
 // One plain line after the play, from what really happened.
 function __paSay(P, e, cpu) {
   const k = P.pa, G = P.pa.gain ?? [], lbs = P.defs.filter((d) => d.bite && d.lab === "LB"), step = lbs.length ? lbs.reduce((a, d) => a + d.bite.y, 0) / lbs.length : 0, blitz = P.pk.fam === "blitz";
-  const them = cpu ? "Your" : "The", start = cpu ? "They faked the run. " : k.same > 1 && step >= .9 ? `It looked like the ${__rk[k.like].n.toLowerCase()} you ran before. ` : "", i = e.ri, t = P.recs[i], open = (n) => G[n] >= .8 && P.pa.sep[n] >= 2.2;
+  const them = cpu ? "Your" : "The", start = cpu ? "They faked the run. " : k.same > 1 && step >= .9 ? `It looked like the ${__rk[k.like].n.toLowerCase()} you ran before. ` : "", i = e.rbk ? -1 : e.ri, t = P.recs[i], open = (n) => G[n] >= .8 && P.pa.sep[n] >= 2.2;
   const place = (r) => { const x = r.path[r.path.length - 1][0], y = r.depth; return y >= 18 ? "deep" : Math.abs(x - 26.65) < 13 ? "the middle" : "the outside"; };
   if (step < .9) {
     if (e.kind === "sack" && blitz) return `${start}${them === "Your" ? "Your blitz" : "They blitzed and"} did not care about the fake.`;

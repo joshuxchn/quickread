@@ -50,8 +50,8 @@ export function addHitch(js, cfg = HITCH) {
   edit("clock", `const t=${h}\\.t\\+=${N};`, (m) => `${m[0]}__hitchTick(t);`);
   edit("move", `if\\((${N}\\(e,t,${h}\\.qbDown\\)),s&&r&&o\\)`, (m) => `if(${m[1]},__hitchStep(e),s&&r&&o)`);
   edit("aim", `(function ${N}\\(e\\)\\{if\\(${h}\\.phase!=="live"\\|\\|!${h}\\.P\\.recs\\[e\\]\\|\\|${h}\\.P\\.recs\\[e\\]\\.blk)(\\)return;const t=${h}\\.P;\\(!t\\.eye)`,
-    (m) => `${m[1]}||${H}.P.hitch${m[2]}`);
-  edit("checkdown", `=\\(\\)=>${h}\\.phase==="live"&&!!${h}\\.P\\?\\.ck`, (m) => `${m[0]}&&!${H}.P.hitch`);
+    (m) => `${m[1]}||${H}.P.hitch||${H}.P.tk${m[2]}`);
+  edit("checkdown", `=\\(\\)=>${h}\\.phase==="live"&&!!${h}\\.P\\?\\.ck`, (m) => `${m[0]}&&!${H}.P.hitch&&!${H}.P.tk`);
   edit("sack", `${h}\\.ev=\\{kind:"sack"\\}`, () => `${H}.ev={kind:"sack",...(${H}.P.hitch?{hitch:1}:{})},${H}.P.hitch=null`);
   edit("sack text", `"Sacked\\. You held it past the clock\\."`,
     () => `(t.hitch?"Sacked mid-throw. A long throw needs a longer wind-up.":"Sacked. You held it past the clock.")`);
@@ -106,7 +106,7 @@ function __hitchTime(P,i,type){
 function __hitchStart(i,type,auto){
   const c0=(k)=>__hitchCfg[k==="lob"?"lob":"bullet"];
   const P=${H}.P;
-  if(P.hitchGo)return false;
+  if(P.hitchGo)return false;if(P.tk)return true;   // he has tucked it (tuck.mjs)
   if(P.hitch)return true;
   if(__hitchOff())return false;
   type=type||P.recs[i].tch;

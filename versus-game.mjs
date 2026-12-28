@@ -94,7 +94,7 @@ export function versus(G) {
     return G.flags([{
       i: 0, fm, ...(bf ? { bf } : {}), sit: { ...sit }, cov, pr, pz: cov === "c0" && pz === "sim" && !c ? "show" : pz, force: pz !== "none" ? 1 : 0, pm: o.pm ?? G.pmOdds(sit, npr, fm), ck,
       diff: L.diff, disg: c && (c.rot || !c.g || v.level === "mac") ? !!c.rot : rnd() < L.disg, mir: o.mir ?? rnd() < .5, seed, ...(st ? { st } : {}), v: 8, xt: L.xt, fc: 1, sq: 1, sh: 1, vy: 1, cr: 1, rz: 1, bt: 1,
-      hz: 1, hk: L.hk, hr: L.hr, ...(G.book[ck].scr ? { relax: 1 } : {}), sk: again(ck), ...(o.ex ?? D.fronts.extras(sit, v.level, rnd, pz, cov)),
+      hz: 1, hk: L.hk, hr: L.hr, ...(typeof __wrSnap === "function" ? { wr: __wrSnap(v) } : {}), ...(G.book[ck].scr ? { relax: 1 } : {}), sk: again(ck), ...(o.ex ?? D.fronts.extras(sit, v.level, rnd, pz, cov)),
       ...(c ? { dc: o.call, ...(c.cv ? { cv: c.cv } : {}), ...(c.press ? { bz: o.call } : {}), ...(c.rot ? { rt: o.call, lr: .45 + rnd() * .2 } : {}) } : {}),
       ...(["c0", "c1", "c2m"].includes(cov) && rnd() < (c && !c.g ? .7 : .4) ? { cb: 1 } : {}),
     }], 1e3)[0];
@@ -140,7 +140,7 @@ export function versus(G) {
   function audibles(group) {
     const sn = h.snaps[h.i];
     if (!aud || !Object.values(aud.by).flat().includes(sn) && aud.sn !== sn) aud = { sn, by: {}, all: [], g: null };
-    if (aud.sn !== sn) aud.runs = null; aud.sn = sn; const g = (aud.g = group ?? aud.g ?? kind(sn.ck)); if (g === "run") { const now = __vs.runNow?.(); return (aud.runs ??= runBook()).map((x) => ({ ck: "run" + x.id + x.s, n: x.n, t: x.t, art: x.art, on: now?.id === x.id && now.s === x.s })); }
+    if (aud.sn !== sn) aud.runs = null; aud.sn = sn; const g = (aud.g = group ?? aud.g ?? kind(sn.ck)); if (g === "run") { const now = __vs.runNow?.(); return (aud.runs ??= runBook()).map((x) => ({ ck: "run" + x.id + x.s, n: x.n, t: x.t, art: x.art, on: !!sn.rc && now?.id === x.id && now.s === x.s })); }
     if (!aud.by[g]) {
       const fm = sn.fm ?? "eleven", at = sn.sit.g, form = G.book[sn.ck].f, list = kind(sn.ck) === g ? [sn] : [], names = new Set([G.book[sn.ck].n]), end = performance.now() + 200, recent = v.used.slice(-8);
       const all = pool(sn.sit, fm, form === "P" ? "back" : fm).filter((k) => k !== sn.ck && kind(k) === g && !(at < 14 && G.book[k].deep)).map((k) => [k, rnd() ** (1 / (typeof __pbFit === "function" ? __pbFit(k, sn.sit) : 1)) + (G.book[k].f === form ? .2 : 0) - (recent.includes(k) ? .8 : 0)]).sort((a, b) => b[1] - a[1]).map((x) => x[0]);
@@ -155,7 +155,7 @@ export function versus(G) {
       for (const [k, c] of spare) { if (list.length >= 4) break; if (names.has(G.book[k].n)) continue; names.add(G.book[k].n); list.push(c); }
       aud.by[g] = list;
     }
-    return aud.by[g].map((x) => ({ ck: x.ck, n: G.book[x.ck].n, on: x === sn, art: (aud.art ??= new Map()).get(x) ?? aud.art.set(x, routes(x)).get(x), t: G.book[x.ck].t ?? (fits(x.ck).length ? `Best against ${fits(x.ck).join(", ")}` : "No clear favorite") }));
+    return aud.by[g].map((x) => ({ ck: x.ck, n: G.book[x.ck].n, on: x === sn && !sn.rc, have: x === sn, art: (aud.art ??= new Map()).get(x) ?? aud.art.set(x, routes(x)).get(x), t: G.book[x.ck].t ?? (fits(x.ck).length ? `Best against ${fits(x.ck).join(", ")}` : "No clear favorite") }));
   }
   // The routes, for a small drawing: every man's path as he will run it, in yards from the left sideline and the ball.
   function routes(sn) {
@@ -172,10 +172,10 @@ export function versus(G) {
     h.snaps[h.i] = x.sn; h.prot = ""; G.prot(prot || "base"); if (!h.prot) { h.prot = " "; G.prot("base"); }
     if (seen) h.mo = x.sn; h.chip = chip; G.render(); return true;
   }
-  // After a motion: the same play from the new spots (sn.mo, see motion.mjs), if it still works from there and throws about as far. sure: do not ask, just do it.
-  function across(mo, sure) {
+  // After a motion: the same play from the new spots (sn.mo, see motion.mjs), if it still works from there and throws about as far. sure: do not ask, just do it. more: anything else to change, for a flip.
+  function across(mo, sure, more) {
     const old = h.snaps[h.i]; let sn;
-    try { sn = G.flags([{ ...old, mo }], 1e3)[0]; const far = (h.prot === "max" ? G.build(old) : h.P).recs.find((r) => r.g === "B")?.depth, q = sure ? 0 : grade(sn, far == null ? null : [far - 7, far + 7]); if (q == null || q > 1) return false; } catch { return false; }
+    try { sn = G.flags([{ ...old, mo, ...more }], 1e3)[0]; const far = (h.prot === "max" ? G.build(old) : h.P).recs.find((r) => r.g === "B")?.depth, q = sure ? 0 : grade(sn, far == null ? null : [far - 7, far + 7]); if (q == null || q > 1) return false; } catch { return false; }
     const prot = h.prot, chip = h.chip; h.snaps[h.i] = sn; h.prot = ""; G.prot(prot || "base"); if (!h.prot) { h.prot = " "; G.prot("base"); }
     h.chip = chip; return true;
   }
@@ -256,7 +256,7 @@ export function versus(G) {
       const sn = best.sn ?? best.any;
       if (sn.dc) { v.calls.push(sn.dc); if (v.calls.length > 8) v.calls.shift(); }
       v.quality = best.q; show(sn, "you");
-      if (v.stars && !v.told) { v.told = 1; const s = v.stars.cpu.d; h.chip = `Watch their ${{ corner: "corner", safety: "safety", rusher: "pass rusher", lb: "linebacker" }[s.k]}, ${s.n}`; }
+      if (v.stars && !v.told) { v.told = 1; const s = v.stars.cpu.d; h.chip = v.level === __stT.all.level ? `Eleven stars, led by ${s.n}` : `Watch their ${{ corner: "corner", safety: "safety", rusher: "pass rusher", lb: "linebacker" }[s.k]}, ${s.n}`; }
       mark(); save();
       return;
     }
@@ -287,6 +287,8 @@ export function versus(G) {
     const sn = b.sn ?? b.any;
     v.stage = "cpu"; show(sn, "cpu"); mark();
     const moves = typeof __moCpu === "function" && __moCpu(rnd());   // motion first: what follows is worked out from the new line-up
+    // Now and then it turns the play around instead. That says nothing about the call: it is not made yet.
+    if (!moves && typeof __rcTurn === "function" && __moLuck(h.P, 77) < .07) __rcTurn();
     const run = typeof __rkCpu === "function" ? __rkCpu(h.P, rnd) : null;
     if (run) { const r = (v.crn ?? []).slice(-6); h.P.ruCall = { ...run, share: r.reduce((a, b) => a + b, 0) / Math.max(4, r.length), past: v.crl ?? [] }; ai = { to: null, press: 1e9, hike: performance.now() + (moves ? 1500 : 1100), moves }; return waitSnap(ai); }
     const P = h.P, L = levels[v.level], cov = sn.cov, fit = G.works[sn.ck]?.[cov] ?? .3;
@@ -310,7 +312,7 @@ export function versus(G) {
     if (ai !== a || h.mode !== "vs" || h.screen !== "game") return;
     if (h.modal || document.hidden) a.hike = Math.max(a.hike, performance.now() + 600);
     if (a.moves && h.phase === "pre" && performance.now() >= a.hike - 700) { a.moves = 0; __moCpuGo(); }
-    if (h.phase === "motion") a.hike = Math.max(a.hike, performance.now() + 350);
+    if (h.phase === "motion" || typeof __ruSet !== "undefined" && __ruSet?.P === h.P && performance.now() - (a.from ??= performance.now()) < 5000) a.hike = Math.max(a.hike, performance.now() + 350);
     if (performance.now() >= a.hike && h.phase === "pre") { h.P.ruCall ? __ruHike() : G.hike(); G.render(); return; }
     if (["pre", "intro", "motion"].includes(h.phase)) setTimeout(() => waitSnap(a), 80);
   }
@@ -324,16 +326,17 @@ export function versus(G) {
   // ---- after the whistle
   function record(e, P, yds) {
     const s = v.st[v.poss], a = P.recs[e.ri];
-    if (v.poss === "you") { v.runs = [...(v.runs ?? []), e.run && !e.scr ? 1 : 0].slice(-6); v.qr = [...(v.qr ?? []), e.scr ? 1 : 0].slice(-6); v.chk = [...(v.chk ?? []), e.kind === "check" ? 1 : 0].slice(-5); v.pl = [...(v.pl ?? []), e.run ? "run" : P.sn.ck].slice(-5); if (e.id) v.rl = [...(v.rl ?? []), e.id].slice(-8); }
+    if (v.poss === "you") { v.runs = [...(v.runs ?? []), e.run && !e.scr ? 1 : 0].slice(-6); v.qr = [...(v.qr ?? []), e.scr ? 1 : 0].slice(-6); v.chk = [...(v.chk ?? []), e.kind === "check" || e.rbk ? 1 : 0].slice(-5); v.pl = [...(v.pl ?? []), e.run ? "run" : P.sn.ck].slice(-5); if (e.id) v.rl = [...(v.rl ?? []), e.id].slice(-8); }
     else { v.crn = [...(v.crn ?? []), e.run && !e.scr ? 1 : 0].slice(-6); if (e.id) v.crl = [...(v.crl ?? []), e.id].slice(-8); }
     if (v.stars && hasStars()) __stCount(v, e, P, yds);
+    if (typeof __wrCount === "function" && !e.run) __wrCount(v, P);
     if (e.run) { s.r = (s.r || 0) + 1; s.ry = (s.ry || 0) + yds; if (e.td) s.rtd = (s.rtd || 0) + 1; h.reveal = 0; return; }
     if (typeof __grValue === "function") { s.q = (s.q ?? 0) + __grValue(P, e); s.qn = (s.qn ?? 0) + 1; }
     if (e.kind === "sack") s.s++;
     else { s.a++; if (e.kind === "comp" || e.kind === "check") { s.c++; s.y += yds; if (e.td) s.td++; } if (e.kind === "int") s.i++; }
     if (v.poss === "you") {
       const good = (e.kind === "comp" || e.kind === "check") && (yds >= v.d.togo || yds >= 5);
-      v.hist.push({ good, t: (e.tRel ?? G.sackAt(P)) - (e.hw || 0), air: e.kind === "check" ? 0 : a ? a.depth : 0, ...(e.kind !== "check" && a?.star ? { st: 1 } : {}) }); if (v.hist.length > 8) v.hist.shift();
+      v.hist.push({ good, t: (e.tRel ?? G.sackAt(P)) - (e.hw || 0), air: e.kind === "check" || e.rbk ? 0 : a ? a.depth : 0, ...(e.kind !== "check" && !e.rbk && a?.star ? { st: 1 } : {}) }); if (v.hist.length > 8) v.hist.shift();
     }
   }
   function tickClock(used) {
@@ -372,7 +375,7 @@ export function versus(G) {
     if (p === "you" && typeof __grTrue === "function") __grTrue(P, v.level);
     v.drv.n++; v.drv.y += yds;
     const name = `${P.con.n} against ${P.pk.name || coverName(P)}`;
-    v.lastPlay = e.run ? `${p === "you" ? "You" : "They"} ran ${e.scr ? "with the quarterback" : (e.play ?? "it")} against ${P.pk.name || coverName(P)}.` : `${p === "you" ? "You ran" : "They ran"} ${name}.${__blLine(P, e, p === "you")}`;
+    v.lastPlay = e.run ? `${p === "you" ? "You" : "They"} ran ${e.scr ? "with the quarterback" : (e.play ?? "it")} against ${P.pk.name || coverName(P)}.` : `${p === "you" ? "You ran" : "They ran"} ${name}.${__blLine(P, e, p === "you")}`; if (v.stars && hasStars()) v.lastPlay += __stMade(P, e);
     let used = 6, over = false; v.msg = "";
     const hurry = (v.q === 2 || v.q === 4) && v.clk <= 120, sent = `${v.drv.n} play${v.drv.n === 1 ? "" : "s"}, ${v.drv.y} yards`;
     if (e.td || (!sack && !inc && e.kind !== "int" && yds >= d.g)) { score(p, 7, `Touchdown, ${sent}`); turnover(70, p === "you" ? "Touchdown!" : "Touchdown, computer."); over = true; }
@@ -501,7 +504,7 @@ export function versus(G) {
     return J.jsxs(J.Fragment, { children: [
       seg(J, "Stars", [[1, "On"], [0, "No stars"]], x.on ? 1 : 0, (k) => { set.star = { ...set.star, on: k }; }),
       !!x.on && row("Your star on offense", "o", t.off), !!x.on && row("Your star on defense", "d", t.def),
-      !!x.on && J.jsx("div", { className: "vs-line", children: `They have ${set.them.o.n}, ${__stWhat(set.them.o)}, and ${set.them.d.n}, ${__stWhat(set.them.d)}.` }),
+      !!x.on && J.jsx("div", { className: "vs-line", children: set.level === __stT.all.level ? `They have ${set.them.o.n}, ${__stWhat(set.them.o)}. All eleven on defense are stars, led by ${set.them.d.n}, ${__stWhat(set.them.d)}.` : `They have ${set.them.o.n}, ${__stWhat(set.them.o)}, and ${set.them.d.n}, ${__stWhat(set.them.d)}.` }),
     ] }, "stars");
   }
   function card(J) {
@@ -510,13 +513,13 @@ export function versus(G) {
       J.jsxs("div", { className: "vs-top", children: [J.jsx("h3", { children: "Player vs Computer" }), wxButton(J)] }),
       J.jsx("p", { children: "A full game. You throw against the computer’s defense, then call the defense when it has the ball. Offense only plays the computer’s drives out for you." }),
       seg(J, "Defense", Object.entries(levels).map(([k, l]) => [k, l.n]), set.level, (k) => (set.level = k)),
-      J.jsx("p", { className: "vs-note", children: levels[set.level].t }),
+      hasStars() && set.level === __stT.all.level ? J.jsx("div", { className: "vs-line", children: set.star.on ? "His defense, and every man on it is a star." : "His defense, but without its stars." }) : J.jsx("p", { className: "vs-note", children: levels[set.level].t }),
       seg(J, "You play", [[true, "Offense and defense"], [false, "Offense only"]], set.def, (k) => (set.def = k)),
       seg(J, "Length", [[120, "Short"], [240, "Normal"]], set.len, (k) => (set.len = k)),
       starPick(J),
       seg(J, "Speed", [["", "Normal"], ["pro", "Pro"]], speed, setSpeed),
       J.jsx("p", { className: "vs-note", children: speed ? "Full speed." : "10% slower than Pro. More time to read the field." }),
-      typeof __slSet === "function" && seg(J, "Throwing", [[0, "Tap a receiver"], [1, "Drag n drop"]], +!!__slOn, __slSet),
+      typeof __slSet === "function" && seg(J, "Throwing", [[0, "Tap a receiver"], [1, "Drag n drop"], [2, "Tap a spot"]], +__slOn, __slSet),
       typeof __slSet === "function" && !!__slOn && __slHelp(J),
       J.jsxs("div", { className: "vs-go", children: [
         J.jsx("button", { type: "button", className: "btn hot", id: "vs-new", onClick: open, children: live ? "New game" : "Play" }),

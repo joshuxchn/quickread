@@ -7,9 +7,37 @@ Pick **Drag n drop** in the "Throw" row before the snap, or on the Player vs Com
 | Press anywhere on the field and pull back | Snaps the ball and starts aiming |
 | Let go | Throws, opposite the way you pulled. A longer pull goes farther |
 | Right click while pulling | Bullet on or off (also **B**, or tap a second finger on a phone) |
+| Pull toward the running back | Checkdown: the normal ball goes over the rush, right click makes it a bullet |
 | Let go with a very short pull, or aimed backwards | No throw |
 
 The play never pauses. White dots show the start of the ball's path. A yellow mark shows where it lands, but only after you let go.
+
+# Tap a spot
+
+The third choice in the same places. Tap or click the grass where the ball should land, and he throws it there. You lead the receiver yourself. Nobody is picked for you and the ball never bends to a man, also not a little on a phone.
+
+| Do this | What happens |
+|---|---|
+| Tap or click the field before the snap | Snaps the ball, never a throw. A double click counts as one |
+| Tap or click a place during the play | He winds up and throws it there |
+| Right click, or **Bullet** first (also **B**) | Bullet. Back to normal on the next play |
+| Tap again in the first part of the wind-up | Moves the target. After that nothing does |
+| **C**, **5** or **Checkdown** | The running back, with the suggested ball |
+| Slide a finger | Never a throw. A tap may move 14 pixels |
+| Tap on him, or behind him | No throw |
+
+- **Same rules as Drag n drop**, by the same code: arm, wind-up by distance, ball, catches, picks, grade, and everything his feet do (`__slRun`, `__slFeet`, `__slSettle`, `__pkOff`).
+- **Too far away**: he throws as far as he can on that line and it comes down short.
+- **Not exact on purpose.** A tap is easier than a pull, so with set feet the ball lands up to a yard or two off, more on long throws (`off`). On the run that comes on top of the usual error.
+- **Marks.** With a mouse, a faint ring shows where it would land, with a line where his reach ends when you are near it. A small ring is a bullet. After the tap a white cross stays where he aims. Yellow is where it really comes down.
+- **Picture.** It shows about 50 yards downfield instead of 35, as you can only tap what you see. The camera does not stand back as it does for pulling.
+- **Play fake**: a tap during the fake waits until it is over.
+
+For the code: `__slOn` is 0 (off), 1 (Drag n drop) or 2 (Tap a spot). "Not 0" means the ball is thrown to a place. Only 1 means you pull:
+
+| Means "thrown to a place", both | Means "you pull", only Drag n drop |
+|---|---|
+| `__slActive()` almost everywhere: no pausing, movement, drills, live buttons, checkdown ball times (`__cdAir`, `__cdLook`), poses, words for the balls ("normal"), miss words | `__slHelp`, how to play and key list, the pull's own mouse and touch code (`field`, `pressed`), `__slView` (room to pull), C and 5 switched off |
 
 ## How Retro Bowl does it
 
@@ -58,7 +86,8 @@ Bullet and normal distances, pull limits, aim dots, landing mark, poses, spin an
 
 ## Files
 
-- `dragthrow.mjs`: all of it. The numbers are at the top.
+- `dragthrow.mjs`: the throw and Drag n drop. The numbers are at the top.
+- `spotthrow.mjs`: only what is different with Tap a spot.
 
 No Retro Bowl code or art is used. The rules were studied and written again from scratch.
 

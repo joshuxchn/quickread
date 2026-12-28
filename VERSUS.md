@@ -5,9 +5,9 @@ Added on top of the local copy by `versus.mjs` (patches), `versus-game.mjs` (the
 ## The game
 - You throw on your drives. When the computer has the ball you call the defense (two deep, one deep, man, blitz) and watch, or skip the drive.
 - **Offense only:** pick it under "You play" on the start card, or press "Always skip defense" when the computer has the ball. Its drives are then decided for you in one step, and you get the ball back. "Play defense again" brings it back.
-- Four quarters of 2 or 4 minutes, field goals, punts, going for it on fourth down, overtime. Touchdowns count 7. You can hand off or change the play at the line, see [PLAYS.md](PLAYS.md). There are no timeouts.
+- Four quarters of 2 or 4 minutes, field goals, punts, going for it on fourth down, overtime. Touchdowns count 7. You can call a run, change the play or flip it at the line, see [PLAYS.md](PLAYS.md). There are no timeouts.
 - Runs after the catch are shorter than in the daily five, and plays are a mix of short, medium and long. Otherwise scores reach 60 to 70.
-- Each team has two star players, or none if you choose "No stars". See [STARS.md](STARS.md).
+- Each team has two star players, or none if you choose "No stars". On the Mike Macdonald level his whole defense is stars. See [STARS.md](STARS.md).
 - The game is saved between plays, in its own storage. The daily five and its scores are not touched.
 - Leaving after a throw has been decided still costs you the play. It counts as a miss, sack or interception, never as a gain.
 
@@ -16,7 +16,7 @@ Added on top of the local copy by `versus.mjs` (patches), `versus-game.mjs` (the
 | Rookie | More time, bigger windows, few tricks |
 | Pro | Same as the daily game |
 | All-Pro | Less time, smaller windows, more disguise |
-| Mike Macdonald | His 16 calls below, plus corner blitzes and more from `fronts.mjs` (FRONTS.md) |
+| Mike Macdonald | All eleven defenders are stars (STARS.md), his 16 calls below, plus corner blitzes and more from `fronts.mjs` (FRONTS.md) |
 
 **Speed** (start card, remembered, also counts for the daily games): Normal is 10% slower than Pro, the speed the game had before. Everything on the field slows down together, so distances, windows and results for the same throw stay the same; you just have more real time. Menus and the two-player modes are not slowed.
 
@@ -60,6 +60,7 @@ Points a drive, about 240 to 380 drives each, one standard error about 0.2:
 | Ordinary player (60% right man, 28% runs, mostly on time) | 4.8 | 3.8 | 3.5 | 3.1 |
 | Computer against random calls | 1.2 | 2.4 | 3.2 | 4.4 |
 
+- With all eleven defenders stars, counted later, the Macdonald level gives the ordinary player 2.5 points a drive (450 drives) and the one who always throws to the right man, on time, 3.7 (260 drives), 4.6 when he also aims well (115 drives). He is sacked on about 4% of his dropbacks. The Macdonald numbers in the table and just below are from before, with one star.
 - Always the right man, on time: 6.4, 5.9, 5.1 and 4.2 (35 to 101 drives).
 - One habit on every snap does worse than reading the field. Checkdown: Pro 1.8, Macdonald 1.2. Bubble screen: 2.4 and 1.1. The same after rolling out or only running.
 - The simulated player is on time, so he is sacked only about 3% of the time. A slower player is sacked more.
