@@ -1,5 +1,6 @@
 // Play action in Player vs Computer: fake the handoff, then throw. Goes on after grades.mjs, and after stars.mjs if that is on. Written up in PLAYS.md.
 // The play is built twice, with and without the fake, and played ahead both times. What the fake really opened goes into the odds, the best read and the grade.
+import { addMotionSnap } from "./msnap.mjs";
 export const fake = {
   // By backfield (runbook.mjs), seconds after the snap: ball in the back's belly, pulled out, feet set again and free to throw, back through the line and ready to catch a short throw.
   // deep: yards behind the line where he sets. slow: receivers start easier, as on a run, so every route opens this much later and the line holds that much longer. sell: how much better it looks than from the shotgun.
@@ -88,7 +89,7 @@ export function addFake(js) {
 
   const code = `\nlet __paBusy=0;const __pn={get build(){return ${build}},get step(){return ${step}},get move(){return ${move}},get prot(){return ${prot}}};\nconst __pa=${JSON.stringify(fake)};\n${helpers.toString().replace(/^function helpers\(\) \{\n|\n\}$/g, "").replace(/\$(build|step|move|prot)\b/g, "__pn.$1").replace(/\$clock\b/g, "__pg.clock").replace(/\$(game|draw|say|pass|dump|who|route)\b/g, "__sg.$1")}\n`;
   const end = js.lastIndexOf("export{");
-  return js.slice(0, end) + code + js.slice(end);
+  return addMotionSnap(js.slice(0, end) + code + js.slice(end));
 }
 
 /* eslint-disable */
@@ -227,7 +228,7 @@ function __paSetUp(P, sn) {
   const c = { ...__pa, slow: __paTm(P).slow }, K = __mvK, T = __paTm(P); P.pa = { ...sn.pa, memo: null, s: -(Math.sign(P.rbS) || Math.sign(P.rb.p0[0] - 26.65) || 1) };
   { const w = __paWay(P); P.pa.path = w.b; P.pa.q = w.q; P.drop = __bfS(sn) === "g" ? null : [5, T.deep, T.ready]; P.pa.d = Math.sign(__paBack(P, T.mesh)[0] - __paQ(P, T.mesh)[0]) || 1; }
   for (const r of P.recs) {
-    if (r.blk) continue; const n = r.s.length / 2, s = [];
+    if (r.blk || r.msLead) continue; const n = r.s.length / 2, s = [];
     for (let i = 0; i < n; i++) { const w = i - c.slow / K * __paEase((i * K - .05) / 1.05), j = Math.min(n - 2, Math.max(0, Math.floor(w))), u = Math.min(1, Math.max(0, w - j)); s.push(r.s[2 * j] + (r.s[2 * j + 2] - r.s[2 * j]) * u, r.s[2 * j + 1] + (r.s[2 * j + 3] - r.s[2 * j + 1]) * u); }
     r.s = s; r.tv = r.tv.map((t) => t && t + c.slow); r.o += c.slow; r.ideal += c.slow;
   }

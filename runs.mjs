@@ -226,7 +226,7 @@ function __ruWalk(at) {
     if (id !== __ruSlide) return; if ($game.P !== P || !["pre", "motion"].includes($game.phase)) { __ruSet = null; return; }
     const u = Math.min(1, (performance.now() - t0) / ms), w = u * u * (3 - 2 * u);
     for (const [e, a, b] of set) e.p = [a[0] + (b[0] - a[0]) * w, a[1] + (b[1] - a[1]) * w];
-    if (u < 1) return void requestAnimationFrame(go); const then = __ruSet?.then; __ruSet = null; then && then();
+    if (u < 1) return void requestAnimationFrame(go); $game.msShift = performance.now(); const then = __ruSet?.then; __ruSet = null; then && then();
   };
   go();
 }
@@ -276,7 +276,7 @@ function __ruButtons(J) {
 function __ruHelp(J) {
   const li = (b, t) => J.jsxs("li", { children: [J.jsx("b", { children: b }), " " + t] }, b);
   return J.jsxs("details", { className: "fold", open: $game.mode === "vs" && $game.screen === "game", children: [J.jsxs("summary", { children: ["Player vs Computer ", J.jsx("span", { children: "the buttons" })] }), J.jsx("ul", { className: "h-list", children: [
-    li("Motion.", "Some of your men move. If defenders go along it’s man, if they stay it’s zone. Press again for another."),
+    li("Motion.", "Some of your men move. If defenders go along it’s man, if they stay it’s zone. Press again for another. You may snap while one man still runs across: his man has to chase him, but you see less."),
     li("Run.", "Hands the ball off right away. The line above the buttons names the run. Drag, or A and D, to steer."),
     li("Play fake.", "Fakes that run first. It pulls the linebackers up, but you throw later."),
     li("Audible.", "Other plays for the men on the field: quick, deep, screens and runs."),

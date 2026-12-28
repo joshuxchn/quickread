@@ -70,7 +70,7 @@ function __rkOk(P, id, s) {
   const k = __rk[id], bf = __bfS(P.sn), x = __rkU(P.rb.p0 ?? P.rb.p, s); if (!k || P.look === "empty" || !k.from.includes(bf)) return false;
   if (bf === "g" && !k.who && x > 0) return false;                                 // from the shotgun he runs across in front of the passer
   if (id === "toss" && !P.recs.some((o) => __rkU(o.path[0], s) > 5 && __rkU(o.path[0], s) < 14)) return false;
-  if (k.who) if (k.who !== "qb") { const o = __rkRunner(P, s); return !!o && __rkU(o.path[0], s) > -15.5; }
+  if (k.who) if (k.who !== "qb") { const o = __rkRunner(P, s); return !!o && __rkU(o.path[0], s) > -15.5 && (k.who !== "jet" || o.path[0][1] < -.55); }   // a man on the line may not be running at the snap
   return id !== "sneak" || P.sit.togo <= 2 || P.g <= 2;
 }
 // Men up close, and blockers for them, on one side.

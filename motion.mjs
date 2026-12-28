@@ -48,7 +48,7 @@ export function addMotion(js) {
   edit("odds", `(${N}=)t\\.pr\\.map\\(\\(o,a\\)=>\\[${N}\\[(${N})\\[a\\]\\],o\\]\\)`, (m) => m[0].replace("t.pr.map", `__moOdds(e,${m[2]}).map`));
   edit("odds label", `"Their coverage here"`, (m) => `__moLabel(e)||${m[0]}`);
   edit("how to play", `" shows man or zone: if a defender follows your slot across, it’s man\\. Reading it is up to you\\."`,
-    () => `" shows man or zone. In the daily five one man runs across and back. In Player vs Computer it can also move two or three men, or send the running back out wide, and most stay where they end up and run their routes from there. If a defender goes along, it’s man. If they slide over and hold their spots, it’s zone. If the man over him creeps up instead, that defender is blitzing. It’s free. Press it again for a different one; the answer stays up until you snap."`);
+    () => `" shows man or zone. In the daily five one man runs across and back. In Player vs Computer it can also move two or three men, or send the running back out wide, and most stay where they end up and run their routes from there. If a defender goes along, it’s man. If they slide over and hold their spots, it’s zone. If the man over him creeps up instead, that defender is blitzing. It’s free. Press it again for a different one; the answer stays up until you snap. In Player vs Computer you can also snap while one man is still running sideways. If that breaks the rules, the ball goes at the first moment it is allowed."`);
 
   // As many as you like: each press sends the next man.
   edit("more than one", `(${h}\\.phase!=="pre"\\|\\|)${h}\\.motionUsed(\\|\\|${h}\\.mode==="hard"\\|\\|\\()(${h}\\.motionUsed=1)`, (m) => `${m[1]}${H}.motionUsed&&${H}.mode==="tutorial"${m[2]}__moNext(),${m[3]}`);
@@ -229,7 +229,19 @@ function __moPlan(P, from, x) {
     const cost = Math.max(0, 1.25 - near) * 10 + T * .25 + (o % 4 ? .1 : 0) + Math.max(0, ...men.map((m) => -4 - Math.min(...m.way.map((q) => q[1])))) * (x.how === "orbit" ? 0 : .25); if (!best || cost < best.cost) best = { cost, near, T, men: men.map((m) => ({ ...m })) };
     if (near >= 1.25 && n >= 9) break;
   }
-  return { fresh: 1, sn: $game.snaps[$game.i], at, men: best.men, T: best.T, near: best.near, set: best.men.length > 1 ? __mo.set : __mo.one, defs: __moDefs(P, at, best.men, best.T) };
+  const late = __moTurns(best, stay, x.name);
+  return { fresh: 1, sn: $game.snaps[$game.i], at, men: best.men, T: best.T, near: best.near, late, set: best.men.length > 1 && !late ? __mo.set : __mo.one, defs: __moDefs(P, at, best.men, best.T) };
+}
+// One after the other instead of together, where that costs little: small steps first, then the man who runs. Nobody else is moving then, so the ball may be snapped while he runs (msnap.mjs).
+function __moTurns(best, stay, name) {
+  const by = [...best.men].sort((a, b) => a.l - b.l), big = by.filter((m) => m.main).length, was = by.map((m) => [m.t0, m.T]); if (by.length < 2 || big > 1 && !/^(over and tight|back out, slot over)$/.test(name)) return 0;
+  for (const men of big > 1 ? [by, [...by.slice(0, -2), by[by.length - 1], by[by.length - 2]]] : [by]) {
+    const last = men[men.length - 1]; if (last.a[1] > -.55) continue; let t = 0; for (const m of men) { if (m.l < 1.6) m.T = Math.min(m.T, .75); m.t0 = t; t += m.T; }
+    let near = 9; for (let u = 0; u <= t; u += .06) { const p = men.map((m) => __moAt(m, u)); p.forEach((q, i) => { for (const e of stay) near = Math.min(near, Math.hypot(q[0] - e.p[0], q[1] - e.p[1])); for (let j = i + 1; j < p.length; j++) near = Math.min(near, Math.hypot(q[0] - p[j][0], q[1] - p[j][1])); }); }
+    if (near >= Math.min(1.2, best.near) && t <= 6.9) { best.T = t; best.near = near; return big > 1 ? .01 : last.t0; }
+    by.forEach((m, i) => ([m.t0, m.T] = was[i]));
+  }
+  return 0;
 }
 // Behind the quarterback and back again.
 function __moSwing(P) {
@@ -323,7 +335,9 @@ function __moDone(P, k) {
 }
 // Pressed while they are moving: it waits until everybody is set. A second press takes the place of the first.
 function __moMay() { const G = $game, v = typeof __vs === "undefined" ? null : __vs.v; return G.mode === "vs" && G.screen === "game" && G.phase === "motion" && v?.poss === "you" && ["play", "go4"].includes(v.stage); }
-function __moWait(fn, what) { const G = $game; if (!__moMay() || G.P.ruCall) return false; const q = G.moQ?.key === __moKey() ? G.moQ : null; G.moQ = { fn, key: __moKey(), chip: q ? q.chip : G.chip }; G.chip = what + " when set"; $draw(); return true; }
+function __moWait(fn, what) {
+  const G = $game; if (!__moMay() || G.P.ruCall) return false; if (what === "Run" && G.P.look === "empty") return true; /* the back is out wide: nobody to hand it to */ const snap = typeof __msTry === "function" && /^(Snap|Run)$/.test(what) ? what : "", now = snap ? __msTry(fn, snap) : ""; if (now === 1) return true; const q = G.moQ?.key === __moKey() ? G.moQ : null; G.moQ = { fn, key: __moKey(), chip: q ? q.chip : G.chip, snap }; G.chip = snap ? __msWhy(what, now) : what + " when set"; $draw(); return true;
+}
 // The computer's own motion: chosen right after its play, so its passer reads the line-up he ends up with. It runs just before the snap.
 function __moCpu(luck) { const G = $game; if (luck > __mo.cpu || G.phase !== "pre") return 0; G.moQ = null; G.moOnly = null; const x = __moPick(1); if (!x || !G.moA) { G.moA = null; G.moM = null; return 0; } $draw(); return 1; }
 function __moCpuGo() { const G = $game; if (G.phase === "pre" && __moAll(G.P)?.fresh) { G.phase = "motion"; G.mt = 0; $draw(); } }
@@ -374,7 +388,7 @@ const __moCol = { man: "#ffd400", zone: "#7fe3ff", hot: "#ff5a4e" };
 function __moShow(P) {
   const G = $game;
   if (!P || !["motion", "pre"].includes(G.phase) || P.ruCall || __moCpuBall()) return null;
-  if (G.phase === "motion") return G.mt > .45 ? __moRead(P) : null;   // give your eyes a moment first
+  if (G.phase === "motion") return G.mt > .45 + (__moAll(P)?.late ?? 0) ? __moRead(P) : null;   // give your eyes a moment first
   return __moKnown(P);
 }
 function __moSpots(P) { return P.defs.filter((d) => d.lab !== "DL" && !d.role.r && d.lab !== "CB" && d.pre[1] < 9.5); }
