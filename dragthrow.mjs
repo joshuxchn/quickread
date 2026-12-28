@@ -65,7 +65,7 @@ export function addDragThrow(js) {
   edit("keys", `(${N})==="b"\\?${N}\\("bullet"\\):\\1==="l"\\?`, (m) => `${m[1]}==="b"&&__slActive()?__slFlip():__slActive()&&/^(l|c|5|escape)$/.test(${m[1]})?0:${m[0]}`);
   edit("tap", `function ${N}\\(e\\)\\{if\\(!${N}\\(\\)\\)return ${N}\\(e\\);if\\(${N}\\)\\{`, (m) => m[0].replace("{", "{if(__slActive())return;"));
   edit("live buttons", `return (${N})\\.jsxs\\("div",\\{className:"ctrl",children:\\[\\1\\.jsx\\((${N}),\\{\\}\\),${N},${N}\\]\\}\\)\\}`,
-    (m) => `if(__slActive()||__sg.game.P?.ru)return ${m[1]}.jsxs("div",{className:"ctrl",children:[${m[1]}.jsx(${m[2]},{}),__slHelp(${m[1]}),typeof __ruTake==="function"&&__ruTake(${m[1]})]});${m[0]}`);
+    (m) => `if(__slActive()||__sg.game.P?.ru)return ${m[1]}.jsxs("div",{className:"ctrl",children:[${m[1]}.jsx(${m[2]},{}),__slHelp(${m[1]}),typeof __ruTake==="function"&&__ruTake(${m[1]})]});${m[0].slice(0, -4)},typeof __ruTake==="function"&&__ruTake(${m[1]})]})}`);
 
   // ---- the throw
   edit("landing", `(\\[${N},${N},${N},${N}\\]=)(${esc($.engine)}\\(${N},${N},${N},${N},s\\.g,!!s\\.sn\\.fc,s\\.sn\\.wx,!!s\\.sn\\.rz\\))(,${N}=)(${N}&&s\\.sn\\.wx===1)`,
@@ -109,7 +109,7 @@ export function addDragThrow(js) {
   edit("how to play throw", `(${N})==="tap"\\?(?="Tap him for a lob to drop it over a defender)`, (m) => `${m[1]}==="retro"?"A longer pull goes farther. Right click while pulling for a bullet: flatter and faster. On a phone, tap a second finger.":${m[0]}`);
   edit("first snap", `"Snap, tap a receiver, then Bullet to throw\\."`, (m) => `__slActive()?"Pull back anywhere on the field to snap, then let go to throw.":${m[0]}`);
   edit("first throw", `"Tap a receiver, then Bullet\\. Throw before the ring around your QB runs out\\."`, (m) => `__slActive()?"Pull back, let go to throw. Do it before the ring around your QB runs out.":${m[0]}`);
-  edit("key list", `keys:(?=${N}\\(\\)\\?\\[\\[\\["1","2","3","4"\\],"Lob to that receiver;)`, () => `keys:__slActive()?[[["Drag"],"Pull back, let go to throw"],[["Right click"],"While pulling: bullet on or off"],[["B"],"Same as right click"],[["W","A","S","D"],"Move in the pocket"]]:`);
+  edit("key list", `keys:(?=${N}\\(\\)\\?\\[\\[\\["1","2","3","4"\\],"Lob to that receiver;)`, () => `keys:__slActive()?[[["Drag"],"Pull back, let go to throw"],[["Right click"],"While pulling: bullet on or off"],[["B"],"Same as right click"],[["W","A","S","D"],"Move in the pocket"],...${H}.mode==="vs"?[[["E"],"Tuck it and run"]]:[]]:`);
 
   const code = `
 var __slOn=0,__slShot=null,__slAim=null;
@@ -398,7 +398,7 @@ function __slHand(T) { return $game.P?.sl ? __bdHand(T) : [0, 0]; }
 function __slHelp(J) {
   if (typeof __ruTheirs === "function" && __ruTheirs()) return null;
   const touch = matchMedia("(pointer:coarse)").matches;
-  return J.jsx("p", { className: "sl-help", children: $game.P?.ru ? (touch ? "Drag left or right to steer him." : $game.P.ru.qbr ? "Steer with WASD. S slides." : "Steer him with A and D.") : `Pull back anywhere, let go to throw. ${touch ? "Tap a second finger" : "Right click"} while pulling for a bullet.${!touch && typeof __pkRun === "function" ? ` Move with WASD.${$game.mode === "vs" && typeof __ruTake === "function" ? " W runs past the line." : ""}` : ""}` }, "slhelp");
+  return J.jsx("p", { className: "sl-help", children: $game.P?.tk && $game.phase === "live" ? (touch ? "Drag left or right to steer him." : "Steer with WASD, or let him find the lane.") : $game.P?.ru ? (touch ? "Drag left or right to steer him." : $game.P.ru.qbr ? "Steer with WASD. S slides." : "Steer him with A and D.") : `Pull back anywhere, let go to throw. ${touch ? "Tap a second finger" : "Right click"} while pulling for a bullet.${!touch && typeof __pkRun === "function" ? ` Move with WASD.${$game.mode === "vs" && typeof __ruTake === "function" ? " W runs past the line, E tucks the ball and runs." : ""}` : ""}` }, "slhelp");
 }
 
 // ---- mouse and touch
@@ -409,7 +409,7 @@ function __slHelp(J) {
   const over = (e) => __slActive() && e.target instanceof Element && !!e.target.closest(".screen");
   // A pull may also start beside or below the field, anywhere that is not a button or a link. On touch only once the ball is live, so the page still scrolls before that.
   const around = (e) => (e.pointerType ?? "mouse") !== "touch" || $game.phase === "live" || document.documentElement.classList.contains("qfs") ? !!document.querySelector(".game .screen") && !document.querySelector("[role=dialog]") && !e.target.closest("button,a,input,select,textarea,label,summary,details,.vs-panel,.side") && $game.screen === "game" : false;
-  const field = (e) => __slActive() && ["intro", "motion", "pre", "live"].includes($game.phase) && e.target instanceof Element && (e.target.matches(".screen canvas") || around(e));
+  const field = (e) => __slActive() && !$game.P?.tk && ["intro", "motion", "pre", "live"].includes($game.phase) && e.target instanceof Element && (e.target.matches(".screen canvas") || around(e));
   const eat = (e) => { e.preventDefault(); e.stopImmediatePropagation(); };
   const start = (e, id) => {
     if ($game.P?.hitch) return;
@@ -437,7 +437,7 @@ function __slHelp(J) {
   // Touch: one finger pulls, tapping a second finger does the same as a right click.
   on("pointerdown", (e) => {
     if (e.pointerType === "mouse") { if (field(e)) { e.stopImmediatePropagation(); if (e.button === 0) try { e.target.setPointerCapture(e.pointerId); } catch {} } return; }   // keeps the mouse even past the window's edge
-    if (__slAim && e.pointerId !== __slAim.id) { eat(e); second = e.pointerId; } else if (field(e)) { eat(e); start(e, e.pointerId); } else if (!__slAim) press = pressed(e, e.pointerId);
+    if (__slAim && e.pointerId !== __slAim.id && !e.target.closest?.(".ru-go")) { eat(e); second = e.pointerId; } else if (field(e)) { eat(e); start(e, e.pointerId); } else if (!__slAim) press = pressed(e, e.pointerId);
   });
   on("pointermove", (e) => {
     if (e.pointerType !== "mouse" && press?.id === e.pointerId && !__slAim && Math.hypot(e.clientX - press.clientX, e.clientY - press.clientY) > 10) { start(press, press.id); press = null; still = 1; setTimeout(() => { still = 0; }, 2500); }

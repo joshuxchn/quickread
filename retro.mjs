@@ -137,6 +137,7 @@ function __rbPose(e, P, s, T, wall) {
   if (pre) return line ? ["three", 0] : go ? run() : e.k === "qb" ? ["ready", 0] : e.side === "def" ? loop("ready") : ["stand", 0];
 
   if (P.ru && typeof __ruPose === "function") { const p = __ruPose(e, P, s, T, wall, since, at, loop, run); if (p) return p; }   // a handoff (runs.mjs)
+  else if (P.tk?.k && typeof __ruPose === "function" && (P.tk.k.spans.get(e) ?? []).some(([a, b]) => T >= a && T < b)) return loop("block");   // blocking for a passer who has tucked it
   else if (typeof __dvPose === "function") { const p = __dvPose(e, P, s, T, wall, since); if (p) return p; }            // dives and break-ups (dives.mjs)
 
   if (e.k === "qb") {

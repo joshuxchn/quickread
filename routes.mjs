@@ -61,7 +61,7 @@ function __wrPlan(sn, recs, call, press) {
   const w = sn.wr; if (!w || __pbT.book[sn.ck]?.scr) return;
   const man = ["c0", "c1", "c2m"].includes(sn.cov), hot = call.fam === "blitz";
   recs.forEach((r, i) => {
-    if (r.blk || r.route.startsWith("hot")) return;
+    if (r.blk || r.msLead || r.route.startsWith("hot")) return;   // snapped while he was in motion: he is on the run already, no moves
     const T = __pbT.routes[r.route], star = r.star && __wr.star[r.star], kind = star ? (Array.isArray(star) ? star[sn.seed % star.length] : star) : r.id === "Y" ? "big" : w.b[r.id], bag = __wr.styles[kind], luck = (n) => __wrLuck(sn, i * 17 + n);
     const x0 = r.path[0][0], mid = __wrMid(x0), at = Math.min(T.ov ?? -1, r.path.length - 2), tb = at > 0 ? r.tv[at] : null, turn = tb ? Math.sign(r.path[at + 1][0] - r.path[at][0]) || 1 : 0, long = r.depth >= 10 || !tb, near = press && r.id !== "Y";
     const o = r.wr = { bag: kind, man: man && call.hot !== r.id ? 1 : 0, press: near ? 1 : 0, moves: [], won: null, def: null };

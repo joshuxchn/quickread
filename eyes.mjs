@@ -48,7 +48,7 @@ function __eyStay(P, k, d, m, t, dt) {
 }
 // For the drawing: who he watches at this moment, or null when he has his eyes on the ball. feet: the same for his hips, which follow later.
 function __eyOn(e, P, T, feet) {
-  const o = __eyHas(e, P), k = P.ru; if (!o || k?.pass || k?.who === o) return null;
+  const o = __eyHas(e, P), k = P.ru ?? (__tkOn(P) && T >= P.tk.t ? P.tk.k : null); if (!o || k?.pass || k?.who === o) return null;
   if (!k) return o;
   const m = k.st.get(e); return !m?.eye || T >= (m.saw ?? 1e9) + (feet ? __ey.hips : 0) ? null : o;
 }

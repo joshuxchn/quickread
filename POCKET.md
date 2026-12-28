@@ -1,6 +1,6 @@
 # Moving in the pocket
 
-Hold **W A S D** (or the arrow keys) after the snap. Works with every way of throwing. Keyboard only. On a phone there is just the Run button, see below.
+Hold **W A S D** (or the arrow keys) after the snap. Works with every way of throwing. Keyboard only. On a phone there is just the Tuck and run button, see below.
 
 - **Stand still** and nothing changes: the rush arrives when it always did.
 - **Move** and the rush has to chase you. A sack now needs them to reach you, so moving away buys time and running into them costs it. They get faster every moment after the pocket breaks, so you cannot run forever.
@@ -39,9 +39,10 @@ He is right-handed. Running left puts every throw partly across his body. Runnin
 
 ## Running with it (Player vs Computer)
 
-Hold **W** and find a gap. Once he is over the line he is a runner: no more throwing, you steer him all the way, **S** slides. He slides by himself when he has the first down and somebody is on him. He never fumbles. On a phone, tap **Run**: he finds the gap himself, then you drag to steer. Best against man coverage, see "Man or zone" in PLAYS.md.
+Hold **W** and find a gap. Once he is over the line he is a runner: no more throwing, you steer him all the way, **S** slides. He slides by himself when he has the first down and somebody is on him. He never fumbles. On a phone, tap **Tuck and run**, then drag to steer. Best against man coverage, see "Man or zone" in PLAYS.md.
 
 - Defenders in man coverage have their backs turned and notice late. Men in zones watch him and come up at once. Leaving early against a normal four man rush gains about 9 yards against Cover 1 and 7 against Cover 2 or 3. Against a blitz it is about 3.
+- **E**, or the **Tuck and run** button, makes him decide now: the ball goes under the arm away from the nearest defender and he runs, by himself through the best lane or where you steer. There is no throw after it. Rushers close in, zones come up, receivers turn and block. Press it when the lane is already there: doing it on every snap gains one or two yards.
 - He slides feet first and is down where the slide starts.
 - Going every time gains about 5 yards on Pro, less if you keep doing it, and about half of what throwing to the open man gains.
 - It counts as a run and is not graded. The computer's quarterback does it now and then instead of taking a sack.

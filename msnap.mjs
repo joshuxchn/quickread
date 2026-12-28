@@ -26,8 +26,8 @@ export function addMotionSnap(js) {
   edit("his route's kind", `(key0:${N}\\[)(${N}\\.r\\[${N}\\])\\]`, (m) => `${m[1]}__msRoute(e,${who},${m[2]})]`);
   edit("room", `((${N})\\.g="C",__stOpen\\(e,\\2,${N}\\),)`, (m) => `${m[1]}__msOpen(e,${m[2]}),`);
   edit("the back", `(__pbBack\\(a,${N},${N},${N}\\(e,${N},${N}\\),n,e\\.mir,e\\))`, (m) => `__msBack(e,${m[1]})`);
-  edit("finish", `function __stDone\\(P\\) \\{`, () => "function __stDone(P) { return __msEnd(__stDone0(P)); }\nfunction __stDone0(P) {");
-  edit("lines", `(\\["pre","motion","intro"\\]\\.includes\\(${N}\\.phase\\)&&(${N})\\.art\\|\\|\\2\\.path,)`, (m) => `${m[2]}.msWay||${m[1]}`);
+  edit("finish", `function __stDone\\(P\\) \\{`, () => "function __stDone(P) { return __msEnd(__stDone1(P)); }\nfunction __stDone1(P) {");
+  edit("lines", `(\\["pre","motion","intro"\\]\\.includes\\(${N}\\.phase\\)&&(${N})\\.art\\|\\|(?:\\2\\.path|__wrLine\\(\\2\\)),)`, (m) => `${m[2]}.msWay||${m[1]}`);
   // The clock, the runs and the computer.
   edit("each step", `function __moStep\\(P\\) \\{`, () => "function __moStep(P) { __msStep(P); }\nfunction __moStep0(P) {");
   edit("run plan", `function __ruPlan\\(P, `, (m) => `function __ruPlan(...a) { return __msPlan(__ruPlan0(...a), a[0]); }\nfunction __ruPlan0(P, `);
