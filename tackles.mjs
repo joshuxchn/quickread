@@ -33,6 +33,7 @@ export const tackles = {
   slow: 5.2, rush: 5.2, short: .7, far: .72, edge: 2.4, late: 1.6, near: 2.7,   // what the words in "if" mean, in yards and yards a second
   out: { near: 2, hit: .3, speed: 4.6 },     // he goes over the sideline by himself with somebody this close: shown as pushed out, and this often as knocked out
   beat: { hit: .08, blind: .085, line: .075, flip: .06, fold: .07, smother: .05, stop: .05 }, after: .28,   // both men freeze this long as they meet. The time is made up again right after, so nothing ends later
+  room: [1.9, 1.25],                          // nobody else is drawn standing closer than this to the middle of it (yards across, yards away)
   miss: { air: .5 },                          // a man who was dodged dives past him instead of going to his knees
 };
 
@@ -209,6 +210,11 @@ function __tcYard(p, e) { const a = $proj(p[0], p[1], 0), c = $proj(p[0], p[1] +
 // How far the runner, or one of the others, is from where the runner really is, in yards.
 function __tcOn(H, y, p) { const u = __tcYard(p, H.run), o = __tcList(H.q.on, H.q.t, y); return [H.s * o[0] * u[0], o[1] * u[1]]; }
 function __tcOff(H, w, y, p) { const u = __tcYard(p, H.run), a = __tcList(__tcOf(H, w).at, H.q.t, y), o = __tcList(H.q.on, H.q.t, y); return [H.s * (a[0] + o[0]) * u[0], (a[1] + o[1]) * u[1]]; }
+// Somebody standing where the men on the ground are is drawn a step further out, so nobody stands in anybody.
+function __tcRoom(e, H, y, at, x) {
+  const o = __tcOn(H, y, at), m = __tcOff(H, "m", y, at), c = [at[0] + (o[0] + m[0]) / 2, at[1] + (o[1] + m[1]) / 2], w = __tc.room, dx = (e.p[0] - c[0]) / w[0], dy = (e.p[1] - c[1]) / w[1], l = Math.hypot(dx, dy); if (l >= 1) return [0, 0];
+  const k = (l < .05 ? 1 : (1 - l) / Math.max(l, .3)) * __hiEase((x - .05) / .4), a = l < .05 ? [0, 1] : [dx, dy]; return [a[0] * k * w[0], a[1] * k * w[1]];
+}
 const __tcSnap = (a) => ((Math.round(a / 22.5) * 22.5 % 360) + 360) % 360;
 function __tcYaw(H, w, y) { return H.stage + H.s * (w === "r" ? __tcList(H.q.turnR ?? 0, H.q.t, y) : __tcList(__tcOf(H, w).turn, H.q.t, y)); }
 // The runner's picture.

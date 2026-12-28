@@ -245,12 +245,15 @@ function __hiMove(e, P, s, T, wall) {
     const x = C - H.t, y = __tcAt(H, x), at = __hiPath(H, C) ?? [H.run.p[0], H.run.p[1]], by = (w, from, meet) => { const o = __tcOff(H, w, y, at); return __hiMix([at[0] + from[0] - H.a[0], at[1] + from[1] - H.a[1]], [at[0] + o[0], at[1] + o[1]], Math.min(1, x / meet)); };
     let to = null; if (e === H.run) { const o = __tcOn(H, y, at); to = [at[0] + o[0], at[1] + o[1]]; }
     else if (e === H.by) to = by("m", H.at, H.meet); else if (e === H.three) to = by("three", H.threeAt, H.meet + .12);
-    else if (e === H.two) { if (H.q.two) to = by("two", H.twoAt, H.meet + .12); else { const o = __tcOn(H, y, at); to = __hiMix(e.p, [at[0] + o[0] + H.twoOff[0], at[1] + o[1] + H.twoOff[1]], __hiEase((x - .04) / .5)); } }
+    else if (e === H.two) { if (H.q.two) to = by("two", H.twoAt, H.meet + .12); else { const o = __tcOn(H, y, at); to = __hiMix(e.p, [at[0] + o[0] + H.twoOff[0], at[1] + o[1] + H.twoOff[1]], __hiEase((x - H.meet - .1) / .45)); const g = __tcRoom(e, H, y, at, x), l = 1 - __hiEase((x - H.meet - .1) / .45); to = [to[0] + g[0] * l, to[1] + g[1] * l]; } }
     if (to) return [to[0] - e.p[0], to[1] - e.p[1]];
   }
   if (e.whiff) { const m = __tcMissMove(e, P, C); if (m) return m; }
-  const z = $game.ev && __hiClear(P, e, H, C); if (z) { const u = __hiEase((C - z.t) / z.dt); return [z.v[0] * u, z.v[1] * u]; }
-  const w = s.rest ? __hiWalk(P, e, H) : null; if (w) { const q = __hiMix(w.a, w.b, __hiEase((C - w.t) / w.dt)); return [q[0] - w.a[0], q[1] - w.a[1]]; }
+  // Whoever is just standing there makes room for the men on the ground.
+  const near = H?.by && T >= H.t && e.k !== "ol" && !__hiFlat(P, e) ? __tcRoom(e, H, __tcAt(H, C - H.t), __hiPath(H, C) ?? [H.run.p[0], H.run.p[1]], C - H.t) : [0, 0];
+  const z = $game.ev && __hiClear(P, e, H, C); if (z) { const u = __hiEase((C - z.t) / z.dt); return [z.v[0] * u + near[0] * (1 - u), z.v[1] * u + near[1] * (1 - u)]; }
+  const w = s.rest ? __hiWalk(P, e, H) : null; if (w) { const u = __hiEase((C - w.t) / w.dt), q = __hiMix(w.a, w.b, u); return [q[0] - w.a[0] + near[0] * (1 - u), q[1] - w.a[1] + near[1] * (1 - u)]; }
+  if (near[0] || near[1]) return near;
   return P.ru ? __hiPin(P, e, T, C, [e.p[0], e.p[1]]) : null;
 }
 // Walking over after the whistle: to pull somebody up, or to meet the man who scored.
@@ -290,7 +293,7 @@ function __hiParty(P, H) {
 }
 const __hiTop = (e) => {
   const G = $game, P = G.P, H = P && G.ev && __hiPlans.get(G.ev), T = __rbNow();
-  if (H?.by && T >= H.t) return e === H.run ? 2 : e === H.by ? (T < H.t + H.meet * .6 ? (H.at[1] < H.a[1] - .1 ? 3 : 1) : __tcTop(H, "m", T)) : e === H.two ? (H.q.two ? __tcTop(H, "two", T) : T - H.t > .3 ? 3 : 1) : e === H.three ? 1 : e === H.pal && G.phase === "dead" ? 1 : null;
+  if (H?.by && T >= H.t) return e === H.run ? 2 : e === H.by ? (T < H.t + H.meet * .6 ? (H.at[1] < H.a[1] - .1 ? 3 : 1) : __tcTop(H, "m", T)) : e === H.two ? (H.q.two ? __tcTop(H, "two", T) : T - H.t > H.meet + .24 ? 3 : 1) : e === H.three ? 1 : e === H.pal && G.phase === "dead" ? 1 : null;
   if (H?.party && e === H.run) return 0;   // he throws the ball down at his feet, and that is behind whoever stands in front of him
   return null;
 };
@@ -348,9 +351,9 @@ function __hiProud(P, H, s, y) {
   return x < .4 ? { ...a, p: "flex", f: Math.floor(y / .15) % 8 < 4 ? Math.floor(y / .15) % 4 : 3 } : x < .65 ? { ...a, p: "wide", f: Math.floor(y * 4) % 2 } : x < .85 ? { ...a, p: "pump", f: __hiStep(y % .8, __hiWhen.pump) } : { ...a, p: "sway", f: Math.floor(y * 5) % 4 };
 }
 function __hiTwo(P, H, s, C, w) {
-  const x = C - H.t, up = H.q[w] ? Math.max(__hi.up.second, H.last + (w === "two" ? .15 : .5)) : __hi.up.second;
+  const x = C - H.t, up = H.q[w] ? Math.max(__hi.up.second, H.last + (w === "two" ? .15 : .5)) : __hi.up.second + .15;
   if (H.q[w]) { const c = __rbSeen.get(H.run)?.car?.side || 1; if (x < up) return __tcMan(H, w, x, c); return x < up + .8 ? { p: "rise", f: Math.min(3, Math.floor((x - up) / .2)), face: H[w + "End"], quick: 420 } : { p: "stand", f: 0, m: {}, face: s.yaw, quick: 300 }; }
-  if (x < up) return { p: "pile", f: __hiStep(x - .06, __hiWhen.pile), face: __hiTurn(H.twoFace, H.twoEnd, (x - .16) / .3), exact: 1, low: x > .5 ? 1 : 0 };
+  if (x < up) return { p: "pile", f: __hiStep(x - H.meet - .06, __hiWhen.pile), face: __hiTurn(H.twoFace, H.twoEnd, (x - H.meet - .16) / .3), exact: 1, low: x > .5 ? 1 : 0 };
   if (x < up + .8) return { p: "rise", f: Math.min(3, Math.floor((x - up) / .2)), face: H.twoEnd, quick: 420 };
   return { p: "stand", f: 0, m: {}, face: s.yaw, quick: 300 };
 }
