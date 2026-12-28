@@ -161,30 +161,33 @@ function* __rrWork(W0, opt = {}) {
       for (let z = 0; z < 2; z++) {
         __rrPut(__rrCopy(cells[n].W)); P = G.P; const o = __rrMan(P, i), a = __rrAsk = {}, t0 = G.t; let L = null; yield;
         if (drag) { L = __rrLead(__mvRec(P, o).at, P.qb.p, t0 + w, b); const q = P.qb.p, l = D(L[0], q); if (L[2] > c.fit) { state.set(id, null); __rrAsk = null; return null; } S.dir = [(L[0][0] - q[0]) / l, (L[0][1] - q[1]) / l]; S.fly = L[1]; const y = P.pkMove ? __pkWeak(P, S.dir) : 1; __rrAim(P, S.dir, y < 1 ? { pull: Math.min(__sl.max, S.fly.pull / y) } : S.fly, b); __slRelease(); }
-        else if (i === "RB") { $dump(); if (!a.o && G.ev?.kind === "check") { S.dump = __rrCopy(); a.o = { to: G.ev.to, type: "lob", f: G.thr.t1 - G.thr.t0 }; } }
+        else if (i === "RB") { S.tap = cells[n].W; $dump(); if (!a.o && G.ev?.kind === "check") a.o = { to: G.ev.to, type: "lob", f: G.thr.t1 - G.thr.t0 }; }
         else if (!__hitchStart(i, b ? "bullet" : "lob", true)) { P.hitchGo = 1; __mvPass(i, b ? "bullet" : "lob", true); P.hitchGo = 0; }
         const x = P.slWait ? P.slWait.at - G.t : 0; for (let s = 0; !a.o && G.phase === "live" && s < 150; s++) $step();
         if (!a.o) { state.set(id, G.phase === "live" ? null : (S.sack = 1, S)); __rrAsk = null; return S.sack ? S : null; }
         S.o = a.o; if (!drag || Math.abs(x - w) < .02) break; w = x; state.set("w" + i + b, w);
       }
-      S.at = G.t; S.t = cells[n].t; __rrAsk = null; __slAim = null; if (!S.dump) S.W = __rrCopy(); state.set(id, S);
+      S.at = G.t; S.t = cells[n].t; __rrAsk = null; __slAim = null; if (!S.tap) S.W = __rrCopy(); state.set(id, S);
     }
-    if (S.sack) return S; if (S.dump) { S.p = [1, 0, 0]; S.n = 1; S.ok ||= 1; }
-    for (let s = 0; s < K && !S.dump; s++) {
-      __rrPut(S.W); P = G.P; let o = S.o; P.sn.seed = 1 + (seed0 * 13 + (S.n + 1) * 104729) % 900000000;
+    if (S.sack) return S;
+    for (let s = 0; s < K; s++) {
+      __rrPut(S.tap ? __rrCopy(S.tap) : S.W); P = G.P; let o = S.o; P.sn.seed = 1 + (seed0 * 13 + (S.n + 1) * 104729) % 900000000;
       const a = __rrAsk = {};
       if (drag) { const e = gauss() * c.miss[1] / Math.max(6, S.fly.far), u = Math.cos(e), v = Math.sin(e); __slGo(P, [S.dir[0] * u - S.dir[1] * v, S.dir[0] * v + S.dir[1] * u], __rrFly(Math.max(c.far[0], S.fly.far + gauss() * c.miss[0]), b)); }
-      else if (i !== "RB") { P.hitchGo = 1; __mvPass(i, b ? "bullet" : "lob", true); P.hitchGo = 0; } __rrAsk = null; o = a.o ?? o;
+      else if (i !== "RB") { P.hitchGo = 1; __mvPass(i, b ? "bullet" : "lob", true); P.hitchGo = 0; } else $dump(); __rrAsk = null; o = a.o ?? o;
+      if (S.tap && !a.o) {   // the easy throw, and nobody jumped it
+        P.sn.seed = seed0; if (G.ev?.kind !== "check") continue; S.n++; S.p[0]++; (S.ran ??= []).push([{ to: G.ev.to, type: "lob", f: G.thr.t1 - G.thr.t0 }, 0, __rrCopy()]); yield; continue;
+      }
       const rec = __mvCatch(P, __rrMan(P, i), o.to, G.t, G.t + o.f), f = __mvFlight(P, o.to, G.t, G.t + o.f, rec), y = __rrOdds(P, f, rec, o, 20, S.n); P.sn.seed = seed0;
       S.n++; for (let z = 0; z < 3; z++) S.p[z] += y.p[z]; S.vi += y.p[1] * __rrWorth(P, "int", o.to[1]); S.vp += y.p[2] * __rrWorth(P, "pbu", 0);
       if (y.lucky != null) (S.ran ??= []).push([o, y.lucky]);
       if (S.see.length < 7) S.see.push(__rrSee(P, i, f, rec, o));
       yield;
     }
-    while (runs-- > 0 && (S.dump || S.ran?.length)) {
-      const [o, luck] = S.dump ? [S.o, 1 + (seed0 + S.go.length * 7919) % 900000000] : S.ran.splice(0, 1)[0]; __rrPut(__rrCopy(S.dump ?? S.W)); P = G.P; P.sn.seed = luck; __slAim = null; if (!S.dump) __mvThrow(P, o);
-      const e = G.ev; if (!e || !/^(comp|check)$/.test(e.kind)) continue; G.t = G.thr.t1; __mvPin(G.t); if (S.dump && !S.see.length) S.see.push(__rrSee(P, i, P.mv, P.mv.rec, o));
-      if (!__mvArrive(G.t)) continue; const full = !!P.con?.scr || c.full; for (let s = 0; s < 1400 && !P.mv.k.done && G.phase === "after"; s++) { if (full) $step(); else { G.t += __mvK; __mvPin(G.t); } if (s % 40 === 39) yield; }
+    while (runs-- > 0 && S.ran?.length) {
+      const [o, luck, easy] = S.ran.shift(); __rrPut(easy ?? __rrCopy(S.W ?? S.tap)); P = G.P; P.sn.seed = luck || 1 + (seed0 + S.go.length * 7919) % 900000000; __slAim = null; if (!easy) __mvThrow(P, o);
+      const e = G.ev; if (!e || !/^(comp|check)$/.test(e.kind)) continue; G.t = G.thr.t1; __mvPin(G.t); if (easy && !S.see.length) S.see.push(__rrSee(P, i, P.mv, P.mv.rec, o));
+      if (!__mvArrive(G.t)) continue; const full = !!P.con?.scr; for (let s = 0; s < 1400 && !P.mv.k.done && G.phase === "after"; s++) { if (full) $step(); else { G.t += __mvK; __mvPin(G.t); } if (s % 40 === 39) yield; }
       S.go.push({ more: (e.td ? P.g : e.yds ?? 0) - o.to[1], v: __rrWorth(P, "comp", e.td ? P.g : e.yds ?? 0, e.td), y: e.td ? P.g : Math.round(e.yds ?? 0), td: e.td ? 1 : 0 }); yield;
     }
     return S;
