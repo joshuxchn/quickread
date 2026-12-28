@@ -198,7 +198,7 @@ function __wrGap(e, r, t, at) {
   const w = e.wr, o = r.wr; if (!w || !o?.man) return at;
   if (!o.won) { const c = 1 - __wrEase((t - r.o + .15) / .4); if (c > 0 && r.p[1] < r.s[2 * Math.round(r.o / __wrK) + 1] + .5) at = [at[0], Math.max(at[1], at[1] + (r.p[1] + .7 - at[1]) * c)]; }   // he stays on top of him until the break
   // Behind him he runs at his hip, on one side, not hidden in his shadow. The distance stays the same.
-  { const x = at[0] - r.p[0], y = at[1] - r.p[1], l = Math.hypot(x, y), u = __wrEase((-y - .1) / .5) * Math.min(1, l / .7); w.hip ??= Math.abs(x) > .3 ? Math.sign(x) : __wrMid(r.p[0]); const want = Math.min(l * .8, .65); if (u && l > .1 && x * w.hip < want) { const X = x + (want * w.hip - x) * u; at = [r.p[0] + X, r.p[1] - Math.sqrt(Math.max(0, l * l - X * X))]; } }
+  { const x = at[0] - r.p[0], y = at[1] - r.p[1], l = Math.hypot(x, y), u = __wrEase((-y - .1) / .5) * Math.min(1, l / .7); w.hip ??= Math.abs(x) > .3 ? Math.sign(x) : __wrMid(r.p[0]); const want = Math.min(l * .92, 1); if (u && l > .1 && x * w.hip < want) { const X = x + (want * w.hip - x) * u; at = [r.p[0] + X, r.p[1] - Math.sqrt(Math.max(0, l * l - X * X))]; } }
   if (t < w.t0) return at;
   const x = at[0] - r.p[0], y = at[1] - r.p[1], l = Math.hypot(x, y) || .01, on = __wrEase((t - w.t0) / .3) * (1 - __wrEase((t - r.o - r.w - .1) / .45)), far = o.won ? Math.max(l, __wr.gap[0]) : Math.min(l, __wr.gap[1]), k = (l + (far - l) * on) / l;
   return [r.p[0] + x * k, r.p[1] + y * k];
