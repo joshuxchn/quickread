@@ -84,7 +84,7 @@ html.qfs.vs #root .stage>.ctrl .pre{max-width:900px}
 const RUNTIME = String.raw`
 let __fsOn = false, __fsReal = false, __fsPre = false, __fsNew = -1e9;
 function __fsSync() {
-  if (typeof document === "undefined" || !document.documentElement?.classList) return;
+  if (typeof __rrOn !== "undefined" && __rrOn || typeof document === "undefined" || !document.documentElement?.classList) return;
   const G = $game, r = document.documentElement, on = __fsOn && G.screen === "game";
   if (__fsOn && !on) return __fsSet(false);
   const before = ["intro", "motion", "pre"].includes(G.phase); if (before && !__fsPre) __fsNew = performance.now(); __fsPre = before;

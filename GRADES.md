@@ -25,7 +25,39 @@ A throw is worth up to 200. The parts are the site's, but each one is now measur
 - Handoffs and the lessons are graded as before.
 
 ## Odds on the card
-After a play in Player vs Computer, each receiver's numbers say how often a decent throw on time really works. The site's own numbers were too low for covered men and too high for interceptions here (a covered man said to be caught 13% of the time was caught 40%). They are set by level and kind of route in `odds` at the top of `grades.mjs`, from counted throws. If you change how catches are decided, count again. The best read, the grades and the choice of plays still use the site's numbers. A man who was not the read never shows a better first down chance than the read. The daily keeps the site's odds.
+After a play in Player vs Computer, each receiver's numbers say how often a decent throw on time really works. The site's own numbers were too low for covered men and too high for interceptions here (a covered man said to be caught 13% of the time was caught 40%). They are set by level and kind of route in `odds` at the top of `grades.mjs`, from counted throws. If you change how catches are decided, count again. In Player vs Computer the measured numbers from "The right read" below take the place of these whenever they are ready. The daily keeps the site's odds.
+
+## The right read (Player vs Computer)
+`reads.mjs`, pasted in by `grades.mjs`. The site had decided who was right from a table, before the play. The defenders on the field then did something else, so the named man was often covered and a man called covered was often open.
+
+Now the play on the field is played ahead on a copy, with the game's own steps:
+
+1. The copy runs once with nobody thrown to, until the rush gets home. Every 0.15 seconds it is kept.
+2. From each of those moments every man is thrown to, with a normal ball and a bullet, with the game's own flight, catch, break-up and pick rules.
+3. The best moments of each man are looked at closely: the real wind-up, a usual player's small misses, and the run after the catch.
+4. Each result is worth points by spot, down and distance, the same table as the QBR. In the last 150 seconds the score and the clock count too. On the last play only a touchdown helps.
+5. The best man is right. Anybody within 0.3 points of him, and caught at least half the time, is right too, and the words name both. The running back can be the right man.
+
+What it changes:
+- The teach tape, the rings, the card, the "Why?" list, the title and the coach's line all read the same answer (`__rrView`: a copy of the play with the measured men in it). The real play is never touched.
+- "Open" is how often he is caught at his best moment, out of 100. From 60 he is called open.
+- The places of the defenders are the real ones when the ball comes down.
+- A throw is judged when it leaves the hand, with many lucks. A dropped ball stays a good throw. A man who was open is never called a bad read. If you looked a defender off or ran, and that made another man as good as the best one, he is right too.
+- If you left the pocket, the play is worked out again with your steps.
+- Motion, audibles, max protect and play fakes make a new play, so they get a new answer.
+- A play whose best man is caught less than 40% of the time, or is worth less than -0.1 points, is not offered.
+
+What it does not change: the plays on the field, the computer's own choice of throws, the daily and the lessons.
+
+The work is done in small pieces: while you read the last result, before the snap, and after the throw. Nothing runs while the ball is in your hands. If the play is over before it is done, it finishes with the looks it has.
+
+Settings are in `reads` at the top of `reads.mjs`. `near` is how close two men must be to both be right, and `open` is when a man is called open.
+
+To test after a change (from the folder with the test scripts, SITE is a built site):
+- `REPLAY=read_out/BASE_finn.jsonl SALT=5 node read_truth.js SITE pro 7000 TAG plain 64`, then `node read_fair.js read_out/SITE_pro_TAG.jsonl`: throws to every man at every moment and counts how often the named man really was right.
+- `node read_same.js OLD_SITE SITE read_out/BASE_finn.jsonl 100`: the plays on the field must come out exactly the same.
+- `node read_ui.js SITE pro 8`: prints all the words after eight plays.
+- `node read_look.js SITE pro NAME 6`: pictures.
 
 ## QBR
 0 to 100, and 50 is average. ESPN's own formula is not public, so this one is ours, in the same spirit.
