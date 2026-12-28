@@ -66,3 +66,5 @@ How it knows, all from the play itself:
 - If the notes do not show a cause, it says less.
 
 New runs need nothing here: it reads their aim, blockers and assignments. The lesson shows the men up close, the open lane (dashed gold) next to his way (white), and the man who made the tackle. Settings are at the top of the file.
+
+On a slow phone the replays take at most a fifth of the time while he runs and the play is run again fewer times; the card waits at most about a quarter of a second for the rest. Points then differ by about 10 (rungrade.mjs: `share`, `slow`, `hurry`).

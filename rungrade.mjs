@@ -12,8 +12,10 @@ export const grading = {
   // First guess of what a run is worth, by how many free men can be at the hole: least, plus up to, how fast it falls. It only picks which other runs are played out.
   est: [2, 3.3, .9],
   // The same play is run again with other luck, out of sight: your call, the best others, and the lanes. good: yards a run in a poor look and in a good one. cap: a longer one counts as this many.
-  good: [2, 5.4], tries: { me: 8, look: 2, more: 6, lane: 2, sure: 5 }, others: 5, cap: 12, better: 2,
+  good: [2, 5.4], tries: { me: 8, look: 2, more: 6, lane: 2, sure: 5 }, others: 5, slow: { at: 4.5, tries: { me: 4, look: 1, more: 3, lane: 1, sure: 3 }, others: 3 }, cap: 12, better: 2,
   slice: 7, bit: 60,                          // at most one bit of that every so many milliseconds, and how many steps of the play a bit has
+  hurry: 250,                                 // when the card opens before the work is done: at most about this many milliseconds more, then it goes with what it has
+  share: [.2, .5],                            // and never more than this share of the time: while he runs, and once he is down. slow: a bit takes this many milliseconds, so the play is run again fewer times (cheap phones)
 };
 
 /* eslint-disable */
@@ -21,10 +23,11 @@ export const grading = {
 export function runGrades() {
 const __rgLim = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v)), __rgLen = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]);
 // ---- notes during the play. P.rg: at: everybody at the snap, log: one line every .05 seconds.
+let __rgMs = 0;   // what a bit costs on this machine, on average
 function __rgStep(P, t) {
   const G = $game; if (G.mode !== "vs" || __vs.v?.poss !== "you" || !P || P.ru?.pass) return; const k = P.ru ?? P.tk?.k; if (!k) return;
   // What else was there is worked out bit by bit while he runs and while the men get up, so nothing stutters.
-  if (P.rg?.call && !P.rg.out) { const now = performance.now(), n = now - (P.rg.last ?? -99) < __rg.slice ? 0 : k.done ? 2 : 1; if (n) P.rg.last = now; for (let i = 0; i < n; i++) __rgWork(P).next(); }
+  if (P.rg?.call && !P.rg.out) { const now = performance.now(), n = now < (P.rg.free ?? 0) && __rg.slice > 0 ? 0 : k.done ? 2 : 1; for (let i = 0; i < n; i++) __rgWork(P).next(); if (n) { const ms = performance.now() - now; __rgMs += (ms / n - __rgMs) * .15; P.rg.free = now + Math.max(__rg.slice, ms / __rg.share[k.done ? 1 : 0]); } }
   if (k.done) return;
   const r = P.rg ??= __rgOpen(P, k, t); if (P.ru) { const s = (__pkKeys.has("r") ? 1 : 0) - (__pkKeys.has("l") ? 1 : 0) + k.steer; r.way.push([t, Math.max(-1, Math.min(1, s))]); } if (t < r.next) return; r.next = t + __rg.every - .001;
   const b = k.who, L = P.ru ? null : __pkLine(P), D = P.defs.map((d) => { const m = k.st.get(d), rush = !m && L, held = m ? m.held?.e ?? null : __pkStuck(P, d, t) ? L.man.get(d) ?? 1 : null, v = m?.v ?? [0, 0]; return { d, p: [d.p[0], d.p[1]], v: [v[0], v[1]], held, sp: m ? m.sp : 5.5, lag: m ? (m.eye && m.saw == null ? .6 : Math.max(0, m.wait - t, m.miss - t)) : 0 }; });
@@ -92,19 +95,21 @@ function* __rgAgain(P, c, luck, o = {}) {
 // All of it, in bits. What is left is done when the card needs it.
 function __rgWork(P) { return P.rg.work ??= __rgPlay(P); }
 function* __rgPlay(P) {
-  const r = P.rg, c = __rg, T = c.tries, k = P.ru, avg = (l) => l.reduce((a, x) => a + Math.min(c.cap, x), 0) / l.length, S = r.sim = { me: [] };
-  for (let i = 1; i <= T.me; i++) { S.me.push((yield* __rgAgain(P, r.call, i)).y); } S.E = avg(S.me);
+  const r = P.rg, c = { ...__rg, ...(__rgMs > __rg.slow.at ? __rg.slow : {}) }, T = c.tries, k = P.ru, avg = (l) => l.reduce((a, x) => a + Math.min(c.cap, x), 0) / l.length, S = r.sim = { me: [] }, few = 3;
+  // on(i, n, least): n tries, or only the least when the card is waiting. A better run or lane is only named after enough tries.
+  const on = (i, n, least = 0) => i <= n && (i <= least || !r.drain || performance.now() < r.drain);
+  for (let i = 1; on(i, T.me, 1); i++) { S.me.push((yield* __rgAgain(P, r.call, i)).y); } S.E = avg(S.me);
   // Which other run was better: a quick look at the most likely ones, a longer one at the best two.
   const L = r.looks = __rgLooks(P, r); yield; let top = L.rest.filter((x) => __rk[x.id].who !== "jet" || __rk[r.call.id].who === "jet").map((x) => ({ x, l: [], g: __rgEst(x) + (x.id === r.call.id ? 9 : 0) })).sort((a, b) => b.g - a.g).slice(0, c.others);
-  for (const z of top) for (let i = 1; i <= T.look; i++) { z.l.push((yield* __rgAgain(P, z.x, i)).y); }
-  top = top.sort((a, b) => avg(b.l) - avg(a.l)).slice(0, 2); for (const z of top) { z.l = []; for (let i = 1; i <= T.more; i++) { z.l.push((yield* __rgAgain(P, z.x, i + 20)).y); } z.x.E = avg(z.l); }
-  S.alt = top.map((z) => z.x).sort((a, b) => b.E - a.E)[0];
+  for (const z of top) for (let i = 1; on(i, T.look); i++) { z.l.push((yield* __rgAgain(P, z.x, i)).y); }
+  top = top.filter((z) => z.l.length).sort((a, b) => avg(b.l) - avg(a.l)).slice(0, 2); for (const z of top) { z.l = []; for (let i = 1; on(i, T.more); i++) { z.l.push((yield* __rgAgain(P, z.x, i + 20)).y); } if (z.l.length >= few) z.x.E = avg(z.l); }
+  S.alt = top.map((z) => z.x).filter((x) => x.E != null).sort((a, b) => b.E - a.E)[0];
   // The lanes: from the moment he had to choose, his way and the others, each with the same few kinds of luck.
   while (!k.done && !r.drain) yield; const run = r.log.filter((n) => n.t >= k.mesh - .001), cross = run.find((n) => n.b[1] > .3) ?? run.at(-1); if (!cross) return; const dn = r.dn = __rgWhen(k, run, cross), all = r.lanes = __rgLanes(P, r, dn, c.pace[k.who === P.qb ? "qb" : "back"]); yield;
   const most = Math.max(...all.map((z) => z[1])), u = cross.b[0], near = all.filter((z) => z[1] > most - .8).reduce((a, z) => (Math.abs(z[0] - u) < Math.abs(a[0] - u) ? z : a))[0], go = (x, i) => __rgAgain(P, r.call, i, { from: dn.t, x }), far = (x) => Math.abs(x - u) >= 1.5 && x > 1.5 && x < 51.8;
-  S.mine = []; for (let i = 1; i <= T.sure; i++) { S.mine.push((yield* go(undefined, i)).y); } S.M = avg(S.mine); S.lanes = [];
-  for (const x of [near, u - 2.5, u + 2.5, u - 5, u + 5].filter((x, i, l) => far(x) && l.findIndex((q) => Math.abs(q - x) < 1) === i)) { const l = []; for (let i = 1; i <= T.lane; i++) { l.push(yield* go(x, i)); } S.lanes.push({ x, l }); }
-  S.lanes.sort((a, b) => avg(b.l.map((z) => z.y)) - avg(a.l.map((z) => z.y))); for (const z of S.lanes.slice(0, 2)) { z.l = []; for (let i = 1; i <= T.sure; i++) { z.l.push(yield* go(z.x, i + 10)); } z.y = avg(z.l.map((q) => q.y)); z.hit = z.l.find((q) => q.hit)?.hit; }
+  S.mine = []; for (let i = 1; on(i, T.sure, 1); i++) { S.mine.push((yield* go(undefined, i)).y); } S.M = avg(S.mine); S.lanes = [];
+  for (const x of [near, u - 2.5, u + 2.5, u - 5, u + 5].filter((x, i, l) => far(x) && l.findIndex((q) => Math.abs(q - x) < 1) === i)) { const l = []; for (let i = 1; on(i, T.lane); i++) { l.push(yield* go(x, i)); } if (l.length) S.lanes.push({ x, l }); }
+  S.lanes.sort((a, b) => avg(b.l.map((z) => z.y)) - avg(a.l.map((z) => z.y))); for (const z of S.lanes.slice(0, 2)) { z.l = []; for (let i = 1; on(i, T.sure); i++) { z.l.push(yield* go(z.x, i + 10)); } if (z.l.length < few || S.mine.length < few) continue; z.y = avg(z.l.map((q) => q.y)); z.hit = z.l.find((q) => q.hit)?.hit; }
   S.best = S.lanes.filter((z) => z.y != null && z.hit).sort((a, b) => b.y - a.y)[0];
 }
 // When he had to choose his lane: when you began to steer, or a third of a second before the line.
@@ -170,7 +175,7 @@ function __rgSee(P, e) {
   const r = P.rg, c = __rg, k = P.ru ?? P.tk?.k ?? r.k0, qb = !r.call, run = r.log.filter((n) => n.t >= k.mesh - .001), pace = c.pace[k.who === P.qb ? "qb" : "back"], A = { qb, k, e, run };
   const ci = run.findIndex((n) => n.b[1] > .3), cross = run[ci] ?? run.at(-1), over = ci >= 0; A.cross = cross; A.over = over;
   // The lane. A handoff: the same run again from the moment he had to choose, into the other lanes. A quarterback run: measured from the moment he took off.
-  r.drain = 1; if (!qb) for (const _ of __rgWork(P)); const S = r.sim;
+  r.drain = performance.now() + c.hurry; if (!qb) for (const _ of __rgWork(P)); const S = r.sim;
   if (cross) {
     const u = cross.b[0], steered = run.some((n) => n.want && n.t <= cross.t), dn = qb ? run[0] : r.dn; let best, mine, hole;
     if (qb) { const all = __rgLanes(P, r, dn, pace), top = Math.max(...all.map((z) => z[1])); best = all.filter((z) => z[1] > top - .8).reduce((a, z) => (Math.abs(z[0] - u) < Math.abs(a[0] - u) ? z : a)); mine = Math.max(...all.filter((z) => Math.abs(z[0] - u) < .8).map((z) => z[1]), -9); hole = [dn, best[0]]; }
