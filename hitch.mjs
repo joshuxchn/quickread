@@ -111,8 +111,10 @@ function __hitchStart(i,type,auto){
   if(__hitchOff())return false;
   type=type||P.recs[i].tch;
   if(typeof __pkTap==="function"&&__pkTap(P,i,type))return true;   // on the run: no wind-up, weaker throw (pocket.mjs)
+  if(typeof __orCpu==="function")__orCpu(P,i,type,__hitchTime(P,i,type));
   const w=__hitchTime(P,i,type);
   if(w<.02)return false;
+  if(P.pkS)P.pkS.w=w;
   P.hitch={i,type,auto,t0:${H}.t,t1:${H}.t+w,w,k:w/c0(type)};P.hop=[${H}.t,${H}.t+w];
   ${H}.aim=null;
   ${say}(type==="lob"?"Loading up the lob":"Loading up the bullet");
@@ -129,7 +131,7 @@ function __hitchStep(P){
   const x=P.hitch,c=__hitchCfg;
   // The hitch: a small hop back to gather himself, then a step into the throw.
   if(x&&x.k&&${H}.mode!=="vs"){const u=Math.min(1,Math.max(0,(${H}.t-x.t0)/x.w)),f=Math.max(0,(u-.35)/.65);P.hitchY=.9*x.k*(u<.35?-.35*Math.sin(Math.PI*u/.35):f*f*(3-2*f))}   // the daily keeps its first version, so scores stay the same
-  else if(x&&x.k){const u=Math.min(1,Math.max(0,(${H}.t-x.t0)/x.w)),f=Math.max(0,(u-.45)/.55);P.hitchY=c.step*(.4+.6*x.k)*(u<.45?.25*u/.45:.25+.75*f*f*(3-2*f))}
+  else if(x&&x.k){const u=Math.min(1,Math.max(0,(${H}.t-x.t0)/x.w)),f=Math.max(0,(u-.45)/.55);P.hitchY=c.step*(.4+.6*x.k)*(x.less??1)*(u<.45?.25*u/.45:.25+.75*f*f*(3-2*f))}
   if(P.hitchY)P.qb.p=[P.qb.p[0],-5-1.6*(1-(1-Math.min(1,${H}.t/.45))**3)+P.hitchY];
 }
 function __hitchDraw(P){
