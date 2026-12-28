@@ -9,6 +9,7 @@ export const reads = {
   tops: 3,                       // moments per man that are looked at closely
   rounds: [[6, 4, 3], [6, 4, 4], [8, 3, 4], [8, 3, 5], [10, 2, 5]],   // then the best few men again: throws, men, runs after the catch
   near: .2,                      // two men this close in points are both right
+  clear: 4, seen: .15,           // yards of room that look wide open, and what that is worth between two men who are as good
   most: 3,                       // never more right men than this
   sure: .5,                      // a man named besides the best one is caught at least this often
   open: .6,                      // caught this often at his best moment: open
@@ -103,6 +104,13 @@ function __rrAim(P, dir, fly, bul) {   // the finger where it has to be for this
   const q = P.qb.p, o = $proj(q[0], q[1], 0), i = $proj(q[0] + .01, q[1], 0), j = $proj(q[0], q[1] + .01, 0), x = (i[0] - o[0]) * dir[0] + (j[0] - o[0]) * dir[1], y = (i[1] - o[1]) * dir[0] + (j[1] - o[1]) * dir[1], l = Math.hypot(x, y) || 1;
   P.slB = !!bul; __slAim = { on: 1, t: $game.t - 1, x0: 0, y0: 0, s: 1, x: -x / l * fly.pull, y: -y / l * fly.pull };
 }
+// How long his arm and feet need from here: the game's own start of a throw, undone again.
+function __rrWind(P, i, b, dir, fly) {
+  if (i === "RB" && !dir) return 0; const G = $game, g = { ...G }, p = { ...P }, m = P.pkMove && { ...P.pkMove }, on = __rrAsk; let w = 0; __rrAsk = {};
+  try { if (dir) { const y = P.pkMove ? __pkWeak(P, dir) : 1; __rrAim(P, dir, y < 1 ? { pull: Math.min(__sl.max, fly.pull / y) } : fly, b); __slRelease(); } else __hitchStart(i, b ? "bullet" : "lob", true); w = P.hitch?.w ?? 0; }
+  finally { __rrAsk = on; __slAim = null; for (const [o, was] of [[G, g], [P, p]]) { for (const k of Object.keys(o)) if (!(k in was)) delete o[k]; Object.assign(o, was); } if (m) Object.assign(P.pkMove, m); }
+  return w;
+}
 function __rrOdds(P, f, rec, o, n, salt) {
   const sn = P.sn, was = sn.seed, r = [0, 0, 0]; let lucky = null;
   for (let i = 0; i < n; i++) { sn.seed = 1 + (was * 31 + (salt * 64 + i) * 7368787) % 900000000; const k = __mvResult(P, f, rec, o.to, o.type, o.out).kind; if (k === "comp") { r[0]++; lucky ??= sn.seed; } else r[k === "int" ? 1 : 2]++; }
@@ -138,21 +146,23 @@ function* __rrWork(W0, opt = {}) {
   if (!cells.length) return out; const P0 = cells[0].W.P, many = c.work ?? 1;
   const cat = (P, x, o, f, rec) => { const e = f.defs[0]; return Math.min(6, Math.max(0, ((e?.gap ?? 9) - 1) * .8)) + (rec.v[1] > 4 ? 2 : 0); };   // a first guess at the run after the catch; the real one comes later
   // First look: every man, every moment, both balls, thrown right on the spot.
-  const E = new Map(), key = (i, b, n) => i + "|" + b + "|" + n, state = new Map();
+  const E = new Map(), wind = new Map(), key = (i, b, n) => i + "|" + b + "|" + n, state = new Map();
   for (let n = 0; n < cells.length; n++) {
     __rrPut(cells[n].W); P = G.P; const t = G.t, q = P.qb.p;
     for (const i of men) {
       const o = __rrMan(P, i), at = __mvRec(P, o).at;
       for (const b of [0, 1]) {
-        let to, T, type = b ? "bullet" : "lob", x;
-        if (drag) { const [s, f, off] = __rrLead(at, q, t, b); if (off > c.fit || s[1] < q[1] - .5) continue; const w = P.pkMove ? __slFly(__sl.max * __pkWeak(P, [(s[0] - q[0]) / f.far, (s[1] - q[1]) / f.far]), !!b).far : 99; if (f.far > w + 1) continue; to = s; T = f.f; x = { to, type, out: to[0] < .3 || to[0] > 53 || to[1] > P.g + 9.7 }; }
+        let to, T, far = null, type = b ? "bullet" : "lob", x;
+        if (drag) { const [s, f, off] = __rrLead(at, q, t, b); if (off > c.fit || s[1] < q[1] - .5) continue; const w = P.pkMove ? __slFly(__sl.max * __pkWeak(P, [(s[0] - q[0]) / f.far, (s[1] - q[1]) / f.far]), !!b).far : 99; if (f.far > w + 1) continue; to = s; T = f.f; far = f; x = { to, type, out: to[0] < .3 || to[0] > 53 || to[1] > P.g + 9.7 }; }
         else { if (i === "RB") { if (b) continue; to = at(t + .6); T = .22 + D(q, to) / 16; x = { to, type, sure: 1 }; } else { const y = __rrAsk = {}; __mvPass(i, type, true); __rrAsk = null; if (!y.o) continue; x = y.o; to = x.to; T = x.f; } }
         const rec = __mvCatch(P, o, to, t, t + T), f = __mvFlight(P, to, t, t + T, rec), p = x.sure ? [1, 0, 0] : __rrOdds(P, f, rec, x, c.luck, n * 7 + b).p, y = to[1] + cat(P, i, x, f, rec);
         E.set(key(i, b, n), p[0] * __rrWorth(P, "comp", Math.min(y, P.g), y >= P.g) + p[1] * __rrWorth(P, "int", to[1]) + p[2] * __rrWorth(P, "pbu", 0));
-        yield;
+        wind.set(key(i, b, n), __rrWind(P, i, b, drag ? [(to[0] - q[0]) / D(to, q), (to[1] - q[1]) / D(to, q)] : null, far)); yield;
       }
     }
   }
+  // The arm needs a moment. Whoever starts now lets go a little later, so every start gets the picture of the moment the ball really leaves.
+  { const left = new Map(E); for (const [k, w] of wind) { const [i, b, n] = k.split("|"), x = +n + w / c.step, a = Math.floor(x), v0 = left.get(key(i, b, a)), v1 = left.get(key(i, b, a + 1)) ?? v0; if (cells[+n].t + w >= end) E.set(k, sackV); else if (v0 != null || v1 != null) E.set(k, (v0 ?? v1) + ((v1 ?? v0) - (v0 ?? v1)) * (x - a)); } }
   // A closer look: the throw is made for real, wind-up, small misses and run after the catch included.
   const look = function* (i, b, n, K, runs) {
     if (n < 0 || n >= cells.length) return null; const id = key(i, b, n); let S = state.get(id); if (S === null) return null;
@@ -160,7 +170,7 @@ function* __rrWork(W0, opt = {}) {
       S = { p: [0, 0, 0], n: 0, vi: 0, vp: 0, go: [], ok: 0, see: [] }; let w = state.get("w" + i + b) ?? 0;
       for (let z = 0; z < 2; z++) {
         __rrPut(__rrCopy(cells[n].W)); P = G.P; const o = __rrMan(P, i), a = __rrAsk = {}, t0 = G.t; let L = null; yield;
-        if (drag) { L = __rrLead(__mvRec(P, o).at, P.qb.p, t0 + w, b); const q = P.qb.p, l = D(L[0], q); if (L[2] > c.fit) { state.set(id, null); __rrAsk = null; return null; } S.dir = [(L[0][0] - q[0]) / l, (L[0][1] - q[1]) / l]; S.fly = L[1]; const y = P.pkMove ? __pkWeak(P, S.dir) : 1; __rrAim(P, S.dir, y < 1 ? { pull: Math.min(__sl.max, S.fly.pull / y) } : S.fly, b); __slRelease(); }
+        if (drag) { L = __rrLead(__mvRec(P, o).at, P.qb.p, t0 + w, b); const q = P.qb.p, l = D(L[0], q); if (L[2] > c.fit) { state.set(id, null); __rrAsk = null; return null; } S.q = [q[0], q[1]]; S.dir = [(L[0][0] - q[0]) / l, (L[0][1] - q[1]) / l]; S.fly = L[1]; const y = P.pkMove ? __pkWeak(P, S.dir) : 1; __rrAim(P, S.dir, y < 1 ? { pull: Math.min(__sl.max, S.fly.pull / y) } : S.fly, b); __slRelease(); }
         else if (i === "RB") { S.tap = cells[n].W; $dump(); if (!a.o && G.ev?.kind === "check") a.o = { to: G.ev.to, type: "lob", f: G.thr.t1 - G.thr.t0 }; }
         else if (!__hitchStart(i, b ? "bullet" : "lob", true)) { P.hitchGo = 1; __mvPass(i, b ? "bullet" : "lob", true); P.hitchGo = 0; }
         const x = P.slWait ? P.slWait.at - G.t : 0; for (let s = 0; !a.o && G.phase === "live" && s < 150; s++) $step();
@@ -173,7 +183,7 @@ function* __rrWork(W0, opt = {}) {
     for (let s = 0; s < K; s++) {
       __rrPut(S.tap ? __rrCopy(S.tap) : S.W); P = G.P; let o = S.o; P.sn.seed = 1 + (seed0 * 13 + (S.n + 1) * 104729) % 900000000;
       const a = __rrAsk = {};
-      if (drag) { const e = gauss() * c.miss[1] / Math.max(6, S.fly.far), u = Math.cos(e), v = Math.sin(e); __slGo(P, [S.dir[0] * u - S.dir[1] * v, S.dir[0] * v + S.dir[1] * u], __rrFly(Math.max(c.far[0], S.fly.far + gauss() * c.miss[0]), b)); }
+      if (drag) { const e = gauss() * c.miss[1] / Math.max(6, S.fly.far), u = Math.cos(e), v = Math.sin(e); const d = [S.dir[0] * u - S.dir[1] * v, S.dir[0] * v + S.dir[1] * u], fl = __rrFly(Math.max(c.far[0], S.fly.far + gauss() * c.miss[0]), b); __slGo(P, d, fl, S.at - S.t > .02 ? [S.q[0] + d[0] * fl.far, S.q[1] + d[1] * fl.far] : undefined); }   // the spot is set when he starts, not when the ball leaves
       else if (i !== "RB") { P.hitchGo = 1; __mvPass(i, b ? "bullet" : "lob", true); P.hitchGo = 0; } else $dump(); __rrAsk = null; o = a.o ?? o;
       if (S.tap && !a.o) {   // the easy throw, and nobody jumped it
         P.sn.seed = seed0; if (G.ev?.kind !== "check") continue; S.n++; S.p[0]++; (S.ran ??= []).push([{ to: G.ev.to, type: "lob", f: G.thr.t1 - G.thr.t0 }, 0, __rrCopy()]); yield; continue;
@@ -200,8 +210,9 @@ function* __rrWork(W0, opt = {}) {
     let a = 0, w = 0; const y0 = S.o.to[1]; for (const [u, g] of l) { const y = Math.min(P0.g, y0 + g.more); a += u * __rrWorth(P0, "comp", y, g.td || y >= P0.g); w += u; } return (S.p[0] * a / w + S.vi + S.vp) / S.n;
   };
   // Moments only seen in the first look are moved by what the closer looks at the same man showed.
-  const off = new Map(), shift = (i, b) => { let a = 0, w = 0; for (let n = 0; n < cells.length; n++) { const v = full(i, b, n), e = E.get(key(i, b, n)); if (v != null && e != null) { a += v - e; w++; } } off.set(i + "|" + b, w ? a / (w + 1) : 0); };
-  const one = (i, b, n) => { if (n >= cells.length) return sackV; if (state.get(key(i, b, n)) === null) return null; const v = full(i, b, n), e = E.get(key(i, b, n)); return v ?? (e == null ? null : e + (off.get(i + "|" + b) ?? 0)); };
+  const off = new Map(), shift = (i, b) => { const l = []; for (let n = 0; n < cells.length; n++) { const v = full(i, b, n), e = E.get(key(i, b, n)); if (v != null && e != null) l.push([n, v - e]); } off.set(i + "|" + b, l); };
+  const moved = (i, b, n) => { let a = 0, w = .5; for (const [m, d] of off.get(i + "|" + b) ?? []) { const u = 1 / (1 + Math.abs(n - m) / 2); a += u * d; w += u; } return a / w; };   // the nearer in time, the more it says
+  const one = (i, b, n) => { if (n >= cells.length) return sackV; if (state.get(key(i, b, n)) === null) return null; const v = full(i, b, n), e = E.get(key(i, b, n)); return v ?? (e == null ? null : e + moved(i, b, n)); };
   // Nobody lets go at the perfect instant: a step early and a step late count too.
   const val = (i, b, n) => { let a = 0, w = 0; for (const d of [-1, 0, 1]) { const v = n + d < 0 ? null : one(i, b, n + d); if (v != null) { a += v * (d ? 1 : 2); w += d ? 1 : 2; } } return w && one(i, b, n) != null ? a / w : -99; };
   const tops = (i, k, seen) => { const l = []; for (const b of [0, 1]) for (let n = 0; n < cells.length; n++) { if (seen && !state.get(key(i, b, n))?.n) continue; const v = val(i, b, n); if (v > -99) l.push({ i, b, n, v }); } l.sort((a, z) => z.v - a.v); const o = []; for (const x of l) if (o.length < k && !o.some((y) => y.b === x.b && Math.abs(y.n - x.n) < 2)) o.push(x); return o; };
@@ -229,7 +240,9 @@ function* __rrWork(W0, opt = {}) {
     out.men.push({ i: x.i, id: x.i === "RB" ? "RB" : P.recs[x.i].id, v: x.v, type: x.b ? "bullet" : "lob", t: cells[x.n].t + w, start: cells[x.n].t, w, from: cells[a].t + w, to: cells[z].t + w, p: pc, pick: sum((q) => q.p[1] / q.n), y: avg((q) => q.y), first: pc * avg((q) => q.td || q.y >= P.need ? 1 : 0), big: pc * avg((q) => q.y >= 20 ? 1 : 0), td: pc * avg((q) => q.td), go: avg((q) => q.v), see: __rrMid(S?.see), all: [0, 1].map((b) => cells.map((_, n) => { const v = val(x.i, b, n); return v > -99 ? +v.toFixed(2) : null; })) });
   }
   // Between men who are as good, the one who is caught more often is named first.
-  const V = out.men[0]?.v; const fine = (q) => (q.v < V - c.near ? q.v - 9 : q.v + .3 * q.p + (q.p >= c.open ? .3 : 0)); out.men.sort((a, z) => fine(z) - fine(a));
+  // And the one who looks open on the field, at the throw and when the ball comes down, before one with a defender next to him.
+  const V = out.men[0]?.v, room = (q, k) => Math.min(c.clear, ...(q.see?.near ?? []).map((d) => Math.hypot(d[k][0], d[k][1]))) / c.clear;
+  const fine = (q) => (q.v < V - c.near ? q.v - 9 : q.v + .3 * q.p + (q.p >= c.open ? .3 : 0) + c.seen * (room(q, "a") + room(q, "b"))); out.men.sort((a, z) => fine(z) - fine(a));
   const T = out.men[0]; if (T) { out.best = T.i; out.also = out.men.slice(1).filter((q) => q.v >= V - c.near && q.p >= c.sure).slice(0, c.most - 1).map((q) => q.i); }
   return out;
 }
@@ -322,6 +335,11 @@ function __rrPlace(Q, see, p = 0) {
   if (k.b[1] < 1 || k.d < 1.15) t += deep ? ` and the ${deep.lab === k.lab && deep.id !== "NB" && k.id !== "NB" ? "other " : ""}${__rrLab(deep)} is ${n(deep.d)} behind him` : end || l.some((q) => q.b[1] >= 1 && q.d < 20) ? "" : ", with nobody behind him";
   return `${t[0].toUpperCase()}${t.slice(1)}${beat ? ", but the throw still beats him" : ""}.`;
 }
+// The picture stops at the throw. When somebody is still next to him there and he gets free while the ball is in the air, that is said.
+function __rrTight(see, p) {
+  if (!see || p < __rrC.open) return ""; const d = (k, f) => Math.hypot(k[f][0], k[f][1]), k = [...see.near].sort((x, y) => d(x, "a") - d(y, "a"))[0]; if (!k || d(k, "a") >= 1.6 || see.near.some((x) => d(x, "b") < 2)) return "";
+  return `The ${__rrLab(k)} is still next to him when you let go, but he gets free.`;
+}
 function __rrBall(Q, m) { return m.type === "bullet" ? "a bullet" : `a ${__grWord("lob")}`; }
 function __rrRoute(Q, i) { return i === "RB" ? "" : Q.recs[i].rn.toLowerCase(); }
 // One plain passage about the right man: who, when, which ball, where the defenders are.
@@ -329,7 +347,7 @@ function __rrSay(Q) {
   const a = Q.rr, m = a.men.find((x) => x.i === a.ids[0]) ?? a.men[0], w = __grCap(__rrWho(Q, m.i)), r = m.i === "RB" ? null : Q.recs[m.i], more = a.ids.slice(1).map((i) => a.men.find((x) => x.i === i)).filter(Boolean);
   const when = `about ${m.t.toFixed(1)} seconds in`, one = m.p < __rrC.open ? `Nobody was really open here. ${w}${r ? ` on the ${__rrRoute(Q, m.i)}` : ""} was the best chance, ${when}: caught ${__rrIn(m.p)}.` : `${r ? `${w}’s ${__rrRoute(Q, m.i)}, your ${__rrNth[r.ord] ?? "next"} read,` : `${w}, the easy throw,`} is open ${when}: caught ${__rrIn(m.p)} (open ${Math.round(100 * m.p)}).`;
   const place = __rrPlace(Q, m.see, m.p), spots = !place ? "" : place.startsWith("Nobody") ? place.replace(/\.$/, " when the ball comes down.") : `When the ball comes down, ${place[0].toLowerCase()}${place.slice(1)}`;
-  return `${one} ${spots}${more.length ? ` ${__grCap(more.map((x) => __rrWho(Q, x.i)).join(" and "))} ${more.length > 1 ? "were" : "was"} just as good${more.length === 1 ? `: ${__rrBall(Q, more[0])} about ${more[0].t.toFixed(1)} seconds in` : ""}.` : ""}`.replace(/ +/g, " ");
+  return `${one} ${__rrTight(m.see, m.p)} ${spots}${more.length ? ` ${__grCap(more.map((x) => __rrWho(Q, x.i)).join(" and "))} ${more.length > 1 ? "were" : "was"} just as good${more.length === 1 ? `: ${__rrBall(Q, more[0])} about ${more[0].t.toFixed(1)} seconds in` : ""}.` : ""}`.replace(/ +/g, " ");
 }
 // What happened with the throw he made.
 function __rrYours(Q, e) {
