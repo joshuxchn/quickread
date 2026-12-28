@@ -115,7 +115,7 @@ Which one it is comes from the table `pick` at the top of the file: where the ta
 - The hip drop tackle is banned in the NFL since 2024 (15 yards). It is in the game because players know it. The game has no flags, so nothing is called for it.
 - The freeze on a hit is 50 to 85 thousandths of a second, in the drawing only. The time is made up right after, so the clock and the end of the play stay the same.
 - Men standing on or in front of the pile take a few steps out of the way, drawing only, so you can see who has him. Linemen do so once their block is over. In a crowded inside run they still hide part of it.
-- Counted over 157 tackles and sacks: half are plain (wrap, drag, clamp, legs), and the same one came twice in a row 3 times. A flip or a hip drop is about one or two in a hundred.
+- Counted over 188 tackles and sacks: half are plain (wrap, drag, clamp, legs), and the same one came twice in a row 3 times. There was one hip drop and no flip.
 - Coached: grab, swivel, drop: [NFL rule on the hip drop](https://operations.nfl.com/updates/the-rules/nfl-clubs-approve-rule-to-remove-hip-drop-tackle-from-the-game). Shoulder at the thighs, squeeze, roll: [tackling handout](https://cdn1.sportngin.com/attachments/document/7cc5-2995428/WYF_Hawks_Tackling_Handout.pdf), [roll tackle](https://www.si.com/nfl/2018/03/07/dan-quinn-atlanta-falcons-tackling). Read in summary, not in full.
 - Estimate: how often each one comes, all times and all angles.
 
