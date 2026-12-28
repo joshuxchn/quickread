@@ -94,7 +94,7 @@ export function versus(G) {
     return G.flags([{
       i: 0, fm, ...(bf ? { bf } : {}), sit: { ...sit }, cov, pr, pz: cov === "c0" && pz === "sim" && !c ? "show" : pz, force: pz !== "none" ? 1 : 0, pm: o.pm ?? G.pmOdds(sit, npr, fm), ck,
       diff: L.diff, disg: c && (c.rot || !c.g || v.level === "mac") ? !!c.rot : rnd() < L.disg, mir: o.mir ?? rnd() < .5, seed, ...(st ? { st } : {}), v: 8, xt: L.xt, fc: 1, sq: 1, sh: 1, vy: 1, cr: 1, rz: 1, bt: 1,
-      hz: 1, hk: L.hk, hr: L.hr, ...(G.book[ck].scr ? { relax: 1 } : {}), sk: again(ck), ...(o.ex ?? D.fronts.extras(sit, v.level, rnd, pz, cov)),
+      hz: 1, hk: L.hk, hr: L.hr, ...(typeof __wrSnap === "function" ? { wr: __wrSnap(v) } : {}), ...(G.book[ck].scr ? { relax: 1 } : {}), sk: again(ck), ...(o.ex ?? D.fronts.extras(sit, v.level, rnd, pz, cov)),
       ...(c ? { dc: o.call, ...(c.cv ? { cv: c.cv } : {}), ...(c.press ? { bz: o.call } : {}), ...(c.rot ? { rt: o.call, lr: .45 + rnd() * .2 } : {}) } : {}),
       ...(["c0", "c1", "c2m"].includes(cov) && rnd() < (c && !c.g ? .7 : .4) ? { cb: 1 } : {}),
     }], 1e3)[0];
@@ -327,6 +327,7 @@ export function versus(G) {
     if (v.poss === "you") { v.runs = [...(v.runs ?? []), e.run && !e.scr ? 1 : 0].slice(-6); v.qr = [...(v.qr ?? []), e.scr ? 1 : 0].slice(-6); v.chk = [...(v.chk ?? []), e.kind === "check" ? 1 : 0].slice(-5); v.pl = [...(v.pl ?? []), e.run ? "run" : P.sn.ck].slice(-5); if (e.id) v.rl = [...(v.rl ?? []), e.id].slice(-8); }
     else { v.crn = [...(v.crn ?? []), e.run && !e.scr ? 1 : 0].slice(-6); if (e.id) v.crl = [...(v.crl ?? []), e.id].slice(-8); }
     if (v.stars && hasStars()) __stCount(v, e, P, yds);
+    if (typeof __wrCount === "function" && !e.run) __wrCount(v, P);
     if (e.run) { s.r = (s.r || 0) + 1; s.ry = (s.ry || 0) + yds; if (e.td) s.rtd = (s.rtd || 0) + 1; h.reveal = 0; return; }
     if (typeof __grValue === "function") { s.q = (s.q ?? 0) + __grValue(P, e); s.qn = (s.qn ?? 0) + 1; }
     if (e.kind === "sack") s.s++;

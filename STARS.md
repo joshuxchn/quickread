@@ -33,6 +33,8 @@ A receiver plays the outside or slot spot whose route suits him best (`spots`), 
 
 The defensive star has a name tag above his head before the snap. In a crowd it moves to a free spot and a line leads down to him. After the snap, and in the replay, every star wears a gold star on his helmet. It stays with him in a crowd and never lies on somebody else.
 
+A star receiver also has the widest choice of moves on his routes, and a star corner falls for few of them (ROUTES.md).
+
 ## Skipping a drive
 
 Your defensive star counts there too: more sacks, picks, or fewer catches, and it goes on his line at the end.
