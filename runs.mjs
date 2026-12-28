@@ -40,7 +40,7 @@ export function addRuns(js) {
   edit("card", `if\\(!r\\|\\|!a\\)return null;(?=const f=${N}\\(o\\),u=${N}\\(c\\))`, (m) => `${m[0]}if(a.run)return __ruCard(__ruJ??=${J},o,a);`);
   edit("tape", `function ${N}\\(e,t,n\\)\\{(?=const s=e\\.lab,r=e\\.recs\\.find)`, (m) => `${m[0]}if(t.run)return __ruTape(e,t,n);`);
   // Once he runs with the ball his name tag goes: it lay over his legs, and over the man he knocked down.
-  edit("runner's tag", `${h}\\.phase==="done"\\)return;(?=const ${N}=\\["pre","motion","intro"\\]\\.includes\\(${h}\\.phase\\);)`, () => `${H}.phase==="done"||__caBare(e))return;`);
+  edit("runner's tag", `${h}\\.phase==="done"(?:\\|\\|__hiHush\\(e\\))?\\)return;(?=const ${N}=\\["pre","motion","intro"\\]\\.includes\\(${h}\\.phase\\);)`, () => `${H}.phase==="done"||__hiHush(e)||__caBare(e))return;`);
   // P switches between the two, so its hint sits on the one you are not using.
   edit("protection key", `,(${N})==="max"&&(${N}\\.jsx\\("kbd",\\{"aria-hidden":"true",children:"P"\\}\\))`, (m) => `," ",e.prot!==${m[1]}&&e.mode!=="tutorial"&&${m[2]}`);
   edit("buttons", `(children:\\["Motion ",(${N})\\.jsx\\("kbd",\\{"aria-hidden":"true",children:"M"\\}\\)\\]\\}\\),)`, (m) => `${m[1]}e.mode==="vs"&&__ruButtons(__ruJ=${m[2]}),`);

@@ -386,7 +386,7 @@ function __mvReturn(t) {
       if (T < o.wait || T < o.out) { __mvGo(o, 0, 0, 9, 12); continue; }
       const gx = me.p[0] - o.p[0], gy = me.p[1] - o.p[1], g = Math.hypot(gx, gy), lead = end ? 0 : Math.min(1.6, g / 11), q = [gx + me.v[0] * lead, gy + me.v[1] * lead], l = Math.hypot(...q) || 1, sp = o.held && T < o.held ? 1.2 : end ? (g > 2 ? o.sp * .5 : 0) : o.sp;
       __mvGo(o, q[0] / l * sp, q[1] / l * sp, sp + .01, 14);
-      if (!end && g < c.reach && T > .2 && !(o.held > T)) { if (rnd() < c.tackle * (o.e.k === "ol" ? .8 : 1)) { end = T; how = ""; o.e.pl = null; o.hit = 1; } else { o.out = T + 1.1; slow = T + .25; o.e.whiff = { a: [...o.p], b: [...o.p], t0: t + T, t1: t + T + .12, up: t + T + 1.1 }; __caBeat(P, run, t + T, me.p, me.v, o.e, null, 0); } }
+      if (!end && g < c.reach && T > .2 && !(o.held > T)) { if (rnd() < c.tackle * (o.e.k === "ol" ? .8 : 1)) { end = T; how = ""; o.e.pl = null; o.hit = 1; me.by = o.e; } else { o.out = T + 1.1; slow = T + .25; o.e.whiff = { a: [...o.p], b: [...o.p], t0: t + T, t1: t + T + .12, up: t + T + 1.1 }; __caBeat(P, run, t + T, me.p, me.v, o.e, null, 0); } }
     }
     // His teammates turn around and get in the way.
     for (const b of mates) {
@@ -399,7 +399,7 @@ function __mvReturn(t) {
     if (end && after > (how === "td" ? 1.5 : 1)) break;
   }
   end ??= x * dt; const at = paths.get(d)[Math.min(paths.get(d).length - 1, Math.round(end / dt) + (how ? 0 : 10))], six = how === "td";
-  m.ret = { ...run, paths, at: end }; Object.assign(G.ev, { six: six ? 1 : 0, back: Math.max(0, Math.round(G.ev.to[1] - (six ? goal : at[1]))) });
+  m.ret = { ...run, paths, at: end, by: me.by }; Object.assign(G.ev, { six: six ? 1 : 0, back: Math.max(0, Math.round(G.ev.to[1] - (six ? goal : at[1]))) });
   d.run = { a: [d.p[0], d.p[1]], b: at, t0: t, t1: t + end }; for (const e of P.ents) e.pl = null; G.whistle = t + end + (six ? 1.4 : .8);
 }
 // Shows one step of it. The camera goes with him.
