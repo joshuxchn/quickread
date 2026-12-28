@@ -9,8 +9,11 @@ export const grading = {
   touch: .95, held: .72,                      // this close a free man has him, or a blocked one is in his way
   most: 15,                                   // a lane is never said to be longer than this
   wrong: 2.5,                                 // a lane is wrong when another one was this many yards better
-  // Yards a run gains by how many free men can be at the hole (0: about 5, one: 3.2, two or more: under 2.5), counted from simulated runs: least, plus up to, how fast it falls. good: from a poor look to a good one.
-  est: [2, 3.3, .9], good: [2.2, 5],
+  // First guess of what a run is worth, by how many free men can be at the hole: least, plus up to, how fast it falls. It only picks which other runs are played out.
+  est: [2, 3.3, .9],
+  // The same play is run again with other luck, out of sight: your call, the best others, and the lanes. good: yards a run in a poor look and in a good one. cap: a longer one counts as this many.
+  good: [2, 5.4], tries: { me: 8, look: 2, more: 6, lane: 2, sure: 5 }, others: 5, cap: 12, better: 2,
+  slice: 7, bit: 60,                          // at most one bit of that every so many milliseconds, and how many steps of the play a bit has
 };
 
 /* eslint-disable */
@@ -19,18 +22,23 @@ export function runGrades() {
 const __rgLim = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v)), __rgLen = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]);
 // ---- notes during the play. P.rg: at: everybody at the snap, log: one line every .05 seconds.
 function __rgStep(P, t) {
-  const G = $game; if (G.mode !== "vs" || __vs.v?.poss !== "you" || !P || P.ru?.pass) return; const k = P.ru ?? P.tk?.k; if (!k || k.done) return;
-  const r = P.rg ??= __rgOpen(P, k, t); if (t < r.next) return; r.next = t + __rg.every - .001;
+  const G = $game; if (G.mode !== "vs" || __vs.v?.poss !== "you" || !P || P.ru?.pass) return; const k = P.ru ?? P.tk?.k; if (!k) return;
+  // What else was there is worked out bit by bit while he runs and while the men get up, so nothing stutters.
+  if (P.rg?.call && !P.rg.out) { const now = performance.now(), n = now - (P.rg.last ?? -99) < __rg.slice ? 0 : k.done ? 2 : 1; if (n) P.rg.last = now; for (let i = 0; i < n; i++) __rgWork(P).next(); }
+  if (k.done) return;
+  const r = P.rg ??= __rgOpen(P, k, t); if (P.ru) { const s = (__pkKeys.has("r") ? 1 : 0) - (__pkKeys.has("l") ? 1 : 0) + k.steer; r.way.push([t, Math.max(-1, Math.min(1, s))]); } if (t < r.next) return; r.next = t + __rg.every - .001;
   const b = k.who, L = P.ru ? null : __pkLine(P), D = P.defs.map((d) => { const m = k.st.get(d), rush = !m && L, held = m ? m.held?.e ?? null : __pkStuck(P, d, t) ? L.man.get(d) ?? 1 : null, v = m?.v ?? [0, 0]; return { d, p: [d.p[0], d.p[1]], v: [v[0], v[1]], held, sp: m ? m.sp : 5.5, lag: m ? (m.eye && m.saw == null ? .6 : Math.max(0, m.wait - t, m.miss - t)) : 0 }; });
   const keys = __pkKeys, st = P.ru ? k.steer : P.tk.steer, want = Math.abs((keys.has("r") ? 1 : 0) - (keys.has("l") ? 1 : 0) + st) > .3 ? Math.sign((keys.has("r") ? 1 : 0) - (keys.has("l") ? 1 : 0) + st) : 0;
   if (want && t >= k.mesh) { r.steer ??= t; r.want = want; } r.log.push({ t, b: [b.p[0], b.p[1]], v: [k.v[0], k.v[1]], want: t >= k.mesh ? want : 0, D, O: [...P.ol, ...P.recs].map((o) => [o.p[0], o.p[1]]) });
 }
 function __rgOpen(P, k, t) {
-  const all = [...P.recs, ...P.defs, P.rb, P.qb, ...P.ol], r = { log: [], next: 0, t0: t, k0: k, call: P.ruCall ? { id: k.id, s: k.s } : null, all, at: all.map((e) => [e.p[0], e.p[1]]) };
+  const all = [...P.recs, ...P.defs, P.rb, P.qb, ...P.ol], r = { log: [], way: [], next: 0, t0: t, k0: k, call: P.ruCall ? { id: k.id, s: k.s } : null, all, at: P.rgAt ?? all.map((e) => [e.p[0], e.p[1]]) };
   if (!r.call) {   // the passer runs: who was open, how close the rush was, and how long until the best man came open
     const near = P.defs.filter((d) => d.role.r && !__pkStuck(P, d, t)).map((d) => __rgLen(d.p, P.qb.p)), best = P.recs.find((o) => o.g === "B");
+    const men = P.defs.filter((d) => !d.role.r), by = (o) => men.reduce((a, d) => { const g = __rgLen(d.p, o.p); return g < a.g ? { d, g } : a; }, { g: 99 });
+    r.tight = [...P.recs].filter((o) => !o.blk && o.p[1] > 0).map((o) => ({ o, ...by(o) })).filter((x) => x.d).sort((a, b) => (b.o === best) - (a.o === best) || b.g - a.g)[0];
     r.open = P.recs.filter((o) => !o.blk && t >= o.ideal - .35 && o.p[1] > 2.5).map((o) => ({ o, room: __tkRoom(P, o), y: o.p[1] })).filter((x) => x.room >= __tk.open).sort((a, b) => b.room - a.room);
-    r.rush = Math.min(99, ...near); r.soon = best && !best.blk && best.o > t + .15 ? { o: best, dt: best.o - t } : null; r.clock = P.clockT - t;
+    r.line = __pkLine(P)?.man; r.rush = Math.min(99, ...near); r.soon = best && !best.blk && best.o > t + .15 ? { o: best, dt: best.o - t } : null; r.clock = P.clockT - t;
   }
   return r;
 }
@@ -54,6 +62,53 @@ function __rgReach(P, r, n, x, pace) {
 }
 // Every lane he could get to from here, half a yard apart.
 function __rgLanes(P, r, n, pace) { const out = []; for (let x = Math.max(1.5, n.b[0] - 12); x <= Math.min(51.8, n.b[0] + 12); x += .5) out.push([x, __rgReach(P, r, n, x, pace)]); return out; }
+
+// ---- the same play once more, out of sight, with the game's own men, blocks and tackles
+function __rgSpot(P) { P.rgAt = [...P.recs, ...P.defs, P.rb, P.qb, ...P.ol].map((e) => [e.p[0], e.p[1]]); }
+// c: the run. luck: a number, or 0 for the same luck. o.from: until this second it goes as it went, then o.x: he heads for this spot on the line (none: he steers as you did).
+// Gives { y: yards, hit: where he crossed the line and where the big men stood }.
+function* __rgAgain(P, c, luck, o = {}) {
+  const G = $game, r = P.rg, v = __vs.v, moved = P.ruCall && __rk[P.ruCall.id].who === "jet" && __rk[c.id].who !== "jet", m = new Map(), dt = 1 / 120;
+  r.all.forEach((e, i) => m.set(e, { ...e, p: [...(moved ? (e.side === "def" ? e.pre : e.path?.[0] ?? r.at[i]) : r.at[i])], run: undefined, pl: undefined, whiff: undefined, lp: undefined }));
+  const to = (e) => m.get(e) ?? e, Q = { ...P, recs: P.recs.map(to), defs: P.defs.map(to), ol: P.ol.map(to), qb: to(P.qb), rb: to(P.rb), rbc: P.rbc && to(P.rbc), rec: P.rec && Object.fromEntries(Object.entries(P.rec).map(([k, e]) => [k, to(e)])), jet: P.jet && !moved ? { ...P.jet, w: new Map([...P.jet.w].map(([d, x]) => [to(d), x])) } : undefined, sn: o.from == null && luck ? { ...P.sn, seed: (P.sn.seed || 1) + luck * 7919 } : P.sn, ru: undefined, rg: undefined, ruCall: { ...P.ruCall, ...c } };
+  let hit = null, t = 0, n = 0, rnd = 0, end = false, mine = { sim: 1, P: Q, phase: "live", call: null };
+  while (!end && n < 960) {
+    const was = { ...G }, poss = v.poss;
+    try {
+      v.poss = "you"; Object.assign(G, mine);
+      for (let i = 0; i < __rg.bit && !end; i++, n++) {
+        t = r.way[n]?.[0] ?? t + dt; G.t = t; const k = Q.ru;
+        if (k && o.from != null) {
+          const late = t >= o.from, p = k.who.p, x = o.x - p[0]; if (late && !rnd && luck) { rnd = (P.sn.seed || 1) % 1e6 * 31 + luck * 7919; k.rnd = () => (rnd = (rnd * 16807) % 2147483647) / 2147483647; }
+          k.steer = !late || o.x == null ? r.way[n]?.[1] ?? 0 : p[1] > 1.2 || Math.abs(x) < .35 ? 0 : Math.max(-1, Math.min(1, x / 1.2));
+        }
+        __ruStep(t); const q = Q.ru; if (!hit && t >= q.mesh && q.who.p[1] > .3) hit = { b: [...q.who.p], O: [...Q.ol, ...Q.recs].map((e) => [...e.p]) }; end = !!q.done || q.who.p[1] > __rg.cap + 3;
+      }
+    } finally { mine = { ...G }; for (const k of Object.keys(G)) if (!(k in was)) delete G[k]; Object.assign(G, was); v.poss = poss; }
+    yield;
+  }
+  return { y: Q.ru.done ? mine.ev.yds : __rg.cap, hit };
+}
+// All of it, in bits. What is left is done when the card needs it.
+function __rgWork(P) { return P.rg.work ??= __rgPlay(P); }
+function* __rgPlay(P) {
+  const r = P.rg, c = __rg, T = c.tries, k = P.ru, avg = (l) => l.reduce((a, x) => a + Math.min(c.cap, x), 0) / l.length, S = r.sim = { me: [] };
+  for (let i = 1; i <= T.me; i++) { S.me.push((yield* __rgAgain(P, r.call, i)).y); } S.E = avg(S.me);
+  // Which other run was better: a quick look at the most likely ones, a longer one at the best two.
+  const L = r.looks = __rgLooks(P, r); yield; let top = L.rest.filter((x) => __rk[x.id].who !== "jet" || __rk[r.call.id].who === "jet").map((x) => ({ x, l: [], g: __rgEst(x) + (x.id === r.call.id ? 9 : 0) })).sort((a, b) => b.g - a.g).slice(0, c.others);
+  for (const z of top) for (let i = 1; i <= T.look; i++) { z.l.push((yield* __rgAgain(P, z.x, i)).y); }
+  top = top.sort((a, b) => avg(b.l) - avg(a.l)).slice(0, 2); for (const z of top) { z.l = []; for (let i = 1; i <= T.more; i++) { z.l.push((yield* __rgAgain(P, z.x, i + 20)).y); } z.x.E = avg(z.l); }
+  S.alt = top.map((z) => z.x).sort((a, b) => b.E - a.E)[0];
+  // The lanes: from the moment he had to choose, his way and the others, each with the same few kinds of luck.
+  while (!k.done && !r.drain) yield; const run = r.log.filter((n) => n.t >= k.mesh - .001), cross = run.find((n) => n.b[1] > .3) ?? run.at(-1); if (!cross) return; const dn = r.dn = __rgWhen(k, run, cross), all = r.lanes = __rgLanes(P, r, dn, c.pace[k.who === P.qb ? "qb" : "back"]); yield;
+  const most = Math.max(...all.map((z) => z[1])), u = cross.b[0], near = all.filter((z) => z[1] > most - .8).reduce((a, z) => (Math.abs(z[0] - u) < Math.abs(a[0] - u) ? z : a))[0], go = (x, i) => __rgAgain(P, r.call, i, { from: dn.t, x }), far = (x) => Math.abs(x - u) >= 1.5 && x > 1.5 && x < 51.8;
+  S.mine = []; for (let i = 1; i <= T.sure; i++) { S.mine.push((yield* go(undefined, i)).y); } S.M = avg(S.mine); S.lanes = [];
+  for (const x of [near, u - 2.5, u + 2.5, u - 5, u + 5].filter((x, i, l) => far(x) && l.findIndex((q) => Math.abs(q - x) < 1) === i)) { const l = []; for (let i = 1; i <= T.lane; i++) { l.push(yield* go(x, i)); } S.lanes.push({ x, l }); }
+  S.lanes.sort((a, b) => avg(b.l.map((z) => z.y)) - avg(a.l.map((z) => z.y))); for (const z of S.lanes.slice(0, 2)) { z.l = []; for (let i = 1; i <= T.sure; i++) { z.l.push(yield* go(z.x, i + 10)); } z.y = avg(z.l.map((q) => q.y)); z.hit = z.l.find((q) => q.hit)?.hit; }
+  S.best = S.lanes.filter((z) => z.y != null && z.hit).sort((a, b) => b.y - a.y)[0];
+}
+// When he had to choose his lane: when you began to steer, or a third of a second before the line.
+function __rgWhen(k, run, cross) { const turn = run.find((n) => n.want && n.t <= cross.t); return turn && turn.t < cross.t - .35 ? turn : run.findLast((n) => n.t <= Math.max(k.mesh + .05, cross.t - .35)) ?? run[0]; }
 
 // ---- what a call was worth against what they showed
 // Everybody back on his spot at the snap, the play is planned as the game would, and the men nobody blocks who can be at the hole in time are counted.
@@ -98,7 +153,9 @@ function __rgFar(a, b, dx) { const n = Math.abs(a.at - b.at), w = Math.abs(dx), 
 // ---- why it ended where it did. Only what the notes of the play show.
 function __rgTackle(P, k, r, e) {
   const d = e.tk ?? k.by ?? P.tk?.by; if (!d || e.td || e.out || k.slide) return null; const t = k.done?.t ?? r.log.at(-1)?.t ?? 0, m = k.st.get(d), who = __rgFoe(P, d), has = k.blk.filter((x) => x.d === d && x.e !== k.who), s = k.spans.get(d) ?? [], last = s.at(-1), b = k.done?.a ?? k.who.p, hit = d.role.r && d.lab !== "DL";
-  const near = r.log.at(-1)?.D.find((q) => q.d === d), v = k.v, l = Math.hypot(...v) || 1, back = near ? ((near.p[0] - b[0]) * v[0] + (near.p[1] - b[1]) * v[1]) / l < -.5 : false, out = { d, who, y: b[1], hit, back };
+  const near = r.log.at(-1)?.D.find((q) => q.d === d), rushed = !m && r.line?.has(d) ? r.line.get(d) : null, v = k.v, l = Math.hypot(...v) || 1, back = near ? ((near.p[0] - b[0]) * v[0] + (near.p[1] - b[1]) * v[1]) / l < -.5 : false, out = { d, who, y: b[1], hit, back };
+  if (rushed) return { ...out, how: "loose", x: rushed };   // one of the front men on a pass: he had a blocker in front of him
+  if (!m && d.role.r && d.lab === "DL") return { ...out, how: "through" };
   if (m?.held) return { ...out, how: "held", x: m.held.e }; if (last && last[1] < 1e8 && t - last[1] < 1.6 && t - last[1] >= 0) { const x = k.blk.find((q) => (k.spans.get(q.e) ?? []).some((z) => z[0] === last[0])); return { ...out, how: "shed", x: x?.e, had: last[1] - last[0] }; }
   if (!s.length && !has.length) return { ...out, how: "free" }; if (!s.length && has.length) return { ...out, how: "missed", x: has[0].e }; return { ...out, how: back ? "chase" : "late" };
 }
@@ -112,11 +169,13 @@ function __rgWin(P, k, n) {
 function __rgSee(P, e) {
   const r = P.rg, c = __rg, k = P.ru ?? P.tk?.k ?? r.k0, qb = !r.call, run = r.log.filter((n) => n.t >= k.mesh - .001), pace = c.pace[k.who === P.qb ? "qb" : "back"], A = { qb, k, e, run };
   const ci = run.findIndex((n) => n.b[1] > .3), cross = run[ci] ?? run.at(-1), over = ci >= 0; A.cross = cross; A.over = over;
-  // The lane: seen when you began to steer, or a third of a second before the line, or at the moment he took off.
+  // The lane. A handoff: the same run again from the moment he had to choose, into the other lanes. A quarterback run: measured from the moment he took off.
+  r.drain = 1; if (!qb) for (const _ of __rgWork(P)); const S = r.sim;
   if (cross) {
-    const turn = run.find((n) => n.want && n.t <= cross.t), dn = qb ? run[0] : turn && turn.t < cross.t - .35 ? turn : run.findLast((n) => n.t <= Math.max(k.mesh + .05, cross.t - .35)) ?? run[0], all = __rgLanes(P, r, dn, pace), u = cross.b[0], lane = (x) => Math.max(...all.filter((z) => Math.abs(z[0] - x) < .8).map((z) => z[1]), -9);
-    const top = Math.max(...all.map((z) => z[1])), good = all.filter((z) => z[1] > top - .8), best = good.reduce((a, z) => (Math.abs(z[0] - u) < Math.abs(a[0] - u) ? z : a), good[0] ?? [u, 0]), mine = lane(u), steered = run.some((n) => n.want && n.t <= cross.t);
-    A.lane = { n: dn, best, mine, lost: Math.max(0, best[1] - mine), dx: best[0] - u, steered, side: run.find((n) => n.want)?.want ?? 0, a: __rgGap(P, cross, u), b: __rgGap(P, dn, best[0]), ba: __rgGap(P, dn, u) };
+    const u = cross.b[0], steered = run.some((n) => n.want && n.t <= cross.t), dn = qb ? run[0] : r.dn; let best, mine, hole;
+    if (qb) { const all = __rgLanes(P, r, dn, pace), top = Math.max(...all.map((z) => z[1])); best = all.filter((z) => z[1] > top - .8).reduce((a, z) => (Math.abs(z[0] - u) < Math.abs(a[0] - u) ? z : a)); mine = Math.max(...all.filter((z) => Math.abs(z[0] - u) < .8).map((z) => z[1]), -9); hole = [dn, best[0]]; }
+    else { const b = S.best; mine = S.M; best = b && b.y > mine ? [b.hit.b[0], b.y] : [u, mine]; hole = b && b.y > mine ? [b.hit, b.hit.b[0]] : [cross, u]; }
+    A.lane = { n: dn, best, mine, lost: Math.max(0, best[1] - mine), dx: best[0] - u, steered, side: run.find((n) => n.want)?.want ?? 0, a: __rgGap(P, cross, u), b: __rgGap(P, ...hole) };
     if (Math.abs(A.lane.dx) < 1.2) { A.lane.lost = Math.min(A.lane.lost, 1); }
     A.lane.lost = Math.max(0, Math.min(A.lane.lost, best[1] - (e.td ? 99 : e.yds)));   // he got as far anyway
     // He turned away before the lane was there: when it opened, if it did.
@@ -127,11 +186,10 @@ function __rgSee(P, e) {
   const deep = run.filter((n) => n.b[1] > 1.5 && n.want).filter((_, i) => i % 4 === 0).map((n) => { const go = (s) => __rgReach(P, r, { ...n }, n.b[0] + s * 4, pace) - n.b[1]; return go(n.want) - Math.max(go(-n.want), go(0)); });
   if (deep.length) A.deep = { ok: deep.filter((x) => x > -1).length / deep.length, worst: Math.min(...deep) };
   if (!qb) {
-    const L = A.looks = __rgLooks(P, r), sit = P.sit, est = (x) => __rgEst(x), me = est(L.me); A.est = me; const alt = L.rest.map((x) => [est(x), x]).sort((a, b) => b[0] - a[0])[0]; if (alt && alt[0] > me + 1 && alt[1].free.length < 2) A.alt = alt[1];
-    const flip = L.rest.find((x) => x.id === r.call.id && x.s === -r.call.s); if (flip && est(flip) > me + 1) A.flip = flip;
-    const pass = P.recs.find((o) => o.g === "B" && !o.blk && o.conv >= .45); A.pass = pass; const look = __rgLim((me - c.good[0]) / (c.good[1] - c.good[0])), last = sit.down >= 3, reach = 1 / (1 + Math.exp((sit.togo - me - .4) / 1.6));
+    const L = A.looks = r.looks, sit = P.sit, me = S.E, alt = S.alt; A.est = me; if (alt && alt.E > me + c.better) { if (alt.id === r.call.id) A.flip = alt; else A.alt = alt; }
+    const pass = P.recs.find((o) => o.g === "B" && !o.blk && o.conv >= .45); A.pass = pass; const look = __rgLim((me - c.good[0]) / (c.good[1] - c.good[0])), last = sit.down >= 3, reach = .5 / (1 + Math.exp((sit.togo - me - .4) / 1.6)) + .5 * S.me.filter((y) => y >= sit.togo).length / S.me.length;
     A.late = sit.q >= 4 && sit.sd < 0 && sit.hs <= 120 && sit.togo > 2 && P.g > 5; A.far = last && reach < .3 && sit.togo > 5; A.look = look;
-    A.q = __rgLim((last ? .3 * look + .7 * Math.max(reach, sit.down === 3 && sit.togo <= 4 ? .35 : 0) : .22 + .78 * look) * (1 - .3 * k.seen) * (A.late ? .55 : 1) * (k.share > .8 ? .85 : 1));
+    A.q = __rgLim((last ? .3 * look + .7 * Math.max(reach, sit.down === 3 && sit.togo <= 4 ? .35 : 0) : .22 + .78 * look) * (1 - .3 * k.seen) * (A.late ? .48 : 1) * (k.share > .8 ? .85 : 1));
   } else {
     const o = r.open?.[0], best = r.open?.find((x) => x.o.g === "B") ?? o, room = A.lane ? A.lane.best[1] : 0, need = Math.min(P.need, 8), lane = __rgLim(room / need), hot = __rgLim((4.5 - r.rush) / 3), open = best ? __rgLim(best.room / 5) * (best.y >= P.need ? 1 : .25 + .6 * best.y / P.need) : 0;
     A.o = best; A.hot = hot; A.room = room; A.q = best ? __rgLim(.72 - .55 * open + .42 * lane + .15 * hot, .1, .95) : __rgLim((r.soon && r.soon.dt < .7 && hot < .3 && lane < .7 ? .4 : .62) + .3 * Math.max(lane, hot * .8), 0, 1);
@@ -144,11 +202,13 @@ function __rgEst(x) { const c = __rg.est; return c[0] + c[1] * Math.exp(-c[2] * 
 function __rgWords(P, e, A) {
   const r = P.rg, k = A.k, L = A.lane, T = A.tk, W = A.win, cap = __grCap, sd = P.sn.seed || 1, V = (n, ...l) => l[Math.floor(Math.abs(Math.sin(sd * .013 + n * 7.7) * 9973)) % l.length], y = e.yds, short = !e.td && y < (P.sit.down < 3 ? Math.min(4, P.need) : P.need), yd = (v) => `${Math.max(1, Math.round(v))} yard${Math.round(v) <= 1 ? "" : "s"}`, me = A.looks?.me, him = k.who === P.qb ? "you" : "he";
   // How he was brought down.
-  const spot = T && (T.y < -.5 ? "behind the line" : T.y < 1.5 ? "at the line" : `after ${yd(T.y)}`), whose = T?.x && T.x !== k.who ? __rgMan(P, T.x) : null;
+  const spot = T && (y < 0 ? "behind the line" : y === 0 ? "at the line" : `after ${yd(y)}`), whose = T?.x && T.x !== k.who ? __rgMan(P, T.x) : null;
   const stop = !T ? (e.td && y > 12 ? (him === "you" ? "Nobody caught you." : "Nobody caught him.") : "") : T.hit && T.how === "free" ? `${cap(T.who)} blitzed and nobody was left for him.`
     : T.how === "free" ? V(2, `${cap(T.who)} came free. Nobody was left to block him.`, `Nobody was left to block ${T.who}, and he made the tackle ${spot}.`, `${cap(T.who)} had no blocker on him and got there ${spot}.`)
     : T.how === "held" ? V(3, `${cap(T.who)} reached out of ${whose}'s block and got him ${spot}.`, `${cap(T.who)} was blocked by ${whose} but still got an arm on him.`)
-    : T.how === "shed" && whose ? V(4, `${cap(T.who)} got off ${whose}'s block and made the tackle ${spot}.`, `${cap(whose)} held ${T.who} for ${Math.max(.1, T.had).toFixed(1)} seconds, then he got loose.`)
+    : T.how === "shed" && whose ? T.had < .4 ? V(4, `${cap(T.who)} beat ${whose}'s block right away and made the tackle ${spot}.`, `${cap(whose)} could not hold ${T.who}, who made the tackle ${spot}.`) : V(4, `${cap(T.who)} got off ${whose}'s block and made the tackle ${spot}.`, `${cap(whose)} held ${T.who} for ${T.had.toFixed(1)} seconds, then he got loose.`)
+    : T.how === "loose" ? V(4, `${cap(T.who)} got away from ${__rgMan(P, T.x)} and made the tackle ${spot}.`, `${cap(__rgMan(P, T.x))} could not hold ${T.who} any longer.`)
+    : T.how === "through" ? `${cap(T.who)} broke through your line and got ${him === "you" ? "you" : "him"} ${spot}.`
     : T.how === "missed" ? V(5, `${cap(T.who)} got there before ${__rgMan(P, T.x)} could block him.`, `${cap(T.who)} slipped past ${__rgMan(P, T.x)} and made the tackle ${spot}.`)
     : T.how === "chase" ? `${cap(T.who)} caught ${him === "you" ? "you" : "him"} from behind ${spot}.` : `${cap(T.who)} made the tackle ${spot}.`;
   const same = W && T && W.d === T.d, made = W && !same ? V(6, `${cap(__rgMan(P, W.e))} ${W.pull ? "came across and took" : "walled off"} ${__rgFoe(P, W.d)}.`, `${cap(__rgMan(P, W.e))} kept ${__rgFoe(P, W.d)} out of the hole.`) : "";
@@ -156,28 +216,28 @@ function __rgWords(P, e, A) {
   const went = L && (L.a.t === L.b.t ? "" : `${him === "you" ? "You" : L.steered ? "You" : "He"} ${L.steered && him !== "you" ? `took it ${L.a.t}` : `went ${L.a.t}`}.`), more = L && `About ${yd(L.best[1])} were there.`;
   let first = "", then = "", fix = "", why = "";
   if (A.qb) {
-    const o = A.o && `${cap(__rgMan(P, A.o.o))}`, dash = r.rush < 3 ? `The rush was ${yd(r.rush)} away` : "", got = e.td || y >= P.need;
+    const o = A.o && `${cap(__rgMan(P, A.o.o))}`, z = r.tight, none = z && z.g < 6 ? `Nobody was open: ${__rgFoe(P, z.d)} was ${z.g < 1.5 ? `right on ${__rgMan(P, z.o)}` : `${yd(z.g)} from ${__rgMan(P, z.o)}`}.` : "Nobody was open.", dash = r.rush < 3 ? `The rush was ${yd(r.rush)} away` : "", got = e.td || y >= P.need;
     if (A.o && A.q < .55) { why = "open"; first = `${o} was open ${yd(A.o.y)} downfield when you took off${r.rush < 5 ? "" : ", and nobody was near you"}.`; then = got ? "Running worked too, but that throw was there." : A.room < 4 ? `Only about ${yd(A.room)} ${A.room < 1.5 ? "was" : "were"} there to run.` : stop; fix = `Look at ${__rgMan(P, A.o.o)} once more before you run.`; }
     else if (!A.o && r.soon && r.soon.dt < .7 && A.hot < .3 && A.q < .6) { why = "early"; first = `You left ${r.soon.dt.toFixed(1)} seconds early: ${__rgMan(P, r.soon.o)} was about to come open.`; then = "Nobody was close to you yet."; fix = "Wait for his break when nobody is close to you."; }
     else {
-      why = "run"; first = !A.o ? (dash ? V(8, `Nobody was open and the rush was ${yd(r.rush)} away. Running was right.`, `${dash} and nobody was open, so you had to go.`) : A.room >= 4 ? `Nobody was open and there were about ${yd(A.room)} of open grass. Good time to run.` : "Nobody was open, so running was better than a forced throw.") : A.room < 3.5 ? `${o} was open, but only ${yd(A.o.y)} downfield${A.hot > .4 ? ", and the rush was close" : ""}.` : `There were about ${yd(A.room)} of open grass${A.hot > .4 ? " and the rush was close" : ""}. ${o} was open too.`;
+      why = "run"; first = !A.o ? (dash ? V(8, `${none} The rush was ${yd(r.rush)} away, so running was right.`, `${dash} and nobody was open, so you had to go.`) : A.room >= 4 ? `Nobody was open and there were about ${yd(A.room)} of open grass. Good time to run.` : `${none} Running beat a forced throw.`) : A.room < 3.5 ? `${o} was open, but only ${yd(A.o.y)} downfield${A.hot > .4 ? ", and the rush was close" : ""}.` : `There were about ${yd(A.room)} of open grass${A.hot > .4 ? " and the rush was close" : ""}. ${o} was open too.`;
       then = clear && L.steered ? hole : k.slide ? V(9, "You got down before the hit.", "You slid before anybody could hit you.") : e.out ? "You got out of bounds before the hit." : e.td ? "Touchdown." : ""; if (!then && T) then = stop; if (clear) fix = `${hole} ${more}`; else if (T && y > 3) fix = "Slide with S before somebody hits you.";
     }
     if (first.split(". ").length > 1 && then) { const i = first.indexOf(". "); if (then !== "Touchdown." && !(clear && L.steered)) then = ""; }
   } else {
     const gap = me.box - me.have, free = me.free.filter((x) => !x.hit && x.w > .45), name = me.name.toLowerCase().replace(/^qb/, "QB"), blitz = T?.hit && T.how === "free", num = `They had ${me.box} up close and you had ${me.have} to block them`;
-    const bad = A.late ? V(10, "You are behind and the clock is short. A run in bounds burns it.", "Behind with little time, a run costs you too many seconds.") : A.far ? `${P.sit.down === 3 ? "Third" : "Fourth"} and ${P.sit.togo} was too far for ${/^[aeiou]/.test(name) ? "an" : "a"} ${name.replace(/ (left|right)$/, "").replace(/^power$/, "power run")}.` : k.seen >= .3 ? `They have seen ${name} from you lately, so they came up sooner.` : gap > 0 ? `${num}.` : free.length > 1 ? `${cap(__rgFoe(P, free[0].d))} and ${__rgFoe(P, free[1].d)} were both free on that side.` : free.length ? `${cap(__rgFoe(P, free[0].d))} was free on that side.` : "The look was not good for this run.";
-    const p = A.pass && `${__rgMan(P, A.pass)} on the ${A.pass.rn.toLowerCase()}`, other = A.flip && !A.far && !A.late ? `The same run to the ${__rkDir(A.flip.s)} had more blockers for it.` : A.alt && !A.far && !A.late ? A.alt.free.length ? `${A.alt.name} would have left only ${__rgFoe(P, A.alt.free[0].d)} free.` : `${A.alt.name} would have had a blocker for everybody near the hole.` : A.pass ? `A pass was there: ${p}.` : "";
+    const bad = A.late ? V(10, "You are behind and the clock is short. A run in bounds burns it.", "Behind with little time, a run costs you too many seconds.") : A.far ? `${P.sit.down === 3 ? "Third" : "Fourth"} and ${P.sit.togo} was too far for ${/^[aeiou]/.test(name) ? "an" : "a"} ${name.replace(/ (left|right)$/, "").replace(/^power$/, "power run")}.` : k.seen >= .3 ? `They have seen ${name} from you lately, so they came up sooner.` : gap > 0 ? `${num}.` : free.length > 1 ? `${cap(__rgFoe(P, free[0].d))} and ${__rgFoe(P, free[1].d)} were both free on that side.` : free.length ? `${cap(__rgFoe(P, free[0].d))} was free on that side.` : `Against this look the ${name.replace(/ (left|right)$/, "")} gets only about ${yd(A.est)}.`;
+    const p = A.pass && `${__rgMan(P, A.pass)} on the ${A.pass.rn.toLowerCase()}`, than = (x) => { const m = x.free.filter((z) => !z.hit && z.w > .45).length, n = `about ${__rgS(Math.round(x.E - A.est), "yard")} more`; return m < free.length ? (m ? `with only ${__rgFoe(P, x.free[0].d)} left free` : "with a blocker for everybody near the hole") : `good for ${n}`; }, sw = A.flip ?? A.alt, other = sw && !A.far && !A.late ? (A.flip ? `The same run to the ${__rkDir(sw.s)} was better, ${than(sw)}.` : `${sw.name} was better, ${than(sw)}.`) : A.pass ? `A pass was there: ${p}.` : "";
     const ok = A.late || A.far ? "" : gap <= 0 && !free.length ? `Everybody near ${V(11, "the hole", "that side")} had a blocker on him` : gap < 0 ? `You had ${me.have} blockers for ${me.box} men up close` : free.length ? `Only ${__rgFoe(P, free[0].d)} was left free` : `They had ${me.box} up close`;
     fix = clear ? `${hole} ${more}` : A.q < .5 ? other : "";
     if (A.q < .5) { why = "call"; first = bad; then = clear && L.steered ? hole : e.td || y >= P.need || P.sit.down < 3 && y >= 5 ? (A.beat.length ? `It worked because ${__rgFoe(P, A.beat[0])} missed the tackle.` : made ? `It worked this time. ${made}` : "It worked this time.") : other || stop; }
     else if (clear && L.steered) {
       why = "lane"; first = L.early ? `You cut ${L.early.toFixed(1)} seconds before the hole opened.` : `${hole} ${went}`.trim(); then = L.early ? hole : short ? more : "";
     }
-    else if (short) { why = "stop"; first = blitz ? stop : A.q >= .7 ? V(12, "Right call.", "Good call.", "The call was fine.") + " " + stop : stop; then = blitz ? "You could not see that coming." : clear ? hole : ""; if (first.split(/\. (?=[A-Z])/).length > 2) then = ""; }
+    else if (short) { why = "stop"; first = blitz ? stop : A.q >= .7 ? V(12, "Right call.", "Good call.", "The call was fine.") + " " + stop : stop; then = blitz && T.d.pre[1] > 3.5 ? "You could not see that coming." : clear ? hole : ""; if (first.split(/\. (?=[A-Z])/).length > 2) then = ""; }
     else { why = "good"; first = A.beat.length && V(13, 1, 0) ? `${cap(__rgFoe(P, A.beat[0]))} missed ${him === "you" ? "you" : "him"}${L ? ` after the run ${L.a.t}` : ""}.` : L?.steered && L.lost < 1.5 && !/open$/.test(L.a.t) ? `You took it ${L.a.t}, right where the room was.` : made || (L ? `The hole opened ${L.a.t}.` : `${ok}.`); then = made && first === made && L ? `That opened the lane ${L.a.t}.` : e.td ? stop : A.deep && A.deep.ok < .4 && T ? `Then you steered back toward ${T.who}.` : V(14, stop, `${ok}.`) || stop; }
   }
-  return { first, then, fix, why, stop, hole, went, more, clear, made, pass: !A.qb && A.q < .5 && !!A.pass && (A.far || A.late || !A.flip && !A.alt), say: [first, then].filter(Boolean).join(" ") };
+  return { first, then, fix, why, stop, hole, went, more, clear, made, pass: !A.qb && A.q < .5 && !!A.pass && (A.far || A.late || !A.flip && !A.alt), say: [first, then].filter(Boolean).join(" ").split(/(?<=\.) (?=[A-Z])/).slice(0, 2).join(" ") };
 }
 function __rgGrade(P, e) {
   const r = P.rg; if (r.out) return r.out; const A = __rgSee(P, e), w = __rgWords(P, e, A), k = A.k, M = __rg.parts[A.qb ? "qb" : "run"], L = A.lane, lim = __rgLim, cap = __grCap, gone = e.td || e.yds >= P.need, y = e.yds, say = {};

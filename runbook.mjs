@@ -195,8 +195,8 @@ function __ruStep(t) {
   const k = P.ru; if (!k) return false;
   const c = __ru, dt = 1 / 120, b = k.who, X = k.X, qb = b === P.qb;
   if (!k.on) {
-    k.on = 1; k.from = [b.p[0], b.p[1]]; k.v = [0, 0]; for (const [d, m] of k.st) { m.at = [d.p[0], d.p[1]]; } G.aim = null; G.call = null; G.ball = null; G.bp = null; G.thr = null; G.slo = null; G.brk = null; G.hint = null; if (typeof __slAim !== "undefined") __slAim = null;
-    G.ev = { kind: "check", run: 1, tRel: 0, at: 0, to: [k.aim, 0], yds: 0, td: false, box: k.box, have: k.have, play: k.name, id: k.id, ...(qb ? { qb: 1 } : {}) }; G.phase = "after"; G.tA = k.mesh; G.whistle = 1e9; G.car = null; G.chip = k.name; $draw();
+    k.on = 1; if (!G.sim) __rgSpot(P); k.from = [b.p[0], b.p[1]]; k.v = [0, 0]; for (const [d, m] of k.st) { m.at = [d.p[0], d.p[1]]; } G.aim = null; G.call = null; G.ball = null; G.bp = null; G.thr = null; G.slo = null; G.brk = null; G.hint = null; if (typeof __slAim !== "undefined") __slAim = null;
+    G.ev = { kind: "check", run: 1, tRel: 0, at: 0, to: [k.aim, 0], yds: 0, td: false, box: k.box, have: k.have, play: k.name, id: k.id, ...(qb ? { qb: 1 } : {}) }; G.phase = "after"; G.tA = k.mesh; G.whistle = 1e9; G.car = null; G.chip = k.name; if (!G.sim) $draw();
   }
   // The passer: to the exchange, then two hard steps the other way as if he still had it.
   if (!qb) {
@@ -214,7 +214,7 @@ function __ruStep(t) {
     }
   } else if (!k.done) { if (!G.car) { if (k.play.who === "jet" || k.play.who === "around") G.call = { e: b, txt: k.play.n + "!", c: "#a8740f", t0: t, rc: 1 }; G.car = b; b.run = { a: [b.p[0], b.p[1]], b: [k.aim, 0], t0: t, t1: 1e9 }; } __ruCarry(P, k, t, dt); }
   else { const d = k.done, u = __caGlide(d, Math.min(1, Math.max(0, (t - d.t) / (d.slow ?? .22)))); b.p = [d.a[0] + (d.b[0] - d.a[0]) * u, d.a[1] + (d.b[1] - d.a[1]) * u]; }
-  __blSlant(P, k, t, dt); __ruBlocks(P, k, t, dt); __ruChase(P, k, t, dt); __ruRoom(P, k, dt);
+  __blSlant(P, k, t, dt); __ruBlocks(P, k, t, dt); __ruChase(P, k, t, dt); __ruRoom(P, k, dt); if (G.sim) return true;   // the same play once more, to see what it was worth (rungrade.mjs)
   if (G.call?.rc && t > G.call.t0 + 1.4) G.call = null;
   if (t >= k.mesh) G.bp = [b.p[0] + .35, b.p[1], 1.15, 1, 0];
   else if (k.toss && t >= k.toss) { const a = (k.pit ??= [P.qb.p[0], P.qb.p[1]]), u = (t - k.toss) / (k.mesh - k.toss); G.bp = [a[0] + (b.p[0] - a[0]) * u, a[1] + (b.p[1] - a[1]) * u, 1.1 + .7 * Math.sin(Math.PI * u), 1, 0]; }

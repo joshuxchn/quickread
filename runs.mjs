@@ -92,7 +92,7 @@ function __ruGo() {
 }
 // Defenders he has to mind: everybody not on the ground. Blocked ones only count up close.
 function __ruCarry(P, k, t, dt) {
-  const c = __ru, b = k.who || P.rb, G = $game, keys = typeof __pkKeys !== "undefined" && !__ruTheirs() ? __pkKeys : new Set(); if (__ruTheirs()) k.steer = 0;
+  const c = __ru, b = k.who || P.rb, G = $game, keys = typeof __pkKeys !== "undefined" && !__ruTheirs() && !G.sim ? __pkKeys : new Set(); if (__ruTheirs()) k.steer = 0;
   const want = Math.max(-1, Math.min(1, (keys.has("r") ? 1 : 0) - (keys.has("l") ? 1 : 0) + k.steer));
   if (Math.abs(want) > .3 && Math.sign(want) !== k.last) { if (k.last) k.cut = t; k.last = Math.sign(want); }
   let pace = 0; const own = k.qbr && __ruKeep(P, k, t); if (own === true) return;
@@ -148,6 +148,7 @@ function __ruStop(P, k, t, by, how) {
   if (by) { by.pl = { a: [by.p[0], by.p[1]], b: [k.done.b[0], k.done.b[1] - .3], t0: t, t1: t + .16, lin: 1 }; e.by = by.lab; }
   const first = td || e.yds >= P.need;
   if (!(how === "down" && e.dv?.say)) G.call = { e: b, txt: td ? "Touchdown!" : how === "out" ? "Out of bounds" : how === "slide" && !first ? `Slid, ${e.yds} yard${e.yds === 1 ? "" : "s"}` : e.yds <= 0 ? (k.pass ? "No gain" : "Stuffed") : first ? "First down" : `${e.yds} yard${e.yds === 1 ? "" : "s"}`, c: td ? "#b8892e" : e.yds <= 0 ? "#c8322e" : "#2f7d5b", t0: t + .12 };
+  if (G.sim) return;
   $cheer(e.yds <= 0 ? "them" : "us", td ? 1 : first ? .6 : .25); G.whistle = t + (td ? 1.3 : .8);
 }
 function __ruTo(p, to, sp, dt) { const x = to[0] - p[0], y = to[1] - p[1], l = Math.hypot(x, y), g = Math.min(l, sp * dt); return l < 1e-6 ? p : [p[0] + x / l * g, p[1] + y / l * g]; }
