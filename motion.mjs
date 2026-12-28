@@ -336,7 +336,7 @@ function __moDone(P, k) {
 // Pressed while they are moving: it waits until everybody is set. A second press takes the place of the first.
 function __moMay() { const G = $game, v = typeof __vs === "undefined" ? null : __vs.v; return G.mode === "vs" && G.screen === "game" && G.phase === "motion" && v?.poss === "you" && ["play", "go4"].includes(v.stage); }
 function __moWait(fn, what) {
-  const G = $game; if (!__moMay() || G.P.ruCall) return false; const snap = typeof __msTry === "function" && /^(Snap|Run)$/.test(what) ? what : "", now = snap ? __msTry(fn, snap) : ""; if (now === 1) return true; const q = G.moQ?.key === __moKey() ? G.moQ : null; G.moQ = { fn, key: __moKey(), chip: q ? q.chip : G.chip, snap }; G.chip = snap ? __msWhy(what, now) : what + " when set"; $draw(); return true;
+  const G = $game; if (!__moMay() || G.P.ruCall) return false; if (what === "Run" && G.P.look === "empty") return true; /* the back is out wide: nobody to hand it to */ const snap = typeof __msTry === "function" && /^(Snap|Run)$/.test(what) ? what : "", now = snap ? __msTry(fn, snap) : ""; if (now === 1) return true; const q = G.moQ?.key === __moKey() ? G.moQ : null; G.moQ = { fn, key: __moKey(), chip: q ? q.chip : G.chip, snap }; G.chip = snap ? __msWhy(what, now) : what + " when set"; $draw(); return true;
 }
 // The computer's own motion: chosen right after its play, so its passer reads the line-up he ends up with. It runs just before the snap.
 function __moCpu(luck) { const G = $game; if (luck > __mo.cpu || G.phase !== "pre") return 0; G.moQ = null; G.moOnly = null; const x = __moPick(1); if (!x || !G.moA) { G.moA = null; G.moM = null; return 0; } $draw(); return 1; }

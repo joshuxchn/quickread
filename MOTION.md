@@ -40,7 +40,7 @@ A short message says what it means and what to throw. The coverage odds drop eve
 
 ## Snap while one man is moving
 
-NFL Rule 7, Section 4 (2026):
+2026 NFL rulebook (static.www.nfl.com, linked from operations.nfl.com), Rule 7, Section 4:
 
 - **Article 8:** one man who lines up in the backfield may be moving at the snap, sideways or backward, never toward the line. Everybody else stands still. A man who starts on the line has to stop first.
 - **Article 7:** after two or more men move at the same time, all eleven stand still together for a full second before the snap or before the next man goes.
@@ -54,11 +54,12 @@ The game never lets you break these. When you may snap:
 | Orbit | Yes, until he is behind the quarterback. After that he comes forward |
 | In tight | Only if he starts off the line. Most of the time he is on it |
 | Back out, back in | Yes, while he runs sideways |
-| Over and tight; back out, slot over | Small steps and the first man go first. A second after they stop, yes. If their ways cross, they go together and you wait |
+| Over and tight; back out, slot over | One after the other: yes while the first one runs (the next man then stays where he is), and again from a second after he stops. If their ways cross, they go together and you wait |
 | Two over, swap, trade, trade places, bunch | No, those are shifts. Wait until they are set |
 
 - **After the snap** he keeps his speed, turns upfield outside the linemen and runs his route from there. If that takes too long he swings out for a short pass. His timing, the best receiver, the lines and the grades all follow the way he really runs.
-- **Runs:** he blocks at the corner. Pick the jet sweep and he takes the ball on the way.
+- **Runs:** he blocks at the corner. Pick the jet sweep and he takes the ball on the way. If the game only suggested a jet sweep and he cannot take it from there, you get the next best run. While the back himself is coming back in, a run waits until he is there. A jet sweep always goes to a man off the line, because a man on the line may not run at the snap.
+- **Screens for him** work too, but they take a little longer when he comes from the other side.
 - **Man coverage:** his man has to chase him and is sometimes stuck behind others. **Zone:** they pass him on, so he gains little.
 - **The price:** you see less of the defense before the ball is snapped.
 - **The computer** does it too: rookie 12%, pro 25%, all-pro 40%, the hardest level 55% of the passes on which one of its men is running.

@@ -52,19 +52,19 @@ function __msLegal() {
   if (A) {
     const t = G.mt, on = A.men.filter((x) => t > x.t0 && t < x.t0 + x.T), rest = A.men.filter((x) => !on.includes(x)); if (!on.length) return no("");
     if (on.length > 1) return no("two"); m = on[0];
-    if (rest.some((x) => t < x.t0)) return no("two");
     // Two who moved at the same time are a shift: then all eleven have to stand still together first.
-    const w = A.men.map((x) => [x.t0, x.t0 + x.T]).sort((a, b) => a[0] - b[0]); if (w.some((x, i) => i && x[0] < w[i - 1][1] - .001)) return no("two");
-    if (rest.some((x) => t < x.t0 + x.T + __msC.still)) return no("wait");
+    const w = A.men.filter((x) => t >= x.t0).map((x) => [x.t0, x.t0 + x.T]).sort((a, b) => a[0] - b[0]); if (w.some((x, i) => i && x[0] < w[i - 1][1] - .001)) return no("two");
+    if (rest.some((x) => t > x.t0 && t < x.t0 + x.T + __msC.still)) return no("wait");
     if (m.id !== "R" && m.a[1] > -.55) return no("line");
   } else { const id = __moWho(P), e = P.rec[id]; m = { id, e }; if (e.path[0][1] > -.55) return no("line"); }
-  if (G.msShift && performance.now() - G.mt * 1e3 - G.msShift < __msC.still * 1e3) return no("wait");   // he set off less than a second after everybody moved
+  if (G.msShift && (G.msAt ?? 0) - G.msShift < __msC.still * 1e3) return no("wait");   // he set off less than a second after everybody moved
   const was = G.msPrev.get(m.e); if (!was) return no("");
   const v = [(m.e.p[0] - was[0]) / __msK, (m.e.p[1] - was[1]) / __msK]; if (v[1] > __msC.up) return no("up");
-  if (P.recs.filter((r) => r !== m.e && r.path[0][1] > -.55).length < 2) return no("line");   // seven on the line without him
-  return { ok: 1, id: m.id, e: m.e, v, A };
+  const next = A ? A.men.filter((x) => G.mt <= x.t0) : [];   // they had not gone yet and stay where they are
+  if (P.recs.filter((r) => r !== m.e && (next.find((x) => x.e === r)?.a ?? r.path[0])[1] > -.55).length < 2) return no("line");   // seven on the line without him
+  return { ok: 1, id: m.id, e: m.e, v, next };
 }
-function __msWhy(what, k) { return (k === "two" ? `Two moved at once. ${what} when set` : k === "up" ? `He turns upfield. ${what} when set` : k === "line" ? `He is on the line. ${what} when set` : k === "screen" ? `Screen is for him. ${what} when set` : k === "back" ? `${what} when the back is there` : `${what} in a moment`); }
+function __msWhy(what, k) { return (k === "two" ? `Two moved at once. ${what} when set` : k === "up" ? `He turns upfield. ${what} when set` : k === "line" ? `He is on the line. ${what} when set` :  k === "back" ? `${what} when the back is there` : `${what} in a moment`); }
 
 // ---- the way he runs
 // Along the points with his own speed: as fast as his grip allows in the bend.
@@ -105,10 +105,10 @@ function __msRun(e, X, path, top, r, o) {
 }
 function __msBack(e, ck) { const ms = __msOf(e, "R"); return !ms || !ck ? ck : { ...ck, t0: 0, ...__msJoin(ms, ck.path, 7.6 * __stPace(e, null), (q) => q) }; }
 // Snapped while he is still behind the line: there is no time left for his own route, so he swings out for a short one.
-function __msRoute(e, id, r) { return __msOf(e, id)?.swing && !__pbT.routes[r]?.blk ? "hotout" : r; }
+function __msRoute(e, id, r) { return __msOf(e, id)?.swing && !__pbT.routes[r]?.blk && __pbT.book[e.ck]?.scr !== id ? "hotout" : r; }
 // His man has to chase him, and sometimes gets stuck in traffic. A man in zone has to pass him on.
 function __msOpen(e, o) {
-  const ms = __msOf(e, o.id); if (!ms || o.a <= .25 && !ms.swing) return; const c = __msC, k = Math.min(1, Math.abs(ms.v[0]) / 7), man = /^c(0|1|2m)$/.test(e.cov);
+  const ms = __msOf(e, o.id); if (!ms || o.a <= .25 && !ms.swing || __pbT.book[e.ck]?.scr === o.id) return; const c = __msC, k = Math.min(1, Math.abs(ms.v[0]) / 7), man = /^c(0|1|2m)$/.test(e.cov);
   o.a = Math.min(1, o.a + k * (man ? c.man[0] + (c.man[1] - c.man[0]) * __msLuck(e, 3) + (__msLuck(e, 4) < c.stuck[0] ? c.stuck[1] : 0) : o.depth < 9 ? c.zone : 0));
 }
 // Everybody is where he was when the ball was snapped.
@@ -143,24 +143,27 @@ function __msWay(P, p, v, to, t, q, rb) {
 // ---- the snap
 // Builds the play again with him on the run and does fn (snap or run). what: "Snap" or "Run". 1 when it happened, else the reason why not.
 function __msTry(fn, what) {
-  const L = __msLegal(); if (!L.ok) return L.why; const G = $game, P = G.P, { id, e, v, A } = L, old = G.snaps[G.i], cpu = __moCpuBall(), in_ = id === "R" && !old.mo?.rb;
-  const call = cpu ? P.ruCall : what === "Run" ? (P.sn.rk?.id === "jet" && P.look !== "empty" ? P.sn.rk : __rkNow(P)) : null;
-  if (P.con?.scr === id) return "screen"; if (id === "R" && (what === "Run" || in_ && (P.pa || !P.ck))) return "back";
+  const L = __msLegal(); if (!L.ok) return L.why; const G = $game, P = G.P, { id, e, v, next: later } = L, old = G.snaps[G.i], cpu = __moCpuBall(), in_ = id === "R" && !old.mo?.rb;
+  let call = cpu ? P.ruCall : what === "Run" ? (P.sn.rk?.id === "jet" && P.look !== "empty" ? P.sn.rk : __rkNow(P)) : null;
+  if (id === "R" && (what === "Run" || in_ && (P.pa || !P.ck))) return "back";
+  // A run he would have to carry himself, but cannot from here: the next best one, unless you picked that run.
+  const s = Math.sign(v[0]), sweep = !later.length && id !== "Y" && id !== "R" && Math.abs(v[0]) >= 3 && (e.p[0] - __msMid) * s <= -1.3, no = (c) => __rk[c.id].who === "jet" ? !sweep : __rk[c.id].who === "around" && __rkRunner(P, c.s) === e;
+  if (what === "Run" && call && no(call) && call !== P.sn.rk) call = __rkList(P, __vs.v?.rl, __rkSeed(P)).find((c) => !/^(jet|around)$/.test(__rk[c.id].who)) ?? call;
   const go = (c) => { const last = (__vs.v.runs ?? []).slice(-6); return { ...c, share: last.reduce((a, b) => a + b, 0) / Math.max(4, last.length), past: __vs.v.rl ?? [] }; };
   const defs = {}; for (const d of P.defs) { const w = G.msPrev.get(d) ?? d.p; let x = (d.p[0] - w[0]) / __msK, y = (d.p[1] - w[1]) / __msK; const l = Math.hypot(x, y); if (l > 9) { x *= 9 / l; y *= 9 / l; } defs[d.id] = [d.p[0], d.p[1], x, y]; }
-  if (what === "Run" && !call || call && __rk[call.id].who === "around" && __rkRunner(P, call.s) === e) return "wait";
+  if (what === "Run" && !call || call && no(call)) return "wait";
   // A jet sweep for the man who is running: he just keeps going and takes it.
   if (call && __rk[call.id].who === "jet") {
-    const s = Math.sign(v[0]), u = (e.p[0] - __msMid) * s; if (id === "Y" || id === "R" || Math.abs(v[0]) < 3 || u > -1.3) return "wait";
     P.msJet = { s, id }; P.ruCall = go({ id: "jet", s });
     P.jet = { v: [...v], w: new Map(P.defs.map((d) => [d, { v: [defs[d.id][2], defs[d.id][3]] }])) }; G.moQ = null; G.moA = null; G.mt = .2; G.chip = "Jet sweep"; $draw(); return 1;
   }
   const mir = (x) => (P.sn.mir ? 53.3 - x : x), b = P.moD.base ?? P.moD, mo = old.mo, note = { f: b.n, at: { ...(mo?.at ?? {}) }, rb: mo?.rb, bunch: mo?.bunch ?? 0 }, ms = { id, p: [e.p[0], e.p[1]], v, defs };
+  for (const x of later) { const u = mir(x.a[0]); if (x.id !== "R") note.at[x.id] = [u, x.a[1], __moSide(u)]; else note.rb = Math.abs(u - __msMid) > 9 ? [u, x.a[1]] : 0; }
   let to; if (in_) to = [...P.ck.path[0]]; else { const x = __msSpot(P, id, e.p, v); to = [x, -1]; const u = mir(x); if (id === "R") note.rb = [u, -1]; else note.at[id] = [u, -1, __moSide(u)]; }
   if (id === "R") P.rb.msMe = 1; const next = in_ ? P.ck.path[1] : [to[0], to[1] + 3];
   ms.way = __msWay(P, ms.p, v, to, next); if (id !== "R") ms.swing = __msWalk(ms.way, Math.hypot(...v), __msC.top).t > __msC.late ? 1 : 0;
   note.ms = ms; const seen = G.mo === old, prot = G.prot, q = G.moQ?.key === __moKey() ? G.moQ.chip : G.chip, ai = cpu ? __vs.ai : null;
-  G.phase = "pre"; let ok = false; try { ok = __vs.across(note) || __vs.across(note, 1); } catch { ok = false; } if (!ok) { G.phase = "motion"; return "wait"; }
+  G.phase = "pre"; let ok = false; try { ok = __vs.across(note, 1); } catch { ok = false; } if (!ok) { G.phase = "motion"; return "wait"; }
   const Q = G.P; __msEnd(Q); __moSame(P, Q); if (Q.rbc) { const d = Q.rbc, w = defs[d.id]; if (w) { d.pre = [w[0], w[1]]; d.p = [w[0], w[1]]; } }
   if (Q.recs.some((r) => r.star)) for (const r of Q.recs) if (r.id === id) r.trail = [];
   if (cpu && P.ruCall) Q.ruCall = P.ruCall;
@@ -168,7 +171,7 @@ function __msTry(fn, what) {
   if (seen) G.mo = G.snaps[G.i]; G.moQ = null; G.moA = null; G.chip = q; G.msN = (G.msN ?? 0) + 1; if (what === "Run") { Q.ruCall = go(call); __mg.hike(); } else fn(); return 1;
 }
 function __msStep(P) {
-  const G = $game, vs = G.mode === "vs"; if (vs) { if (G.mt < .0125) G.msGo = null; const m = G.msPrev = new Map(); for (const e of [...P.recs, P.rb, ...P.defs]) m.set(e, [e.p[0], e.p[1]]); }
+  const G = $game, vs = G.mode === "vs"; if (vs) { if (G.mt < .0125) { G.msGo = null; G.msAt = performance.now(); } const m = G.msPrev = new Map(); for (const e of [...P.recs, P.rb, ...P.defs]) m.set(e, [e.p[0], e.p[1]]); }
   __moStep0(P); if (!vs || G.phase !== "motion") return;
   if (__moCpuBall()) return __msCpu();
   const q = G.moQ; if (q?.key === __moKey() && q.snap && !G.P.ruCall) { const w = __msTry(q.fn, q.snap); if (w && w !== 1) { const c = __msWhy(q.snap, w); if (c !== G.chip) { G.chip = c; $draw(); } } }
