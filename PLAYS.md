@@ -134,11 +134,12 @@ It exists with three tight ends (Big Hideout) and with the usual people (Hideout
 | Runs, usual people with a hidden receiver | 164 | 5.6 | 4.5 | 2% |
 | Runs, usual people | 202 | 7.5 | 5.6 | 5% |
 | Passes, three tight ends | 271 | 9.8 | 8.4 | 11% |
+| Passes, usual people with a hidden receiver | 338 | 7.9 | 7.5 | 6% |
 | Passes, usual people | 140 | 12.5 | 9.3 | 16% |
 
-So neither the runs nor the passes beat the rest. In whole games with a mix the big passes gave less than the ordinary ones too (Pro 7.3 against 8.6, capped).
+So neither the runs nor the passes beat the rest. In whole games with a mix, over all four levels, a big pass gave 0.3 to 1.0 yards less than an ordinary one (capped).
 
-Points a drive with a mix of runs and passes: Rookie 4.4, Pro 4.2, All-Pro 3.4, hardest 3.4 (147 to 288 drives each, so give or take 0.2 to 0.3). Before this part Pro was at 4.0 with the same test.
+Points a drive with a mix of runs and passes: Rookie 5.1, Pro 3.8, All-Pro 3.5, hardest 3.0 (226 to 778 drives each, so give or take about 0.2). Runs only at Pro gave 2.1, so a mix stays clearly better.
 
 What the sources say, and what they do not:
 
