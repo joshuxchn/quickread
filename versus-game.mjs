@@ -510,7 +510,7 @@ export function versus(G) {
       J.jsxs("div", { className: "vs-top", children: [J.jsx("h3", { children: "Player vs Computer" }), wxButton(J)] }),
       J.jsx("p", { children: "A full game. You throw against the computer’s defense, then call the defense when it has the ball. Offense only plays the computer’s drives out for you." }),
       seg(J, "Defense", Object.entries(levels).map(([k, l]) => [k, l.n]), set.level, (k) => (set.level = k)),
-      J.jsx("p", { className: "vs-note", children: hasStars() && set.level === __stT.all.level ? (set.star.on ? "His defense, and every man on it is a star. Every play looks the same until the snap." : "His defense without its stars. Every play looks the same until the snap.") : levels[set.level].t }),
+      hasStars() && set.level === __stT.all.level ? J.jsx("div", { className: "vs-line", children: set.star.on ? "His defense, and every man on it is a star." : "His defense, but without its stars." }) : J.jsx("p", { className: "vs-note", children: levels[set.level].t }),
       seg(J, "You play", [[true, "Offense and defense"], [false, "Offense only"]], set.def, (k) => (set.def = k)),
       seg(J, "Length", [[120, "Short"], [240, "Normal"]], set.len, (k) => (set.len = k)),
       starPick(J),
